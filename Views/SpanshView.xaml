@@ -201,8 +201,8 @@
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="940" />
                 <ColumnDefinition />
-                <ColumnDefinition Width="900" />
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition />
@@ -783,15 +783,18 @@
                                 ToolTip="Open Overlay">
                             <Image Source="/Assets/Icons/PopOutBtn.png" />
                         </Button>
-                        <Grid  Grid.Row="1"
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Auto"
+                                      Grid.Row="1">
+                        <Grid  
                                DataContext="{Binding ApiController.SelectedShip, Mode=OneWay}"
                                HorizontalAlignment="Stretch"
                                Margin="10">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="220" />
-                                <ColumnDefinition Width="220" />
-                                <ColumnDefinition Width="220" />
-                                <ColumnDefinition Width="220" />
+                                <ColumnDefinition Width="210" />
+                                <ColumnDefinition Width="210" />
+                                <ColumnDefinition Width="210" />
+                                <ColumnDefinition Width="210" />
                             </Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -910,7 +913,7 @@
 
                             <Grid Grid.Column="3"
                                   Grid.Row="2"
-                                  Width="200"
+                                  Width="190"
                                   HorizontalAlignment="Left"
                                   Grid.RowSpan="2">
                                 <Grid.ColumnDefinitions>
@@ -964,6 +967,7 @@
                             </Grid>
 
                         </Grid>
+                        </ScrollViewer>
                     </Grid>
                 </Border>
             </Grid>

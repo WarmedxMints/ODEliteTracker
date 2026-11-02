@@ -24,5 +24,6 @@ namespace ODEliteTracker.Models.Settings
         public ulong SelectedStationMarketID { get; set; }
         public List<ApiTradePlannerStationVM>? Stations { get; set; }
         public string Json { get; set; } = string.Empty;
+        public bool Boolean { get; set; } = false;
     }
 }

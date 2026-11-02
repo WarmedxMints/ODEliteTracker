@@ -38,8 +38,8 @@ namespace ODEliteTracker.Notifications
                         "Odyssey Settlement" => "/Assets/Notifications/Stations/settlement_sm.png",
                         "Mega Ship" or "Civilian Mega Ship" => "/Assets/Notifications/Stations/Mega-Ship_Icon.png",
                         "Construction Depot" => "/Assets/Notifications/Stations/Construction.png",
-                        "Asteroid Base" => "/assets/Notifications/Stations/Asteroid_Station_Icon.png",
-                        "Dodec" => "/assets/Notifications/Stations/Dodec.png",
+                        "Asteroid Base" => "/Assets/Notifications/Stations/Asteroid_Station_Icon.png",
+                        "Dodec" => "/Assets/Notifications/Stations/Dodec.png",
                         _ => "/Assets/Icons/Coriolis_sm.png",
                     };
                     break;

@@ -798,6 +798,7 @@ namespace ODEliteTracker.Stores
 
             if (known != null)
             {
+                databaseProvider.RemoveWatchedMarket(known, settings.SelectedCommanderID);
                 WatchedMarkets.Remove(known);
                 WatchedMarketsUpdated?.Invoke(this, new(MarketStatus.Removed, known));
                 return;
@@ -806,6 +807,7 @@ namespace ODEliteTracker.Stores
             if (CurrentMarket != null && marketId == CurrentMarket.MarketID)
             {
                 known = new WatchedMarket(CurrentMarket);
+                databaseProvider.AddWatchedMarket(known, settings.SelectedCommanderID); 
                 WatchedMarkets.Add(known);
                 WatchedMarketsUpdated?.Invoke(this, new(MarketStatus.Added, known));
             }
@@ -958,7 +960,7 @@ namespace ODEliteTracker.Stores
         {
             if (currentCommanderId <= 0)
                 return;
-            databaseProvider.UpdateWatchedMarkets(WatchedMarkets, currentCommanderId);
+            databaseProvider.SaveWatchedMarkets(WatchedMarkets, currentCommanderId);
             databaseProvider.UpdateColonisationWishList(currentCommanderId, colonisationWishList);
         }
 
@@ -989,7 +991,7 @@ namespace ODEliteTracker.Stores
 
         private void JournalManager_OnStatusFileUpdate(object? sender, StatusFileEvent e)
         {
-            if (!IsLive)
+            if (!IsLive || e.CommanderId != settings.SelectedCommanderID)
                 return;
 
             if (!e.Flags.HasFlag(StatusFlags.InMainShip))

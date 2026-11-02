@@ -574,8 +574,7 @@ namespace ODEliteTracker.Stores
         }
 
         private void TryAddSystem(BGSStarSystem system, DateTime eventTime)
-        {
-
+        {           
             if (systems.TryGetValue(system.Address, out var bgsSystem))
             {
                 bgsSystem.AddTickData(system, eventTime);

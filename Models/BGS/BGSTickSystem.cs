@@ -24,7 +24,7 @@ namespace ODEliteTracker.Models.BGS
             SearchAndRescueData = [.. s_r];
             Conflicts = [.. conflicts];
             Wars = [.. wars];
-            Security = starSystem.Security;
+            Security = tickData.Security;
 
             //Powerplay
             ControllingPower = tickData.ControllingPower;

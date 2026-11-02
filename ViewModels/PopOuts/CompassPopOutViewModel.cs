@@ -349,6 +349,8 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         private void JournalManager_OnStatusFileUpdate(object? sender, StatusFileEvent e)
         {
+            if (e.CommanderId != settings.SelectedCommanderID)
+                return;
             var hasLatLong = e.Flags.HasFlag(StatusFlags.HasLatLong);
             var onFoot = e.Flags2.HasFlag(MoreStatusFlags.OnFootOnPlanet);
             var inSrv = e.Flags.HasFlag(StatusFlags.InSRV);

@@ -1,0 +1,292 @@
+﻿<UserControl x:Class="ODEliteTracker.Views.ButtonAdderView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:ODEliteTracker.Views"
+             xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
+             xmlns:core="clr-namespace:System;assembly=mscorlib"
+             d:DataContext="{d:DesignInstance viewmodels:ButtonAdderViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="450"
+             d:DesignWidth="800">
+    <UserControl.Resources>
+        <core:Double x:Key="BtnSize">160</core:Double>
+        <core:Double x:Key="BtnGridSize">150</core:Double>
+    </UserControl.Resources>
+    <Border Background="{DynamicResource CardBackground}"
+            CornerRadius="5"
+            MinHeight="180"
+            Height="Auto"
+            VerticalAlignment="Stretch"
+            Margin="5"
+            Padding="5">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="Add Menu Buttons"
+                       Foreground="{DynamicResource Header}"
+                       FontSize="20" />
+            <WrapPanel x:Name="Panels"
+                       Grid.Row="1"
+                       HorizontalAlignment="Left"
+                       VerticalAlignment="Top"
+                       Orientation="Horizontal"
+                       Margin="5"
+                       ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                       ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+                <Button Style="{DynamicResource EliteStyleButton}"
+                        Command="{Binding NavigationService.AddButtonCommand}"
+                        CommandParameter="{x:Type viewmodels:MassacreMissionsViewModel}"
+                        Margin="5"
+                        Height="{StaticResource BtnSize}"
+                        Width="{StaticResource BtnSize}">
+                    <Grid Height="{StaticResource BtnGridSize}"
+                          Width="{StaticResource BtnGridSize}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                   Height="48"
+                                   Width="48">
+                            <Rectangle.OpacityMask>
+                                <VisualBrush>
+                                    <VisualBrush.Visual>
+                                        <Image Source="/Assets/Icons/assassin.png" />
+                                    </VisualBrush.Visual>
+                                </VisualBrush>
+                            </Rectangle.OpacityMask>
+                        </Rectangle>
+                        <TextBlock Text="Massacre Mission&#x0a;Tracker"
+                                   TextWrapping="Wrap"
+                                   Margin="5"
+                                   TextAlignment="Center"
+                                   Grid.Row="1" />
+                    </Grid>
+                </Button>
+
+                <Button Style="{DynamicResource EliteStyleButton}"
+                        Command="{Binding NavigationService.AddButtonCommand}"
+                        CommandParameter="{x:Type viewmodels:TradeMissionViewModel}"
+                        Margin="5"
+                        Height="{StaticResource BtnSize}"
+                        Width="{StaticResource BtnSize}">
+                    <Grid Height="{StaticResource BtnGridSize}"
+                          Width="{StaticResource BtnGridSize}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                   Height="48"
+                                   Width="48">
+                            <Rectangle.OpacityMask>
+                                <VisualBrush>
+                                    <VisualBrush.Visual>
+                                        <Image Source="/Assets/Icons/trade.png" />
+                                    </VisualBrush.Visual>
+                                </VisualBrush>
+                            </Rectangle.OpacityMask>
+                        </Rectangle>
+                        <TextBlock Text="Trade Mission&#x0a;Tracker"
+                                   TextWrapping="Wrap"
+                                   Margin="5"
+                                   TextAlignment="Center"
+                                   Grid.Row="1" />
+                    </Grid>
+                </Button>
+
+                <Button Style="{DynamicResource EliteStyleButton}"
+                        Command="{Binding NavigationService.AddButtonCommand}"
+                        CommandParameter="{x:Type viewmodels:ColonisationViewModel}"
+                        Margin="5"
+                        Height="{StaticResource BtnSize}"
+                        Width="{StaticResource BtnSize}">
+                    <Grid Height="{StaticResource BtnGridSize}"
+                          Width="{StaticResource BtnGridSize}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                   Height="48"
+                                   Width="48">
+                            <Rectangle.OpacityMask>
+                                <VisualBrush>
+                                    <VisualBrush.Visual>
+                                        <Image Source="/Assets/Icons/ColonisationBtn.png" />
+                                    </VisualBrush.Visual>
+                                </VisualBrush>
+                            </Rectangle.OpacityMask>
+                        </Rectangle>
+                        <TextBlock Text="Colonisation&#x0a;Tracker"
+                                   TextWrapping="Wrap"
+                                   Margin="5"
+                                   TextAlignment="Center"
+                                   Grid.Row="1" />
+                    </Grid>
+                </Button>
+
+                <Button Style="{DynamicResource EliteStyleButton}"
+                        Command="{Binding NavigationService.AddButtonCommand}"
+                        CommandParameter="{x:Type viewmodels:BGSViewModel}"
+                        Margin="5"
+                        Height="{StaticResource BtnSize}"
+                        Width="{StaticResource BtnSize}">
+                    <Grid Height="{StaticResource BtnGridSize}"
+                          Width="{StaticResource BtnGridSize}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                   Height="48"
+                                   Width="48">
+                            <Rectangle.OpacityMask>
+                                <VisualBrush>
+                                    <VisualBrush.Visual>
+                                        <Image Source="/Assets/Icons/bgs.png" />
+                                    </VisualBrush.Visual>
+                                </VisualBrush>
+                            </Rectangle.OpacityMask>
+                        </Rectangle>
+                        <TextBlock Text="BGS&#x0a;Tracker"
+                                   TextWrapping="Wrap"
+                                   Margin="5"
+                                   TextAlignment="Center"
+                                   Grid.Row="1" />
+                    </Grid>
+                </Button>
+
+                <Button Style="{DynamicResource EliteStyleButton}"
+                        Command="{Binding NavigationService.AddButtonCommand}"
+                        CommandParameter="{x:Type viewmodels:PowerPlayViewModel}"
+                        Margin="5"
+                        Height="{StaticResource BtnSize}"
+                        Width="{StaticResource BtnSize}">
+                    <Grid Height="{StaticResource BtnGridSize}"
+                          Width="{StaticResource BtnGridSize}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                   Height="48"
+                                   Width="48">
+                            <Rectangle.OpacityMask>
+                                <VisualBrush>
+                                    <VisualBrush.Visual>
+                                        <Image Source="/Assets/Icons/powerplay.png" />
+                                    </VisualBrush.Visual>
+                                </VisualBrush>
+                            </Rectangle.OpacityMask>
+                        </Rectangle>
+                        <TextBlock Text="Powerplay&#x0a;Tracker"
+                                   TextWrapping="Wrap"
+                                   Margin="5"
+                                   TextAlignment="Center"
+                                   Grid.Row="1" />
+                    </Grid>
+                </Button>
+
+                <Button Style="{DynamicResource EliteStyleButton}"
+                        Command="{Binding NavigationService.AddButtonCommand}"
+                        CommandParameter="{x:Type viewmodels:MiningViewModel}"
+                        Margin="5"
+                        Height="{StaticResource BtnSize}"
+                        Width="{StaticResource BtnSize}">
+                    <Grid Height="{StaticResource BtnGridSize}"
+                          Width="{StaticResource BtnGridSize}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                   Height="48"
+                                   Width="48">
+                            <Rectangle.OpacityMask>
+                                <VisualBrush>
+                                    <VisualBrush.Visual>
+                                        <Image Source="/Assets/Icons/Asteroid.png" />
+                                    </VisualBrush.Visual>
+                                </VisualBrush>
+                            </Rectangle.OpacityMask>
+                        </Rectangle>
+                        <TextBlock Text="Mining&#x0a;Tracker"
+                                   TextWrapping="Wrap"
+                                   Margin="5"
+                                   TextAlignment="Center"
+                                   Grid.Row="1" />
+                    </Grid>
+                </Button>
+
+                <Button Style="{DynamicResource EliteStyleButton}"
+                        Command="{Binding NavigationService.AddButtonCommand}"
+                        CommandParameter="{x:Type viewmodels:FleetCarrierViewModel}"
+                        Margin="5"
+                        Height="{StaticResource BtnSize}"
+                        Width="{StaticResource BtnSize}">
+                    <Grid Height="{StaticResource BtnGridSize}"
+                          Width="{StaticResource BtnGridSize}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                   Height="48"
+                                   Width="48">
+                            <Rectangle.OpacityMask>
+                                <VisualBrush>
+                                    <VisualBrush.Visual>
+                                        <Image Source="/Assets/Icons/fleetcarrier.png" />
+                                    </VisualBrush.Visual>
+                                </VisualBrush>
+                            </Rectangle.OpacityMask>
+                        </Rectangle>
+                        <TextBlock Text="Fleet Carrier&#x0a;Tracker"
+                                   TextWrapping="Wrap"
+                                   Margin="5"
+                                   TextAlignment="Center"
+                                   Grid.Row="1" />
+                    </Grid>
+                </Button>
+
+                <Button Style="{DynamicResource EliteStyleButton}"
+                        Command="{Binding NavigationService.AddButtonCommand}"
+                        CommandParameter="{x:Type viewmodels:SpanshViewModel}"
+                        Margin="5"
+                        Height="{StaticResource BtnSize}"
+                        Width="{StaticResource BtnSize}">
+                    <Grid Height="{StaticResource BtnGridSize}"
+                          Width="{StaticResource BtnGridSize}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                   Height="48"
+                                   Width="48">
+                            <Rectangle.OpacityMask>
+                                <VisualBrush>
+                                    <VisualBrush.Visual>
+                                        <Image Source="/Assets/Icons/spanshbtn.png" />
+                                    </VisualBrush.Visual>
+                                </VisualBrush>
+                            </Rectangle.OpacityMask>
+                        </Rectangle>
+                        <TextBlock Text="Spansh Route&#x0a;Parser"
+                                   TextWrapping="Wrap"
+                                   Margin="5"
+                                   TextAlignment="Center"
+                                   Grid.Row="1" />
+                    </Grid>
+                </Button>
+            </WrapPanel>
+        </Grid>
+    </Border>
+</UserControl>

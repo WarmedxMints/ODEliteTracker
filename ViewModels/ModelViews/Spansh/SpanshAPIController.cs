@@ -485,7 +485,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
 
             vm.Stations.ClearCollection();
             vm.Stations.AddRange(stations.Select(station => new ApiTradePlannerStationVM(dump.System, station)));
-            vm.SelectedStation = vm.Stations.FirstOrDefault();
+            vm.UpdateFiltered();
             UpdateBusyText($"Found {stations.Count} stations");
             await Task.Delay(1000);
             IsGenerating = false;

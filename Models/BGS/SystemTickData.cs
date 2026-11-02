@@ -24,6 +24,7 @@ namespace ODEliteTracker.Models.BGS
             PowerplayStateUndermining = evt.PowerplayStateUndermining;
             PowerConflict = evt.PowerplayConflictProgress?.Select(x => x.Copy()).ToList();
             Powers = evt.Powers?.ToList();
+            Security = string.IsNullOrEmpty(evt.SystemSecurity_Localised) ? evt.SystemSecurity : evt.SystemSecurity_Localised;
         }
 
         public SystemTickData(FSDJumpEvent.FSDJumpEventArgs evt)
@@ -45,6 +46,7 @@ namespace ODEliteTracker.Models.BGS
             PowerplayStateUndermining = evt.PowerplayStateUndermining;
             PowerConflict = evt.PowerplayConflictProgress?.Select(x => x.Copy()).ToList();
             Powers = evt.Powers?.ToList();
+            Security = string.IsNullOrEmpty(evt.SystemSecurity_Localised) ? evt.SystemSecurity : evt.SystemSecurity_Localised;
         }
 
         public SystemTickData(CarrierJumpEvent.CarrierJumpEventArgs evt)
@@ -66,12 +68,14 @@ namespace ODEliteTracker.Models.BGS
             PowerplayStateUndermining = evt.PowerplayStateUndermining;
             PowerConflict = evt.PowerplayConflictProgress?.Select(x => x.Copy()).ToList();
             Powers = evt.Powers?.ToList();
+            Security = string.IsNullOrEmpty(evt.SystemSecurity_Localised) ? evt.SystemSecurity : evt.SystemSecurity_Localised;
         }
 
         public List<DateTime> VisitedTimes { get; }
 
         public string ControllingFaction { get;  }
         public string SystemAllegiance { get;  }
+        public string Security { get;  }
         public long Population { get; }
         public List<Faction> Factions { get; } = [];
         public string? ControllingPower { get; set; }

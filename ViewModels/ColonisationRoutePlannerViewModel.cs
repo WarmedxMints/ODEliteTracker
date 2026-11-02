@@ -148,6 +148,7 @@ namespace ODEliteTracker.ViewModels
             if (!routeSystem.Built && colonised)
             {
                 routeSystem.Built = true;
+                CalcDistances();
                 DataChanged = true;        
             }
 
@@ -335,8 +336,9 @@ namespace ODEliteTracker.ViewModels
                 if (await UpdateSystemBodyCounts(routesystem, checkSpansh))
                     updated = true;
             }
-
-            return updated;
+            if (updated)
+                CalcDistances();
+            return updated; 
         }
         internal async Task<bool> UpdateSystemBodyCounts(ColonisationRouteSystemVM routesystem, bool checkSpansh)
         {
@@ -468,7 +470,6 @@ namespace ODEliteTracker.ViewModels
                 TargetSystem = null;
                 RouteSystems.ClearCollection();
                 RouteSystems.AddRange(route.Result.Jumps.Select(x => new ColonisationRouteSystemVM(x, this)));
-
                 CalcDistances();
                 return true;
             }

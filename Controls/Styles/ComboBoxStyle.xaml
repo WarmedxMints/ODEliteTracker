@@ -416,8 +416,7 @@
             </Setter.Value>
         </Setter>
     </Style>
-    
-    <!-- SimpleStyles: ComboBoxItem -->
+
     <Style x:Key="{x:Type ComboBoxItem}"
            TargetType="{x:Type ComboBoxItem}">
         <Setter Property="SnapsToDevicePixels"
@@ -464,5 +463,109 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <Style x:Key="SpanshTradeItem"
+           TargetType="{x:Type ComboBoxItem}">
+        <Setter Property="SnapsToDevicePixels"
+                Value="true" />
+        <Setter Property="Foreground"
+                Value="{DynamicResource EliteBtnFG}" />
+        <Setter Property="OverridesDefaultStyle"
+                Value="true" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                    <Border Name="Border"
+                            BorderBrush="Transparent"
+                            BorderThickness="0,1"
+                            Padding="5,0"
+                            SnapsToDevicePixels="true">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <Rectangle x:Name="Icon"
+                                       HorizontalAlignment="Stretch"
+                                       VerticalAlignment="Stretch"
+                                       Width="25"
+                                       Height="25"
+                                       Margin="5,0,10,0">
+                                <Rectangle.OpacityMask>
+                                    <ImageBrush  Stretch="Uniform"
+                                                 ImageSource="{Binding StationImage}" />
+                                </Rectangle.OpacityMask>
+                            </Rectangle>
+                            <TextBlock Text="{Binding StationName}"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Left"
+                                       Grid.Column="1" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted"
+                                 Value="true">
+                            <Setter TargetName="Border"
+                                    Property="Background"
+                                    Value="{DynamicResource EliteBtnBGMouseOver}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource EliteBtnFGMouseOver}" />
+                            <Setter Property="Fill"
+                                    TargetName="Icon"
+                                    Value="{DynamicResource EliteBtnFGMouseOver}" />
+                        </Trigger>
+                        <Trigger Property="IsHighlighted"
+                                 Value="False">
+                            <Setter TargetName="Border"
+                                    Property="Background"
+                                    Value="{DynamicResource EliteBtnBG}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource EliteBtnFG}" />
+                            <Setter Property="Fill"
+                                    TargetName="Icon"
+                                    Value="{DynamicResource EliteBtnFG}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter Property="Foreground"
+                                    Value="Black" />
+                            <Setter Property="Background"
+                                    Value="{DynamicResource NavBtnBackgroundDisabled}" />
+                            <Setter Property="Fill"
+                                    TargetName="Icon"
+                                    Value="{DynamicResource Black}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    
+    <Style x:Key="ComboBoxRectangle"
+           TargetType="{x:Type Rectangle}">
+        <Setter Property="SnapsToDevicePixels"
+                Value="true" />
+        <Setter Property="Fill"
+                Value="{DynamicResource EliteBtnFG}" />
+        <Setter Property="OverridesDefaultStyle"
+                Value="true" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver"
+                     Value="true">       
+                <Setter Property="Fill"
+                        Value="{DynamicResource EliteBtnFGMouseOver}" />
+            </Trigger>
+            <Trigger Property="IsMouseOver"
+                     Value="False">
+                <Setter Property="Fill"
+                        Value="{DynamicResource EliteBtnFG}" />
+            </Trigger>
+            <Trigger Property="IsEnabled"
+                     Value="False">
+                <Setter Property="Fill"
+                        Value="Black" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
 </ResourceDictionary>

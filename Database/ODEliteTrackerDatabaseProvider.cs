@@ -2,6 +2,7 @@
 using EliteJournalReader;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using ODCapi.Models;
 using ODEliteTracker.Database.DTOs;
 using ODEliteTracker.Models.Bookmarks;
 using ODEliteTracker.Models.Colonisation;
@@ -12,6 +13,7 @@ using ODJournalDatabase.Database.DTOs;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Helpers.IO;
+using System.ComponentModel.Design;
 using BGSIgnoredSystems = ODEliteTracker.Models.BGS.BGSIgnoredSystems;
 
 namespace ODEliteTracker.Database
@@ -457,23 +459,60 @@ namespace ODEliteTracker.Database
             return [.. context.WatchedMarkets.Where(x => x.CommanderID == commanderId).Select(x => new WatchedMarket(x))];
         }
 
-        public void UpdateWatchedMarkets(List<WatchedMarket> markets, int commanderId)
+        public void RemoveWatchedMarket(WatchedMarket market, int commanderId)
         {
             using var context = _contextFactory.CreateDbContext();
 
-            foreach (var market in context.WatchedMarkets.Where(x => x.CommanderID == commanderId || x.CommanderID <= 0))
-            {
-                context.WatchedMarkets.Remove(market);
-            }
+            var watchedMarket = context.WatchedMarkets.FirstOrDefault(x => x.CommanderID == commanderId && x.MarketID == market.MarketID);
 
-            if (markets.Count > 0)
-            {
-                foreach (var market in markets)
-                {
-                    context.WatchedMarkets.Add(new WatchedMarketDTO(market.Name, market.MarketID, Json.SerialiseJsonToString(market.ItemsForPurchase), commanderId));
-                }
-            }
+            if (watchedMarket == null)
+                return;
+
+            context.WatchedMarkets.Remove(watchedMarket);
+
             context.SaveChanges();
+        }
+
+        public void AddWatchedMarket(WatchedMarket market, int commanderId)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            context.WatchedMarkets
+                .Upsert(new WatchedMarketDTO(market.Name, market.MarketID, Json.SerialiseJsonToString(market.ItemsForPurchase), commanderId))
+                .On(dto => new { dto.CommanderID, dto.MarketID })
+                .Run();
+
+            context.SaveChanges();
+        }
+
+        public void SaveWatchedMarkets(List<WatchedMarket> markets, int commanderId)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            var dtos = markets.Select(market => new WatchedMarketDTO(market.Name, market.MarketID, Json.SerialiseJsonToString(market.ItemsForPurchase), commanderId));
+
+            context.WatchedMarkets
+                .UpsertRange(dtos)
+                .On(dto => new { dto.CommanderID, dto.MarketID })
+                .Run();
+
+            context.SaveChanges();
+
+            //using var context = _contextFactory.CreateDbContext();
+
+            //foreach (var market in context.WatchedMarkets.Where(x => x.CommanderID == commanderId || x.CommanderID <= 0))
+            //{
+            //    context.WatchedMarkets.Remove(market);
+            //}
+
+            //if (markets.Count > 0)
+            //{
+            //    foreach (var market in markets)
+            //    {
+            //        context.WatchedMarkets.Add(new WatchedMarketDTO(market.Name, market.MarketID, Json.SerialiseJsonToString(market.ItemsForPurchase), commanderId));
+            //    }
+            //}
+            //context.SaveChanges();
         }
 
         public HashSet<Tuple<ulong, ulong>> GetInactiveDepots()
@@ -885,7 +924,7 @@ namespace ODEliteTracker.Database
             }
 
             context.SaveChanges();
-        }
+        }        
         #endregion
     }
 }

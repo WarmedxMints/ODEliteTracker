@@ -6,7 +6,6 @@
                               xmlns:local="clr-namespace:ODEliteTracker.Controls.Navigation"
                               xmlns:controls="clr-namespace:ODMVVM.Navigation.Controls;assembly=ODMvvm"
                               mc:Ignorable="d"
-                              Width="45"
                               Height="45"
                               d:DataContext="{d:DesignInstance local:EliteStyleNavigationButton}">
     <Grid SnapsToDevicePixels="True"
@@ -40,25 +39,30 @@
 
         <Button x:Name="NavigationBtn"
                 Style="{DynamicResource NavigationImageBtn}"
+                Tag="{Binding Label}"
+                ContextMenu="{Binding ContextMenu}"
+                ContextMenuService.PlacementTarget="{Binding ElementName=NavigationBtn}"
+                ContextMenuService.Placement="Right"
+                ContextMenuService.HorizontalOffset="5"
                 Grid.Column="2"
-                Cursor="Hand"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Stretch">
+                Cursor="Hand">
             <Image Source="{Binding ButtonImage}"
                    Stretch="Uniform"
+                   Width="30"
+                   Height="30"
+                   Margin="2"
                    SnapsToDevicePixels="True"
                    UseLayoutRounding="True"
-                   Margin="2"
-                   HorizontalAlignment="Center"
+                   HorizontalAlignment="Left"
                    VerticalAlignment="Center" />
             <Button.ToolTip>
                 <ToolTip Placement="Right"
                          VerticalOffset="3"
                          HorizontalOffset="5"
-                         Content="{Binding ToolTip}">
-                    
+                         Content="{Binding ToolTip}">                    
                 </ToolTip>
             </Button.ToolTip>
         </Button>
+
     </Grid>
 </controls:ODNavigationButton>

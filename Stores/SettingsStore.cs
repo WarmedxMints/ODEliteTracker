@@ -35,7 +35,7 @@ namespace ODEliteTracker.Stores
         private readonly OverlayThemeManager overlayThemeManager;
 
         public int SelectedCommanderID { get; set; } = 0;
-        public Type CurrentViewModel { get; set; } = typeof(MassacreMissionsViewModel);
+        public Type CurrentViewModel { get; set; } = typeof(ButtonAdderViewModel);
         public Theme CurrentTheme { get; set; } = Theme.OD;
         public JournalLogAge JournalAge { get; set; } = JournalLogAge.OneHundredEightyDays;
         public ODWindowPosition MainWindowPosition { get; set; } = new();
@@ -67,7 +67,7 @@ namespace ODEliteTracker.Stores
         public Dictionary<int, List<PopOutParams>> PopOutParams { get; set; } = [];
         public SpanshRouteSettings SpanshRouteSettings { get; set; } = new();
         public FleetCarrierSettings FleetCarrierSettings { get; set; } = new();
-
+        public List<Type> MenuButtons { get; set; } = [];
         #region Persistance
         public void LoadSettings()
         {
@@ -79,7 +79,7 @@ namespace ODEliteTracker.Stores
                 CurrentTheme = SettingsDTOHelpers.SettingDtoToEnum(settings.GetSettingDTO(nameof(CurrentTheme)), Theme.OD);
                 UiScale = SettingsDTOHelpers.SettingsDtoToDouble(settings.GetSettingDTO(nameof(UiScale)), 1);
                 ColonisationSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ColonisationSettings)), ColonisationSettings);
-                CurrentViewModel = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(CurrentViewModel)), typeof(ColonisationViewModel));
+                CurrentViewModel = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(CurrentViewModel)), typeof(ButtonAdderViewModel));
                 BGSViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(BGSViewSettings)), new BGSViewSettings());
                 PowerPlaySettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(PowerPlaySettings)), new PowerPlaySettings());
                 JournalAge = SettingsDTOHelpers.SettingDtoToEnum(settings.GetSettingDTO(nameof(JournalAge)), JournalLogAge.OneHundredEightyDays);
@@ -93,6 +93,7 @@ namespace ODEliteTracker.Stores
                 SpanshRouteSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(SpanshRouteSettings)), SpanshRouteSettings);
                 StatusBarSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(StatusBarSettings)), StatusBarSettings);
                 FleetCarrierSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(FleetCarrierSettings)), new FleetCarrierSettings());
+                MenuButtons = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(MenuButtons)), new List<Type>());
             }
 
             //Apply Themes
@@ -129,6 +130,7 @@ namespace ODEliteTracker.Stores
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(SpanshRouteSettings), SpanshRouteSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(StatusBarSettings), StatusBarSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(FleetCarrierSettings), FleetCarrierSettings),
+                SettingsDTOHelpers.ObjectToJsonStringDto(nameof(MenuButtons), MenuButtons),
             };
 
             databaseProvider.AddSettings(settings);

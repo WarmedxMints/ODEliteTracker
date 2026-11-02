@@ -58,7 +58,7 @@ namespace ODEliteTracker.Stores
                 return stationMarket;
             }
             //Give it a little bit for the capi to catch up
-            await Task.Delay(400);
+            await Task.Delay(500);
             var market = await journalManager.GetCapiMarketInfo();
 
             //We don't care about construction depots

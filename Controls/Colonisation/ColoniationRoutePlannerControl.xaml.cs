@@ -260,7 +260,6 @@ namespace ODEliteTracker.Controls.Colonisation
 
             btn.IsEnabled = false;
             await vm.CheckAllSystemCounts(vm.ShouldCheckSpansh);
-
             btn.IsEnabled = true;
         }
 

@@ -210,8 +210,8 @@
                                                   Maximum="5000000"
                                                   DataContext="{Binding CurrentApiArgs}"
                                                   Value="{Binding MinValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                  SliderWidth="320" />            
-            
+                                                  SliderWidth="320" />
+
             <!--#endregion-->
 
             <!--#region Coloumn 3-->
@@ -240,7 +240,7 @@
     <DataTemplate x:Key="NeutronRouteAPIControl">
         <Grid Grid.Row="0"
               Grid.RowSpan="3"
-              DataContext="{Binding RelativeSource={RelativeSource AncestorType=ContentControl}, Path=DataContext}" >
+              DataContext="{Binding RelativeSource={RelativeSource AncestorType=ContentControl}, Path=DataContext}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition />
                 <ColumnDefinition Width="20" />
@@ -829,15 +829,17 @@
 
             <WrapPanel  Grid.Row="5"
                         FlowDirection="LeftToRight"
-                        Width="480">
-
+                        Width="460">
+                <WrapPanel.Resources>
+                    <system:Double x:Key="CheckBoxWidth">220</system:Double>
+                </WrapPanel.Resources>
                 <CheckBox IsChecked="{Binding IsSupercharged}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
                           Content="Already Supercharged"
                           Margin="4"
                           FontSize="14"
-                          Width="230"
+                          Width="{StaticResource CheckBoxWidth}"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
                           Grid.Row="5" />
@@ -848,7 +850,7 @@
                           Content="Use Supercharge"
                           Margin="4"
                           FontSize="14"
-                          Width="230"
+                          Width="{StaticResource CheckBoxWidth}"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
                           Grid.Row="6" />
@@ -858,7 +860,7 @@
                           Content="Use FSD Injections Always"
                           Margin="4"
                           FontSize="14"
-                          Width="230"
+                          Width="{StaticResource CheckBoxWidth}"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
                           Grid.Row="6" />
@@ -866,7 +868,7 @@
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
                           Content="Use FSD Injections When Required"
-                          Width="230"
+                          Width="{StaticResource CheckBoxWidth}"
                           Margin="4"
                           FontSize="14"
                           VerticalAlignment="Center"
@@ -878,7 +880,7 @@
                           Style="{DynamicResource EliteStyleCheckBox}"
                           Content="Exclude Secondary Stars"
                           Margin="4"
-                          Width="230"
+                          Width="{StaticResource CheckBoxWidth}"
                           FontSize="14"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
@@ -888,7 +890,7 @@
                           Style="{DynamicResource EliteStyleCheckBox}"
                           Content="Refuel Every Scoopable"
                           Margin="4"
-                          Width="230"
+                          Width="{StaticResource CheckBoxWidth}"
                           FontSize="14"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
@@ -916,7 +918,7 @@
                 <Slider Grid.Row="8"
                         Minimum="60"
                         Maximum="120"
-                        Width="310"
+                        Width="350"
                         Margin="10 0"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
@@ -1627,15 +1629,45 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <ComboBox ItemsSource="{Binding Stations}"
+            <ComboBox ItemsSource="{Binding FilteredStations}"
                       DataContext="{Binding CurrentApiArgs}"
                       SelectedItem="{Binding SelectedStation}"
                       FontSize="20"
+                      Width="450"
+                      Grid.IsSharedSizeScope="True"
                       Style="{DynamicResource BottomPlacementComboBox}"
                       MaxDropDownHeight="290"
-                      DisplayMemberPath="StationName"
+                      ItemContainerStyle="{DynamicResource SpanshTradeItem}"
                       Margin="10"
-                      Grid.Row="3" />
+                      Grid.Row="3">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <Rectangle x:Name="Icon"
+                                       HorizontalAlignment="Stretch"
+                                       VerticalAlignment="Stretch"
+                                       Width="25"
+                                       Height="25"
+                                       Fill="{DynamicResource EliteBtnFG}"
+                                       Margin="5,0,10,0">
+                                <Rectangle.OpacityMask>
+                                    <ImageBrush  Stretch="Uniform"
+                                                 
+                                                 ImageSource="{Binding StationImage}" />
+                                </Rectangle.OpacityMask>
+                            </Rectangle>
+                            <TextBlock Text="{Binding StationName}"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Left"
+                                       Grid.Column="1" />
+                        </Grid>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
 
             <Grid Grid.Row="4">
                 <Grid.ColumnDefinitions>
@@ -1724,7 +1756,7 @@
                                                   Maximum="500000"
                                                   DataContext="{Binding CurrentApiArgs}"
                                                   Value="{Binding MaxSystemDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                  SliderWidth="320"/>
+                                                  SliderWidth="320" />
 
             <TextBlock Text="Max Hops"
                        Grid.Row="7"
@@ -1798,13 +1830,26 @@
                      Command="{Binding GetTradeStationsCommand}"
                      Style="{DynamicResource EliteStyleButton}" />
 
-            <WrapPanel  Grid.Row="4"
-                        Grid.RowSpan="8"
-                        Grid.Column="2"
-                        Margin="5"
-                        HorizontalAlignment="Left"
-                        FlowDirection="LeftToRight"
-                        Width="220">
+
+            <WrapPanel Grid.Row="4"
+                       Grid.RowSpan="8"
+                       Grid.Column="2"
+                       HorizontalAlignment="Left"
+                       FlowDirection="LeftToRight"
+                       Width="220">
+
+                <CheckBox IsChecked="{Binding HideSettlements}"
+                          DataContext="{Binding CurrentApiArgs}"
+                          Style="{DynamicResource EliteStyleCheckBox}"
+                          Content="Hide Settlements"
+                          Margin="5 0 0 20"
+                          FontSize="16"
+                          Height="20"
+                          Width="210"
+                          Grid.Row="4"
+                          Grid.Column="3"
+                          HorizontalAlignment="Left"
+                          VerticalAlignment="Center" />
 
                 <CheckBox IsChecked="{Binding RequiresLargePad}"
                           DataContext="{Binding CurrentApiArgs}"

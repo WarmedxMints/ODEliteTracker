@@ -45,12 +45,12 @@
                               TitleBarMouseOver="{DynamicResource TitlebarMouseOver}" />
 
             <navigation:NavigationView x:Name="NavView"
-                                       Grid.Row="1"                                      
+                                       Grid.Row="1"        
+                                       ClosedWidth="55"
+                                       OpenWidth="265"
+                                       ExpandTime="200"
                                        UiScale="{Binding ElementName=Root, Path=DataContext.UiScale, Mode=TwoWay}"
-                                       IsEnabled="{Binding ElementName=Root, Path=DataContext.UiEnabled}"
-                                       MenuButtons="{Binding ElementName=Root, Path=DataContext.MenuButtons}"
-                                       UtilButtons="{Binding ElementName=Root, Path=DataContext.UtilButtons}"
-                                       FooterButtons="{Binding ElementName=Root, Path=DataContext.FooterButtons}" />
+                                       IsEnabled="{Binding ElementName=Root, Path=DataContext.UiEnabled}" />
 
             <controls:StatusBar Grid.Row="2" />
 

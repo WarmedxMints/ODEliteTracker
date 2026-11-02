@@ -4,6 +4,9 @@
                     xmlns:views="clr-namespace:ODEliteTracker.Views"
                     xmlns:popouts="clr-namespace:ODEliteTracker.Views.PopOuts"
                     xmlns:popoutsVMs="clr-namespace:ODEliteTracker.ViewModels.PopOuts">
+    <DataTemplate DataType="{x:Type viewmodels:ButtonAdderViewModel}">
+        <views:ButtonAdderView />
+    </DataTemplate>
     <DataTemplate DataType="{x:Type viewmodels:LoadingViewModel}">
         <views:LoadingView />
     </DataTemplate>

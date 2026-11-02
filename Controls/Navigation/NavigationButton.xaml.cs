@@ -1,5 +1,6 @@
 ﻿using ODMVVM.Navigation.Controls;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 
 namespace ODEliteTracker.Controls.Navigation
@@ -28,7 +29,6 @@ namespace ODEliteTracker.Controls.Navigation
         // Using a DependencyProperty as the backing store for ButtonImage.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty ButtonImageProperty =
             DependencyProperty.Register("ButtonImage", typeof(ImageSource), typeof(EliteStyleNavigationButton), new PropertyMetadata());
-
 
         public EliteStyleNavigationButton()
         {

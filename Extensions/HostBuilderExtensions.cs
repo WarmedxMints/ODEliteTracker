@@ -70,6 +70,7 @@ namespace ODEliteTracker.Extensions
         {
             services.AddSingleton<MainViewModel>();
 
+            services.AddTransient<ButtonAdderViewModel>();
             services.AddTransient<ColonisationViewModel>();
             services.AddTransient<MassacreMissionsViewModel>();
             services.AddTransient<TradeMissionViewModel>();

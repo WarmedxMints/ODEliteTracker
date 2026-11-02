@@ -1,5 +1,4 @@
-﻿using ODEliteTracker.Controls.Navigation;
-using ODEliteTracker.Helpers;
+﻿using ODEliteTracker.Helpers;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Ship;
@@ -10,12 +9,10 @@ using ODJournalDatabase.JournalManagement;
 using ODMVVM.Commands;
 using ODMVVM.Extensions;
 using ODMVVM.Navigation;
-using ODMVVM.Navigation.Controls;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 namespace ODEliteTracker.ViewModels
@@ -33,6 +30,10 @@ namespace ODEliteTracker.ViewModels
                                       PopOutService popOutService)
         {
             navigationService = oDNavigationService;
+            navigationService.ButtonAdded += NavigationService_ButtonAdded;
+            navigationService.ButtonRemoved += NavigationService_ButtonRemoved;
+            navigationService.CurrentViewLive += NavigationService_CurrentViewLive;
+
             this.journalManager = journalManager;
             this.sharedData = sharedDataStore;
             this.notificationService = notificationService;
@@ -48,8 +49,7 @@ namespace ODEliteTracker.ViewModels
 
             this.journalManager.CommandersUpdated += OnCommandersUpdated;
             this.journalManager.ManagerLive += JournalManagerLive;
-            navigationService.CurrentViewLive += NavigationService_CurrentViewLive;
-
+        
             ResetWindowPositionCommand = new ODRelayCommand(OnResetWindow);
             RefreshCommanderCommand = new ODRelayCommand(OnRefreshCommander);
             OpenSystemCommand = new ODRelayCommand(OnOpenSystem);
@@ -59,7 +59,7 @@ namespace ODEliteTracker.ViewModels
             OpenStationFromEnumCommand = new ODRelayCommand<SystemWebSite>(OpenStationFromEnum);
             OpenShipyardFromEnumCommand = new ODRelayCommand<ShipyardWebSite>(OpenShipyardFromEnum);
             CopyToClipboardCommand = new ODRelayCommand<string?>(CopyToClipboard);
-        }
+        } 
 
         public override bool IsLive => true;
         private readonly IODNavigationService navigationService;
@@ -74,85 +74,6 @@ namespace ODEliteTracker.ViewModels
         public EventHandler? WindowPositionReset;
         internal JournalManager JournalManager => (JournalManager)journalManager;
         public string Title => $"Elite Tracker v{App.AppVersion}";
-
-        public ObservableCollection<ODNavigationButton> MenuButtons { get; } =
-        [
-            new EliteStyleNavigationButton()
-            {
-                ButtonImage = new BitmapImage(new Uri("/Assets/Icons/assassin.png", UriKind.Relative)),
-                TargetView = typeof(MassacreMissionsViewModel),
-                ToolTip = "Massacre Mission Stacker"
-            },
-            new EliteStyleNavigationButton()
-            {
-                ButtonImage = new BitmapImage(new Uri("/Assets/Icons/trade.png", UriKind.Relative)),
-                TargetView = typeof(TradeMissionViewModel),
-                ToolTip = "Trade Mission Stacker"
-            },
-            new EliteStyleNavigationButton()
-            {
-                ButtonImage = new BitmapImage(new Uri("/Assets/Icons/ColonisationBtn.png", UriKind.Relative)),
-                TargetView = typeof(ColonisationViewModel),
-                ToolTip = "Colonisation Tracker"
-            },
-            new EliteStyleNavigationButton()
-            {
-                ButtonImage = new BitmapImage(new Uri("/Assets/Icons/bgs.png", UriKind.Relative)),
-                TargetView = typeof(BGSViewModel),
-                ToolTip = "BGS Tracker"
-            },
-            new EliteStyleNavigationButton()
-            {
-                ButtonImage = new BitmapImage(new Uri("/Assets/Icons/powerplay.png", UriKind.Relative)),
-                TargetView = typeof(PowerPlayViewModel),
-                ToolTip = "Powerplay Tracker"
-            },
-            new EliteStyleNavigationButton()
-            {
-                ButtonImage = new BitmapImage(new Uri("/Assets/Icons/Asteroid.png", UriKind.Relative)),
-                TargetView = typeof(MiningViewModel),
-                ToolTip = "Mining Tracker"
-            },
-            new EliteStyleNavigationButton()
-            {
-                ButtonImage = new BitmapImage(new Uri("/Assets/Icons/fleetcarrier.png", UriKind.Relative)),
-                TargetView = typeof(FleetCarrierViewModel),
-                ToolTip = "Fleet Carrier Tracker"
-            },
-            new EliteStyleNavigationButton()
-            {
-                ButtonImage = new BitmapImage(new Uri("/Assets/Icons/spanshbtn.png", UriKind.Relative)),
-                TargetView = typeof(SpanshViewModel),
-                ToolTip = "Spansh Route Parser"
-            },
-        ];
-
-        public ObservableCollection<UtilNavigationButton> UtilButtons { get; } =
-        [
-            new UiScaleButton()
-        ];
-
-        public ObservableCollection<ODNavigationButton> FooterButtons { get; } =
-        [
-            new EliteStyleNavigationButton()
-            {
-                ButtonImage = new BitmapImage(new Uri("/Assets/Icons/PopOutBtn.png", UriKind.Relative)),
-                TargetView = typeof(PopOutControlViewModel),
-                ToolTip = "Overlays"
-            },
-            new EliteStyleNavigationButton()
-            {
-                ButtonImage = new BitmapImage(new Uri("/Assets/Notifications/monitor.png", UriKind.Relative)),
-                TargetView = typeof(NotificationSettingsViewModel),
-                ToolTip = "Notification Settings"
-            },
-            new EliteStyleNavigationButton()
-            {
-                ButtonImage = new BitmapImage(new Uri("/Assets/Icons/settings.png", UriKind.Relative)),
-                TargetView = typeof(SettingsViewModel),
-                ToolTip = "Settings"
-            },
-        ];
 
         public ObservableCollection<JournalCommanderVM> JournalCommanders { get; set; } = [];
 
@@ -379,13 +300,25 @@ namespace ODEliteTracker.ViewModels
             OnPropertyChanged(nameof(CurrentShipName));
             OnPropertyChanged(nameof(CurrentRegion));
         }
+        private void NavigationService_ButtonRemoved(object? sender, ODMVVM.Navigation.Controls.ODNavigationButton e)
+        {
+            settings.MenuButtons.Remove(e.TargetView);
+        }
 
+        private void NavigationService_ButtonAdded(object? sender, ODMVVM.Navigation.Controls.ODNavigationButton e)
+        {
+            if (settings.MenuButtons.Contains(e.TargetView) == false)
+            {
+                settings.MenuButtons.Add(e.TargetView);
+            }
+        }
         public async Task Initialise()
         {
             UiEnabled = false;
+            navigationService.AddButtons(settings.MenuButtons);
             navigationService.NavigateTo<LoadingViewModel>();
             await tickDataStore.Initialise().ConfigureAwait(true);
-            if (navigationService.CurrentView is LoadingViewModel loadingViewModel)
+            if (navigationService.CurrentView is LoadingViewModel)
             {
                 var started = await journalManager.Initialise().ConfigureAwait(true);
 

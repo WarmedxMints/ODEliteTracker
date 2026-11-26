@@ -11,6 +11,11 @@ namespace ODEliteTracker.ViewModels
 {
     public sealed class MassacreMissionsViewModel : ODViewModel
     {
+        public override string ToString()
+        {
+            return "Massacre Mission Tracker";
+        }
+
         public MassacreMissionsViewModel(MassacreMissionStore massacreStore,
                                          SharedDataStore sharedData,
                                          SettingsStore settings)
@@ -30,7 +35,7 @@ namespace ODEliteTracker.ViewModels
 
             if (this.massacreStore.IsLive)
             {
-                _ = OnStoreLive(null, true);
+                OnStoreLive(null, true);
             }
         }
 
@@ -92,7 +97,7 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        private IEnumerable<MassacreMissionVM> activeMissions { get; set; } = [];
+        private IEnumerable<MassacreMissionVM> activeMissions = [];
         public IEnumerable<MassacreMissionVM> ActiveMissions
         {
             get
@@ -112,7 +117,7 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        private IEnumerable<MassacreMissionVM> completedMissions { get; set; } = [];
+        private IEnumerable<MassacreMissionVM> completedMissions = [];
         public IEnumerable<MassacreMissionVM> CompletedMissions
         {
             get
@@ -159,7 +164,7 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        private async Task OnStoreLive(object? sender, bool e)
+        private void OnStoreLive(object? sender, bool e)
         {
             if (e)
             {

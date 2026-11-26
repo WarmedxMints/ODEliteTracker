@@ -49,7 +49,7 @@
                     <Button Style="{DynamicResource NavigationImageBtn}"
                             Grid.Column="1"
                             Height="20"
-                            Tag="Add Menu Buttons"
+                            Tag="Add View"
                             Click="OpenAddButtons"
                             HorizontalAlignment="Stretch"
                             VerticalContentAlignment="Center"

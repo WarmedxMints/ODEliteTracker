@@ -1,0 +1,290 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.Exploration.MiniBodyInfoControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
+             xmlns:ejr="clr-namespace:EliteJournalReader;assembly=EliteJournalReader"
+             xmlns:galaxy="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Galaxy"
+             xmlns:textbox="clr-namespace:ODEliteTracker.Controls.TextBox"
+             mc:Ignorable="d"
+             x:Name="BodyInfoRoot"
+             d:DesignHeight="450"
+             d:DesignWidth="800">
+    <Grid DataContext="{Binding ElementName=BodyInfoRoot, Path=BodyVM}">
+        <ContentControl>
+            <ContentControl.Style>
+                <Style TargetType="{x:Type ContentControl}">
+                    <Setter Property="ContentTemplate">
+                        <Setter.Value>
+                            <DataTemplate>
+                                <TextBox Text="No Data"
+                                         Background="Transparent"
+                                         Foreground="{DynamicResource PrimaryForeground}"
+                                         FontSize="20"
+                                         BorderThickness="0"
+                                         HorizontalAlignment="Center"
+                                         VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsApiBody}"
+                                     Value="True">
+                            <Setter Property="ContentTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <Grid Margin="5"
+                                              d:DataContext="{d:DesignInstance galaxy:SystemBodyVM}"
+                                              DataContext="{Binding RelativeSource={RelativeSource AncestorType=ContentControl}, Path=DataContext}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="10" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+
+                                            <TextBlock Text="{Binding BodyName}"
+                                                       Grid.ColumnSpan="3"
+                                                       Margin="0,0,0,5"
+                                                       FontSize="18" />
+                                            <TextBlock Text="{Binding PlanetClassDescription}"
+                                                       Grid.ColumnSpan="3"
+                                                       Grid.Row="1" />
+
+                                            <TextBox Text="No data - Body not scanned"
+                                                     Grid.Row="3"
+                                                     Grid.ColumnSpan="3"
+                                                     Foreground="{DynamicResource PrimaryForeground}"
+                                                     Background="Transparent"
+                                                     BorderThickness="0"
+                                                     FontSize="20"
+                                                     HorizontalAlignment="Left"
+                                                     VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsPlanet}"
+                                     Value="True">
+                            <Setter Property="ContentTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <WrapPanel VerticalAlignment="Top"
+                                                   HorizontalAlignment="Left"
+                                                   MaxWidth="620"
+                                                   d:DataContext="{d:DesignInstance galaxy:SystemBodyVM}"
+                                                   DataContext="{Binding RelativeSource={RelativeSource AncestorType=ContentControl}, Path=DataContext}">
+
+                                            <textbox:TextBlockWithLabel Label="Earth Masses"
+                                                                        Margin="0 0 10 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding EarthMasses}" />
+
+                                            <textbox:TextBlockWithLabel Label="Radius"
+                                                                        Margin="0 0 0 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding Radius}" />
+
+                                            <textbox:TextBlockWithLabel Label="Surface Gravity"
+                                                                        Margin="0 0 10 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding Gravity, StringFormat={}{0} G}" />
+
+                                            <textbox:TextBlockWithLabel Label="Rotational Period"
+                                                                        Margin="0 0 0 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding RotationPeriod}" />
+
+                                            <textbox:TextBlockWithLabel Label="Tidally Locked"
+                                                                        Margin="0 0 10 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding TidalLock}" />
+
+                                            <textbox:TextBlockWithLabel Label="Terraformable"
+                                                                        Margin="0 0 0 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding TerraformStatus}" />
+
+                                            <textbox:TextBlockWithLabel Label="Atmosphere Type"
+                                                                        Margin="0 0 10 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding AtmosphereType}" />
+
+                                            <textbox:TextBlockWithLabel Label="Surface Pressure"
+                                                                        Margin="0 0 0 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding SurfacePressure}" />
+
+                                            <textbox:TextBlockWithLabel Label="Surface Temp"
+                                                                        Margin="0 0 10 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding SurfaceTemp}" />
+
+                                            <textbox:TextBlockWithLabel Label="Orbital Period"
+                                                                        Margin="0 0 0 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding OrbitalPeriod}" />
+
+                                            <textbox:TextBlockWithLabel Label="Axial Tilt"
+                                                                        Margin="0 0 10 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding AxialTilt}" />
+
+                                            <textbox:TextBlockWithLabel Label="Landable"
+                                                                        Margin="0 0 0 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding Landable}" />
+                                        </WrapPanel>
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsStar}"
+                                     Value="True">
+                            <Setter Property="ContentTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <WrapPanel VerticalAlignment="Top"
+                                                   HorizontalAlignment="Left"
+                                                   MaxWidth="620"
+                                                   d:DataContext="{d:DesignInstance galaxy:SystemBodyVM}"
+                                                   DataContext="{Binding RelativeSource={RelativeSource AncestorType=ContentControl}, Path=DataContext}">
+
+                                            <textbox:TextBlockWithLabel Label="Solar Masses"
+                                                                        Margin="0 0 10 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding SolarMasses}" />
+
+                                            <textbox:TextBlockWithLabel Label="Radius"
+                                                                        Margin="0 0 0 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding Radius}" />
+
+                                            <textbox:TextBlockWithLabel Label="Rotational Period"
+                                                                        Margin="0 0 10 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding RotationPeriod}" />
+
+                                            <textbox:TextBlockWithLabel Label="Absolute Magnitude"
+                                                                        Margin="0 0 0 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding AbsoluteMagnitude}" />
+
+                                            <textbox:TextBlockWithLabel Label="Surface Temp"
+                                                                        Margin="0 0 10 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding SurfaceTemp}" />
+
+                                            <textbox:TextBlockWithLabel Label="Orbital Period"
+                                                                        Margin="0 0 0 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding OrbitalPeriod}" />
+
+                                            <textbox:TextBlockWithLabel Label="Age MY"
+                                                                        Margin="0 0 10 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding Age_MY}" />
+
+                                            <textbox:TextBlockWithLabel Label="Luminosity"
+                                                                        Margin="0 0 0 2"
+                                                                        TextWidth="120"
+                                                                        Text="{Binding StarLuminosity}" />
+                                        </WrapPanel>
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsNonBody}"
+                                     Value="True">
+                            <Setter Property="ContentTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <Grid Margin="5"
+                                              d:DataContext="{d:DesignInstance galaxy:SystemBodyVM}"
+                                              DataContext="{Binding RelativeSource={RelativeSource AncestorType=ContentControl}, Path=DataContext}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="220" />
+                                                <ColumnDefinition Width="20" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="10" />
+                                                <RowDefinition />
+                                            </Grid.RowDefinitions>
+
+                                            <TextBlock Text="{Binding BodyName}"
+                                                       Grid.ColumnSpan="3"
+                                                       Margin="0,0,0,5"
+                                                       FontSize="18" />
+
+                                            <ScrollViewer Grid.Row="2"
+                                                          VerticalScrollBarVisibility="Auto"
+                                                          HorizontalScrollBarVisibility="Auto"
+                                                          Grid.ColumnSpan="3">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="220" />
+                                                        <ColumnDefinition Width="20" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="Auto" />
+                                                    </Grid.RowDefinitions>
+                                                    <TextBlock Text="Orbital Period"
+                                                               Grid.Row="0" />
+                                                    <TextBlock Text="{Binding OrbitalPeriod}"
+                                                               HorizontalAlignment="Left"
+                                                               Grid.Row="0"
+                                                               Grid.Column="2" />
+
+                                                    <TextBlock Text="Orbital Inclination"
+                                                               Grid.Row="1" />
+                                                    <TextBlock Text="{Binding OrbitalInclination}"
+                                                               HorizontalAlignment="Left"
+                                                               Grid.Row="1"
+                                                               Grid.Column="2" />
+
+                                                    <TextBlock Text="Periapsis"
+                                                               Grid.Row="2" />
+                                                    <TextBlock Text="{Binding Periapsis}"
+                                                               HorizontalAlignment="Left"
+                                                               Grid.Row="2"
+                                                               Grid.Column="2" />
+
+                                                    <TextBlock Text="Semi Major Axis"
+                                                               Grid.Row="3" />
+                                                    <TextBlock Text="{Binding SemiMajorAxis}"
+                                                               HorizontalAlignment="Left"
+                                                               Grid.Row="3"
+                                                               Grid.Column="2" />
+
+                                                    <TextBlock Text="Mean Anomaly"
+                                                               Grid.Row="5" />
+                                                    <TextBlock Text="{Binding MeanAnomaly}"
+                                                               HorizontalAlignment="Left"
+                                                               Grid.Row="5"
+                                                               Grid.Column="2" />
+
+                                                </Grid>
+                                            </ScrollViewer>
+                                        </Grid>
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ContentControl.Style>
+        </ContentControl>
+    </Grid>
+</UserControl>

@@ -5,6 +5,7 @@ using ODCapi.Services;
 using ODEliteTracker.Stores;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
+using ODMVVM.Events;
 
 namespace ODEliteTracker.Services
 {
@@ -23,8 +24,11 @@ namespace ODEliteTracker.Services
             this.capiService = cAPIService;
             this.eventParser.OnJournalEventReceived += EventParser_OnJournalEventReceived;
             this.eventParser.LiveStatusChange += async (sender, e) => await EventParser_LiveStatusChange(sender, e);
+            this.eventParser.StatusUpdated += EventParser_StatusUpdated;
 
             this.capiService.ErrorException += OnCAPIErrorException;
+            this.capiService.CAPILive += OnCAPILive;
+            this.capiService.ErrorString += OnCAPIErrorString;
         }
         #endregion
 
@@ -65,29 +69,17 @@ namespace ODEliteTracker.Services
             }
         }
 
-        public event EventHandler<string>? CAPIErrorMessage
-        {
-            add { capiService.ErrorString += value; }
-            remove { capiService.ErrorString -= value; }
-        }
+        public ODEventHandler<string> CAPIErrorMessage = new();
 
-        public EventHandler<JournalCommander>? OnCommanderChanged;
+        public ODEventHandler<JournalCommander> OnCommanderChanged { get; set; } = new();
 
         public bool CAPIIsLive => capiService.IsLive;
 
-        public event EventHandler? CommandersUpdated;
+        public ODEventHandler CommandersUpdated = new();
 
-        public event EventHandler<StatusFileEvent>? OnStatusFileUpdate
-        {
-            add { eventParser.StatusUpdated += value; }
-            remove { eventParser.StatusUpdated -= value; }
-        }
+        public ODEventHandler<StatusFileEvent> OnStatusFileUpdate = new();
 
-        public event EventHandler<bool>? CAPILive
-        {
-            add => capiService.CAPILive += value;
-            remove => capiService.CAPILive -= value;
-        }
+        public ODEventHandler<bool> CAPILive = new();
 
         public event EventHandler<bool>? ManagerLive;
         private readonly HashSet<Tuple<string, long>> prossedEntries = [];
@@ -128,6 +120,11 @@ namespace ODEliteTracker.Services
             }
         }
 
+        private void EventParser_StatusUpdated(object? sender, StatusFileEvent e)
+        {
+            OnStatusFileUpdate.Invoke(this, e);
+        }
+
         private async Task EventParser_LiveStatusChange(object? sender, bool e)
         {
             if (e)
@@ -162,7 +159,7 @@ namespace ODEliteTracker.Services
 
                 foreach (var parser in currentParsers)
                 {
-                    parser.IsLive = true;
+                    parser.SetStoreLiveStatus(true);
                 }
             }
         }
@@ -185,7 +182,7 @@ namespace ODEliteTracker.Services
 
                 await Task.Run(async () => await eventParser.StreamJournalHistoryOfTypeAsync(settingsStore.SelectedCommanderID, [logProcesser], settingsStore.JournalAgeDateTime)).ConfigureAwait(true);
 
-                logProcesser.IsLive = true;
+                logProcesser.SetStoreLiveStatus(true);
             }
         }
 
@@ -308,10 +305,11 @@ namespace ODEliteTracker.Services
 
         public async Task<bool> ReadSelectedCommander()
         {
+            capiService.LogOut(false);
             SelectedCommander = Commanders.FirstOrDefault(cmdr => cmdr.Id == settingsStore.SelectedCommanderID)
                 ?? new(-1, string.Empty, string.Empty, string.Empty, false, false, -1);
 
-            return await eventParser.StartWatchingAsync(SelectedCommander, false).ConfigureAwait(true);
+            return await eventParser.StartWatchingAsync(SelectedCommander, false).ConfigureAwait(false);
         }
 
         internal async Task<CAPIFleetCarrier?> GetCAPICarrier()
@@ -348,9 +346,18 @@ namespace ODEliteTracker.Services
             return ret;
         }
 
+        private void OnCAPILive(object? sender, bool e)
+        {
+            CAPILive.Invoke(this, e);
+        }
+
         private void OnCAPIErrorException(object? sender, Exception e)
         {
             Logger.Error(e);
+        }
+        private void OnCAPIErrorString(object? sender, string e)
+        {
+            CAPIErrorMessage.Invoke(this, e);
         }
     }
 }

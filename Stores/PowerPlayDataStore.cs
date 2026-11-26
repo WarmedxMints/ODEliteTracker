@@ -2,6 +2,7 @@
 using EliteJournalReader.Events;
 using ODEliteTracker.Models.PowerPlay;
 using ODJournalDatabase.JournalManagement;
+using ODMVVM.Events;
 using ODMVVM.Helpers;
 
 namespace ODEliteTracker.Stores
@@ -81,12 +82,12 @@ namespace ODEliteTracker.Stores
             }
         }
 
-        public EventHandler<PledgeData?>? PledgeDataUpdated;
-        public EventHandler<PowerPlaySystem>? SystemUpdated;
-        public EventHandler<PowerPlaySystem>? SystemAdded;
-        public EventHandler<PowerPlaySystem>? SystemCycleUpdated;
-        public EventHandler<int>? MeritsEarned;
-        public EventHandler? CyclesUpdated;
+        public ODEventHandler<PledgeData?> PledgeDataUpdated = new();
+        public ODEventHandler<PowerPlaySystem> SystemUpdated = new();
+        public ODEventHandler<PowerPlaySystem> SystemAdded = new();
+        public ODEventHandler<PowerPlaySystem> SystemCycleUpdated = new();
+        public ODEventHandler<int> MeritsEarned = new();
+        public ODEventHandler CyclesUpdated = new();
         public override DateTime GetJournalAge(DateTime defaultAge)
         {
             return previousCycle;

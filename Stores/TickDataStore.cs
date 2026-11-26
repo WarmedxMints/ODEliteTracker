@@ -2,6 +2,7 @@
 using ODEliteTracker.Database.DTOs;
 using ODEliteTracker.Services;
 using ODJournalDatabase.Database.Interfaces;
+using ODMVVM.Events;
 
 namespace ODEliteTracker.Stores
 {
@@ -29,7 +30,7 @@ namespace ODEliteTracker.Stores
 
         public List<BGSTickData> BGSTickData => tickData;
         public TickSource TickSource { get; private set; } = TickSource.TichInformancer;
-        public EventHandler? NewTick;
+        public ODEventHandler NewTick = new();
 
         public async Task Initialise()
         {

@@ -11,12 +11,12 @@ namespace ODEliteTracker.Database
         public DbSet<BGSTickData> TickData { get; set; }
         public DbSet<IgnoredBounties> IgnoredBounties { get; set; }
         public DbSet<SystemBookmarkDTO> SystemBookmarks { get; set; }
-        //public DbSet<SpanshCsvDTO> SpanshCsvs { get; set; }
         public DbSet<SpanshRouteDTO> SpanshRoutes { get; set; }
         public DbSet<WatchedMarketDTO> WatchedMarkets { get; set; }
         public DbSet<BGSIgnoredSystemsDTO> BGSIgnoredSystems { get; set; }
         public DbSet<ColonisationBuildWishlistItemDTO> ColonisationWishList { get; set; }
         public DbSet<ColonisationRouteSystemDTO> ColonisationRouteSystems { get; set; }
+        public DbSet<CartoIgnoredSystemsDTO> CartoIgnoredSystems { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -36,6 +36,13 @@ namespace ODEliteTracker.Database
             modelBuilder.Entity<ColonisationRouteSystemDTO>()
                 .Property(c => c.SystemAddress)
                 .ValueGeneratedNever();
+
+            modelBuilder.Entity<CartoIgnoredSystemsDTO>()
+                .HasMany(e => e.Commanders)
+                .WithMany()
+                .UsingEntity("CommanderIgnoredSystems");
+
+            base.OnModelCreating(modelBuilder);
         }
     }
 }

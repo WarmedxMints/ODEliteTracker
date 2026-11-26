@@ -1,12 +1,14 @@
 ﻿using ODEliteTracker.Models;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Notifications.Themes;
+using ODEliteTracker.Services;
 using ODEliteTracker.Themes;
 using ODEliteTracker.Themes.Overlay;
 using ODEliteTracker.ViewModels;
 using ODEliteTracker.ViewModels.PopOuts;
 using ODJournalDatabase.Database.DTOs;
 using ODJournalDatabase.Database.Interfaces;
+using ODMVVM.Events;
 using ODMVVM.Navigation;
 using ODMVVM.ViewModels;
 
@@ -16,7 +18,7 @@ namespace ODEliteTracker.Stores
     {
         public SettingsStore(IODDatabaseProvider databaseProvider,
                              ThemeManager themeManager,
-                             IODNavigationService navigationService,
+                             NavigationService navigationService,
                              NotificationThemeManager notificationTheme,
                              OverlayThemeManager overlayThemeManager)
         {
@@ -43,6 +45,8 @@ namespace ODEliteTracker.Stores
         public MassacreSettings MassacreSettings { get; set; } = MassacreSettings.GetDefault();
         public TradeSettings TradeSettings { get; set; } = TradeSettings.GetDefault();
         public StatusBarSettings StatusBarSettings { get; set; } = new();
+        public ExplorationViewSettings ExplorationViewSettings { get; set; } = new();
+        public ExoViewSettings ExoViewSettings { get; set; } = new();
         public DateTime JournalAgeDateTime
         {
             get
@@ -65,9 +69,11 @@ namespace ODEliteTracker.Stores
         public CarrierSettings CarrierSettings { get; internal set; } = new();
         public OverlaySettings OverlaySettings { get; internal set; } = new();
         public Dictionary<int, List<PopOutParams>> PopOutParams { get; set; } = [];
+        public Dictionary<string, ODWindowPosition> AdditionalWindowPositions { get; set; } = [];
         public SpanshRouteSettings SpanshRouteSettings { get; set; } = new();
         public FleetCarrierSettings FleetCarrierSettings { get; set; } = new();
         public List<Type> MenuButtons { get; set; } = [];
+
         #region Persistance
         public void LoadSettings()
         {
@@ -89,10 +95,13 @@ namespace ODEliteTracker.Stores
                 MassacreSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(MassacreSettings)), MassacreSettings.GetDefault());
                 TradeSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(TradeSettings)), TradeSettings.GetDefault());
                 PopOutParams = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(PopOutParams)), new Dictionary<int, List<PopOutParams>>());
+                AdditionalWindowPositions = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(AdditionalWindowPositions)), new Dictionary<string, ODWindowPosition>());
                 OverlaySettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(OverlaySettings)), OverlaySettings);
                 SpanshRouteSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(SpanshRouteSettings)), SpanshRouteSettings);
                 StatusBarSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(StatusBarSettings)), StatusBarSettings);
                 FleetCarrierSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(FleetCarrierSettings)), new FleetCarrierSettings());
+                ExplorationViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ExplorationViewSettings)), new ExplorationViewSettings());
+                ExoViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ExoViewSettings)), new ExoViewSettings());
                 MenuButtons = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(MenuButtons)), new List<Type>());
             }
 
@@ -126,10 +135,13 @@ namespace ODEliteTracker.Stores
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(MassacreSettings), MassacreSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(TradeSettings), TradeSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(PopOutParams), PopOutParams),
+                SettingsDTOHelpers.ObjectToJsonStringDto(nameof(AdditionalWindowPositions), AdditionalWindowPositions),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(OverlaySettings), OverlaySettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(SpanshRouteSettings), SpanshRouteSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(StatusBarSettings), StatusBarSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(FleetCarrierSettings), FleetCarrierSettings),
+                SettingsDTOHelpers.ObjectToJsonStringDto(nameof(ExplorationViewSettings), ExplorationViewSettings),
+                SettingsDTOHelpers.ObjectToJsonStringDto(nameof(ExoViewSettings), ExoViewSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(MenuButtons), MenuButtons),
             };
 
@@ -206,7 +218,7 @@ namespace ODEliteTracker.Stores
             PopOutParams.TryAdd(commanderId, popOutParams);
         }
 
-        public event EventHandler? OnSystemGridSettingsUpdatedEvent;
+        public ODEventHandler OnSystemGridSettingsUpdatedEvent = new();
         internal void OnSystemGridSettingsUpdated()
         {
             OnSystemGridSettingsUpdatedEvent?.Invoke(this, EventArgs.Empty);
@@ -223,6 +235,19 @@ namespace ODEliteTracker.Stores
             {
                 CurrentViewModel = e.GetType();
             }
+        }
+
+        internal ODWindowPosition GetAdditionWindowPostion(string v)
+        {
+            if (AdditionalWindowPositions.TryGetValue(v, out var position))
+            {
+                return position;
+            };
+
+            var pos = new ODWindowPosition();
+            ODWindowPosition.ResetWindowPosition(pos);
+            AdditionalWindowPositions[v] = pos;
+            return pos;
         }
     }
 }

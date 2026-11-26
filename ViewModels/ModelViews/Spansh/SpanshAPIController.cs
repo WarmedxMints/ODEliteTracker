@@ -7,8 +7,8 @@ using ODEliteTracker.Models.Spansh;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Shared;
 using ODEliteTracker.ViewModels.ModelViews.Spansh.Api;
-using ODJournalDatabase.JournalManagement;
 using ODMVVM.Commands;
+using ODMVVM.Events;
 using ODMVVM.Extensions;
 using ODMVVM.Helpers;
 using ODMVVM.ViewModels;
@@ -32,7 +32,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
         #endregion
 
         #region Events
-        public EventHandler<AdditionalSystemAddedEventArgs>? AdditionalSystemAdded;
+        public ODEventHandler<AdditionalSystemAddedEventArgs> AdditionalSystemAdded = new();
         #endregion
 
         #region Api Properties
@@ -290,7 +290,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
             CurrentApiArgs.TargetSystem = new(LastGameRouteSystem);
         }
 
-        private void OnCurrentRouteChanged(object? sender, List<SystemInRoute> e)
+        private void OnCurrentRouteChanged(object? sender, List<StarSystem> e)
         {
             GameRouteSystems.ClearCollection();
 
@@ -537,7 +537,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
         #endregion
 
         #region Store Listeners
-        private Task SpanshStoreLive(object? sender, bool e)
+        private void SpanshStoreLive(object? sender, bool e)
         {
             if (e)
             {
@@ -545,10 +545,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
                 {
                     CurrentApiArgs.SourceSystem.SystemName = CurrentSystem;
                 }
+                if (sharedDataStore.CurrentRoute != null)
+                    OnCurrentRouteChanged(null, sharedDataStore.CurrentRoute);
                 CurrentApiArgs.PropertyChanged += ApiArgVMPropertyChanged;
                 ShipChanged(null, null);
             }
-            return Task.CompletedTask;
         }
 
         private void CurrentSystemChanged(object? sender, StarSystem? e)

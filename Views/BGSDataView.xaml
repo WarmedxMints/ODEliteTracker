@@ -800,6 +800,12 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Rep"
+                                            MinWidth="80"
+                                            Width="Auto"
+                                            HeaderStyle="{StaticResource DataGridHeaderCenter}"
+                                            ElementStyle="{StaticResource DataGridElementLeftMarginBody}"
+                                            Binding="{Binding MyReputation}" />
                         <DataGridTextColumn Header="Inf"
                                             MinWidth="80"
                                             Width="Auto"

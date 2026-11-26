@@ -2,7 +2,7 @@
 using System.Windows;
 using System.Windows.Controls;
 
-namespace ODEliteTracker.Controls.Slilders
+namespace ODEliteTracker.Controls.Sliders
 {
     /// <summary>
     /// Interaction logic for ExponetialSliderWithTextBox.xaml

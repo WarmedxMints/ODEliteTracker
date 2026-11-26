@@ -13,6 +13,11 @@ namespace ODEliteTracker.ViewModels
 {
     public sealed class MiningViewModel : ODViewModel
     {
+        public override string ToString()
+        {
+            return "Mining Tracker";
+        }
+
         public MiningViewModel(MiningDataStore miningData,SharedDataStore sharedData, PopOutService popOutService, SettingsStore settings) 
         {
             this.miningData = miningData;
@@ -41,7 +46,7 @@ namespace ODEliteTracker.ViewModels
             this.sharedData.ShipCargoUpdatedEvent += OnCargoUpdated;
 
             if (this.miningData.IsLive)
-                _ = OnStoreLive(this.miningData, true);
+                OnStoreLive(this.miningData, true);
         }
 
         public override void Dispose()
@@ -116,7 +121,7 @@ namespace ODEliteTracker.ViewModels
         }
         #endregion
 
-        private async Task OnStoreLive(object? sender, bool e)
+        private void OnStoreLive(object? sender, bool e)
         {
             if(e)
             {

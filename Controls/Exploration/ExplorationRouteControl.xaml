@@ -1,0 +1,192 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.Exploration.ExplorationRouteControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
+             xmlns:controls="clr-namespace:ODEliteTracker.Controls.Buttons"
+             xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
+             xmlns:models="clr-namespace:ODEliteTracker.Models"
+             xmlns:odmvvm="clr-namespace:ODMVVM.Helpers;assembly=ODMVVM"
+             Foreground="{DynamicResource PrimaryForeground}"
+             Background="{DynamicResource ViewBackground}"
+             d:DataContext="{d:DesignInstance viewmodels:ExplorationViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="450"
+             d:DesignWidth="800">
+    <DataGrid x:Name="SystemGrid"
+              ItemsSource="{Binding Route}"
+              Background="Transparent"
+              Style="{StaticResource BaseDataGridStyle}"
+              CellStyle="{StaticResource ExplorationCell}"
+              Visibility="{Binding Route.Count, ConverterParameter={x:Static Visibility.Hidden}, Converter={StaticResource IntToVisibilty}}"
+              HeadersVisibility="Column"
+              RowHeight="22"
+              EnableRowVirtualization="True"
+              HorizontalScrollBarVisibility="Disabled"
+              VerticalScrollBarVisibility="Auto"
+              Loaded="DataGrid_Loaded"
+              Unloaded="DataGrid_Unloaded">
+        <DataGrid.Resources>
+            <odmvvm:WpfBindingProxy x:Key="proxy"
+                                    Data="{Binding }" />
+        </DataGrid.Resources>
+        <DataGrid.RowStyle>
+            <Style TargetType="{x:Type DataGridRow}"
+                   BasedOn="{StaticResource ExplorationSystemRows}">
+                <Setter Property="ContextMenu">
+                    <Setter.Value>
+                        <ContextMenu TextBlock.FontSize="16"
+                                     Placement="Top">
+                            <MenuItem Header="Open On Spansh"
+                                      Command="{Binding Data.OpenSpanshCommand, Source={StaticResource proxy}}"
+                                      CommandParameter="{Binding }"
+                                      Style="{StaticResource EliteContextMenuItemStyle}" />
+                            <MenuItem Header="Copy Name To Clipboard"
+                                      Command="{Binding Data.CopyToClipboardCommand, Source={StaticResource proxy}}"
+                                      CommandParameter="{Binding Name}"
+                                      Style="{StaticResource EliteContextMenuItemStyle}" />
+                            <MenuItem Header="Copy Address To Clipboard"
+                                      Command="{Binding Data.CopyToClipboardCommand, Source={StaticResource proxy}}"
+                                      CommandParameter="{Binding Address}"
+                                      Style="{StaticResource EliteContextMenuItemStyle}" />
+                        </ContextMenu>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </DataGrid.RowStyle>
+        <DataGrid.Columns>
+            <!--0-->
+            <DataGridTemplateColumn Width="70">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Left">
+                            <Border Background="{Binding StarType, Converter={StaticResource ScoopColourConverter}, Mode=OneWay}"
+                                    Width="5" />
+                            <TextBlock Text="{Binding Path=StarClass, Mode=OneWay}"
+                                       Margin="10,0,0,0"
+                                       VerticalAlignment="Center"
+                                       Style="{StaticResource CurrentSystemTextBlock}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <!--1-->
+            <DataGridTemplateColumn Header="NAME"
+                                    Width="*">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <Border>
+                            <Grid>
+                                <TextBlock Text="{Binding Path=Name, Mode=OneWay}"
+                                           HorizontalAlignment="Left"
+                                           VerticalAlignment="Center"
+                                           Margin="5,0,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="{x:Type TextBlock}"
+                                               BasedOn="{StaticResource CurrentSystemTextBlock}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding VisitedByCommander}"
+                                                             Value="True">
+                                                    <Setter Property="Foreground"
+                                                            Value="{StaticResource LowGravity}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+
+            <DataGridTextColumn Width="50"
+                                FontSize="15"
+                                CellStyle="{StaticResource ExplorationCellRightContentNoBorder}"
+                                Binding="{Binding Path=ApiPercentageKnown, Mode=OneWay}" />
+            
+            <DataGridTextColumn Width="90"
+                                FontSize="15"
+                                CellStyle="{StaticResource ExplorationCellRightContentNoBorder}"
+                                Binding="{Binding Path=JumpDistanceToSystemString, Mode=OneWay}" />
+
+            <DataGridTextColumn Width="90"
+                                FontSize="15"
+                                CellStyle="{StaticResource ExplorationCellRightContentNoBorder}"
+                                Binding="{Binding Path=JumpDistanceRemainingString, Mode=OneWay}" />
+
+            <DataGridTextColumn Header="VALUE"
+                                Width="100"
+                                Binding="{Binding EsimatedValueString}"
+                                HeaderStyle="{StaticResource ExplorationDataGridHeaderCenter}"
+                                CellStyle="{StaticResource ExplorationCellRightContentNoBorder}" />
+        </DataGrid.Columns>
+        <DataGrid.RowDetailsTemplate>
+            <DataTemplate>
+                <Grid Background="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=Background}">
+                    <DataGrid Grid.Row="1"
+                              Margin="28,5,0,5"
+                              x:Name="BodiesGrid"
+                              ItemsSource="{Binding Bodies, Mode=OneWay}"
+                              Style="{StaticResource BaseDataGridStyle}"
+                              CellStyle="{StaticResource ExplorationCell}"
+                              RowStyle="{StaticResource ExplorationRouteBodyRows}"
+                              HeadersVisibility="None"
+                              RowHeight="22"
+                              IsReadOnly="True"
+                              ScrollViewer.CanContentScroll="False"
+                              PreviewMouseWheel="DataGrid_PreviewMouseWheel"
+                              Loaded="BodiesDataGrid_Loaded"
+                              Unloaded="DataGrid_Unloaded"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Disabled">
+                        <DataGrid.RowHeaderStyle>
+                            <Style TargetType="{x:Type DataGridRowHeader}">
+                                <Setter Property="Background"
+                                        Value="Transparent" />
+                                <Setter Property="HorizontalContentAlignment"
+                                        Value="Right" />
+                            </Style>
+                        </DataGrid.RowHeaderStyle>
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="30"
+                                                    CellStyle="{StaticResource ExplorationCellCenterContent}">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Rectangle Style="{StaticResource BodyRectangleRoute}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   Height="20"
+                                                   Width="20" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Name"
+                                                MinWidth="55"
+                                                HeaderStyle="{StaticResource DataGridHeaderLeft}"
+                                                Binding="{Binding BodyNameLocal}"
+                                                CellStyle="{StaticResource ExplorationCellLeftContentNoBorder}"
+                                                IsReadOnly="True" />
+                            <DataGridTextColumn Header="Type"
+                                                Width="*"
+                                                HeaderStyle="{StaticResource DataGridHeaderLeft}"
+                                                Binding="{Binding Type}" />
+                            <DataGridTextColumn Header="Distance"
+                                                Width="130"
+                                                HeaderStyle="{StaticResource ExplorationDataGridHeaderCenter}"
+                                                Binding="{Binding DistanceFromArrivalLs}"
+                                                CellStyle="{StaticResource ExplorationCellRightContentNoBorder}" />
+                            <DataGridTextColumn Header="Max Value"
+                                                Width="130"
+                                                HeaderStyle="{StaticResource ExplorationDataGridHeaderCenter}"
+                                                Binding="{Binding ValueString}"
+                                                CellStyle="{StaticResource ExplorationCellRightContentNoBorder}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </DataTemplate>
+        </DataGrid.RowDetailsTemplate>
+    </DataGrid>
+</UserControl>

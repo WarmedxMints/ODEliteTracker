@@ -26,11 +26,11 @@ namespace ODEliteTracker.Models.Galaxy
             DistanceToArrival = e.DistFromStarLS;
         }
 
-        public Station(DockedEvent.DockedEventArgs e, FactionData data, StarSystem system)
+        public Station(DockedEvent.DockedEventArgs e, FactionData data, StarSystem system, string stationName)
         {
             StarSystem = system;
             StationNameFDEV = e.StationName;
-            StationName = e.StationName.Replace("$EXT_PANEL_ColonisationShip;", "Colonisation Ship -");
+            StationName = stationName;
             StationFaction = data;
             MarketID = e.MarketID;
             StationType = e.StationType;

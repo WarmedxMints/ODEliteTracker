@@ -400,7 +400,7 @@
                                    Grid.Row="3"
                                    Grid.Column="0"
                                    Margin="5" />
-                        <TextBlock Text="{Binding MeritsEarned}"
+                        <TextBlock Text="{Binding MeritsEarnedString}"
                                    Grid.Row="3"
                                    Grid.Column="1"
                                    Margin="5" />

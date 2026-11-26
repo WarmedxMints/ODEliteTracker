@@ -27,14 +27,14 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
             if (this.colonisationStore.IsLive)
             {
-                _ = OnStoreLive(null, true);
+                OnStoreLive(null, true);
             }
 
             this.sharedData.MarketEvent += (_, _) => CheckMarket();
 
             if (colonisationStore.IsLive)
             {
-                _ = OnStoreLive(null, true);
+                OnStoreLive(null, true);
             }
 
             this.fcDataStore.SwitchableCarrierStockUpdated += OnCarrierStockUpdated;
@@ -42,7 +42,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
             if (fcDataStore.IsLive)
             {
-                _ = OnFcStoreLive(null, true);
+                OnFcStoreLive(null, true);
             }
 
             this.settings.ColonisationSettings.CommoditySortingChanged += ColonisationSettings_CommoditySortingChanged;
@@ -89,7 +89,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
                 }
                 selectedDepot = value;
                 CheckMarket();
-                _ = OnFcStoreLive(null, true);
+                OnFcStoreLive(null, true);
                 OnPropertyChanged(nameof(SelectedDepot));
                 OnPropertyChanged(nameof(SelectedDepotResources));
             }
@@ -133,7 +133,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             return JObject.FromObject(Settings.GetSettings());
         }
 
-        private async Task OnStoreLive(object? sender, bool e)
+        private void OnStoreLive(object? sender, bool e)
         {
             if (e)
             {
@@ -214,7 +214,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             }
         }
 
-        private async Task OnFcStoreLive(object? sender, bool e)
+        private void OnFcStoreLive(object? sender, bool e)
         {
             if (e && fcDataStore.SwitchableCarrierData != null)
             {

@@ -17,6 +17,11 @@ namespace ODEliteTracker.ViewModels
 {
     public sealed class FleetCarrierViewModel : ODViewModel
     {
+        public override string ToString()
+        {
+            return "Fleet Carrier Tracker";
+        }
+
         public FleetCarrierViewModel(FleetCarrierDataStore dataStore, SettingsStore settings, NotificationService notificationService)
         {
             this.dataStore = dataStore;
@@ -43,7 +48,7 @@ namespace ODEliteTracker.ViewModels
             }
 
             if (this.dataStore.IsLive)
-                _ = OnStoreLive(null, true);
+                OnStoreLive(null, true);
         }
 
         public override void Dispose()
@@ -226,7 +231,7 @@ namespace ODEliteTracker.ViewModels
             await AudioPlayer.PlayFile(settings.FleetCarrierSettings.TimerAudioFile, settings.FleetCarrierSettings.Volume).ConfigureAwait(true);
             CanPlay = true;
         }
-        private async Task OnStoreLive(object? sender, bool e)
+        private void OnStoreLive(object? sender, bool e)
         {
             if (e)
             {

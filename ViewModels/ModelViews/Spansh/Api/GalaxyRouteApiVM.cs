@@ -46,6 +46,12 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
             if (info == null)
                 return null;
 
+            if (SourceSystem.HasNameChanged(apiParameters.SourceSystem) 
+                || (destinationSystem?.HasNameChanged(apiParameters.DestinationSystem) ?? false))
+            {
+                apiParameters.JobId = null;
+            }
+
             apiParameters.ShipBuild = vm.ShipInfo.GetSelf();        
             apiParameters.BaseMass = info.BaseMass;
             apiParameters.FuelMultiplier = info.Fuelmul;
@@ -55,11 +61,10 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
             apiParameters.OptimalMass = info.OptimalMass;
             apiParameters.RangeBoost = info.GFSDRangeBoost;
             apiParameters.SuperchargeMultiplier = info.SuperChargeMultipler;
-            apiParameters.TankSize = info.TankSize;
-
+            apiParameters.TankSize = info.TankSize;            
             apiParameters.SourceSystem = SourceSystem.SystemName;
             apiParameters.DestinationSystem = TargetSystem?.SystemName ?? string.Empty;
-
+          
             return apiParameters;
         }
 

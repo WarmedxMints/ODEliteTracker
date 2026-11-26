@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 
 namespace ODEliteTracker.Extensions
@@ -59,7 +60,7 @@ namespace ODEliteTracker.Extensions
         private static T? GetChildByName<T>(string childName, DependencyObject child) where T : DependencyObject
         {
             // If the child is not of the request child type child
-            if ((child is T childType) == false)
+            if (child is not T childType)
             {
                 // recursively drill down the tree
                 return FindChildByName<T>(child, childName);
@@ -104,7 +105,7 @@ namespace ODEliteTracker.Extensions
         private static T? GetChildByTag<T>(string tag, DependencyObject child) where T : DependencyObject
         {
             // If the child is not of the request child type child
-            if ((child is T childType) == false)
+            if (child is not T)
             {
                 // recursively drill down the tree
                 return FindChildByTag<T>(child, tag);
@@ -123,6 +124,44 @@ namespace ODEliteTracker.Extensions
 
             // child element found.
             return (T)child;
+        }
+
+        private static DataGrid? FindDirectChildDataGrid(this DependencyObject parent)
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is DataGrid dg)
+                {
+                    return dg;
+                }
+
+                var result = FindDirectChildDataGrid(child);
+                if (result != null)
+                {
+                    return result;
+                }
+            }
+            return null;
+        }
+
+        internal static T? FindVisualChild<T>(DependencyObject parent) where T : DependencyObject
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is T typedChild)
+                {
+                    return typedChild;
+                }
+
+                var result = FindVisualChild<T>(child);
+                if (result != null)
+                {
+                    return result;
+                }
+            }
+            return null;
         }
     }
 }

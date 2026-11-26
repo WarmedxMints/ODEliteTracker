@@ -1,5 +1,6 @@
 ﻿using ODEliteTracker.Stores;
 using ODMVVM.Commands;
+using ODMVVM.Events;
 using ODMVVM.Services.MessageBox;
 using ODMVVM.ViewModels;
 using System.ComponentModel;
@@ -26,7 +27,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Shared
 
             if (this.sharedData.IsLive)
             {
-                _ = OnStoreLive(null, true);
+                OnStoreLive(null, true);
             }
 
             SetTopMostFaction = new ODRelayCommand<string>(OnSetTopMostFaction);
@@ -37,7 +38,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Shared
 
         private readonly SharedDataStore sharedData;
         private readonly BGSViewModel bGSViewModel;
-        public EventHandler<string>? TopFactionSet;
+        public ODEventHandler<string> TopFactionSet = new();
 
         public ICommand SetTopMostFaction { get; }
         public ICommand ClearTopMostFaction { get; }
@@ -118,7 +119,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Shared
             UpdateBounties();
         }
 
-        private async Task OnStoreLive(object? sender, bool e)
+        private void OnStoreLive(object? sender, bool e)
         {
             if (e == false)
                 return;

@@ -2,7 +2,6 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:modelview="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Spansh"
                     xmlns:missions="clr-namespace:ODEliteTracker.Models.Missions">
-
     <Style TargetType="{x:Type DataGrid}"
            x:Key="BaseDataGridStyle">
         <Setter Property="HeadersVisibility"
@@ -29,6 +28,10 @@
                 Value="{DynamicResource PrimaryForeground}" />
         <Setter Property="BorderThickness"
                 Value="0" />
+        <Setter Property="VirtualizingStackPanel.VirtualizationMode"
+                Value="Recycling" />
+        <Setter Property="VirtualizingStackPanel.IsVirtualizing"
+                Value="True" />
         <Setter Property="HorizontalScrollBarVisibility"
                 Value="Visible" />
         <Setter Property="VerticalScrollBarVisibility"
@@ -38,9 +41,49 @@
         <Setter Property="GridLinesVisibility"
                 Value="Vertical" />
         <Setter Property="VerticalGridLinesBrush"
-                Value="{DynamicResource ViewBackground}" />
+                Value="{DynamicResource CardBackground}" />
+        <Setter Property="EnableRowVirtualization"
+                Value="True" />
     </Style>
 
+    <Style TargetType="{x:Type DataGrid}"
+           x:Key="BaseTreeViewDataGridStyle">
+        <Setter Property="HeadersVisibility"
+                Value="None" />
+        <Setter Property="AutoGenerateColumns"
+                Value="False" />
+        <Setter Property="GridLinesVisibility"
+                Value="None" />
+        <Setter Property="IsReadOnly"
+                Value="True" />
+        <Setter Property="SelectionMode"
+                Value="Single" />
+        <Setter Property="CanUserAddRows"
+                Value="False" />
+        <Setter Property="CanUserDeleteRows"
+                Value="False" />
+        <Setter Property="CanUserResizeColumns"
+                Value="False" />
+        <Setter Property="CanUserSortColumns"
+                Value="False" />
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="Foreground"
+                Value="{DynamicResource PrimaryForeground}" />
+        <Setter Property="BorderThickness"
+                Value="0" />       
+        <Setter Property="HorizontalScrollBarVisibility"
+                Value="Visible" />
+        <Setter Property="VerticalScrollBarVisibility"
+                Value="Visible" />
+        <Setter Property="VirtualizingPanel.ScrollUnit"
+                Value="Pixel" />
+        <Setter Property="GridLinesVisibility"
+                Value="Vertical" />
+        <Setter Property="VerticalGridLinesBrush"
+                Value="{DynamicResource CardBackground}" />
+    </Style>
+    
     <Style TargetType="{x:Type DataGrid}"
            x:Key="DisabledSelectGrid"
            BasedOn="{StaticResource BaseDataGridStyle}">
@@ -555,25 +598,7 @@
     <Style TargetType="{x:Type DataGridColumnHeader}">
         <Setter Property="Background"
                 Value="Transparent" />
-    </Style>
-
-    <Style x:Key="DataGridHeaderLeft"
-           TargetType="{x:Type DataGridColumnHeader}">
-        <Setter Property="HorizontalContentAlignment"
-                Value="Left" />
-        <Setter Property="VerticalAlignment"
-                Value="Center" />
-        <Setter Property="Background"
-                Value="Transparent" />
-        <Setter Property="Padding"
-                Value="0,0,0,0" />
-        <Setter Property="Foreground"
-                Value="{DynamicResource PrimaryForeground}" />
-        <Setter Property="BorderThickness"
-                Value="0,0,0,1" />
-        <Setter Property="BorderBrush"
-                Value="{DynamicResource ScrollBarLine}" />
-    </Style>
+    </Style>    
 
     <Style x:Key="OverlayDataGridHeaderLeft"
            TargetType="{x:Type DataGridColumnHeader}">
@@ -591,6 +616,20 @@
                 Value="0" />
     </Style>
 
+    <Style x:Key="DataGridHeaderLeft"
+           TargetType="{x:Type DataGridColumnHeader}">
+        <Setter Property="HorizontalContentAlignment"
+                Value="Left" />
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="Foreground"
+                Value="{DynamicResource PrimaryForeground}" />
+        <Setter Property="BorderThickness"
+                Value="0,0,0,1" />
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource ScrollBarLine}" />
+    </Style>
+    
     <Style x:Key="DataGridHeaderRight"
            TargetType="{x:Type DataGridColumnHeader}">
         <Setter Property="Background"
@@ -665,6 +704,17 @@
                         Value="{DynamicResource EliteBtnBGMouseOver}" />
                 <Setter Property="Foreground"
                         Value="{DynamicResource EliteBtnFGMouseOver}" />
+                <Setter Property="BorderBrush"
+                        Value="Transparent" />
+                <Setter Property="BorderThickness"
+                        Value="0" />
+            </Trigger>
+            <Trigger Property="IsSelected"
+                     Value="False">
+                <Setter Property="Background"
+                        Value="Transparent" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource PrimaryForeground}" />
                 <Setter Property="BorderBrush"
                         Value="Transparent" />
                 <Setter Property="BorderThickness"

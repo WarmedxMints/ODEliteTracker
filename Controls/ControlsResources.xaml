@@ -37,8 +37,17 @@
         </ObjectDataProvider.MethodParameters>
     </ObjectDataProvider>
     
+    <ObjectDataProvider x:Key="CodexRegionEnum"
+                        MethodName="GetValues"
+                        ObjectType="{x:Type System:Enum}">
+        <ObjectDataProvider.MethodParameters>
+            <x:Type TypeName="models:CodexEntryHistory" />
+        </ObjectDataProvider.MethodParameters>
+    </ObjectDataProvider>
+    
     <ResourceDictionary.MergedDictionaries>        
         <ResourceDictionary Source="/ODCompass;component/ODCompassStyle.xaml" />
+        <ResourceDictionary Source="/Controls/Sliders/SliderWithTextBoxStyles.xaml" />
         <ResourceDictionary Source="../Controls/Navigation/NavigationBtnStyle.xaml" />
         <ResourceDictionary Source="../Controls/Styles/ScrollbarStyle.xaml" />
         <ResourceDictionary Source="../Controls/Styles/DataGridStyles.xaml" />
@@ -57,6 +66,7 @@
         <ResourceDictionary Source="../Controls/Styles/ToolTipStyle.xaml" />
         <ResourceDictionary Source="../Controls/Styles/MenuStyles.xaml" />
         <ResourceDictionary Source="../Controls/Styles/ContextMenuStyle.xaml" />
+        <ResourceDictionary Source="../Controls/Styles/ExplorationStyles.xaml" />
 
         <ResourceDictionary Source="../Controls/Spansh/SpanshRouteDetailsTemplates.xaml" />
     </ResourceDictionary.MergedDictionaries>

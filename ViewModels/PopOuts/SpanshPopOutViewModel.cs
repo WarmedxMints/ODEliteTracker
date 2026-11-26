@@ -55,10 +55,9 @@ namespace ODEliteTracker.ViewModels.PopOuts
             }
         }
 
-        private Task OnSpanshStoreLive(object? sender, bool e)
+        private void OnSpanshStoreLive(object? sender, bool e)
         {
             OnModelLive();
-            return Task.CompletedTask;
         }
 
         internal override void OnResetPosition(object? obj)

@@ -9,13 +9,14 @@ using ODEliteTracker.Themes;
 using ODEliteTracker.Themes.Overlay;
 using ODEliteTracker.ViewModels;
 using ODEliteTracker.ViewModels.ModelViews.Colonisation;
+using ODEliteTracker.ViewModels.ModelViews.Exploration;
 using ODEliteTracker.ViewModels.ModelViews.Spansh;
 using ODEliteTracker.ViewModels.PopOuts;
 using ODEliteTracker.Views;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Navigation;
-using ODMVVM.ViewModels;
+using ODMVVM.SharedInstance;
 using System.Net.Http;
 using System.Net.Http.Headers;
 
@@ -31,7 +32,7 @@ namespace ODEliteTracker.Extensions
 
         public static void AddWindows(this IServiceCollection services)
         {
-            services.AddSingleton(provider => new MainWindow(provider.GetRequiredService<IODNavigationService>())
+            services.AddSingleton(provider => new MainWindow(provider.GetRequiredService<NavigationService>())
             {
                 DataContext = provider.GetRequiredService<MainViewModel>()
             });
@@ -43,8 +44,10 @@ namespace ODEliteTracker.Extensions
 
         public static void AddNavigation(this IServiceCollection services)
         {
-            services.AddSingleton<IODNavigationService, NavigationService>();
-            services.AddSingleton<Func<Type, ODViewModel>>(provider => viewModelType => (ODViewModel)provider.GetRequiredService(viewModelType));
+            services.AddSingleton</*IODNavigationService, */NavigationService>();
+            services.AddSingleton<ISharedInstancePool, SharedInstancePool>();
+            services.AddSingleton<AdditionalWindowService>();
+            services.AddSingleton<Func<AdditionalWindowViewModel>>(provider => provider.GetRequiredService<AdditionalWindowViewModel>);
         }
 
         public static void AddPopOuts(this IServiceCollection services)
@@ -70,21 +73,25 @@ namespace ODEliteTracker.Extensions
         {
             services.AddSingleton<MainViewModel>();
 
-            services.AddTransient<ButtonAdderViewModel>();
-            services.AddTransient<ColonisationViewModel>();
-            services.AddTransient<MassacreMissionsViewModel>();
-            services.AddTransient<TradeMissionViewModel>();
-            services.AddTransient<SettingsViewModel>();
-            services.AddTransient<LoadingViewModel>();
-            services.AddTransient<BGSViewModel>();
-            services.AddTransient<PowerPlayViewModel>();
-            services.AddTransient<LoaderViewModel>();
-            services.AddTransient<NotificationSettingsViewModel>();
-            services.AddTransient<FleetCarrierViewModel>();
-            services.AddTransient<PopOutControlViewModel>();   
-            services.AddTransient<SpanshViewModel>();
-            services.AddTransient<MiningViewModel>();
-            services.AddTransient<ColonisationRoutePlannerViewModel>();
+            services.AddScoped<ButtonAdderViewModel>();
+            services.AddScoped<ColonisationViewModel>();
+            services.AddScoped<MassacreMissionsViewModel>();
+            services.AddScoped<TradeMissionViewModel>();
+            services.AddScoped<SettingsViewModel>();
+            services.AddScoped<BGSViewModel>();
+            services.AddScoped<PowerPlayViewModel>();
+            services.AddScoped<LoaderViewModel>();
+            services.AddScoped<NotificationSettingsViewModel>();
+            services.AddScoped<FleetCarrierViewModel>();
+            services.AddScoped<PopOutControlViewModel>();   
+            services.AddScoped<SpanshViewModel>();
+            services.AddScoped<MiningViewModel>();
+            services.AddScoped<ColonisationRoutePlannerViewModel>();
+            services.AddScoped<ExplorationViewModel>();
+
+            services.AddSingleton<LoadingViewModel>();
+
+            services.AddTransient<AdditionalWindowViewModel>();
         }
 
         public static void AddServices(this IServiceCollection services, string basePath)
@@ -101,8 +108,8 @@ namespace ODEliteTracker.Extensions
 
         public static void AddControllers(this IServiceCollection services)
         {
-            services.AddScoped<MarketWatchListController>();
-            services.AddScoped<SpanshRouteController>();
+            services.AddTransient<MarketWatchListController>();
+            services.AddTransient<SpanshRouteController>();
             services.AddSingleton<SpanshAPIController>();
             services.AddSingleton<StationMarketController>();
         }
@@ -121,8 +128,14 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton<BookmarkDataStore>();
             services.AddSingleton<SpanshRouteStore>();
             services.AddSingleton<MiningDataStore>();
+            services.AddSingleton<ExplorationCodexStore>();
         }
 
+        public static void AddContainers(this IServiceCollection services)
+        {
+            services.AddTransient<ExplorationViewContainer>();
+            services.AddTransient<ExoBioCheckListContainer>();
+        }
         public static void AddHttpClients(this IServiceCollection services, string appName)
         {
             services.AddHttpClient<EdsmApiService>((httpClient) =>

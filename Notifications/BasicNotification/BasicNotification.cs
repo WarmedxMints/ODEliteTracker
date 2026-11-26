@@ -89,11 +89,11 @@ namespace ODEliteTracker.Notifications
                 case ToastNotifications.Position.Corner.TopLeft:
                 case ToastNotifications.Position.Corner.BottomLeft:
                     BorderThickness = new(thickBorder, thinBorder, thinBorder, thinBorder);
-                    BorderStyle = Application.Current.FindResource("NotificationBorderStyleLeft") as Style;
+                    BorderStyle = Application.Current.TryFindResource("NotificationBorderStyleLeft") as Style;
                     break;
                 default:
                     BorderThickness = new(thinBorder, thinBorder, thickBorder, thinBorder);
-                    BorderStyle = Application.Current.FindResource("NotificationBorderStyle") as Style;
+                    BorderStyle = Application.Current.TryFindResource("NotificationBorderStyle") as Style;
                     break;
             }
         }

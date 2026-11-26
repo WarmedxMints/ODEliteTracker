@@ -1,6 +1,7 @@
 ﻿using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.PopOuts;
 using ODEliteTracker.Views;
+using ODMVVM.Events;
 using System.Windows;
 
 namespace ODEliteTracker.Services
@@ -11,7 +12,7 @@ namespace ODEliteTracker.Services
         private readonly SettingsStore setting = setting;
         private readonly List<PopOutViewModel> activeViews = [];
 
-        public event EventHandler? PopOutsUpdated;
+        public ODEventHandler PopOutsUpdated = new();
         public IEnumerable<PopOutViewModel> ActiveViews => activeViews.OrderBy(x => x.Name).ThenBy(x => x.Count);
 
         public void OpenPopOut(Type type, int commanderID, int count = 0)

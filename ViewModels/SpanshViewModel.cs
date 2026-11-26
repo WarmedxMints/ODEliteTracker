@@ -9,6 +9,11 @@ namespace ODEliteTracker.ViewModels
 {
     public sealed class SpanshViewModel : ODViewModel
     {
+        public override string ToString()
+        {
+            return "Spansh Route Parser";
+        }
+
         public ICommand OpenPopOut { get; }
         public SpanshViewModel(SpanshRouteStore spanshStore,
                                SpanshRouteController routeController,
@@ -34,10 +39,9 @@ namespace ODEliteTracker.ViewModels
             popOutService.OpenPopOut(type, settings.SelectedCommanderID);
         }
 
-        private Task OnCSVStoreLive(object? sender, bool e)
+        private void OnCSVStoreLive(object? sender, bool e)
         {
             OnModelLive(e);
-            return Task.CompletedTask;
         }
 
         public override void Dispose()

@@ -1,10 +1,8 @@
-﻿using NAudio.CoreAudioApi;
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Models.Spansh;
 using ODMVVM.Extensions;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
 {
@@ -106,6 +104,10 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
         }
         internal override SpanshApiParameters? GetRouteParameters(ShipInfoVM? vm)
         {
+            if (system.HasNameChanged(apiParameters.System))
+            {
+                apiParameters.JobId = null;
+            }
             apiParameters.System = system.SystemName;
             apiParameters.Station = selectedStation?.StationName;
             return apiParameters;

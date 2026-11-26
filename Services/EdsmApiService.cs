@@ -1,4 +1,5 @@
 ﻿using EliteJournalReader;
+using ODMVVM.Events;
 using System.Net.Http;
 using System.Net.Http.Json;
 
@@ -54,7 +55,7 @@ namespace ODEliteTracker.Services
     public sealed class EdsmApiService(HttpClient httpClient)
     {
         private readonly HttpClient httpClient = httpClient;
-        public event EventHandler<Exception>? OnError;
+        public ODEventHandler<Exception> OnError = new();
         public async Task<string?> GetSystemUrlAsync(ulong address)
         {
             var content = await httpClient.GetFromJsonAsync<EdsmBodyResponse>($"api-system-v1/bodies?systemId64={address}").ConfigureAwait(true);

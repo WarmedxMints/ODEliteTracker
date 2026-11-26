@@ -1,0 +1,125 @@
+﻿using ODEliteTracker.ViewModels.ModelViews.Galaxy;
+using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+
+namespace ODEliteTracker.Controls.Exploration
+{
+    /// <summary>
+    /// Interaction logic for ExoBodiesGrid.xaml
+    /// </summary>
+    public partial class ExoBodiesGrid : UserControl
+    {
+        private readonly CollectionViewSource bioBodiesCvs; 
+        private readonly DependencyPropertyDescriptor _viewDescriptor; 
+        private ICollectionView? _trackedView;
+        public ExoBodiesGrid()
+        {
+            InitializeComponent();
+            bioBodiesCvs = (CollectionViewSource)TryFindResource("BioBodies"); 
+            _viewDescriptor = DependencyPropertyDescriptor.FromProperty(
+            CollectionViewSource.ViewProperty, typeof(CollectionViewSource));
+            _viewDescriptor.AddValueChanged(bioBodiesCvs, OnCvsViewChanged);
+            Unloaded += OnUnloaded;
+        }
+
+        public StarSystemVM StarSystem
+        {
+            get { return (StarSystemVM)GetValue(StarSystemProperty); }
+            set { SetValue(StarSystemProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for StarSystem.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty StarSystemProperty =
+            DependencyProperty.Register(nameof(StarSystem), typeof(StarSystemVM), typeof(ExoBodiesGrid), new PropertyMetadata(null));
+
+        public SystemBodyVM SelectedBody
+        {
+            get { return (SystemBodyVM)GetValue(SelectedBodyProperty); }
+            set { SetValue(SelectedBodyProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for SelectedBody.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty SelectedBodyProperty =
+            DependencyProperty.Register(nameof(SelectedBody), typeof(SystemBodyVM), typeof(ExoBodiesGrid), new PropertyMetadata(null, OnBodyChanged));
+
+        private static void OnBodyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is ExoBodiesGrid grid && e.NewValue is SystemBodyVM vm)
+            {
+                grid.BodiesGrid.ScrollIntoView(vm);
+            }
+        }
+
+        private void OnCvsViewChanged(object? sender, EventArgs e)
+        {
+            if (_trackedView != null)
+                _trackedView.CollectionChanged -= OnViewCollectionChanged;
+
+            _trackedView = bioBodiesCvs.View;
+            if (_trackedView == null)
+                return;
+
+            if (!_trackedView.IsEmpty)
+            {
+                OnCvsPopulated(_trackedView);
+            }
+            else
+            {
+                _trackedView.CollectionChanged += OnViewCollectionChanged;
+            }
+        }
+        private void OnUnloaded(object sender, RoutedEventArgs e)
+        {
+            // Always detach DependencyPropertyDescriptor handlers to avoid memory leaks
+            _viewDescriptor.RemoveValueChanged(bioBodiesCvs, OnCvsViewChanged);
+            if (_trackedView != null)
+                _trackedView.CollectionChanged -= OnViewCollectionChanged;
+        }
+        private void OnViewCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (_trackedView != null && !_trackedView.IsEmpty)
+            {
+                _trackedView.CollectionChanged -= OnViewCollectionChanged;
+                OnCvsPopulated(_trackedView);
+            }
+        }
+        private void OnCvsPopulated(ICollectionView view)
+        {
+            ApplyFilterAndSorting();
+        }
+
+        private void ApplyFilterAndSorting()
+        {
+            Application.Current.Dispatcher.InvokeAsync(async () =>
+            {
+          
+                if (TryFindResource("BioBodies") is CollectionViewSource source)
+                {
+                    source.SortDescriptions.Clear();
+                    source.SortDescriptions.Add(new SortDescription(nameof(SystemBodyVM.BodyID), ListSortDirection.Ascending));
+                    source.LiveSortingProperties.Clear();
+                    source.LiveSortingProperties.Add(nameof(SystemBodyVM.BodyID));
+                    source.IsLiveSortingRequested = true;
+                    source.View.Refresh();
+                    if (SelectedBody != null)
+                        BodiesGrid.ScrollIntoView(SelectedBody);
+
+                }
+            }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+        }
+
+        private void CollectionViewSource_Filter(object sender, FilterEventArgs e)
+        {
+            if (e.Item is not SystemBodyVM vm)
+            {
+                e.Accepted = false;
+                return;
+            }
+
+            e.Accepted = vm.BiologicalSignals > 0;
+        }
+    }
+}

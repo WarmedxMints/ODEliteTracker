@@ -1,5 +1,6 @@
 ﻿using ODEliteTracker.Models.Settings;
 using ODMVVM.Commands;
+using ODMVVM.Events;
 using ODMVVM.Extensions;
 using ODMVVM.ViewModels;
 using System.Windows;
@@ -16,7 +17,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
 			SetColumnVisCommand = new ODRelayCommand<ColonisationColumns>(OnSetColumnVis);
 		}
 
-		public EventHandler? ColumnVisibilityChanged;
+		public ODEventHandler ColumnVisibilityChanged = new();
 
         private Visibility nameVis;
 		public Visibility NameVis

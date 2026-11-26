@@ -15,7 +15,7 @@ namespace ODEliteTracker
     /// </summary>
     public partial class App
     {
-        public static Version AppVersion { get; } = new Version(1, 5, 35);
+        public static Version AppVersion { get; } = new Version(1, 5, 99);
 
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 #if INSTALL || DEBUG
@@ -50,6 +50,8 @@ namespace ODEliteTracker
                 services.AddHttpClients(CAPIAppName);
                 //controllers
                 services.AddControllers();
+                //conatiners
+                services.AddContainers();
             }).Build();
 
         /// <summary>
@@ -64,7 +66,7 @@ namespace ODEliteTracker
         /// Occurs when the application is loading.
         /// </summary>
         private async void OnStartup(object sender, StartupEventArgs e)
-        {
+        {            
             LogManager.Setup().LoadConfiguration(builder => {
                 builder.ForLogger().FilterMinLevel(LogLevel.Debug).WriteToFile(fileName: Path.Combine(BaseDirectory, "Logs", "Error.txt"));
             });

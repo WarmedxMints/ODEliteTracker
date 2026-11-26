@@ -1,5 +1,6 @@
 ﻿using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.ViewModels.ModelViews.Colonisation;
+using ODMVVM.Events;
 using System.ComponentModel;
 using System.Windows;
 
@@ -18,10 +19,10 @@ namespace ODEliteTracker.Models.Settings
     }
     public sealed class ColonisationSettings
     {
-        public event EventHandler<CommoditySorting>? CommoditySortingChanged;
-        public event EventHandler<CommoditySorting>? ShoppingListSortingChanged;
-        public event EventHandler? StraightLineStarPosChanged;
-        public event EventHandler? StraightLineEndPosChanged;
+        public ODEventHandler<CommoditySorting> CommoditySortingChanged = new();
+        public ODEventHandler<CommoditySorting> ShoppingListSortingChanged = new();
+        public ODEventHandler StraightLineStarPosChanged = new();
+        public ODEventHandler StraightLineEndPosChanged = new();
 
         private CommoditySorting colonisationCommoditySorting = CommoditySorting.Category;
         public CommoditySorting ColonisationCommoditySorting
@@ -74,8 +75,8 @@ namespace ODEliteTracker.Models.Settings
         public ColonisationBuild SelectedBuild { get; set; } = ColonisationBuild.OutpostP;
 
         #region Routeplanner Settings
-        public Position? LineStart { get => lineStart; set { lineStart = value; StraightLineStarPosChanged?.Invoke(this, EventArgs.Empty); } }
-        public Position? LineEnd { get => lineEnd; set { lineEnd = value; StraightLineEndPosChanged?.Invoke(this, EventArgs.Empty); } }
+        public Position? LineStart { get => lineStart; set { lineStart = value; StraightLineStarPosChanged?.Invoke(this, System.EventArgs.Empty); } }
+        public Position? LineEnd { get => lineEnd; set { lineEnd = value; StraightLineEndPosChanged?.Invoke(this, System.EventArgs.Empty); } }
         public ulong SelectedPlannerAddress { get; set; }
         public bool CheckSpansh { get; set; }
         public bool AutoSelect { get; set; }

@@ -30,7 +30,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             this.bookmarkData = bookmarkData;
             this.edsmApi = edsmApi;
             this.settings = settings;
-            this.journalManager.OnStatusFileUpdate += JournalManager_OnStatusFileUpdate;
+            ((JournalManager)this.journalManager).OnStatusFileUpdate += JournalManager_OnStatusFileUpdate;
             this.journalManager.StartStatusWatcher(this);
 
             this.sharedData.StoreLive += OnStoreLive;
@@ -38,7 +38,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
             if (this.sharedData.IsLive)
             {
-                _ = OnStoreLive(null, true);
+                OnStoreLive(null, true);
             }
 
             this.bookmarkData.StoreLive += BookmarkData_StoreLive;
@@ -54,7 +54,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         protected override void Dispose()
         {
-            journalManager.OnStatusFileUpdate -= JournalManager_OnStatusFileUpdate;
+            ((JournalManager)this.journalManager).OnStatusFileUpdate -= JournalManager_OnStatusFileUpdate;
             journalManager.StopStatusWatcher(this);
 
             this.sharedData.StoreLive -= OnStoreLive;
@@ -263,7 +263,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             PauseWindowListener = true;
 
             EliteTrackerDialogService.ShowBookmarkManager(
-                owner, sharedData, bookmarkData, edsmApi, settings, sharedData.CurrentSystem.Address, sharedData.CurrentBody?.BodyID ?? 0,
+                owner, sharedData, bookmarkData, edsmApi, settings, sharedData.CurrentSystem.Address, sharedData.CurrentBody?.BodyId ?? 0,
                 currentLat, currentLon);
          
             PauseWindowListener = false;
@@ -297,7 +297,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             return JObject.FromObject(CompassSettings.GetSettings());
         }
 
-        private async Task OnStoreLive(object? sender, bool e)
+        private void OnStoreLive(object? sender, bool e)
         {
             if (e)
             {
@@ -315,7 +315,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
                 return;
             }
 
-            CurrentSystem = new StarSystemVM(e);
+            CurrentSystem = new StarSystemVM(e, settings);
             BookmarkData_BookmarksUpdated(null, EventArgs.Empty);
         }
         private void BookmarkData_StoreLive(object? sender, bool e)
@@ -347,7 +347,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             SelectedBookmark = CurrentSystemBookmarks.FirstOrDefault();
         }
 
-        private void JournalManager_OnStatusFileUpdate(object? sender, StatusFileEvent e)
+        public void JournalManager_OnStatusFileUpdate(object? sender, StatusFileEvent e)
         {
             if (e.CommanderId != settings.SelectedCommanderID)
                 return;

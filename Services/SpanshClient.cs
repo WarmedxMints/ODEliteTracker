@@ -2,11 +2,11 @@
 using Newtonsoft.Json.Linq;
 using ODEliteTracker.Helpers;
 using ODEliteTracker.Models.Spansh;
+using ODMVVM.Events;
 using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Net.Http;
-using System.Net.Http.Json;
 using System.Text;
 using System.Web;
 
@@ -21,63 +21,121 @@ namespace ODEliteTracker.Services
         private const string FLEETCARRIER_ROUTE = "fleetcarrier/route";
         private const string ROUTE = "route";
         private const string GALAXY_ROUTE = "generic/route";
-        private const string TOURIST_ROUTE = "tourist/route";        
+        private const string TOURIST_ROUTE = "tourist/route";
         private const string EXOBIOLOGY_ROUTE = "exobiology/route";
         private const string COLONISATION_ROUTE = "colonisation/route";
         private const string TRADE_ROUTE = "trade/route";
         private const string RESULTS = "results/"; // job guid after.  Returns the status of the job and the results if completed
         private const string SYSTEMS = "systems";
         private const string STATIONS_NAME = "stations";
-        private const string SYSTEM = "system";
+        private const string SYSTEM = "system/";
         private const string SEARCH_SYSTEMS = "search/systems"; // / system name as parameter.  Returns a list of systems containing the string
-        private const string DUMP = "dump/"; // /systemaddress after.  Returns the spansh dump of the given id64 if it exists in spans databse
+        private const string DUMP = "dump/"; // /systemaddress after.  Returns the spansh dump of the given id64 if it exists in spansh databse
 
-        internal EventHandler<HttpErrorRespone>? OnError;
+        internal ODEventHandler<HttpErrorRespone> OnError = new();
 
         private readonly JsonSerializer ignoreNull = new()
         {
             NullValueHandling = NullValueHandling.Ignore,
         };
-        public async Task<SpanshSystemApiDump?> GetSystem(ulong address)
+        public async Task<SpanshSystemApiDump?> GetSystemDump(ulong address)
         {
             if (address == 0)
                 return null;
 
-            var ret = await spanshClient.GetFromJsonAsync<SpanshSystemApiDump>($"{DUMP}{address}");
+            try
+            {
+                using var response = await spanshClient.GetAsync($"{DUMP}{address}");
+                response.EnsureSuccessStatusCode();
 
-            return ret;
+                var json = await response.Content.ReadAsStringAsync();
+                var ret = JsonConvert.DeserializeObject<SpanshSystemApiDump>(json);
+                return ret;
+            }
+            catch (HttpRequestException httpException)
+            {
+                if (httpException.StatusCode != HttpStatusCode.NotFound)
+                    OnError?.Invoke(this, HttpErrorHelpers.GetErrorMessage(httpException, "http://spansh.co.uk"));
+                return null;
+            }
+        }
+
+        public async Task<SpanshApiSystem?> GetSpanshSystem(ulong address)
+        {
+            if (address == 0)
+                return null;
+
+            try
+            {
+                using var response = await spanshClient.GetAsync($"{SYSTEM}{address}");
+                response.EnsureSuccessStatusCode();
+
+                var json = await response.Content.ReadAsStringAsync();
+                var ret = JsonConvert.DeserializeObject<SpanshApiSystem>(json);
+                return ret;
+            }
+            catch (HttpRequestException httpException)
+            {
+                if (httpException.StatusCode != HttpStatusCode.NotFound)
+                    OnError?.Invoke(this, HttpErrorHelpers.GetErrorMessage(httpException, "http://spansh.co.uk"));
+                return null;
+            }
         }
 
         public async Task<bool> CheckSystemNameKnown(string name)
         {
-            string query = "?q=" + HttpUtility.UrlEncode(name);
-
-            var response = await spanshClient.GetFromJsonAsync<SpanshSystemNameSearchResponse>($"{SEARCH_SYSTEMS}{query}");
-
-            if (response == null)
-                return false;
-
-            foreach (var item in response.Results)
+            try
             {
-                if (string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase))
-                {
-                    return true;
-                }
-            }
+                string query = $"{SEARCH_SYSTEMS}?q={HttpUtility.UrlEncode(name)}";
 
-            return false;
+                using var response = await spanshClient.GetAsync(query);
+                response.EnsureSuccessStatusCode();
+
+                var json = await response.Content.ReadAsStringAsync();
+                var ret = JsonConvert.DeserializeObject<SpanshSystemNameSearchResponse>(json);
+                if (ret == null)
+                    return false;
+
+                foreach (var item in ret.Results)
+                {
+                    if (string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+            catch (HttpRequestException httpException)
+            {
+                if (httpException.StatusCode != HttpStatusCode.NotFound)
+                    OnError?.Invoke(this, HttpErrorHelpers.GetErrorMessage(httpException, "http://spansh.co.uk"));
+                return false;
+            }
         }
 
         public async Task<SpanshSystemNameSearchResponse?> GetSystemNames(string name)
         {
-            string query = "?q=" + HttpUtility.UrlEncode(name);
+            try
+            {
+                string query = $"{SEARCH_SYSTEMS}?q={HttpUtility.UrlEncode(name)}";
 
-            var response = await spanshClient.GetFromJsonAsync<SpanshSystemNameSearchResponse>($"{SEARCH_SYSTEMS}{query}");
+                using var response = await spanshClient.GetAsync(query);
+                response.EnsureSuccessStatusCode();
 
-            if (response == null)
+                var json = await response.Content.ReadAsStringAsync();
+                var ret = JsonConvert.DeserializeObject<SpanshSystemNameSearchResponse>(json);
+                if (ret == null)
+                    return null;
+
+                return ret;
+            }
+            catch (HttpRequestException httpException)
+            {
+                if (httpException.StatusCode != HttpStatusCode.NotFound)
+                    OnError?.Invoke(this, HttpErrorHelpers.GetErrorMessage(httpException, "http://spansh.co.uk"));
                 return null;
-
-            return response;
+            }
         }
 
         public async Task<SpanshResponseBase?> GetApiRoute(SpanshApiParameters parameters, Action<string>? textUpdate)
@@ -101,14 +159,7 @@ namespace ODEliteTracker.Services
                             break;
 
                     }
-                    var knownRoute = await GetResults(parameters.GetRouteType(), parameters.JobId, textUpdate, maxTime);
-                    //In case it's an old/invalid job id, check if it is null
-                    //If it is then just carry on as if it is a new job
-                    //Otherwise return the completed one
-                    if (knownRoute != null)
-                    {
-                        return knownRoute;
-                    }
+                    return null;
                 }
 
                 SpanshApiParameters? @params = null;
@@ -299,6 +350,15 @@ namespace ODEliteTracker.Services
 
                 textUpdate?.Invoke("Timed Out Getting Respone");
                 await Task.Delay(5000);
+                return response;
+            }
+            catch (HttpRequestException http)
+            {
+                if (http.StatusCode == HttpStatusCode.InternalServerError && response != null)
+                {
+                    textUpdate?.Invoke($"Error getting route\nStatus : {response.State}{Environment.NewLine}Status : {response.Status}");
+                    await Task.Delay(5000);
+                }
                 return response;
             }
             catch (Exception ex)

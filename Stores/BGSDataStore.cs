@@ -7,6 +7,7 @@ using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Missions;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
+using ODMVVM.Events;
 using ODMVVM.Helpers;
 
 namespace ODEliteTracker.Stores
@@ -61,17 +62,17 @@ namespace ODEliteTracker.Stores
         public IEnumerable<BGSMission> Missions => missions;
         internal SettlementActivity SettlementActivity => settlementActivity;
         #region Events
-        public EventHandler<BGSMission>? MissionAddedEvent;
-        public EventHandler<BGSMission>? MissionUpdatedEvent;
-        public EventHandler<BGSMission>? CargoDepotEvent;
-        public EventHandler? MissionsUpdatedEvent;
-        public EventHandler<BGSStarSystem>? VouchersClaimedEvent;
-        public EventHandler<Station?>? CurrentStationUpdated;
-        public EventHandler<BGSStarSystem>? SystemUpdated;
-        public EventHandler<BGSStarSystem>? SystemAdded;
-        public EventHandler? MegaShipScansUpdated;
-        public EventHandler? OnNewTickDetected;
-        internal event EventHandler<SettlementActivity>? SettlementActivityUpdated
+        public ODEventHandler<BGSMission> MissionAddedEvent = new();
+        public ODEventHandler<BGSMission> MissionUpdatedEvent = new();
+        public ODEventHandler<BGSMission> CargoDepotEvent = new();
+        public ODEventHandler MissionsUpdatedEvent = new();
+        public ODEventHandler<BGSStarSystem> VouchersClaimedEvent = new();
+        public ODEventHandler<Station?> CurrentStationUpdated = new();
+        public ODEventHandler<BGSStarSystem> SystemUpdated = new();
+        public ODEventHandler<BGSStarSystem> SystemAdded = new();
+        public ODEventHandler MegaShipScansUpdated = new();
+        public ODEventHandler OnNewTickDetected = new();
+        internal event EventHandler<SettlementActivity> SettlementActivityUpdated
         {
             add { settlementActivity.ActivityUpdated += value; }
             remove { settlementActivity.ActivityUpdated -= value; }
@@ -325,7 +326,7 @@ namespace ODEliteTracker.Stores
                     }
                     if (currentSystem != null)
                     {
-                        currentStation = new Station(docked, statinFaction, currentSystem);
+                        currentStation = new Station(docked, statinFaction, currentSystem, CurrentStationName);
                         UpdateStationIfLive(currentStation);
                     }
                     break;
@@ -613,7 +614,7 @@ namespace ODEliteTracker.Stores
         {
             var task = Task.Run(async () => { await tickDataStore.UpdateTickFromDatabase(); });
             task.Wait();
-            var systems = databaseProvider.GetIgnoredSystems();
+            var systems = databaseProvider.GetBGSIgnoredSystems();
             bGSIgnoredSystems.Clear();
             if (systems.Count > 0)
             {

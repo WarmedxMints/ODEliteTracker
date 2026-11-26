@@ -4,6 +4,7 @@ using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Market;
 using ODMVVM.Commands;
+using ODMVVM.Events;
 using ODMVVM.Extensions;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
@@ -31,13 +32,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
 
             if (colonisationStore.IsLive)
             {
-                _ = OnStoreLive(null, true);
+                OnStoreLive(null, true);
             }
             AddRemoveWatchedMarketsCommand = new ODRelayCommand<ulong>(OnAddRemoveWatchedMarket);
         }
 
-        public EventHandler? RecheckMarket;
-        public EventHandler<WatchedMarketVM>? UpdateWatchListMarket;
+        public ODEventHandler RecheckMarket = new();
+        public ODEventHandler<WatchedMarketVM> UpdateWatchListMarket = new();
         public CommoditySorting WatchedMarketSorting
         {
             get => settings.ColonisationSettings.WatchedMarketSorting;
@@ -103,7 +104,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
         #endregion
 
         #region EventHandler Methods
-        private async Task OnStoreLive(object? sender, bool e)
+        private void OnStoreLive(object? sender, bool e)
         {
             if (e)
             {

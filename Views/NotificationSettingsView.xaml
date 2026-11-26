@@ -11,6 +11,9 @@
              xmlns:wpfconverters="clr-namespace:ODEliteTracker.WPFConverters"
              xmlns:themes="clr-namespace:ODEliteTracker.Notifications.Themes"
              xmlns:odControls="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
+             xmlns:controls="clr-namespace:ODEliteTracker.Controls.TextBox"
+             xmlns:models="clr-namespace:ODEliteTracker.Models"
+             xmlns:sliders="clr-namespace:ODEliteTracker.Controls.Sliders"
              d:DataContext="{d:DesignInstance {x:Type viewmodels:NotificationSettingsViewModel}}"
              mc:Ignorable="d"
              d:DesignHeight="450"
@@ -18,6 +21,7 @@
     <UserControl.Resources>
         <wpfconverters:NotificationPositionToBool x:Key="NotificationPosToBool" />
         <wpfconverters:NotificationThemeToBool x:Key="NotificationThemeToBool" />
+        <Thickness x:Key="NotificationsMargin">0 2</Thickness>
     </UserControl.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
@@ -250,14 +254,16 @@
                            VerticalAlignment="Center"
                            Grid.Row="6" />
 
-                <odControls:NumberInputBox InputText="{Binding NotificationSettings.XOffset, Mode=TwoWay}"
-                                           ValidValue="True"
-                                           Margin="25,10"
-                                           Grid.Row="6"
-                                           Width="70"
-                                           TextAlignment="Right"
-                                           HorizontalAlignment="Left"
-                                           Grid.Column="1" />
+                <controls:NumberInputTextBox Value="{Binding NotificationSettings.XOffset, Mode=TwoWay}"
+                                             Style="{DynamicResource EliteTextBox}"
+                                             AllowDecimals="False"
+                                             Margin="25,10"
+                                             Grid.Row="6"
+                                             Width="70"
+                                             TextAlignment="Right"
+                                             HorizontalAlignment="Left"
+                                             HorizontalContentAlignment="Right"
+                                             Grid.Column="1" />
                 <!--<slider:SliderWithValue Minimum="0"
                                         Maximum="500"
                                         Margin="10"
@@ -270,15 +276,17 @@
                            VerticalAlignment="Center"
                            Grid.Row="7" />
 
-                <odControls:NumberInputBox InputText="{Binding NotificationSettings.YOffset, Mode=TwoWay}"
-                                           ValidValue="True"
-                                           Margin="25,10"
-                                           Grid.Row="7"
-                                           Width="70"
-                                           TextAlignment="Right"
-                                           HorizontalAlignment="Left"
-                                           Grid.Column="1" />
-                
+                <controls:NumberInputTextBox Value="{Binding NotificationSettings.YOffset, Mode=TwoWay}"
+                                             Style="{DynamicResource EliteTextBox}"
+                                             AllowDecimals="False"
+                                             Margin="25,10"
+                                             Grid.Row="7"
+                                             Width="70"
+                                             TextAlignment="Right"
+                                             HorizontalAlignment="Left"
+                                             HorizontalContentAlignment="Right"
+                                             Grid.Column="1" />
+
                 <!--<slider:SliderWithValue Minimum="0"
                                         Maximum="500"
                                         Margin="10"
@@ -429,83 +437,74 @@
                     CornerRadius="5"
                     Margin="5"
                     Padding="5">
-                <Grid Margin="10">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition />
-                    </Grid.RowDefinitions>
+                <TabControl Margin="10">
+                    <TabItem Header="Notifications"
+                             Style="{DynamicResource LargerHeaderStyleTabItem}">
+                        <Grid Margin="10,20"
+                              VerticalAlignment="Top">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
 
-                    <TextBlock Text="Notification Options"
-                               FontSize="22"
-                               Grid.ColumnSpan="2"
-                               Foreground="{DynamicResource Header}" />
+                            <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
+                                      Content="Star System"
+                                      Margin="10"
+                                      VerticalAlignment="Center"
+                                      VerticalContentAlignment="Center"
+                                      Command="{Binding SetOptions}"
+                                      CommandParameter="{x:Static settings:NotificationOptions.System}"
+                                      IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.System}, Mode=OneWay}" />
+                            <TextBlock Text="Notification with system details when you arrive in a new star system"
+                                       Margin="10"
+                                       VerticalAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       FontSize="16"
+                                       Grid.Column="1" />
 
-                    <Grid Grid.Row="1"
-                          Margin="10,20"
-                          VerticalAlignment="Top" >
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition />
-                            <RowDefinition />
-                            <RowDefinition />
-                            <RowDefinition />
-                            <RowDefinition />
-                            <RowDefinition />
-                            <RowDefinition />
-                            <RowDefinition />
-                            <RowDefinition />
-                        </Grid.RowDefinitions>
-                        
-                        <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
-                                  Content="Star System"
-                                  Margin="10"                                 
-                                  VerticalAlignment="Center"
-                                  VerticalContentAlignment="Center"
-                                  Command="{Binding SetOptions}"
-                                  CommandParameter="{x:Static settings:NotificationOptions.System}"
-                                  IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.System}, Mode=OneWay}" />
-                        <TextBlock Text="Notification with system details when you arrive in a new star system"
-                                   Margin="10"
-                                   VerticalAlignment="Center"
-                                   TextWrapping="Wrap"
-                                   FontSize="16"
-                                   Grid.Column="1" />
+                            <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
+                                      Content="Station"
+                                      Grid.Row="1"
+                                      Margin="10"
+                                      VerticalAlignment="Center"
+                                      VerticalContentAlignment="Center"
+                                      Command="{Binding SetOptions}"
+                                      CommandParameter="{x:Static settings:NotificationOptions.Station}"
+                                      IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.Station}, Mode=OneWay}" />
+                            <TextBlock Text="Notification with station details when you dock"
+                                       Margin="10"
+                                       VerticalAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       FontSize="16"
+                                       Grid.Row="1"
+                                       Grid.Column="1" />
 
-                        <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
-                                  Content="Station"
-                                  Grid.Row="1"
-                                  Margin="10"
-                                  VerticalAlignment="Center"
-                                  VerticalContentAlignment="Center"
-                                  Command="{Binding SetOptions}"
-                                  CommandParameter="{x:Static settings:NotificationOptions.Station}"
-                                  IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.Station}, Mode=OneWay}" />
-                        <TextBlock Text="Notification with station details when you dock"
-                                   Margin="10"
-                                   VerticalAlignment="Center"
-                                   TextWrapping="Wrap"
-                                   FontSize="16"
-                                   Grid.Row="1"
-                                   Grid.Column="1" />
-
-                        <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
-                                  Content="Ship Scanned"
-                                  Grid.Row="2"
-                                  Margin="10"
-                                  VerticalAlignment="Center"
-                                  VerticalContentAlignment="Center"
-                                  Command="{Binding SetOptions}"
-                                  CommandParameter="{x:Static settings:NotificationOptions.ShipScanned}"
-                                  IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.ShipScanned}, Mode=OneWay}" />
-                        <TextBlock Margin="10"
-                                   VerticalAlignment="Center"
-                                   TextWrapping="Wrap"
-                                   FontSize="16"
-                                   Grid.Row="2"
-                                   Grid.Column="1">
+                            <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
+                                      Content="Ship Scanned"
+                                      Grid.Row="2"
+                                      Margin="10"
+                                      VerticalAlignment="Center"
+                                      VerticalContentAlignment="Center"
+                                      Command="{Binding SetOptions}"
+                                      CommandParameter="{x:Static settings:NotificationOptions.ShipScanned}"
+                                      IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.ShipScanned}, Mode=OneWay}" />
+                            <TextBlock Margin="10"
+                                       VerticalAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       FontSize="16"
+                                       Grid.Row="2"
+                                       Grid.Column="1">
                             Notification with target details when you scan a
                             <TextBlock Text="WANTED"
                                        Foreground="Red" /> 
@@ -515,111 +514,460 @@
                                        Ship
                         </TextBlock>
 
-                        <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
-                                  Content="Copy To Clipboard"
-                                  Grid.Row="3"
-                                  Margin="10"
-                                  VerticalAlignment="Center"
-                                  VerticalContentAlignment="Center"
-                                  Command="{Binding SetOptions}"
-                                  CommandParameter="{x:Static settings:NotificationOptions.CopyToClipboard}"
-                                  IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.CopyToClipboard}, Mode=OneWay}" />
-                        <TextBlock Text="Notification when something is copied to the clipboard"
-                                   Margin="10"
-                                   VerticalAlignment="Center"
-                                   TextWrapping="Wrap"
-                                   FontSize="16"
-                                   Grid.Row="3"
-                                   Grid.Column="1" />
+                            <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
+                                      Content="Copy To Clipboard"
+                                      Grid.Row="3"
+                                      Margin="10"
+                                      VerticalAlignment="Center"
+                                      VerticalContentAlignment="Center"
+                                      Command="{Binding SetOptions}"
+                                      CommandParameter="{x:Static settings:NotificationOptions.CopyToClipboard}"
+                                      IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.CopyToClipboard}, Mode=OneWay}" />
+                            <TextBlock Text="Notification when something is copied to the clipboard"
+                                       Margin="10"
+                                       VerticalAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       FontSize="16"
+                                       Grid.Row="3"
+                                       Grid.Column="1" />
 
-                        <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
-                                  Content="Fleet Carrier Jump Complete"
-                                  Grid.Row="4"
-                                  Margin="10"
-                                  VerticalAlignment="Center"
-                                  VerticalContentAlignment="Center"
-                                  Command="{Binding SetOptions}"
-                                  CommandParameter="{x:Static settings:NotificationOptions.FleetCarrierReady}"
-                                  IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.FleetCarrierReady}, Mode=OneWay}" />
-                        <TextBlock Text="Notification when the cooldown has finished and the carrier is ready to jump again"
-                                   Margin="10"
-                                   VerticalAlignment="Center"
-                                   TextWrapping="Wrap"
-                                   FontSize="16"
-                                   Grid.Row="4"
-                                   Grid.Column="1" />
+                            <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
+                                      Content="Fleet Carrier Jump Complete"
+                                      Grid.Row="4"
+                                      Margin="10"
+                                      VerticalAlignment="Center"
+                                      VerticalContentAlignment="Center"
+                                      Command="{Binding SetOptions}"
+                                      CommandParameter="{x:Static settings:NotificationOptions.FleetCarrierReady}"
+                                      IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.FleetCarrierReady}, Mode=OneWay}" />
+                            <TextBlock Text="Notification when the cooldown has finished and the carrier is ready to jump again"
+                                       Margin="10"
+                                       VerticalAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       FontSize="16"
+                                       Grid.Row="4"
+                                       Grid.Column="1" />
 
-                        <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
-                                  Content="Squadron Fleet Carrier Jump Complete"
-                                  Grid.Row="5"
-                                  Margin="10"
-                                  VerticalAlignment="Center"
-                                  VerticalContentAlignment="Center"
-                                  Command="{Binding SetOptions}"
-                                  CommandParameter="{x:Static settings:NotificationOptions.SqaudCarrierReady}"
-                                  IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.SqaudCarrierReady}, Mode=OneWay}" />
-                        <TextBlock Text="Notification when the cooldown has finished and the squadron carrier is ready to jump again"
-                                   Margin="10"
-                                   VerticalAlignment="Center"
-                                   TextWrapping="Wrap"
-                                   FontSize="16"
-                                   Grid.Row="5"
-                                   Grid.Column="1" />
+                            <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
+                                      Content="Squadron Fleet Carrier Jump Complete"
+                                      Grid.Row="5"
+                                      Margin="10"
+                                      VerticalAlignment="Center"
+                                      VerticalContentAlignment="Center"
+                                      Command="{Binding SetOptions}"
+                                      CommandParameter="{x:Static settings:NotificationOptions.SqaudCarrierReady}"
+                                      IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.SqaudCarrierReady}, Mode=OneWay}" />
+                            <TextBlock Text="Notification when the cooldown has finished and the squadron carrier is ready to jump again"
+                                       Margin="10"
+                                       VerticalAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       FontSize="16"
+                                       Grid.Row="5"
+                                       Grid.Column="1" />
 
-                        <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
-                                  Content="Docking Denied"
-                                  Grid.Row="6"
-                                  Margin="10"
-                                  VerticalAlignment="Center"
-                                  VerticalContentAlignment="Center"
-                                  Command="{Binding SetOptions}"
-                                  CommandParameter="{x:Static settings:NotificationOptions.Docking}"
-                                  IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.Docking}, Mode=OneWay}" />
-                        <TextBlock Text="Notification when docking denied with reason"
-                                   Margin="10"
-                                   VerticalAlignment="Center"
-                                   TextWrapping="Wrap"
-                                   FontSize="16"
-                                   Grid.Row="6"
-                                   Grid.Column="1" />
+                            <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
+                                      Content="Docking Denied"
+                                      Grid.Row="6"
+                                      Margin="10"
+                                      VerticalAlignment="Center"
+                                      VerticalContentAlignment="Center"
+                                      Command="{Binding SetOptions}"
+                                      CommandParameter="{x:Static settings:NotificationOptions.Docking}"
+                                      IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.Docking}, Mode=OneWay}" />
+                            <TextBlock Text="Notification when docking denied with reason"
+                                       Margin="10"
+                                       VerticalAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       FontSize="16"
+                                       Grid.Row="6"
+                                       Grid.Column="1" />
 
-                        <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
-                                  Content="Commit Crime"
-                                  Grid.Row="7"
-                                  Margin="10"
-                                  VerticalAlignment="Center"
-                                  VerticalContentAlignment="Center"
-                                  Command="{Binding SetOptions}"
-                                  CommandParameter="{x:Static settings:NotificationOptions.Crime}"
-                                  IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.Crime}, Mode=OneWay}" />
-                        <TextBlock Text="Notification when fine/bounty issued for illegal activities"
-                                   Margin="10"
-                                   VerticalAlignment="Center"
-                                   TextWrapping="Wrap"
-                                   FontSize="16"
-                                   Grid.Row="7"
-                                   Grid.Column="1" />
+                            <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
+                                      Content="Commit Crime"
+                                      Grid.Row="7"
+                                      Margin="10"
+                                      VerticalAlignment="Center"
+                                      VerticalContentAlignment="Center"
+                                      Command="{Binding SetOptions}"
+                                      CommandParameter="{x:Static settings:NotificationOptions.Crime}"
+                                      IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.Crime}, Mode=OneWay}" />
+                            <TextBlock Text="Notification when fine/bounty issued for illegal activities"
+                                       Margin="10"
+                                       VerticalAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       FontSize="16"
+                                       Grid.Row="7"
+                                       Grid.Column="1" />
 
-                        <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
-                                  Content="Refuel System"
-                                  Grid.Row="8"
-                                  Margin="10"
-                                  VerticalAlignment="Center"
-                                  VerticalContentAlignment="Center"
-                                  Command="{Binding SetOptions}"
-                                  CommandParameter="{x:Static settings:NotificationOptions.SpanshRefuel}"
-                                  IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.SpanshRefuel}, Mode=OneWay}" />
-                        <TextBlock Text="Notification when when arriving in a refuel system when using the Spansh Galaxy plotter"
-                                   Margin="10"
-                                   VerticalAlignment="Center"
-                                   TextWrapping="Wrap"
-                                   FontSize="16"
-                                   Grid.Row="8"
-                                   Grid.Column="1" />
-                    </Grid>
-                </Grid>
+                            <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
+                                      Content="Refuel System"
+                                      Grid.Row="8"
+                                      Margin="10"
+                                      VerticalAlignment="Center"
+                                      VerticalContentAlignment="Center"
+                                      Command="{Binding SetOptions}"
+                                      CommandParameter="{x:Static settings:NotificationOptions.SpanshRefuel}"
+                                      IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.SpanshRefuel}, Mode=OneWay}" />
+                            <TextBlock Text="Notification when when arriving in a refuel system when using the Spansh Galaxy plotter"
+                                       Margin="10"
+                                       VerticalAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       FontSize="16"
+                                       Grid.Row="8"
+                                       Grid.Column="1" />
+                        </Grid>
+                    </TabItem>
 
+                    <TabItem Header="Exploration"
+                             Style="{DynamicResource LargerHeaderStyleTabItem}">
+                        <StackPanel Margin="10"
+                                    Orientation="Vertical"
+                                    VerticalAlignment="Top">
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Margin="{StaticResource NotificationsMargin}"
+                                      Command="{Binding SetBodyNotificationsCommand}"
+                                      CommandParameter="{x:Static models:BodyNotification.WorthMapping}"
+                                      IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.WorthMapping}, Mode=OneWay}"
+                                      Content="Worth Mapping" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Margin="{StaticResource NotificationsMargin}"
+                                      Command="{Binding SetBodyNotificationsCommand}"
+                                      CommandParameter="{x:Static models:BodyNotification.LandableTerraformable}"
+                                      IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.LandableTerraformable}, Mode=OneWay}"
+                                      Content="Landable Terraformable Planet" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      Margin="{StaticResource NotificationsMargin}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Command="{Binding SetBodyNotificationsCommand}"
+                                      CommandParameter="{x:Static models:BodyNotification.LandableWithRings}"
+                                      IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.LandableWithRings}, Mode=OneWay}"
+                                      Content="Landable With Rings" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      Margin="{StaticResource NotificationsMargin}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Command="{Binding SetBodyNotificationsCommand}"
+                                      CommandParameter="{x:Static models:BodyNotification.LandableHighGravity}"
+                                      IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.LandableHighGravity}, Mode=OneWay}"
+                                      Content="Landable High Gravity" />
+                            <sliders:SliderWithTextBox Grid.Row="1"
+                                                       Value="{Binding ViewSettings.BodyNotificationOptions.HighSurfaceGravity}"
+                                                       Minimum="1"
+                                                       Maximum="50"
+                                                       Margin="{StaticResource NotificationsMargin}"
+                                                       IsEnabled="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.LandableHighGravity}, Mode=OneWay}"
+                                                       LargeChange="1"
+                                                       SmallChange="0.1"
+                                                       TextBoxDecimalPlaces="One"
+                                                       AllowDecimals="True"
+                                                       HeaderText="Min Gravity (g)"
+                                                       HeaderFontColour="{DynamicResource PrimaryForeground}"
+                                                       TextMargin="20 0 0 0"
+                                                       TextBoxWidth="80" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      Margin="{StaticResource NotificationsMargin}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Command="{Binding SetBodyNotificationsCommand}"
+                                      CommandParameter="{x:Static models:BodyNotification.LandableLargeRadius}"
+                                      IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.LandableLargeRadius}, Mode=OneWay}"
+                                      Content="Landable Large Radius" />
+                            <sliders:SliderWithTextBox Grid.Row="1"
+                                                       Value="{Binding ViewSettings.BodyNotificationOptions.LargeRadius}"
+                                                       Minimum="12000"
+                                                       Maximum="28000"
+                                                       Margin="{StaticResource NotificationsMargin}"
+                                                       IsEnabled="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.LandableLargeRadius}, Mode=OneWay}"
+                                                       LargeChange="1"
+                                                       SmallChange="0.1"
+                                                       TextBoxDecimalPlaces="One"
+                                                       AllowDecimals="False"
+                                                       HeaderText="Min Radius (km)"
+                                                       HeaderFontColour="{DynamicResource PrimaryForeground}"
+                                                       TextMargin="20 0 0 0"
+                                                       TextBoxWidth="80" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      Margin="{StaticResource NotificationsMargin}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Command="{Binding SetBodyNotificationsCommand}"
+                                      CommandParameter="{x:Static models:BodyNotification.SmallPlanet}"
+                                      IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.SmallPlanet}, Mode=OneWay}"
+                                      Content="Small Radius Body" />
+                            <sliders:SliderWithTextBox Grid.Row="1"
+                                                       Value="{Binding ViewSettings.BodyNotificationOptions.SmallRadius}"
+                                                       Minimum="100"
+                                                       Maximum="1000"
+                                                       Margin="{StaticResource NotificationsMargin}"
+                                                       IsEnabled="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.SmallPlanet}, Mode=OneWay}"
+                                                       LargeChange="1"
+                                                       SmallChange="0.1"
+                                                       TextBoxDecimalPlaces="One"
+                                                       AllowDecimals="False"
+                                                       HeaderText="Maximum Radius (km)"
+                                                       HeaderFontColour="{DynamicResource PrimaryForeground}"
+                                                       TextMargin="20 0 0 0"
+                                                       TextBoxWidth="80" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      Margin="{StaticResource NotificationsMargin}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Command="{Binding SetBodyNotificationsCommand}"
+                                      CommandParameter="{x:Static models:BodyNotification.HighEccentricity}"
+                                      IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.HighEccentricity}, Mode=OneWay}"
+                                      Content="High Eccentricity" />
+                            <sliders:SliderWithTextBox Grid.Row="1"
+                                                       Value="{Binding ViewSettings.BodyNotificationOptions.EccentricityMin}"
+                                                       Minimum="0"
+                                                       Maximum="1"
+                                                       Margin="{StaticResource NotificationsMargin}"
+                                                       IsEnabled="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.HighEccentricity}, Mode=OneWay}"
+                                                       LargeChange="1"
+                                                       SmallChange="0.1"
+                                                       TextBoxDecimalPlaces="Two"
+                                                       AllowDecimals="True"
+                                                       HeaderText="Eccentricity"
+                                                       HeaderFontColour="{DynamicResource PrimaryForeground}"
+                                                       TextMargin="20 0 0 0"
+                                                       TextBoxWidth="80" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      Margin="{StaticResource NotificationsMargin}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Command="{Binding SetBodyNotificationsCommand}"
+                                      CommandParameter="{x:Static models:BodyNotification.FastRotation}"
+                                      IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.FastRotation}, Mode=OneWay}"
+                                      Content="Fast Rotation" />
+                            <sliders:SliderWithTextBox Grid.Row="1"
+                                                       Value="{Binding ViewSettings.BodyNotificationOptions.FastRotationMin}"
+                                                       Minimum="1"
+                                                       Maximum="15"
+                                                       Margin="{StaticResource NotificationsMargin}"
+                                                       IsEnabled="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.FastRotation}, Mode=OneWay}"
+                                                       LargeChange="1"
+                                                       SmallChange="0.1"
+                                                       TextBoxDecimalPlaces="One"
+                                                       AllowDecimals="True"
+                                                       HeaderText="Max Rotation Period (hours)"
+                                                       HeaderFontColour="{DynamicResource PrimaryForeground}"
+                                                       TextMargin="20 0 0 0"
+                                                       TextBoxWidth="80" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      Margin="{StaticResource NotificationsMargin}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Command="{Binding SetBodyNotificationsCommand}"
+                                      CommandParameter="{x:Static models:BodyNotification.FastOrbit}"
+                                      IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.FastOrbit}, Mode=OneWay}"
+                                      Content="Fast Orbit" />
+                            <sliders:SliderWithTextBox Grid.Row="1"
+                                                       Value="{Binding ViewSettings.BodyNotificationOptions.FastOrbit}"
+                                                       Minimum="1"
+                                                       Maximum="15"
+                                                       Margin="{StaticResource NotificationsMargin}"
+                                                       IsEnabled="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.FastOrbit}, Mode=OneWay}"
+                                                       LargeChange="1"
+                                                       SmallChange="0.1"
+                                                       TextBoxDecimalPlaces="One"
+                                                       AllowDecimals="True"
+                                                       HeaderText="Max Orbit Period (hours)"
+                                                       HeaderFontColour="{DynamicResource PrimaryForeground}"
+                                                       TextMargin="20 0 0 0"
+                                                       TextBoxWidth="80" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      Margin="{StaticResource NotificationsMargin}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Command="{Binding SetBodyNotificationsCommand}"
+                                      CommandParameter="{x:Static models:BodyNotification.WideRings}"
+                                      IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.WideRings}, Mode=OneWay}"
+                                      Content="Wide Rings" />
+                            <sliders:SliderWithTextBox Grid.Row="1"
+                                                       Value="{Binding ViewSettings.BodyNotificationOptions.RingWidthRadiusMultiplier}"
+                                                       Minimum="1"
+                                                       Maximum="15"
+                                                       Margin="{StaticResource NotificationsMargin}"
+                                                       IsEnabled="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.WideRings}, Mode=OneWay}"
+                                                       LargeChange="1"
+                                                       SmallChange="0.1"
+                                                       TextBoxDecimalPlaces="One"
+                                                       AllowDecimals="True"
+                                                       HeaderText="Body Radius to Ring Multiplier"
+                                                       HeaderFontColour="{DynamicResource PrimaryForeground}"
+                                                       TextMargin="20 0 0 0"
+                                                       TextBoxWidth="80" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      Margin="{StaticResource NotificationsMargin}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Command="{Binding SetBodyNotificationsCommand}"
+                                      CommandParameter="{x:Static models:BodyNotification.LargeRocky}"
+                                      IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.LargeRocky}, Mode=OneWay}"
+                                      Content="Large Radius Lanable Rocky Body" />
+                            <sliders:SliderWithTextBox Grid.Row="1"
+                                                       Value="{Binding ViewSettings.BodyNotificationOptions.LargeRadiusRocky}"
+                                                       Minimum="1000"
+                                                       Maximum="10000"
+                                                       Margin="{StaticResource NotificationsMargin}"
+                                                       IsEnabled="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.LargeRocky}, Mode=OneWay}"
+                                                       LargeChange="1"
+                                                       SmallChange="0.1"
+                                                       AllowDecimals="False"
+                                                       HeaderText="Minimum Radius (km)"
+                                                       HeaderFontColour="{DynamicResource PrimaryForeground}"
+                                                       TextMargin="20 0 0 0"
+                                                       TextBoxWidth="80" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      Margin="{StaticResource NotificationsMargin}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Command="{Binding SetBodyNotificationsCommand}"
+                                      CommandParameter="{x:Static models:BodyNotification.NestedMoon}"
+                                      IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.NestedMoon}, Mode=OneWay}"
+                                      Content="Nested Moon" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      Margin="{StaticResource NotificationsMargin}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Command="{Binding SetBodyNotificationsCommand}"
+                                      CommandParameter="{x:Static models:BodyNotification.ShepherdMoon}"
+                                      IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.ShepherdMoon}, Mode=OneWay}"
+                                      Content="Sheperd Moon" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      Margin="{StaticResource NotificationsMargin}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Command="{Binding SetBodyNotificationsCommand}"
+                                      CommandParameter="{x:Static models:BodyNotification.GeoSignals}"
+                                      IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.GeoSignals}, Mode=OneWay}"
+                                      Content="Geologival Signals" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      Margin="{StaticResource NotificationsMargin}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Command="{Binding SetBodyNotificationsCommand}"
+                                      CommandParameter="{x:Static models:BodyNotification.BioSignals}"
+                                      IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.BioSignals}, Mode=OneWay}"
+                                      Content="Biological Signals" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      Margin="{StaticResource NotificationsMargin}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Command="{Binding SetBodyNotificationsCommand}"
+                                      CommandParameter="{x:Static models:BodyNotification.MiningSignals}"
+                                      IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.MiningSignals}, Mode=OneWay}"
+                                      Content="Mining Signals" />
+                        </StackPanel>
+                    </TabItem>
+
+                    <TabItem Header="Exobiology"
+                             Style="{DynamicResource LargerHeaderStyleTabItem}">
+                        <StackPanel Margin="10"
+                                    Orientation="Vertical"
+                                    VerticalAlignment="Top">
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Margin="0 5"
+                                      Command="{Binding SetExoNotificationsCommand}"
+                                      CommandParameter="{x:Static models:ExoNotificationOptions.ValuableBioPlanet}"
+                                      IsChecked="{Binding ExoNotificationOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:ExoNotificationOptions.ValuableBioPlanet}, Mode=OneWay}"
+                                      Content="Valuable Planet" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Margin="0 5"
+                                      Command="{Binding SetExoNotificationsCommand}"
+                                      CommandParameter="{x:Static models:ExoNotificationOptions.NewBioCodexEntry}"
+                                      IsChecked="{Binding ExoNotificationOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:ExoNotificationOptions.NewBioCodexEntry}, Mode=OneWay}"
+                                      Content="New Genus Codex Entry" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Margin="0 5"
+                                      Command="{Binding SetExoNotificationsCommand}"
+                                      CommandParameter="{x:Static models:ExoNotificationOptions.NewBioSpecies}"
+                                      IsChecked="{Binding ExoNotificationOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:ExoNotificationOptions.NewBioSpecies}, Mode=OneWay}"
+                                      Content="New Species Codex Entry" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Margin="0 5"
+                                      Command="{Binding SetExoNotificationsCommand}"
+                                      CommandParameter="{x:Static models:ExoNotificationOptions.Distance}"
+                                      IsChecked="{Binding ExoNotificationOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:ExoNotificationOptions.Distance}, Mode=OneWay}"
+                                      Content="Distance From Scan" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Margin="0 5"
+                                      Command="{Binding SetExoNotificationsCommand}"
+                                      CommandParameter="{x:Static models:ExoNotificationOptions.BioScanned}"
+                                      IsChecked="{Binding ExoNotificationOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:ExoNotificationOptions.BioScanned}, Mode=OneWay}"
+                                      Content="Biological Scanned" />
+
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="New Codex Entries"
+                                           VerticalAlignment="Center"
+                                           Margin="0 0 5 0" />
+                                <ComboBox ItemsSource="{Binding Source={StaticResource CodexRegionEnum}}"
+                                          SelectedItem="{Binding CodexRegion}"
+                                          Width="110"
+                                          Margin="0 5" />
+                            </StackPanel>
+
+                        </StackPanel>
+                    </TabItem>
+                </TabControl>
             </Border>
+            
             <Border Background="{DynamicResource CardBackground}"
                     Grid.Row="1"
                     CornerRadius="5"
@@ -632,15 +980,15 @@
                     </Grid.ColumnDefinitions>
                     <CheckBox Content="Enable Notifications"
                               HorizontalAlignment="Left"
-                              VerticalAlignment="Bottom"
-                              Margin="20,0,0,30"
+                              VerticalAlignment="Center"
+                              Margin="20,0"
                               Style="{DynamicResource EliteStyleCheckBox}"
                               IsThreeState="False"
                               IsChecked="{Binding NotificationSettings.NotificationsEnabled}" />
                     <StackPanel Orientation="Horizontal"
-                                Margin="10"
+                                Margin="10 0"
                                 HorizontalAlignment="Right"
-                                VerticalAlignment="Bottom"
+                                VerticalAlignment="Center"
                                 Grid.Column="1">
                         <Button Content="Test"
                                 Style="{DynamicResource EliteStyleButton}"

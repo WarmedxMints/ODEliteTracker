@@ -17,7 +17,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             this.missionStore.OnCargoDepot += OnCargoDepot;
 
             if (this.missionStore.IsLive)
-                _ = OnStoreLive(null, true);
+                OnStoreLive(null, true);
         }
 
         protected override void Dispose()
@@ -38,7 +38,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         public CommodityTradeStackVM? CommodityTradeStack { get; private set; }
 
-        private async Task OnStoreLive(object? sender, bool e)
+        private void OnStoreLive(object? sender, bool e)
         {
             if (e)
             {

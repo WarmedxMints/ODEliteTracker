@@ -19,4 +19,28 @@
             </DataTrigger>
         </Style.Triggers>
     </Style>
+
+    <Style TargetType="{x:Type GridSplitter}"
+           x:Key="HorizonalSpliiter">
+        <Setter Property="Background"
+                Value="{DynamicResource ScrollBarLine}" />
+        <Setter Property="Margin"
+                Value="5 0" />
+        <Setter Property="Height"
+                Value="4" />
+        <Setter Property="HorizontalAlignment"
+                Value="Stretch" />
+    </Style>
+
+    <Style TargetType="{x:Type GridSplitter}"
+           x:Key="VerticalSpliiter">
+        <Setter Property="Background"
+                Value="{DynamicResource ScrollBarLine}" />
+        <Setter Property="Margin"
+                Value="0 5" />
+        <Setter Property="Width"
+                Value="4" />
+        <Setter Property="HorizontalAlignment"
+                Value="Stretch" />
+    </Style>
 </ResourceDictionary>

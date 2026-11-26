@@ -39,7 +39,7 @@ namespace ODEliteTracker.ViewModels
 
             if (this.dataStore.IsLive && this.dataStore.CurrentSystem != null)
             {
-                CurrentSystem = new(this.dataStore.CurrentSystem);               
+                CurrentSystem = new(this.dataStore.CurrentSystem, this.settings);               
                 SelectedBody = CurrentSystem.Bodies.FirstOrDefault(x => x.BodyID == currentBodyId);
 
                 if(SelectedBody != null)
@@ -370,7 +370,7 @@ namespace ODEliteTracker.ViewModels
                 return;
             }
 
-            CurrentSystem = new StarSystemVM(e);
+            CurrentSystem = new StarSystemVM(e, settings);
             OnPropertyChanged(nameof(CurrentSystemBookmarks));
         }
 

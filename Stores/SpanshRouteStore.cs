@@ -6,24 +6,29 @@ using ODEliteTracker.Services;
 using ODEliteTracker.ViewModels.ModelViews.Spansh;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
+using ODMVVM.Events;
 
 namespace ODEliteTracker.Stores
 {
-    public sealed class SpanshRouteStore : LogProcessorBase
+    public sealed class SpanshRouteStore : LogProcessorBase, IWatchStatus
     {
         public SpanshRouteStore(IManageJournalEvents parserStore,
                               IODDatabaseProvider odToolsDatabase,
                               SettingsStore settingsStore,
                               NotificationService notificationService,
                               SharedDataStore sharedData,
-                              SpanshClient spanshClient)
+                              SpanshClient spanshClient,
+                              IManageJournalEvents journalManager)
         {
             this.parserStore = parserStore;
             this.settingsStore = settingsStore;
             this.notificationService = notificationService;
             this.sharedData = sharedData;
             this.spanshClient = spanshClient;
+            this.journalManager = journalManager;
             databaseProvider = (ODEliteTrackerDatabaseProvider)odToolsDatabase;
+            ((JournalManager)this.journalManager).OnStatusFileUpdate += JournalManager_OnStatusFileUpdate;
+            this.journalManager.StartStatusWatcher(this);
 
             parserStore.RegisterLogProcessor(this);
         }
@@ -33,12 +38,13 @@ namespace ODEliteTracker.Stores
         private readonly NotificationService notificationService;
         private readonly SharedDataStore sharedData;
         private readonly SpanshClient spanshClient;
+        private readonly IManageJournalEvents journalManager;
         private readonly ODEliteTrackerDatabaseProvider databaseProvider;
         private List<SpanshRouteContainer> containers = [];
-        private SpanshRouteType currentContainerType;
-        public event EventHandler<SpanshTargetSystem?>? OnCurrentTargetChanged;
-        public event EventHandler<SpanshRouteContainer?>? OnCurrentContainerChanged;
+        public ODEventHandler<SpanshTargetSystem?> OnCurrentTargetChanged = new();
+        public ODEventHandler<SpanshRouteContainer?> OnCurrentContainerChanged = new();
 
+        private string? pendingAutoCopy;
         public List<SpanshRouteContainer> Containers => containers;
         public SpanshRouteContainer? CurrentContainer { get; private set; }
 
@@ -97,13 +103,17 @@ namespace ODEliteTracker.Stores
                 CurrentContainer.CurrentIndex = Math.Clamp(value, 0, targets.Count - 1);
 
                 CurrentTarget = targets[CurrentContainer.CurrentIndex];
+
+                if (settingsStore.SpanshRouteSettings.AutoCopyMode == Models.AutoCopyMode.GalaxyMap)
+                {
+                    SetClipboard(CurrentTarget.SystemName);
+                }
             }
         }
 
         public string SelectedShipName { get; set; } = string.Empty;
         private void SetCurrentContainer(SpanshRouteContainer container)
         {
-            currentContainerType = container.RouteType;
             container.LastUsed = DateTime.UtcNow;
             CurrentTarget = null;
             CurrentContainer = Containers.FirstOrDefault(x => x == container);
@@ -168,6 +178,7 @@ namespace ODEliteTracker.Stores
 
         public override void Dispose()
         {
+            ((JournalManager)this.journalManager).OnStatusFileUpdate -= JournalManager_OnStatusFileUpdate;
             parserStore.UnregisterLogProcessor(this);
         }
 
@@ -237,28 +248,25 @@ namespace ODEliteTracker.Stores
                 {
                     CurrentIndex = index;
 
-                    if (currentContainerType == SpanshRouteType.GalaxyPlotter
+                    if (CurrentContainer.RouteType == SpanshRouteType.GalaxyPlotter
                     && string.IsNullOrEmpty(CurrentTarget?.Property3) == false
                     && CurrentTarget.Property3.Contains("Yes", StringComparison.OrdinalIgnoreCase))
                     {
                         notificationService.ShowBasicNotification(new Notifications.NotificationArgs(NextTarget.SystemName, ["Refuel System"], Models.Settings.NotificationOptions.SpanshRefuel));
                     }
 
-                    if (settingsStore.SpanshRouteSettings.AutoCopySystemToClipboard && string.IsNullOrEmpty(NextTarget?.SystemName) == false)
-                    {
-                        notificationService.SetClipboard(NextTarget.SystemName);
-                    }
+                    SetClipboard(NextTarget?.SystemName);
                 }
 
                 return;
             }
 
-            if (settingsStore.SpanshRouteSettings.AutoCopySystemToClipboard == false)
+            if (settingsStore.SpanshRouteSettings.AutoCopyMode == Models.AutoCopyMode.None)
                 return;
 
             if (NextTarget is not null && CurrentTarget is not null && CurrentTarget.SystemName.Equals(system, StringComparison.OrdinalIgnoreCase))
             {
-                notificationService.SetClipboard(NextTarget.SystemName);
+                SetClipboard(NextTarget?.SystemName);
             }
         }
 
@@ -312,7 +320,7 @@ namespace ODEliteTracker.Stores
             List<ApiRouteSystemVM> systemsNotFound = [];
             foreach (var system in systems)
             {
-                if (system.Status != NameCheckStatus.Unchecked)
+                if (system.Status == NameCheckStatus.Good)
                     continue;
                 if (spanshResults.Contains(system.SystemName, StringComparer.InvariantCultureIgnoreCase))
                 {
@@ -354,7 +362,7 @@ namespace ODEliteTracker.Stores
 
         public async Task<SpanshSystemApiDump?> GetSystemDump(ulong id64)
         {
-            var dump = await spanshClient.GetSystem(id64);
+            var dump = await spanshClient.GetSystemDump(id64);
 
             if (dump == null || dump.System == null)
                 return null;
@@ -475,6 +483,34 @@ namespace ODEliteTracker.Stores
         internal void LoadContainer(SpanshRouteContainer routeContainer)
         {
             SetCurrentContainer(routeContainer);
+        }
+
+        public void JournalManager_OnStatusFileUpdate(object? sender, StatusFileEvent e)
+        {
+            if (string.IsNullOrEmpty(pendingAutoCopy))
+                return;
+
+            if (e.GuiFocus == StatusGuiFocus.GalaxyMap)
+            {
+                notificationService.SetClipboard(pendingAutoCopy);
+                pendingAutoCopy = null;
+            }
+        }
+
+        internal void SetClipboard(string? name)
+        {
+            switch (settingsStore.SpanshRouteSettings.AutoCopyMode)
+            {
+                case Models.AutoCopyMode.Arrive:
+                    notificationService.SetClipboard(name);
+                    break;
+                case Models.AutoCopyMode.GalaxyMap:
+                    pendingAutoCopy = name;
+                    break;
+                case Models.AutoCopyMode.None:
+                default:
+                    break;
+            }
         }
     }
 }

@@ -1,0 +1,24 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converters="clr-namespace:ODMVVM.WpfConverters;assembly=ODMVVM"
+                    xmlns:wpfconverters="clr-namespace:ODEliteTracker.WPFConverters">
+    
+    <FontFamily x:Key="Eurostile">pack://application:,,,/Assets/Fonts/#Eurostile</FontFamily>
+    
+    <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    <converters:InvertibleBooleanToVisibilityConverter x:Key="InvertibleBoolToVis" />
+    <wpfconverters:BoolToScrollBarVisConverter x:Key="ScollBarBoolToVis" />
+    <converters:EnumDescriptionConverter x:Key="EnumDescriptionConverter" />
+    <wpfconverters:NullToVisibilityConverter x:Key="NullToVis" />
+    <converters:FlagsEnumValueConverter x:Key="EnumFlagConverter" />
+    <wpfconverters:CentreToolTipConverter x:Key="CentreToolTipConverter" />
+    <wpfconverters:VisibilityToBoolConverter x:Key="VisToBoolConverter" />
+    <wpfconverters:IntToColourConverter x:Key="IntToColour" />
+    <wpfconverters:AssetFilterToBoolConverter x:Key="AssetFilterConvertor" />
+    <wpfconverters:StarClassToScoopClassConverter x:Key="ScoopColourConverter" />
+    <wpfconverters:GravityToColourConverter x:Key="GravToColour" />
+    <wpfconverters:IntToVisibilityConverter x:Key="IntToVisibilty" />
+    <wpfconverters:EnumFlagToVisibiltyConverter x:Key="EnumFlagToVisibilty" />
+    <wpfconverters:EnumFlagToVisibiltyConverterHidden x:Key="EnumFlagToVisibiltyHidden" />
+    <wpfconverters:BodyDisplayOptionsToWidthConverter x:Key="BodyDisplayOptionsToWidthConverter" />
+</ResourceDictionary>

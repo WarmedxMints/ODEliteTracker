@@ -17,6 +17,21 @@ namespace ODEliteTracker.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "9.0.20");
 
+            modelBuilder.Entity("CommanderIgnoredSystems", b =>
+                {
+                    b.Property<ulong>("CartoIgnoredSystemsDTOAddress")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CommandersId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("CartoIgnoredSystemsDTOAddress", "CommandersId");
+
+                    b.HasIndex("CommandersId");
+
+                    b.ToTable("CommanderIgnoredSystems");
+                });
+
             modelBuilder.Entity("ODEliteTracker.Database.DTOs.BGSIgnoredSystemsDTO", b =>
                 {
                     b.Property<ulong>("SystemAddress")
@@ -61,7 +76,7 @@ namespace ODEliteTracker.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<uint>("BodyId")
+                    b.Property<int>("BodyId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("BodyName")
@@ -92,6 +107,22 @@ namespace ODEliteTracker.Migrations
                     b.HasIndex("SystemAddress");
 
                     b.ToTable("BookMarkDTO");
+                });
+
+            modelBuilder.Entity("ODEliteTracker.Database.DTOs.CartoIgnoredSystemsDTO", b =>
+                {
+                    b.Property<ulong>("Address")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Address");
+
+                    b.HasIndex("Address");
+
+                    b.ToTable("CartoIgnoredSystems");
                 });
 
             modelBuilder.Entity("ODEliteTracker.Database.DTOs.ColonisationBuildWishlistItemDTO", b =>
@@ -340,6 +371,12 @@ namespace ODEliteTracker.Migrations
 
                     b.HasIndex("EventTypeId");
 
+                    b.HasIndex("Offset");
+
+                    b.HasIndex("TimeStamp");
+
+                    b.HasIndex("CommanderID", "TimeStamp");
+
                     b.HasIndex("TimeStamp", "Offset");
 
                     b.ToTable("JournalEntries");
@@ -362,6 +399,21 @@ namespace ODEliteTracker.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Settings");
+                });
+
+            modelBuilder.Entity("CommanderIgnoredSystems", b =>
+                {
+                    b.HasOne("ODEliteTracker.Database.DTOs.CartoIgnoredSystemsDTO", null)
+                        .WithMany()
+                        .HasForeignKey("CartoIgnoredSystemsDTOAddress")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ODJournalDatabase.Database.DTOs.JournalCommanderDTO", null)
+                        .WithMany()
+                        .HasForeignKey("CommandersId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ODEliteTracker.Database.DTOs.BookMarkDTO", b =>

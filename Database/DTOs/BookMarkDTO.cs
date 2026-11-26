@@ -3,7 +3,7 @@
     public sealed class BookMarkDTO
     {
         public int Id { get; set; }
-        public uint BodyId { get; set; }
+        public int BodyId { get; set; }
         public required string BodyName { get; set; }
         public required string BodyNameLocal { get; set; }
         public string? BookmarkName { get; set; }

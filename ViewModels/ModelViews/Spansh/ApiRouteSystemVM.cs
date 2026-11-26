@@ -60,5 +60,10 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
         }        
 
         public bool HasValue => !string.IsNullOrEmpty(systemName);
+
+        public bool HasNameChanged(string? name)
+        {
+            return string.Equals(name, systemName, StringComparison.InvariantCultureIgnoreCase);
+        }
     }
 }

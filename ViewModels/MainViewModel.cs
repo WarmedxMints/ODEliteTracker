@@ -7,6 +7,7 @@ using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Commands;
+using ODMVVM.Events;
 using ODMVVM.Extensions;
 using ODMVVM.Navigation;
 using ODMVVM.ViewModels;
@@ -19,15 +20,22 @@ namespace ODEliteTracker.ViewModels
 {
     public sealed class MainViewModel : ODViewModel
     {
-        public MainViewModel(IODNavigationService oDNavigationService,
+        public override string ToString()
+        {
+            return "Main View";
+        }
+
+        public MainViewModel(NavigationService oDNavigationService,
                                       IManageJournalEvents journalManager,
                                       SharedDataStore sharedDataStore,
                                       NotificationService notificationService,
                                       FleetCarrierDataStore carrierDataStore,
                                       SpanshRouteStore spanshCsv,
+                                      ExplorationCodexStore explorationCodexStore,
                                       SettingsStore settings,
                                       TickDataStore tickDataStore,
-                                      PopOutService popOutService)
+                                      PopOutService popOutService,
+                                      AdditionalWindowService additionalWindowService)
         {
             navigationService = oDNavigationService;
             navigationService.ButtonAdded += NavigationService_ButtonAdded;
@@ -38,17 +46,19 @@ namespace ODEliteTracker.ViewModels
             this.sharedData = sharedDataStore;
             this.notificationService = notificationService;
             this.spanshCsv = spanshCsv;
+            this.explorationCodexStore = explorationCodexStore;
             this.settings = settings;
             this.tickDataStore = tickDataStore;
             this.carrierDataStore = carrierDataStore;
             this.popOutService = popOutService;
+            this.additionalWindowService = additionalWindowService;
             this.sharedData.StoreLive += OnStoreLive;
             this.sharedData.CurrentSystemChanged += OnCurrentSystemChanged;
             this.sharedData.CurrentBody_StationChanged += OnCurrentBody_StationChanged;
             this.sharedData.ShipChangedEvent += OnCurrentShipChanged;
 
-            this.journalManager.CommandersUpdated += OnCommandersUpdated;
-            this.journalManager.ManagerLive += JournalManagerLive;
+            ((JournalManager)this.journalManager).CommandersUpdated += OnCommandersUpdated;
+            ((JournalManager)this.journalManager).ManagerLive += JournalManagerLive;
         
             ResetWindowPositionCommand = new ODRelayCommand(OnResetWindow);
             RefreshCommanderCommand = new ODRelayCommand(OnRefreshCommander);
@@ -62,18 +72,20 @@ namespace ODEliteTracker.ViewModels
         } 
 
         public override bool IsLive => true;
-        private readonly IODNavigationService navigationService;
+        private readonly NavigationService navigationService;
         private readonly IManageJournalEvents journalManager;
         private readonly SharedDataStore sharedData;
         private readonly NotificationService notificationService;       
         private readonly SpanshRouteStore spanshCsv;
+        private readonly ExplorationCodexStore explorationCodexStore;
         private readonly SettingsStore settings;
         private readonly TickDataStore tickDataStore;
         private readonly FleetCarrierDataStore carrierDataStore;
         private readonly PopOutService popOutService;
-        public EventHandler? WindowPositionReset;
+        private readonly AdditionalWindowService additionalWindowService;
+        public ODEventHandler WindowPositionReset = new();
         internal JournalManager JournalManager => (JournalManager)journalManager;
-        public string Title => $"Elite Tracker v{App.AppVersion}";
+        public static string Title => $"Elite Tracker v{App.AppVersion}";
 
         public ObservableCollection<JournalCommanderVM> JournalCommanders { get; set; } = [];
 
@@ -90,6 +102,7 @@ namespace ODEliteTracker.ViewModels
                 if (UiEnabled && selectedCommander != null && selectedCommander.Id != settings.SelectedCommanderID)
                 {
                     popOutService.CloseViews(currentId);
+                    additionalWindowService.CloseWindows();
                     settings.SelectedCommanderID = selectedCommander.Id;
                     _ = ChangeCommander();
                 }
@@ -222,7 +235,7 @@ namespace ODEliteTracker.ViewModels
                     ODMVVM.Helpers.OperatingSystem.OpenUrl($"https://inara.cz/galaxy-starsystem/?search={sharedData.CurrentSystem.Name.Replace(' ', '+')}");
                     break;
                 case Models.SystemWebSite.Spansh:
-                    ODMVVM.Helpers.OperatingSystem.OpenUrl($"https://spansh.co.uk/body/{sharedData.CurrentSystem.Address | (sharedData.CurrentBody.BodyID) << 55}");
+                    ODMVVM.Helpers.OperatingSystem.OpenUrl($"https://spansh.co.uk/body/{sharedData.CurrentSystem.Address | ((ulong)sharedData.CurrentBody.BodyId) << 55}");
                     break;
             }
         }
@@ -316,7 +329,7 @@ namespace ODEliteTracker.ViewModels
         {
             UiEnabled = false;
             navigationService.AddButtons(settings.MenuButtons);
-            navigationService.NavigateTo<LoadingViewModel>();
+            navigationService.SwitchToLoadingAndReleaseInstance();
             await tickDataStore.Initialise().ConfigureAwait(true);
             if (navigationService.CurrentView is LoadingViewModel)
             {
@@ -324,7 +337,8 @@ namespace ODEliteTracker.ViewModels
 
                 if (started == false)
                 {
-                    await Task.Delay(3000);
+                    await Task.Delay(3000);                   
+                    navigationService.CanChangeViews = true;
                     navigationService.NavigateTo<SettingsViewModel>();
                     UiEnabled = true;
                 }
@@ -337,21 +351,17 @@ namespace ODEliteTracker.ViewModels
         {
             UiEnabled = false;
             OnPropertyChanged(nameof(CurrentSystemName));
-            navigationService.NavigateTo<LoadingViewModel>();
-            if (navigationService.CurrentView is LoadingViewModel loadingViewModel)
-            {
-                loadingViewModel.StatusText = "Reading History";
-                await Task.Run(journalManager.ChangeCommander).ConfigureAwait(true);
-            }           
+            navigationService.SwitchToLoadingAndReleaseInstance();
+            await Task.Run(journalManager.ChangeCommander).ConfigureAwait(true);
             OnPropertyChanged(nameof(CurrentSystemName));
             OnPropertyChanged(nameof(CurrentBody_Station));
         }
 
-        private async Task OnStoreLive(object? sender, bool e)
+        private void OnStoreLive(object? sender, bool e)
         {
             if (e && journalManager is JournalManager manager)
             {              
-                Application.Current.Dispatcher.Invoke(() => 
+                Application.Current.Dispatcher.InvokeAsync(() => 
                 {
                     
                     var cmdrs = manager.Commanders.Select(x => new JournalCommanderVM(x));
@@ -377,7 +387,7 @@ namespace ODEliteTracker.ViewModels
 
         private void OnCommandersUpdated(object? sender, EventArgs e)
         {
-            _ = OnStoreLive(null, true);
+            OnStoreLive(null, true);
         }
 
         private void OnCurrentSystemChanged(object? sender, StarSystem? e)
@@ -400,7 +410,7 @@ namespace ODEliteTracker.ViewModels
         internal void OnClose()
         {
             journalManager.Shutdown();
-            sharedData.Save();
+            sharedData.SaveData();
             popOutService.CloseViews(settings.SelectedCommanderID);
             notificationService.Dispose();
             navigationService.CurrentView?.Dispose();

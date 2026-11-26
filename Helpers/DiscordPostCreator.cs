@@ -168,7 +168,8 @@ namespace ODEliteTracker.Helpers
 
             foreach(var system in cycleData)
             {
-                if (system.Data.TryGetValue(cycleDate, out var data))
+                var data = system.Data;
+                //if (system.Data.TryGetValue(cycleDate, out var data))
                 {
                     builder.AppendLine($"> **{system.NonUpperName}**");
                     builder.AppendLine($">    Merits Earned : {data.MeritsEarnedValue:N0}");

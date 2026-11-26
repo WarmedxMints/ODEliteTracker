@@ -21,6 +21,14 @@ namespace ODEliteTracker.Models.Galaxy
        
         public Position(Position starPos) : this(starPos.X, starPos.Y, starPos.Z) { }
         public Position(SystemPosition starPos) : this(starPos.X, starPos.Y, starPos.Z) { }
+
+        public Position(Spansh.Position coords)
+        {
+            X = coords.X;
+            Y = coords.Y;
+            Z = coords.Z;
+        }
+
         public double X { get; set; }
         public double Y { get; set; }
         public double Z { get; set; }

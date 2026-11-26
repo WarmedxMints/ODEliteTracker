@@ -95,6 +95,7 @@
                    Effect="{DynamicResource shadow}"
                    Foreground="{DynamicResource PrimaryForeground}"
                    HorizontalAlignment="Center"
+                   TextAlignment="Center"
                    Grid.Row="3" />
     </Grid>
 </views:ODWindowBase>

@@ -1,7 +1,9 @@
-﻿using ODEliteTracker.Models.Spansh;
+﻿using ODEliteTracker.Models;
+using ODEliteTracker.Models.Spansh;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODMVVM.Commands;
+using ODMVVM.Events;
 using ODMVVM.Extensions;
 using ODMVVM.Helpers;
 using ODMVVM.ViewModels;
@@ -17,7 +19,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
         private readonly SettingsStore settingsStore;
         private readonly SharedDataStore sharedData;
 
-        public event EventHandler<SpanshCsvErrorEventArgs>? OnErrorProcessingCSV;
+        public ODEventHandler<SpanshCsvErrorEventArgs> OnErrorProcessingCSV = new();
 
         #region Public Properties
         public ObservableCollection<SpanshRouteContainerVM> RouteContainers { get; } = [];   
@@ -91,13 +93,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
             }
         }
 
-        public bool AutoCopyNextSystem
+        public AutoCopyMode AutoCopyMode
         {
-            get => settingsStore.SpanshRouteSettings.AutoCopySystemToClipboard;
+            get => settingsStore.SpanshRouteSettings.AutoCopyMode;
             set
             {
-                settingsStore.SpanshRouteSettings.AutoCopySystemToClipboard = value;
-                OnPropertyChanged(nameof(AutoCopyNextSystem));
+                settingsStore.SpanshRouteSettings.AutoCopyMode = value;
+                OnPropertyChanged(nameof(AutoCopyMode));
             }
         }
 
@@ -172,7 +174,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
         }
 
         #region Spansh Store Event Listeners
-        private Task OnSpanshStoreLive(object? sender, bool e)
+        private void OnSpanshStoreLive(object? sender, bool e)
         {
             RouteContainers.ClearCollection();
 
@@ -182,7 +184,6 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
             }
     
             OnCurrentContainerChanged(null, spanshStore.CurrentContainer);
-            return Task.CompletedTask;
         }
 
         private void OnCurrentTargetChanged(object? sender, SpanshTargetSystem? e, bool notification = false)
@@ -207,7 +208,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
 
             if (notification && nextTarget != null)
             {
-                notificationService.SetClipboard($"{nextTarget.SystemName}");
+                spanshStore.SetClipboard($"{nextTarget.SystemName}");
             }
             OnPropertyChanged(nameof(CurrentTarget));
             OnPropertyChanged(nameof(NextTarget));
@@ -245,7 +246,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
                 notification = true;
                 SelectedTab = 0;
             }
-            OnCurrentTargetChanged(null, spanshStore.CurrentTarget, notification);
+            OnCurrentTargetChanged(null, spanshStore.CurrentTarget, true);
         }
         #endregion
 

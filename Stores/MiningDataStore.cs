@@ -3,6 +3,7 @@ using EliteJournalReader.Events;
 using ODEliteTracker.Models.Mining;
 using ODEliteTracker.Models.Ship;
 using ODJournalDatabase.JournalManagement;
+using ODMVVM.Events;
 
 namespace ODEliteTracker.Stores
 {
@@ -27,9 +28,9 @@ namespace ODEliteTracker.Stores
         internal List<MiningSession> Sessions => sessions;
         internal MiningProspector? LatestProspector => latestProspector;
 
-        internal EventHandler? CurrentSessionUpdated;
-        internal EventHandler? SessionsUpdated; 
-        internal EventHandler? LatestProspectorUpdated; 
+        internal ODEventHandler CurrentSessionUpdated = new();
+        internal ODEventHandler SessionsUpdated = new(); 
+        internal ODEventHandler LatestProspectorUpdated = new(); 
 
         public override string StoreName => "Mining";
         public override Dictionary<JournalTypeEnum, bool> EventsToParse

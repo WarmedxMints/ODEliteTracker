@@ -6,6 +6,7 @@ using ODEliteTracker.Models.Market;
 using ODEliteTracker.Notifications;
 using ODEliteTracker.Services;
 using ODJournalDatabase.JournalManagement;
+using ODMVVM.Events;
 using ODMVVM.Helpers;
 using ODMVVM.Utils;
 
@@ -65,13 +66,13 @@ namespace ODEliteTracker.Stores
         public FleetCarrier? PersonalCarrierData => personalCarrierData;
         public FleetCarrier? SquadCarrierData => squadCarrierData;
 
-        public EventHandler<FleetCarrier>? PersonalCarrierUpdated;
-        public EventHandler<FleetCarrier>? SquadCarrierUpdated;
-        public EventHandler<FleetCarrier>? PersonalCarrierStockUpdated;
-        public EventHandler<FleetCarrier>? SquadCarrierStockUpdated;
-        public EventHandler<FleetCarrier>? SwitchableCarrierStockUpdated;
-        public EventHandler<FleetCarrier>? PersonalCarrierDestinationUpdated;
-        public EventHandler<FleetCarrier>? SquadCarrierDestinationUpdated;
+        public ODEventHandler<FleetCarrier> PersonalCarrierUpdated = new();
+        public ODEventHandler<FleetCarrier> SquadCarrierUpdated = new();
+        public ODEventHandler<FleetCarrier> PersonalCarrierStockUpdated = new();
+        public ODEventHandler<FleetCarrier> SquadCarrierStockUpdated = new();
+        public ODEventHandler<FleetCarrier> SwitchableCarrierStockUpdated = new();
+        public ODEventHandler<FleetCarrier> PersonalCarrierDestinationUpdated = new();
+        public ODEventHandler<FleetCarrier> SquadCarrierDestinationUpdated = new();
 
         public bool CanCallCAPI => journalManager?.CanCallCAPI ?? false;
 

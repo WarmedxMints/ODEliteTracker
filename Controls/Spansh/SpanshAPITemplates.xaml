@@ -9,8 +9,7 @@
                     xmlns:system="clr-namespace:System;assembly=mscorlib"
                     xmlns:spansh="clr-namespace:ODEliteTracker.Models.Spansh"
                     xmlns:wpfconverters="clr-namespace:ODEliteTracker.WPFConverters"
-                    xmlns:odmvvm="clr-namespace:ODMVVM.Helpers;assembly=ODMVVM"
-                    xmlns:slilders="clr-namespace:ODEliteTracker.Controls.Slilders">
+                    xmlns:odmvvm="clr-namespace:ODMVVM.Helpers;assembly=ODMVVM">
 
     <ObjectDataProvider x:Key="SpanshRoutingAlgorithmEnum"
                         MethodName="GetValues"
@@ -29,7 +28,7 @@
     </DataTemplate>
 
     <GridLength x:Key="RightColumn">230</GridLength>
-
+    
     <DataTemplate x:Key="RoadToRichesAPIControl">
         <Grid Grid.Row="0"
               Grid.RowSpan="3"
@@ -61,12 +60,13 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <TextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
-                     Style="{DynamicResource ApiSystemNameTextBox}"
-                     DataContext="{Binding CurrentApiArgs.SourceSystem}"
-                     Margin="10"
-                     Grid.Row="1"
-                     Height="30" />
+            <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
+                                       Style="{DynamicResource ApiSystemNameTextBox}"
+                                       DataContext="{Binding CurrentApiArgs.SourceSystem}"
+                                       Margin="10"
+                                       MaxWidth="450"
+                                       Grid.Row="1"
+                                       Height="30" />
 
             <TextBlock Text="Destination System (optional)"
                        Grid.Row="2"
@@ -75,11 +75,12 @@
                        FontSize="14" />
             <Grid  Grid.Row="3"
                    DataContext="{Binding CurrentApiArgs.TargetSystem}">
-                <TextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
-                         Grid.Row="3"
-                         Margin="10"
-                         Height="30"
-                         Style="{DynamicResource ApiSystemNameTextBox}" />
+                <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
+                                           Grid.Row="3"
+                                           Margin="10"
+                                           Height="30"
+                                           MaxWidth="450"
+                                           Style="{DynamicResource ApiSystemNameTextBox}" />
             </Grid>
             <Grid Grid.Row="4">
                 <Grid.ColumnDefinitions>
@@ -187,30 +188,30 @@
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
-            <slilders:ExponetialSliderWithTextBox Grid.Row="8"
-                                                  TextBoxWidth="130"
-                                                  Minimum="1"
-                                                  Margin="0 5"
-                                                  MidPoint="100000"
-                                                  Maximum="1000000"
-                                                  DataContext="{Binding CurrentApiArgs}"
-                                                  Value="{Binding MaxDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                  SliderWidth="320" />
+            <sliders:ExponetialSliderWithTextBox Grid.Row="8"
+                                                 TextBoxWidth="130"
+                                                 Minimum="1"
+                                                 Margin="0 5"
+                                                 MidPoint="100000"
+                                                 Maximum="1000000"
+                                                 DataContext="{Binding CurrentApiArgs}"
+                                                 Value="{Binding MaxDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                 SliderWidth="320" />
 
             <TextBlock Text="Minimum Scan Value"
                        Grid.Row="9"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
-            <slilders:ExponetialSliderWithTextBox Grid.Row="10"
-                                                  TextBoxWidth="130"
-                                                  Margin="0 5"
-                                                  Minimum="1000"
-                                                  MidPoint="500000"
-                                                  Maximum="5000000"
-                                                  DataContext="{Binding CurrentApiArgs}"
-                                                  Value="{Binding MinValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                  SliderWidth="320" />
+            <sliders:ExponetialSliderWithTextBox Grid.Row="10"
+                                                 TextBoxWidth="130"
+                                                 Margin="0 5"
+                                                 Minimum="1000"
+                                                 MidPoint="500000"
+                                                 Maximum="5000000"
+                                                 DataContext="{Binding CurrentApiArgs}"
+                                                 Value="{Binding MinValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                 SliderWidth="320" />
 
             <!--#endregion-->
 
@@ -267,12 +268,13 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <TextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
-                     DataContext="{Binding CurrentApiArgs.SourceSystem}"
-                     Style="{DynamicResource ApiSystemNameTextBox}"
-                     Grid.Row="1"
-                     Margin="10"
-                     Height="30" />
+            <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
+                                       DataContext="{Binding CurrentApiArgs.SourceSystem}"
+                                       Style="{DynamicResource ApiSystemNameTextBox}"
+                                       Grid.Row="1"
+                                       Margin="10"
+                                       MaxWidth="450"
+                                       Height="30" />
 
             <TextBlock Text="Target System"
                        Grid.Row="2"
@@ -280,12 +282,13 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <TextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
-                     DataContext="{Binding CurrentApiArgs.TargetSystem}"
-                     Grid.Row="3"
-                     Margin="10"
-                     Height="30"
-                     Style="{DynamicResource ApiSystemNameTextBox}" />
+            <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
+                                       DataContext="{Binding CurrentApiArgs.TargetSystem}"
+                                       Grid.Row="3"
+                                       Margin="10"
+                                       Height="30"
+                                       MaxWidth="450"
+                                       Style="{DynamicResource ApiSystemNameTextBox}" />
 
             <TextBlock Text="Via"
                        Grid.Row="4"
@@ -293,13 +296,14 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <TextBox Grid.Row="5"
-                     x:Name="ViaSystemToAdd"
-                     Loaded="TextBoxLoaded"
-                     Unloaded="TextBoxUnloaded"
-                     Margin="10"
-                     Height="30"
-                     Style="{DynamicResource ApiSystemNameTextBox}" />
+            <textbox:AutoSelectTextBox Grid.Row="5"
+                                       x:Name="ViaSystemToAdd"
+                                       Loaded="TextBoxLoaded"
+                                       Unloaded="TextBoxUnloaded"
+                                       Margin="10"
+                                       Height="30"
+                                       MaxWidth="450"
+                                       Style="{DynamicResource ApiSystemNameTextBox}" />
 
             <Grid Grid.Row="6">
                 <Grid.ColumnDefinitions>
@@ -462,12 +466,13 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <TextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
-                     DataContext="{Binding CurrentApiArgs.SourceSystem}"
-                     Style="{DynamicResource ApiSystemNameTextBox}"
-                     Grid.Row="1"
-                     Margin="10"
-                     Height="30" />
+            <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
+                                       DataContext="{Binding CurrentApiArgs.SourceSystem}"
+                                       Style="{DynamicResource ApiSystemNameTextBox}"
+                                       Grid.Row="1"
+                                       Margin="10"
+                                       MaxWidth="450"
+                                       Height="30" />
 
             <TextBlock Text="Target System"
                        Grid.Row="2"
@@ -475,12 +480,13 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <TextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
-                     DataContext="{Binding CurrentApiArgs.TargetSystem}"
-                     Grid.Row="3"
-                     Margin="10"
-                     Height="30"
-                     Style="{DynamicResource ApiSystemNameTextBox}" />
+            <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
+                                       DataContext="{Binding CurrentApiArgs.TargetSystem}"
+                                       Grid.Row="3"
+                                       Margin="10"
+                                       Height="30"
+                                       MaxWidth="450"
+                                       Style="{DynamicResource ApiSystemNameTextBox}" />
             <!--#endregion-->
 
             <!--#region Coloumn 3-->
@@ -535,12 +541,13 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <TextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
-                     DataContext="{Binding CurrentApiArgs.SourceSystem}"
-                     Style="{DynamicResource ApiSystemNameTextBox}"
-                     Grid.Row="1"
-                     Margin="10"
-                     Height="30" />
+            <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
+                                       DataContext="{Binding CurrentApiArgs.SourceSystem}"
+                                       Style="{DynamicResource ApiSystemNameTextBox}"
+                                       Grid.Row="1"
+                                       Margin="10"
+                                       MaxWidth="450"
+                                       Height="30" />
 
             <TextBlock Text="Destination"
                        Grid.Row="2"
@@ -548,13 +555,14 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <TextBox Grid.Row="3"
-                     Margin="10"
-                     Height="30"
-                     x:Name="DestinationToAddTextBox"
-                     Loaded="TextBoxLoaded"
-                     Unloaded="TextBoxUnloaded"
-                     Style="{DynamicResource ApiSystemTextBox}" />
+            <textbox:AutoSelectTextBox Grid.Row="3"
+                                       Margin="10"
+                                       Height="30"
+                                       x:Name="DestinationToAddTextBox"
+                                       Loaded="TextBoxLoaded"
+                                       MaxWidth="450"
+                                       Unloaded="TextBoxUnloaded"
+                                       Style="{DynamicResource ApiSystemTextBox}" />
 
             <Grid Grid.Row="4">
                 <Grid.ColumnDefinitions>
@@ -757,12 +765,13 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <TextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
-                     DataContext="{Binding CurrentApiArgs.SourceSystem}"
-                     Style="{DynamicResource ApiSystemNameTextBox}"
-                     Grid.Row="1"
-                     Margin="10"
-                     Height="30" />
+            <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
+                                       DataContext="{Binding CurrentApiArgs.SourceSystem}"
+                                       Style="{DynamicResource ApiSystemNameTextBox}"
+                                       Grid.Row="1"
+                                       Margin="10"
+                                       MaxWidth="450"
+                                       Height="30" />
 
             <TextBlock Text="Target System"
                        Grid.Row="2"
@@ -770,12 +779,13 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <TextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
-                     DataContext="{Binding CurrentApiArgs.TargetSystem}"
-                     Grid.Row="3"
-                     Margin="10"
-                     Height="30"
-                     Style="{DynamicResource ApiSystemNameTextBox}" />
+            <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
+                                       DataContext="{Binding CurrentApiArgs.TargetSystem}"
+                                       Grid.Row="3"
+                                       Margin="10"
+                                       Height="30"
+                                       MaxWidth="450"
+                                       Style="{DynamicResource ApiSystemNameTextBox}" />
 
             <Grid Grid.Row="4">
                 <Grid.ColumnDefinitions>
@@ -1004,12 +1014,13 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <TextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
-                     DataContext="{Binding CurrentApiArgs.SourceSystem}"
-                     Style="{DynamicResource ApiSystemNameTextBox}"
-                     Grid.Row="1"
-                     Margin="10"
-                     Height="30" />
+            <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
+                                       DataContext="{Binding CurrentApiArgs.SourceSystem}"
+                                       Style="{DynamicResource ApiSystemNameTextBox}"
+                                       Grid.Row="1"
+                                       Margin="10"
+                                       MaxWidth="450"
+                                       Height="30" />
 
             <TextBlock Text="Destination System (optional)"
                        Grid.Row="2"
@@ -1017,12 +1028,13 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <TextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
-                     DataContext="{Binding CurrentApiArgs.TargetSystem}"
-                     Grid.Row="3"
-                     Margin="10"
-                     Height="30"
-                     Style="{DynamicResource ApiSystemNameTextBox}" />
+            <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
+                                       DataContext="{Binding CurrentApiArgs.TargetSystem}"
+                                       Grid.Row="3"
+                                       Margin="10"
+                                       Height="30"
+                                       MaxWidth="450"
+                                       Style="{DynamicResource ApiSystemNameTextBox}" />
 
             <Grid Grid.Row="4">
                 <Grid.ColumnDefinitions>
@@ -1105,7 +1117,7 @@
 
             <WrapPanel  Grid.Row="6"
                         FlowDirection="LeftToRight"
-                        Width="480">
+                        Width="460">
 
                 <CheckBox IsChecked="{Binding EarthLike}"
                           DataContext="{Binding CurrentApiArgs}"
@@ -1113,7 +1125,7 @@
                           Content="Earth-like world"
                           Margin="4"
                           FontSize="14"
-                          Width="230"
+                          Width="220"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
                           Grid.Row="5" />
@@ -1124,7 +1136,7 @@
                           Content="Ammonia world"
                           Margin="4"
                           FontSize="14"
-                          Width="230"
+                          Width="220"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
                           Grid.Row="6" />
@@ -1134,7 +1146,7 @@
                           Content="Rocky body"
                           Margin="4"
                           FontSize="14"
-                          Width="230"
+                          Width="220"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
                           Grid.Row="6" />
@@ -1142,7 +1154,7 @@
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
                           Content="High metal content world"
-                          Width="230"
+                          Width="220"
                           Margin="4"
                           FontSize="14"
                           VerticalAlignment="Center"
@@ -1159,13 +1171,13 @@
 
             <WrapPanel  Grid.Row="8"
                         FlowDirection="LeftToRight"
-                        Width="480">
+                        Width="460">
                 <CheckBox IsChecked="{Binding AvoidThargoids}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
                           Content="Avoid Thargoids"
                           Margin="4"
-                          Width="230"
+                          Width="220"
                           FontSize="14"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
@@ -1175,7 +1187,7 @@
                           Style="{DynamicResource EliteStyleCheckBox}"
                           Content="Loop"
                           Margin="4"
-                          Width="230"
+                          Width="220"
                           FontSize="14"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
@@ -1188,14 +1200,14 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <slilders:ExponetialSliderWithTextBox Grid.Row="10"
-                                                  TextBoxWidth="130"
-                                                  Minimum="1"
-                                                  MidPoint="100000"
-                                                  Maximum="1000000"
-                                                  DataContext="{Binding CurrentApiArgs}"
-                                                  Value="{Binding MaxDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                  SliderWidth="320" />
+            <sliders:ExponetialSliderWithTextBox Grid.Row="10"
+                                                 TextBoxWidth="130"
+                                                 Minimum="1"
+                                                 MidPoint="100000"
+                                                 Maximum="1000000"
+                                                 DataContext="{Binding CurrentApiArgs}"
+                                                 Value="{Binding MaxDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                 SliderWidth="320" />
             <!--#endregion-->
 
             <!--#region Coloumn 3-->
@@ -1250,12 +1262,13 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <TextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
-                     DataContext="{Binding CurrentApiArgs.SourceSystem}"
-                     Style="{DynamicResource ApiSystemNameTextBox}"
-                     Grid.Row="1"
-                     Margin="10"
-                     Height="30" />
+            <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
+                                       DataContext="{Binding CurrentApiArgs.SourceSystem}"
+                                       Style="{DynamicResource ApiSystemNameTextBox}"
+                                       Grid.Row="1"
+                                       Margin="10"
+                                       MaxWidth="450"
+                                       Height="30" />
 
             <TextBlock Text="Destination System (optional)"
                        Grid.Row="2"
@@ -1263,12 +1276,13 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <TextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
-                     DataContext="{Binding CurrentApiArgs.TargetSystem}"
-                     Grid.Row="3"
-                     Margin="10"
-                     Height="30"
-                     Style="{DynamicResource ApiSystemNameTextBox}" />
+            <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
+                                       DataContext="{Binding CurrentApiArgs.TargetSystem}"
+                                       Grid.Row="3"
+                                       Margin="10"
+                                       Height="30"
+                                       MaxWidth="450"
+                                       Style="{DynamicResource ApiSystemNameTextBox}" />
 
             <Grid Grid.Row="4">
                 <Grid.ColumnDefinitions>
@@ -1367,14 +1381,14 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <slilders:ExponetialSliderWithTextBox Grid.Row="8"
-                                                  TextBoxWidth="130"
-                                                  Minimum="1"
-                                                  MidPoint="50000"
-                                                  Maximum="1000000"
-                                                  DataContext="{Binding CurrentApiArgs}"
-                                                  Value="{Binding MaxDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                  SliderWidth="320" />
+            <sliders:ExponetialSliderWithTextBox Grid.Row="8"
+                                                 TextBoxWidth="130"
+                                                 Minimum="1"
+                                                 MidPoint="50000"
+                                                 Maximum="1000000"
+                                                 DataContext="{Binding CurrentApiArgs}"
+                                                 Value="{Binding MaxDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                 SliderWidth="320" />
 
 
             <TextBlock Text="Minimum Landmark Value"
@@ -1384,14 +1398,14 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <slilders:ExponetialSliderWithTextBox Grid.Row="10"
-                                                  TextBoxWidth="130"
-                                                  Minimum="1000000"
-                                                  MidPoint="8000000"
-                                                  Maximum="20000000"
-                                                  DataContext="{Binding CurrentApiArgs}"
-                                                  Value="{Binding MinValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                  SliderWidth="320" />
+            <sliders:ExponetialSliderWithTextBox Grid.Row="10"
+                                                 TextBoxWidth="130"
+                                                 Minimum="1000000"
+                                                 MidPoint="8000000"
+                                                 Maximum="20000000"
+                                                 DataContext="{Binding CurrentApiArgs}"
+                                                 Value="{Binding MinValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                 SliderWidth="320" />
             <!--#endregion-->
 
             <!--#region Coloumn 3-->
@@ -1446,12 +1460,13 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <TextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
-                     DataContext="{Binding CurrentApiArgs.SourceSystem}"
-                     Style="{DynamicResource ApiSystemNameTextBox}"
-                     Grid.Row="1"
-                     Margin="10"
-                     Height="30" />
+            <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
+                                       DataContext="{Binding CurrentApiArgs.SourceSystem}"
+                                       Style="{DynamicResource ApiSystemNameTextBox}"
+                                       Grid.Row="1"
+                                       Margin="10"
+                                       MaxWidth="450"
+                                       Height="30" />
 
             <TextBlock Text="Final Destination System (optional)"
                        Grid.Row="2"
@@ -1459,12 +1474,13 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <TextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
-                     DataContext="{Binding CurrentApiArgs.TargetSystem}"
-                     Style="{DynamicResource ApiSystemNameTextBox}"
-                     Grid.Row="3"
-                     Margin="10"
-                     Height="30" />
+            <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
+                                       DataContext="{Binding CurrentApiArgs.TargetSystem}"
+                                       Style="{DynamicResource ApiSystemNameTextBox}"
+                                       Grid.Row="3"
+                                       Margin="10"
+                                       MaxWidth="450"
+                                       Height="30" />
 
 
             <TextBlock Text="Additional Destinations"
@@ -1473,13 +1489,14 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <TextBox x:Name="TouristAdditonalTextBox"
-                     Loaded="TextBoxLoaded"
-                     Unloaded="TextBoxUnloaded"
-                     Grid.Row="5"
-                     Margin="10"
-                     Height="30"
-                     Style="{DynamicResource ApiSystemTextBox}" />
+            <textbox:AutoSelectTextBox x:Name="TouristAdditonalTextBox"
+                                       Loaded="TextBoxLoaded"
+                                       Unloaded="TextBoxUnloaded"
+                                       Grid.Row="5"
+                                       Margin="10"
+                                       Height="30"
+                                       MaxWidth="450"
+                                       Style="{DynamicResource ApiSystemTextBox}" />
 
 
             <TextBlock Text="Range (LY)"
@@ -1616,12 +1633,13 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <TextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
-                     DataContext="{Binding CurrentApiArgs.SourceSystem}"
-                     Style="{DynamicResource ApiSystemNameTextBox}"
-                     Grid.Row="1"
-                     Margin="10"
-                     Height="30" />
+            <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
+                                       DataContext="{Binding CurrentApiArgs.SourceSystem}"
+                                       Style="{DynamicResource ApiSystemNameTextBox}"
+                                       Grid.Row="1"
+                                       MaxWidth="450"
+                                       Margin="10"
+                                       Height="30" />
 
             <TextBlock Text="Staion"
                        Grid.Row="2"
@@ -1656,7 +1674,6 @@
                                        Margin="5,0,10,0">
                                 <Rectangle.OpacityMask>
                                     <ImageBrush  Stretch="Uniform"
-                                                 
                                                  ImageSource="{Binding StationImage}" />
                                 </Rectangle.OpacityMask>
                             </Rectangle>
@@ -1748,15 +1765,15 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <slilders:ExponetialSliderWithTextBox Grid.Row="6"
-                                                  Margin="0 5"
-                                                  TextBoxWidth="130"
-                                                  Minimum="0"
-                                                  MidPoint="20000"
-                                                  Maximum="500000"
-                                                  DataContext="{Binding CurrentApiArgs}"
-                                                  Value="{Binding MaxSystemDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                  SliderWidth="320" />
+            <sliders:ExponetialSliderWithTextBox Grid.Row="6"
+                                                 Margin="0 5"
+                                                 TextBoxWidth="130"
+                                                 Minimum="0"
+                                                 MidPoint="20000"
+                                                 Maximum="500000"
+                                                 DataContext="{Binding CurrentApiArgs}"
+                                                 Value="{Binding MaxSystemDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                 SliderWidth="320" />
 
             <TextBlock Text="Max Hops"
                        Grid.Row="7"
@@ -1799,15 +1816,15 @@
                        Foreground="{DynamicResource Header}"
                        FontSize="14" />
 
-            <slilders:ExponetialSliderWithTextBox Grid.Row="10"
-                                                  Margin="0 5"
-                                                  TextBoxWidth="130"
-                                                  Minimum="1"
-                                                  MidPoint="30"
-                                                  Maximum="1095"
-                                                  DataContext="{Binding CurrentApiArgs}"
-                                                  Value="{Binding MaxPriceAge, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                  SliderWidth="320" />
+            <sliders:ExponetialSliderWithTextBox Grid.Row="10"
+                                                 Margin="0 5"
+                                                 TextBoxWidth="130"
+                                                 Minimum="1"
+                                                 MidPoint="30"
+                                                 Maximum="1095"
+                                                 DataContext="{Binding CurrentApiArgs}"
+                                                 Value="{Binding MaxPriceAge, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                 SliderWidth="320" />
 
             <!--#endregion-->
 

@@ -1,14 +1,14 @@
-﻿using NetTopologySuite.Geometries.Utilities;
+﻿using NLog;
 using ODEliteTracker.Controls.Navigation;
 using ODEliteTracker.ViewModels;
 using ODMVVM.Commands;
 using ODMVVM.Extensions;
 using ODMVVM.Navigation.Controls;
+using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -17,6 +17,9 @@ namespace ODEliteTracker.Services
 {
     public sealed class NavigationService : ODNavigationService
     {
+        private InstanceLease? loadingLease;
+        private readonly LoadingViewModel loadingViewModel;
+        private ODViewModel? cachedView;
         public override ObservableCollection<ODNavigationButton> MenuButtons { get; } = [];
 
         public override ObservableCollection<UtilNavigationButton> UtilButtons { get; } =
@@ -56,47 +59,146 @@ namespace ODEliteTracker.Services
         public ICommand RemoveButtonCommand { get; }
         public override bool CanChangeViews { get; set; } = false;
 
-        public NavigationService(Func<Type, ODViewModel> odViewModelFactory) : base(odViewModelFactory)
+        public NavigationService(ISharedInstancePool pool, LoadingViewModel loadingViewModel) : base(pool)
         {
             AddButtonCommand = new ODRelayCommand<Type>(AddButton, (type) => CanAddButton(type));
             RemoveButtonCommand = new ODRelayCommand<EliteStyleNavigationButton>(RemoveButton, (button) => CurrentView?.GetType() != button.TargetView);
+            this.loadingViewModel = loadingViewModel;
+            this.loadingViewModel.Loading.Subscribe(OnLoading);
         }
 
-        protected override bool NavigateToView(ODViewModel? newView)
+        private void OnLoading(object? sender, bool e)
         {
-            var currentView = CurrentView;
-            CurrentView = _viewModelFactory.Invoke(typeof(LoadingViewModel));
-            if (newView?.GetType() == typeof(LoadingViewModel))
-                return false;
-            _nextCurrentView = newView;
+            if (sender == this)
+                return;
 
-            OnPropertyChanged(nameof(CurrentView));
-            if (_nextCurrentView != null)
+            if (e)
             {
-                _nextCurrentView.ModelLive += OnCurrentViewLive;
-                _nextCurrentView.NavigatedFrom(currentView);
+                cachedView = _currentView;
+
+                _currentView = loadingViewModel;
+                InvokeCurrentViewLive(this, false);
+                OnPropertyChanged(nameof(CurrentView));
+                return;
             }
 
+            _currentView = cachedView;
+            InvokeCurrentViewLive(this, true);
+            OnPropertyChanged(nameof(CurrentView));
+        }
+
+        public override bool NavigateTo<TOdViewModel>()
+        {
+            if (CurrentView != null && CurrentView.GetType() == typeof(TOdViewModel))
+                return false;
+
+            if (typeof(TOdViewModel) == typeof(LoadingViewModel))
+            {
+                Loading(true);
+                return false;
+            }
+            //var newView = _viewModelFactory.Invoke(typeof(TOdViewModel));
+            var newView = _pool.Acquire<TOdViewModel>();
+            return NavigateToView(newView);
+        }
+
+        public override bool NavigateTo(Type type)
+        {
+            if (type.IsAssignableFrom(typeof(ODViewModel)))
+                return false;
+
+            if (CurrentView != null && CurrentView.GetType() == type)
+                return false;
+
+            if (type == typeof(LoadingViewModel))
+            {
+                Loading(true);
+                return false;
+            }
+            //var newView = _viewModelFactory.Invoke(type);
+            var newView = _pool.Acquire(type);
+            return NavigateToView(newView);
+        }
+
+        internal void SwitchToLoadingAndReleaseInstance()
+        {
+            _currentLease?.Dispose();
+            _currentView = loadingViewModel;
+            InvokeCurrentViewLive(this, false);
+            loadingViewModel.StartLoading(this);
+            OnPropertyChanged(nameof(CurrentView));
+        }
+
+        private void Loading(bool v)
+        {
+            if (v)
+            {
+                cachedView = _currentView;
+                _currentView = loadingViewModel;
+                InvokeCurrentViewLive(this, false);
+                loadingViewModel.StartLoading(this);
+                OnPropertyChanged(nameof(CurrentView));
+                return;
+            }
+
+            _currentView = cachedView;
+            loadingViewModel.FinishLoading(this);
+            OnPropertyChanged(nameof(CurrentView));
+
+        }
+        protected override bool NavigateToView(InstanceLease newLease)
+        {
+            var currentView = CurrentView;
+            //var loadingView = newLease.Instance.GetType() == typeof(LoadingViewModel);
+            //var lease = loadingView ? newLease : _pool.Acquire<LoadingViewModel>();
+            //loadingLease?.Dispose();
+            //loadingLease = lease;
+            //CurrentView = loadingLease.Instance as ODViewModel;
+            //if (loadingView)
+            //{                
+            //    return false;
+            //}
+            //var oldLease = _currentLease;
+            _currentLease?.Dispose();
+            _currentLease = newLease;
+            _nextCurrentView = newLease.Instance as ODViewModel;
+
+            if (_nextCurrentView != null)
+            {
+                _nextCurrentView.ModelLive.Subscribe(OnCurrentViewLive);
+                _nextCurrentView.NavigatedFrom(currentView);
+            }
+            Loading(true);
             return true;
         }
 
         protected override void OnCurrentViewLive(object? sender, bool v)
         {
-            Task.Run(async () =>
+            Application.Current.Dispatcher.InvokeAsync(async () =>
             {
-                while (!CanChangeViews)
+                try
                 {
-                    await Task.Delay(100);
-                }
+                    while (!CanChangeViews)
+                    {
+                        await Task.Delay(100);
+                    }
 
-                Application.Current.Dispatcher.Invoke(() =>
-                {
                     if (_nextCurrentView != null && CanAddButton(_nextCurrentView.GetType()))
                     {
                         AddButton(_nextCurrentView.GetType());
                     }
+                }
+                catch (Exception ex)
+                {
+                    var logger = LogManager.GetCurrentClassLogger();
+                    logger.Error(ex, "Error changing views from Navigation Service");
+                }
+                finally
+                {
+                    //loadingLease?.Dispose();
+                    Loading(false);
                     base.OnCurrentViewLive(sender, v);
-                });
+                }
             });
         }
 
@@ -115,7 +217,7 @@ namespace ODEliteTracker.Services
         }
         public override void AddButton(Type type)
         {
-            if (type.BaseType != typeof(ODViewModel))
+            if (type.IsAssignableFrom(typeof(ODViewModel)))
             {
                 return;
             }
@@ -185,6 +287,12 @@ namespace ODEliteTracker.Services
                     toolTip = "Spansh Route Parser";
                     label = "Spansh Route Parser";
                     break;
+                case nameof(ExplorationViewModel):
+                     buttonImage = new BitmapImage(new Uri("/Assets/Icons/Exploration.png", UriKind.Relative));
+                    targetView = typeof(ExplorationViewModel);
+                    toolTip = "Exploration Tracker";
+                    label = "Exploration Tracker";
+                    break;
                 default:
                     button = new();
                     return false;
@@ -227,7 +335,7 @@ namespace ODEliteTracker.Services
 
         public override bool CanAddButton(Type type)
         {
-            if (type.BaseType != typeof(ODViewModel) 
+            if (type.IsAssignableFrom(typeof(ODViewModel)) 
                 || type == typeof(ButtonAdderViewModel)
                 || FooterButtons.FirstOrDefault(x => x.TargetView == type) != null)
                 return false;

@@ -1,0 +1,476 @@
+﻿using ODEliteTracker.Models;
+using ODEliteTracker.Models.EventArgs;
+using ODEliteTracker.Models.Exploration;
+using ODEliteTracker.Models.Galaxy;
+using ODEliteTracker.Models.Settings;
+using ODEliteTracker.Services;
+using ODEliteTracker.Stores;
+using ODEliteTracker.ViewModels.Interfaces;
+using ODEliteTracker.ViewModels.ModelViews.Galaxy;
+using ODMVVM.Commands;
+using ODMVVM.Events;
+using ODMVVM.Extensions;
+using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+
+namespace ODEliteTracker.ViewModels.ModelViews.Exploration
+{
+    public sealed class ExplorationViewContainer : ViewContainer, IExplorationView
+    {
+        private readonly SharedDataStore sharedData;
+        private readonly SettingsStore settings;
+        private readonly NotificationService notificationService;
+
+        #region ctor and dispose
+        public ExplorationViewContainer(SharedDataStore sharedData, SettingsStore settings, NotificationService notificationService)
+        {
+            this.sharedData = sharedData;
+            this.settings = settings;
+            this.notificationService = notificationService;
+
+            this.sharedData.CurrentSystemChanged.Subscribe(CurrentSystemChanged);
+            this.sharedData.CurrentRouteChanged.Subscribe(CurrentRouteChanged);
+            this.sharedData.SystemUpdated.Subscribe(SystemUpdated);
+            this.sharedData.SystemBodiesUpdated.Subscribe(SystemBodiesUpdated);
+            this.sharedData.BodyUpdated.Subscribe(BodyUpdated);
+            this.sharedData.BodyAdded.Subscribe(BodyAdded);
+            this.sharedData.DestinationUpdated.Subscribe(SharedData_DestinationUpdated);
+            this.sharedData.OnBioDataUpdated.Subscribe(OnBioUpdated);
+            this.sharedData.OnBioDataSold.Subscribe(OnBioSold);
+            this.sharedData.CartoDataSold.Subscribe(OnCartoSold);
+            this.settings.ExplorationViewSettings.ViewChanged.Subscribe(OnViewChanged);
+            ChangeViewLayoutCommand = new ODRelayCommand<ExplorationViewMode>(ChangeViewLayout, (layout) => layout != CurrentMode);
+            OpenSpanshCommand = new ODRelayCommand<StarSystemVM>(OpenSpansh, (system) => system != null);
+            CopyToClipboardCommand = new ODRelayCommand<object?>(CopyToClipboard, (obj) => obj != null);
+            SetBodyInfoDisplayCommand = new ODRelayCommand<BodyInfoDisplay>(SetBodyInfoDisplay);
+        } 
+
+        protected override void Initialise()
+        {            
+            CurrentSystemChanged(null, sharedData.CurrentSystem);
+            CurrentRouteChanged(null, sharedData.CurrentRoute);
+        }
+
+        protected override void Dispose()
+        {
+            sharedData.CurrentSystemChanged.Unsubscribe(CurrentSystemChanged);
+            sharedData.CurrentRouteChanged.Unsubscribe(CurrentRouteChanged);
+            sharedData.SystemUpdated.Unsubscribe(SystemUpdated);
+            sharedData.SystemBodiesUpdated.Unsubscribe(SystemBodiesUpdated);
+            sharedData.BodyUpdated.Unsubscribe(BodyUpdated);
+            sharedData.DestinationUpdated.Unsubscribe(SharedData_DestinationUpdated);
+            sharedData.OnBioDataUpdated.Unsubscribe(OnBioUpdated);
+            sharedData.OnBioDataSold.Unsubscribe(OnBioSold);
+            sharedData.CartoDataSold.Unsubscribe(OnCartoSold);
+            settings.ExplorationViewSettings.ViewChanged.Unsubscribe(OnViewChanged);
+        }
+        #endregion
+
+        #region Events
+        public ODEventHandler<SystemBodyVM> ChangeSelectedBody { get; set; } = new();
+        public ODEventHandler<TreeViewBodyVM> ChangedTvSelectedBody { get; set; } = new();
+        #endregion
+
+        #region System Properties and Collections
+        private StarSystemVM? currentSystem;
+        public StarSystemVM? CurrentSystem { get => currentSystem; set { currentSystem = value; OnPropertyChanged(nameof(CurrentSystem)); } }
+        private SystemBodyVM? selectedBody;
+        public SystemBodyVM? SelectedBody
+        {
+            get => selectedBody;
+            set
+            {
+                if (selectedBody != value)
+                {
+                    SetSelectedBody(value);
+                }
+            }
+        }
+
+        private TreeViewBodyVM? tvSelectedBody;
+        public TreeViewBodyVM? TvSelectedBody
+        {
+            get => tvSelectedBody;
+            set
+            {
+                if (tvSelectedBody != null)
+                    tvSelectedBody.IsSelected = false;
+                tvSelectedBody = value;
+                if (tvSelectedBody != null)
+                    tvSelectedBody.IsSelected = true;
+            }
+        }
+
+        public ObservableCollection<StarSystemVM> Route { get; private set; } = [];
+
+        private ulong baseCartoValue;
+        public ulong CartoValue => baseCartoValue + currentSystem?.CommanderCartoValue ?? 0;
+        private long baseExoValue;
+        public long ExoValue => baseExoValue + currentSystem?.UnsoldExoValue ?? 0;
+        #endregion
+
+        #region Commands
+        public ICommand ChangeViewLayoutCommand { get; }
+        public ICommand OpenSpanshCommand { get; }
+        public ICommand CopyToClipboardCommand { get; }
+        public ICommand SetBodyInfoDisplayCommand { get; }
+
+        private void SetBodyInfoDisplay(BodyInfoDisplay display)
+        {
+            if ((BodyDisplayOptions & display) == display)
+            {
+                BodyDisplayOptions &= ~display;
+                OnPropertyChanged(nameof(BodyDisplayOptions));
+                return;
+            }
+            BodyDisplayOptions |= display;
+            OnPropertyChanged(nameof(BodyDisplayOptions));
+        }
+
+        private void ChangeViewLayout(ExplorationViewMode mode)
+        {
+            CurrentMode = mode;
+        }
+
+        private void OpenSpansh(StarSystemVM vM)
+        {
+            Helpers.StarSystemHelpers.OpenSystemPage(SystemWebSite.Spansh, vM);
+        }
+
+        private void CopyToClipboard(object? obj)
+        {
+            if (obj == null)
+                return;
+
+            if (obj is string s)
+            {
+                notificationService.SetClipboard(s);
+                return;
+            }
+
+            notificationService.SetClipboard(obj.ToString());
+        }
+        #endregion
+
+        #region View Properties
+        public ExplorationViewSettings ViewSettings => settings.ExplorationViewSettings;
+        public ExplorationControl Control1 { get => ViewSettings.GetControlView(0); set { ViewSettings.SetView(value, 0); OnPropertyChanged(nameof(Control1)); } }
+        public ExplorationControl Control2 { get => ViewSettings.GetControlView(1); set { ViewSettings.SetView(value, 1); OnPropertyChanged(nameof(Control2)); } }
+        public ExplorationControl Control3 { get => ViewSettings.GetControlView(2); set { ViewSettings.SetView(value, 2); OnPropertyChanged(nameof(Control3)); } }
+        public ExplorationControl Control4 { get => ViewSettings.GetControlView(3); set { ViewSettings.SetView(value, 3); OnPropertyChanged(nameof(Control4)); } }
+        public GridSize GridSize => ViewSettings.GridSize;
+        public GridSize CartoDataGridSize => ViewSettings.CartoDataGridSize;
+        public GridSize ExoDataGridSize => settings.ExoViewSettings.ExoDataGridSize;
+        public ExplorationViewMode CurrentMode { get => ViewSettings.ViewMode; set { ViewSettings.ViewMode = value; OnPropertyChanged(nameof(CurrentMode)); } }
+        public BodyInfoDisplay BodyDisplayOptions
+        {
+            get => ViewSettings.BodyDisplayOptions;
+            set
+            {
+                ViewSettings.BodyDisplayOptions = value;
+                OnPropertyChanged(nameof(BodyDisplayOptions));
+            }
+        }
+        public DataGridHeadersVisibility BodyHeaders => ShowColumnHeaders ? DataGridHeadersVisibility.All : DataGridHeadersVisibility.Row;
+
+        public CodexEntryHistory CodexRegion
+        {
+            get => settings.ExoViewSettings.CodexEntryHistory;
+            set
+            {
+                settings.ExoViewSettings.CodexEntryHistory = value;
+                OnPropertyChanged(nameof(CodexRegion));
+            }
+        }
+
+        public bool ShowColumnHeaders
+        {
+            get => ViewSettings.ShowBodyColumnHeaders;
+            set
+            {
+                ViewSettings.ShowBodyColumnHeaders = value;
+                OnPropertyChanged(nameof(ShowColumnHeaders));
+                OnPropertyChanged(nameof(BodyHeaders));
+            }
+        }
+        private void OnViewChanged(object? sender, int e)
+        {
+            OnPropertyChanged(nameof(Control1));
+            OnPropertyChanged(nameof(Control2));
+            OnPropertyChanged(nameof(Control3));
+            OnPropertyChanged(nameof(Control4));
+        }
+        #endregion
+
+        #region System Methods
+        public void SetSelectedBody(SystemBodyVM? e)
+        {
+            if (e == null)
+            {
+                selectedBody = null;
+                TvSelectedBody = null;
+                OnPropertyChanged(nameof(SelectedBody));
+                OnPropertyChanged(nameof(TvSelectedBody));
+                return;
+            }
+            selectedBody = e;
+            var tvBody = currentSystem?.FindTreeBody(e);
+            TvSelectedBody = tvBody;
+            if (tvSelectedBody != null)
+                ChangedTvSelectedBody?.Invoke(this, tvSelectedBody);
+            OnPropertyChanged(nameof(SelectedBody));
+            OnPropertyChanged(nameof(TvSelectedBody));
+        }
+
+        public void SetSelectedBody(TreeViewBodyVM? e)
+        {
+            if (e == null)
+            {
+                selectedBody = null;
+                TvSelectedBody = null;
+                OnPropertyChanged(nameof(SelectedBody));
+                OnPropertyChanged(nameof(TvSelectedBody));
+                return;
+            }
+            TvSelectedBody = e;
+            selectedBody = currentSystem?.Bodies.FirstOrDefault(x => x.BodyID == e.BodyID);
+            OnPropertyChanged(nameof(SelectedBody));
+            OnPropertyChanged(nameof(TvSelectedBody));
+        }
+
+        private void CalcRouteDistances()
+        {
+            StarSystemVM? previous = currentSystem;
+            double totalDistance = 0d;
+            foreach (var system in Route)
+            {
+                if (previous == null)
+                    continue;
+
+                var distance = previous.Position.DistanceFrom(system.Position);
+                totalDistance += distance;
+                system.JumpDistanceToSystem = distance;
+                system.JumpDistanceRemaining = totalDistance;
+                previous = system;
+            }
+        }
+
+        private StarSystemVM? GetSystem(StarSystem e)
+        {
+            if (currentSystem?.StarSystem.Address == e.Address)
+                return currentSystem;
+
+            return Route.FirstOrDefault(x => x.StarSystem.Address == e.Address);
+        }
+
+        private static void UpdateSystem(StarSystemVM? vm, SystemUpdatedEventArgs e)
+        {
+            if (vm == null)
+                return;
+
+            vm.UpdateSystem(e);
+        }
+
+        private void UpdateSystemBodies(StarSystemVM? vm, bool currentSystem = false)
+        {
+            if (vm == null)
+                return;
+
+            var updated = vm.UpdateBodies();
+
+            if (currentSystem && updated != null && updated != selectedBody)
+            {
+                ChangeSelectedBody?.Invoke(this, updated);
+            }
+        }
+
+        internal void SetCartoBaseValue()
+        {
+            baseCartoValue = sharedData.GetEstimatedBaseCartoValue();
+            OnPropertyChanged(nameof(CartoValue));
+        }
+
+        internal void SetExoBaseValue()
+        {
+            baseExoValue = sharedData.GetEstimatedBaseExoValue();
+            OnPropertyChanged(nameof(ExoValue));
+        }
+
+        private void OnCartoSold(object? sender, EventArgs e)
+        {
+            SetCartoBaseValue();
+        }
+        #endregion
+
+        #region Store Listeners
+        private void CurrentSystemChanged(object? sender, StarSystem? e)
+        {
+            Application.Current.Dispatcher.InvokeAsync(async () =>
+            {
+               
+                if (e == null)
+                {
+                    CurrentSystem = null;
+                    SelectedBody = null;
+                    SetCartoBaseValue();
+                    SetExoBaseValue();
+                    OnPropertyChanged(nameof(CartoValue));
+                    return;
+                }
+                var inRoute = Route.FirstOrDefault(x => x.Address == e.Address);
+
+                if (inRoute != null)
+                {
+                    CurrentSystem = inRoute;
+                    var index = Route.IndexOf(inRoute);
+                    for (var i = 0; i < index + 1; i++)
+                    {
+                        Route.RemoveAt(i);
+                    }
+                    return;
+                }
+                CurrentSystem = new(e, settings, false);
+                SelectedBody = CurrentSystem.Bodies.OrderBy(x => x.BodyID).FirstOrDefault(x => x.IsPlanet);
+                SetCartoBaseValue();
+                SetExoBaseValue();
+
+                await CheckSystemWithAPI(CurrentSystem, true);
+            });
+        }
+
+        private void CurrentRouteChanged(object? sender, List<StarSystem> systems)
+        {
+            Task.Factory.StartNew(() =>
+            {
+                Route.ClearCollection();
+                if (systems is null || systems.Count == 0)
+                {
+                    return;
+                }
+
+                var inRoute = systems.FirstOrDefault(x => x.Address == sharedData.CurrentSystem?.Address);
+                if (inRoute != null)
+                {
+                    var index = systems.IndexOf(inRoute) + 1;
+                    systems = systems.GetRange(index, systems.Count - index);
+                }
+                var systemsToAdd = systems.Select(x => new StarSystemVM(x, settings, false));
+                Route.AddRange(systemsToAdd);
+
+                Task.Run(async () =>
+                {
+                    foreach (var system in systemsToAdd)
+                    {
+                        await CheckSystemWithAPI(system, true).ConfigureAwait(false);
+                    }
+                });
+                CalcRouteDistances();
+            });
+        }
+
+        private void SystemUpdated(object? sender, SystemUpdatedEventArgs e)
+        {
+            if (CurrentSystem?.Address == e.System.Address)
+            {
+                UpdateSystem(CurrentSystem, e);
+                return;
+            }
+
+            var inRoute = Route.FirstOrDefault(x => x.Address == e.System.Address);
+
+            if (inRoute != null)
+            {
+                UpdateSystem(inRoute, e);
+                CalcRouteDistances();
+            }
+        }
+
+        private void SystemBodiesUpdated(object? sender, StarSystem e)
+        {
+            if (CurrentSystem?.Address == e.Address)
+            {
+                UpdateSystemBodies(CurrentSystem, true);
+                OnPropertyChanged(nameof(CartoValue));
+                return;
+            }
+
+            var inRoute = Route.FirstOrDefault(x => x.Address == e.Address);
+
+            if (inRoute != null)
+                UpdateSystemBodies(inRoute);
+        }
+
+        private void BodyUpdated(object? sender, BodyUpdatedEventArgs e)
+        {
+            var system = GetSystem(e.Body.Owner);
+
+            if (system == null)
+                return;
+
+            var (bodyUpdated, body) = system.UpdateBody(e);
+            //Only change the select body from a scan when it's an FSS scan update
+            if (bodyUpdated && body != null &&
+                body.ScanState == ScanState.Fss && body != selectedBody)
+            {
+                ChangeSelectedBody?.Invoke(this, body);
+            }
+            OnPropertyChanged(nameof(CartoValue));
+        }
+
+        private void BodyAdded(object? sender, BodyAddedEventArgs e)
+        {
+            var system = GetSystem(e.Body.Owner);
+
+            if (system == null)
+                return;
+            var (_, bodyAdded, body) = system.AddBody(e.Body);
+            if (system == currentSystem && bodyAdded)
+            {
+                ChangeSelectedBody?.Invoke(this, body);
+            }
+        }
+
+        private void SharedData_DestinationUpdated(object? sender, SystemDestination e)
+        {
+            var body = currentSystem?.Bodies.FirstOrDefault(x => string.Equals(x.BodyName, e.Name, StringComparison.InvariantCultureIgnoreCase));
+
+            if (body != null && body != selectedBody)
+            {
+                ChangeSelectedBody?.Invoke(this, body);
+            }
+        }
+
+        private void OnBioUpdated(object? sender, OrganicScanItem e)
+        {
+            if (CurrentSystem  == null) 
+                return;
+
+            var body = CurrentSystem.Bodies.FirstOrDefault(x => x.BodyID == e.Body.BodyId);
+
+            if (body == null)
+                return;
+
+            body.UpdateOrganicInfo(e);
+            if (e.ScanStage == EliteJournalReader.OrganicScanStage.Analyse)
+                OnPropertyChanged(nameof(ExoValue));
+        }
+
+        private void OnBioSold(object? sender, EventArgs e)
+        {
+            SetExoBaseValue();
+        }
+        #endregion
+
+        #region Api Methods
+        private async Task<(bool systemUpdated, bool bodiesUpdated)> CheckSystemWithAPI(StarSystemVM starSystem, bool recheck)
+        {
+            if (!recheck && DateTime.UtcNow - starSystem.StarSystem.LastAPICheck < TimeSpan.FromHours(1))
+                return (false, false);
+
+            return await sharedData.UpdateSystemFromAPI(starSystem.StarSystem).ConfigureAwait(true);
+        }
+        #endregion
+    }
+}

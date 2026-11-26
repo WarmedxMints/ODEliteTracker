@@ -6,6 +6,7 @@ using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.ViewModels.ModelViews.Colonisation;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
+using ODMVVM.Events;
 using System.Collections.ObjectModel;
 
 namespace ODEliteTracker.Stores
@@ -30,8 +31,6 @@ namespace ODEliteTracker.Stores
         private readonly DateTime colonisationEventUpdate = new(2025, 4, 7);
         private List<ColonisationRouteSystem> routeSystems = [];
         private StarSystem? currentSystem;
-        private ulong CurrentSystemAddress;
-        private string CurrentSystemName = "Unknown";
         private string CurrentStationName = "Unknown";
 
         public override string StoreName => "Colonisation";
@@ -58,11 +57,11 @@ namespace ODEliteTracker.Stores
             };
         }
 
-        public EventHandler<ConstructionDepot>? NewDepot;
-        public EventHandler<ConstructionDepot>? DepotUpdated;
-        public EventHandler<CommanderSystem>? NewCommanderSystem;
-        public EventHandler<CommanderSystem>? ReleaseCommanderSystem;
-        public EventHandler<bool>? ShoppingListUpdated;
+        public ODEventHandler<ConstructionDepot> NewDepot = new();
+        public ODEventHandler<ConstructionDepot> DepotUpdated = new();
+        public ODEventHandler<CommanderSystem> NewCommanderSystem = new();
+        public ODEventHandler<CommanderSystem> ReleaseCommanderSystem = new();
+        public ODEventHandler<bool> ShoppingListUpdated = new();
         private int currentCommanderId;
         public override void ClearData()
         {
@@ -71,8 +70,6 @@ namespace ODEliteTracker.Stores
             commanderSystems.Clear();
             inactiveDepots.Clear();
             shoppingListDepots.Clear();
-            CurrentSystemAddress = 0;
-            CurrentSystemName = "Unknown";
             CurrentStationName = "Unknown";
             IsLive = false;
         }
@@ -111,25 +108,21 @@ namespace ODEliteTracker.Stores
             switch (evt.EventData)
             {
                 case LocationEvent.LocationEventArgs location:
-                    CurrentSystemAddress = location.SystemAddress;
-                    CurrentSystemName = location.StarSystem;
                     currentSystem = new(location);
                     break;
                 case FSDJumpEvent.FSDJumpEventArgs fsdJump:
-                    CurrentSystemAddress = fsdJump.SystemAddress;
-                    CurrentSystemName = fsdJump.StarSystem;
                     currentSystem = new(fsdJump);
                     break;
                 case CarrierJumpEvent.CarrierJumpEventArgs carrierJump:
-                    CurrentSystemAddress = carrierJump.SystemAddress;
-                    CurrentSystemName = carrierJump.StarSystem;
                     currentSystem = new(carrierJump);
                     break;
                 case ColonisationBeaconDeployedEvent.ColonisationBeaconDeployedEventArgs:
-                    if (commanderSystems.ContainsKey(CurrentSystemAddress) == false)
+                    if (currentSystem == null)
+                        break;
+                    if (commanderSystems.ContainsKey(currentSystem.Address) == false)
                     {
-                        var newClaim = new CommanderSystem(CurrentSystemAddress, CurrentSystemName);
-                        commanderSystems.TryAdd(CurrentSystemAddress, newClaim);
+                        var newClaim = new CommanderSystem(currentSystem.Address, currentSystem.Name);
+                        commanderSystems.TryAdd(currentSystem.Address, newClaim);
                         TriggerNewCommanderSystemIfLive(newClaim);
                     }
                     break;
@@ -154,7 +147,7 @@ namespace ODEliteTracker.Stores
                         break;
 
                     LastDockedDepotID = depot.MarketID;
-                    var key = Tuple.Create(depot.MarketID, CurrentSystemAddress);
+                    var key = Tuple.Create(depot.MarketID, currentSystem.Address);
                     if (depots.TryGetValue(key, out ConstructionDepot? value))
                     {
                         if (value.Update(depot, currentSystem, CurrentStationName))

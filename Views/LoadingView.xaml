@@ -7,25 +7,281 @@
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
              xmlns:busyIndicator="https://github.com/moh3ngolshani/BusyIndicator"
              xmlns:controls="clr-namespace:ODEliteTracker.Controls"
+             xmlns:progressBar="clr-namespace:ODEliteTracker.Controls.ProgressBars"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:converters="clr-namespace:ODEliteTracker.WPFConverters"
              d:DataContext="{d:DesignInstance viewmodels:LoadingViewModel}"
+             FontFamily="{DynamicResource Eurostile}"
              mc:Ignorable="d"
              IsHitTestVisible="True"
              x:Name="LoadingViewControl"
-             d:DesignHeight="450"
-             d:DesignWidth="800">
-    <Grid>
+             d:DesignHeight="1080"
+             d:DesignWidth="1920">
+    <UserControl.Resources>
+        <Style x:Key="BusyMaskStyle"
+               TargetType="busyIndicator:BusyMask">
+            <Setter Property="IsTabStop"
+                    Value="False" />
+            <Setter Property="Focusable"
+                    Value="False" />
+            <Setter Property="Background"
+                    Value="#D8FFFFFF" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type busyIndicator:BusyMask}">
+                        <Grid>
+                            <ContentControl x:Name="Content"
+                                            HorizontalContentAlignment="Stretch"
+                                            VerticalContentAlignment="Stretch"
+                                            Content="{TemplateBinding Content}"
+                                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                                            Focusable="False"
+                                            IsTabStop="False" />
 
-        <busyIndicator:BusyMask x:Name="BusyIndicator"
-                                IsBusy="True"
-                                Background="{DynamicResource IndicatorBackground}"
-                                FontSize="30"
-                                BusyContent="{Binding StatusText}"
-                                IndicatorType="Cupertino"
-                                BusyContentMargin="0,20,0,0" />
+                            <Border x:Name="BusyContent"
+                                    Background="{TemplateBinding Background}">
+
+                                <StackPanel HorizontalAlignment="Center"
+                                            VerticalAlignment="Center">
+                                    <busyIndicator:Indicator x:Name="Indicator"
+                                                             IndicatorType="{TemplateBinding IndicatorType}" />
+
+                                    <TextBlock HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               TextAlignment="Center"
+                                               FontSize="30"
+                                               Height="80"
+                                               Text="{TemplateBinding BusyContent}"
+                                               Margin="{TemplateBinding BusyContentMargin}" />
+                                </StackPanel>
+                            </Border>
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="VisibilityStates">
+                                    <VisualState x:Name="Visible">
+                                        <Storyboard>
+                                            <ObjectAnimationUsingKeyFrames BeginTime="00:00:00"
+                                                                           Storyboard.TargetName="BusyContent"
+                                                                           Storyboard.TargetProperty="(UIElement.Visibility)">
+                                                <DiscreteObjectKeyFrame KeyTime="00:00:00">
+                                                    <DiscreteObjectKeyFrame.Value>
+                                                        <Visibility>Visible</Visibility>
+                                                    </DiscreteObjectKeyFrame.Value>
+                                                </DiscreteObjectKeyFrame>
+                                            </ObjectAnimationUsingKeyFrames>
+                                            <ObjectAnimationUsingKeyFrames BeginTime="00:00:00"
+                                                                           Storyboard.TargetName="Content"
+                                                                           Storyboard.TargetProperty="(Control.IsEnabled)">
+                                                <DiscreteObjectKeyFrame KeyTime="00:00:00">
+                                                    <DiscreteObjectKeyFrame.Value>
+                                                        <sys:Boolean>False</sys:Boolean>
+                                                    </DiscreteObjectKeyFrame.Value>
+                                                </DiscreteObjectKeyFrame>
+                                            </ObjectAnimationUsingKeyFrames>
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Hidden">
+                                        <Storyboard>
+                                            <ObjectAnimationUsingKeyFrames BeginTime="00:00:00"
+                                                                           Storyboard.TargetName="BusyContent"
+                                                                           Storyboard.TargetProperty="(UIElement.Visibility)">
+                                                <DiscreteObjectKeyFrame KeyTime="00:00:00">
+                                                    <DiscreteObjectKeyFrame.Value>
+                                                        <Visibility>Collapsed</Visibility>
+                                                    </DiscreteObjectKeyFrame.Value>
+                                                </DiscreteObjectKeyFrame>
+                                            </ObjectAnimationUsingKeyFrames>
+                                            <ObjectAnimationUsingKeyFrames BeginTime="00:00:00"
+                                                                           Storyboard.TargetName="Content"
+                                                                           Storyboard.TargetProperty="(Control.IsEnabled)">
+                                                <DiscreteObjectKeyFrame KeyTime="00:00:00">
+                                                    <DiscreteObjectKeyFrame.Value>
+                                                        <sys:Boolean>True</sys:Boolean>
+                                                    </DiscreteObjectKeyFrame.Value>
+                                                </DiscreteObjectKeyFrame>
+                                            </ObjectAnimationUsingKeyFrames>
+                                        </Storyboard>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <converters:ProgressToPointConverter x:Key="PointConverter" />
+        <converters:ProgressToLargeArcConverter x:Key="LargeArcConverter" />
+        <converters:IsCompleteConverter x:Key="IsCompleteConverter" />
+
+        <SolidColorBrush x:Key="ProgressBarForeground"
+                         Color="#FFDE5E2A" />
+        <SolidColorBrush x:Key="ProgressBarAnimation"
+                         Color="#FF29858B" />
+        <SolidColorBrush x:Key="ProgressBarTrack"
+                         Color="#FF333333" />
+        
+        <Style x:Key="ScalableCircularProgressStyle"
+               TargetType="ProgressBar">
+            <Setter Property="Foreground"
+                    Value="{StaticResource ProgressBarForeground}" />
+            <Setter Property="Background"
+                    Value="{StaticResource ProgressBarTrack}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <!-- Viewbox scales the 120x120 vector canvas to any parent container size -->
+                        <Viewbox Stretch="Uniform">
+                            <Grid Width="120"
+                                  Height="120">
+                                <!-- 1. Static Background Track -->
+                                <Ellipse Stroke="{TemplateBinding Background}"
+                                         StrokeThickness="10"
+                                         Margin="5" />
+
+                                <!-- 2. Small Animated Orbiting Arc in Background -->
+                                <Path x:Name="OrbitArc"
+                                      Stroke="{StaticResource ProgressBarAnimation}"
+                                      StrokeThickness="10"
+                                      StrokeStartLineCap="Flat"
+                                      StrokeEndLineCap="Flat"
+                                      RenderTransformOrigin="0.5,0.5">
+                                    <Path.RenderTransform>
+                                        <RotateTransform x:Name="OrbitRotation"
+                                                         Angle="0" />
+                                    </Path.RenderTransform>
+                                    <Path.Data>
+                                        <PathGeometry>
+                                            <PathFigure StartPoint="60,10">
+                                                <ArcSegment Size="50,50"
+                                                            Point="95.36,24.64"
+                                                            SweepDirection="Clockwise"
+                                                            IsLargeArc="False" />
+                                            </PathFigure>
+                                        </PathGeometry>
+                                    </Path.Data>
+                                </Path>
+
+                                <!-- 3. Determinate Progress Arc -->
+                                <Path Stroke="{TemplateBinding Foreground}"
+                                      StrokeThickness="10"
+                                      StrokeStartLineCap="Flat"
+                                      StrokeEndLineCap="Flat">
+                                    <Path.Data>
+                                        <PathGeometry>
+                                            <PathFigure StartPoint="60,10">
+                                                <ArcSegment Size="50,50"
+                                                            SweepDirection="Clockwise">
+                                                    <ArcSegment.Point>
+                                                        <MultiBinding Converter="{StaticResource PointConverter}">
+                                                            <Binding RelativeSource="{RelativeSource TemplatedParent}"
+                                                                     Path="Value" />
+                                                            <Binding RelativeSource="{RelativeSource TemplatedParent}"
+                                                                     Path="Minimum" />
+                                                            <Binding RelativeSource="{RelativeSource TemplatedParent}"
+                                                                     Path="Maximum" />
+                                                        </MultiBinding>
+                                                    </ArcSegment.Point>
+                                                    <ArcSegment.IsLargeArc>
+                                                        <MultiBinding Converter="{StaticResource LargeArcConverter}">
+                                                            <Binding RelativeSource="{RelativeSource TemplatedParent}"
+                                                                     Path="Value" />
+                                                            <Binding RelativeSource="{RelativeSource TemplatedParent}"
+                                                                     Path="Minimum" />
+                                                            <Binding RelativeSource="{RelativeSource TemplatedParent}"
+                                                                     Path="Maximum" />
+                                                        </MultiBinding>
+                                                    </ArcSegment.IsLargeArc>
+                                                </ArcSegment>
+                                            </PathFigure>
+                                        </PathGeometry>
+                                    </Path.Data>
+                                </Path>
+
+                                <!-- 4. Center Percentage Readout -->
+                                <TextBlock Text="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=Value, StringFormat={}{0:0}%}"                                           
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           FontSize="20" />
+                            </Grid>
+                        </Viewbox>
+
+                        <ControlTemplate.Triggers>
+                            <!-- Start Orbit Animation on Load -->
+                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                <BeginStoryboard x:Name="OrbitStoryboard">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimation Storyboard.TargetName="OrbitRotation"
+                                                         Storyboard.TargetProperty="Angle"
+                                                         From="0"
+                                                         To="360"
+                                                         Duration="0:0:1.6" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+
+                            <!-- Pause and Hide Orbit Arc when Progress reaches 100% -->
+                            <DataTrigger Value="True">
+                                <DataTrigger.Binding>
+                                    <MultiBinding Converter="{StaticResource IsCompleteConverter}">
+                                        <Binding RelativeSource="{RelativeSource Self}"
+                                                 Path="Value" />
+                                        <Binding RelativeSource="{RelativeSource Self}"
+                                                 Path="Maximum" />
+                                    </MultiBinding>
+                                </DataTrigger.Binding>
+                                <DataTrigger.EnterActions>
+                                    <PauseStoryboard BeginStoryboardName="OrbitStoryboard" />
+                                </DataTrigger.EnterActions>
+                                <DataTrigger.ExitActions>
+                                    <ResumeStoryboard BeginStoryboardName="OrbitStoryboard" />
+                                </DataTrigger.ExitActions>
+                                <Setter TargetName="OrbitArc"
+                                        Property="Opacity"
+                                        Value="0" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Grid Background="{DynamicResource IndicatorBackground}">
+
+        <Grid VerticalAlignment="Center">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="40" />
+            </Grid.RowDefinitions>
+            <ProgressBar Width="120"
+                         Height="120"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         Value="{Binding Percentage}">
+                <ProgressBar.Style>
+                    <Style TargetType="{x:Type ProgressBar}"
+                           BasedOn="{StaticResource ScalableCircularProgressStyle}">
+                        <!--<Style.Triggers>
+                            <DataTrigger Binding="{Binding Path=Percentage}"
+                                         Value="0">
+                                <Setter Property="Visibility"
+                                        Value="Hidden" />
+                            </DataTrigger>
+                        </Style.Triggers>-->
+                    </Style>
+                </ProgressBar.Style>
+            </ProgressBar>
+
+            <TextBlock Text="{Binding StatusText}"
+                       Foreground="{StaticResource ProgressBarForeground}"
+                       Grid.Row="1"
+                       FontSize="24"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+        </Grid>
 
         <controls:OverrideIsEnabled  HorizontalAlignment="Right"
                                      VerticalAlignment="Bottom">
-            <Button Width="250"                  
+            <Button Width="250"
                     Cursor="Hand"
                     Command="{Binding OpenUrlCommand}"
                     CommandParameter="https://www.paypal.com/donate/?business=UPEJS3PN7H4XJ&amp;no_recurring=0&amp;item_name=Creator+of+OD+Software.+Thank+you+for+your+donation.&amp;currency_code=GBP">

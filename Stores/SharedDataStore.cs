@@ -1,10 +1,14 @@
 ﻿using EliteJournalReader;
 using EliteJournalReader.Events;
 using ODEliteTracker.Database;
+using ODEliteTracker.Extensions;
 using ODEliteTracker.Helpers;
 using ODEliteTracker.Managers;
+using ODEliteTracker.Models;
 using ODEliteTracker.Models.BGS;
 using ODEliteTracker.Models.Colonisation;
+using ODEliteTracker.Models.EventArgs;
+using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Market;
 using ODEliteTracker.Models.Settings;
@@ -13,41 +17,55 @@ using ODEliteTracker.Notifications;
 using ODEliteTracker.Notifications.ScanNotification;
 using ODEliteTracker.Services;
 using ODEliteTracker.ViewModels.ModelViews.Colonisation;
+using ODEliteTracker.ViewModels.ModelViews.Exploration;
+using ODEliteTracker.ViewModels.ModelViews.Galaxy;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
+using ODMVVM.Events;
 using ODMVVM.Helpers;
+using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Windows;
 
 namespace ODEliteTracker.Stores
 {
-    public sealed class SharedDataStore : LogProcessorBase, IWatchStatus
+    public sealed partial class SharedDataStore : LogProcessorBase, IWatchStatus
     {
         public SharedDataStore(IManageJournalEvents journalManager,
                                NotificationService notificationService,
                                IODDatabaseProvider databaseProvider,
                                SettingsStore settings,
-                               StationMarketController marketController)
+                               StationMarketController marketController,
+                               SpanshClient spanshClient,
+                               ExplorationCodexStore codexStore)
         {
             this.journalManager = journalManager;
             this.notificationService = notificationService;
             this.databaseProvider = (ODEliteTrackerDatabaseProvider)databaseProvider;
             this.settings = settings;
             this.marketController = marketController;
+            this.spanshClient = spanshClient;
+            this.codexStore = codexStore;
             this.journalManager.RegisterLogProcessor(this);
 
             bountiesManager = new(databaseProvider);
             materialTraderService = new();
-            this.journalManager.OnStatusFileUpdate += JournalManager_OnStatusFileUpdate;
+            ((JournalManager)this.journalManager).OnStatusFileUpdate += JournalManager_OnStatusFileUpdate;
         }
 
         #region Private fields
+        private double longitude;
+        private double latitude;
         private readonly IManageJournalEvents journalManager;
         private readonly NotificationService notificationService;
         private readonly ODEliteTrackerDatabaseProvider databaseProvider;
         private readonly SettingsStore settings;
         private readonly StationMarketController marketController;
+        private readonly SpanshClient spanshClient;
+        private readonly ExplorationCodexStore codexStore;
         private readonly Dictionary<string, FactionData> factions = [];
-        private readonly Dictionary<ulong, StarSystem> systems = [];
+        private readonly ConcurrentDictionary<ulong, StarSystem> systems = [];
+        private bool odyssey;
         private string? commanderPower;
         private readonly BountiesManager bountiesManager;
         private readonly MaterialTraderService materialTraderService;
@@ -59,7 +77,10 @@ namespace ODEliteTracker.Stores
         private readonly Dictionary<string, string> carrierNames = new(StringComparer.InvariantCultureIgnoreCase);
         private readonly Dictionary<ulong, string> carrierNamesByMarketID = [];
         private readonly Dictionary<int, ShipInfo> commandersShips = [];
-        private List<SystemInRoute> currentRoute = [];
+        private List<StarSystem> currentRoute = [];
+        private bool inMainGame = true;
+        private bool onFoot;
+        private readonly Dictionary<ulong, string> ignoredCartoSystems = [];
         #endregion
 
         #region Public Properties
@@ -68,9 +89,12 @@ namespace ODEliteTracker.Stores
         {
             get => new()
             {
+                { JournalTypeEnum.Fileheader, true  },
                 { JournalTypeEnum.LoadGame, true  },
+                { JournalTypeEnum.GameModeChange, true },
                 { JournalTypeEnum.ApproachBody, true},
                 { JournalTypeEnum.Bounty, true },
+                { JournalTypeEnum.CodexEntry, true },
                 { JournalTypeEnum.Cargo, false },
                 { JournalTypeEnum.CarrierJump, true},
                 { JournalTypeEnum.Commander, true },
@@ -78,10 +102,19 @@ namespace ODEliteTracker.Stores
                 { JournalTypeEnum.Died, true },
                 { JournalTypeEnum.Docked, true},
                 { JournalTypeEnum.DockingDenied, false },
+                { JournalTypeEnum.DockSRV, true },
+                { JournalTypeEnum.Disembark, true },
+                { JournalTypeEnum.Embark, true },
                 { JournalTypeEnum.FSDJump, true},
+                { JournalTypeEnum.FSDTarget, false },
+                { JournalTypeEnum.FSSAllBodiesFound, true },
+                { JournalTypeEnum.FSSBodySignals, true },
+                { JournalTypeEnum.FSSDiscoveryScan, true },
                 { JournalTypeEnum.FSSSignalDiscovered, true },
                 { JournalTypeEnum.FSSSignalsDiscoveredEvent, true },
                 { JournalTypeEnum.JetConeBoost, true },
+                { JournalTypeEnum.LaunchSRV, true },
+                { JournalTypeEnum.LaunchVessel, true },
                 { JournalTypeEnum.LeaveBody, true},
                 { JournalTypeEnum.Loadout, true },
                 { JournalTypeEnum.Location, true },
@@ -93,19 +126,25 @@ namespace ODEliteTracker.Stores
                 { JournalTypeEnum.Powerplay, true },
                 { JournalTypeEnum.RedeemVoucher, true},
                 { JournalTypeEnum.Scan, true},
+                { JournalTypeEnum.ScanBaryCentre, true},
+                { JournalTypeEnum.SAAScanComplete, true },
+                { JournalTypeEnum.SAASignalsFound, true },
+                { JournalTypeEnum.ScanOrganic, true },
+                { JournalTypeEnum.SellExplorationData, true },
+                { JournalTypeEnum.MultiSellExplorationData, true},
+                { JournalTypeEnum.SellOrganicData, true},
                 { JournalTypeEnum.ShipTargeted, false },
                 { JournalTypeEnum.SupercruiseEntry, true},
                 { JournalTypeEnum.SellShipOnRebuy, true},
                 { JournalTypeEnum.ShipyardSell, true},
                 { JournalTypeEnum.Synthesis, true},
                 { JournalTypeEnum.Undocked, true},
-                { JournalTypeEnum.FSSDiscoveryScan, true },
             };
         }
         public Dictionary<string, FactionData> Factions => factions;
         public StarSystem? CurrentSystem { get; private set; }
         public SystemBody? CurrentBody { get; private set; }
-        public StationMarket? CurrentMarket { get { return marketController.StationMarket; } }
+        public StationMarket? CurrentMarket { get; private set; }
         public List<WatchedMarket> WatchedMarkets { get; private set; } = [];
         public string? CurrentBody_Station { get; private set; }
         public ulong CurrentMarketID { get; private set; } = 0;
@@ -114,33 +153,45 @@ namespace ODEliteTracker.Stores
         public Dictionary<ODMVVM.Helpers.Commodity, List<CommodityPurchase>> MarketPurchases => marketPurchases;
         public DateTime LastLoginTime { get; private set; }
         public Dictionary<ColonisationBuild, int> ColonisationWishList => colonisationWishList;
-        public Dictionary<ulong, StarSystem> Systems => systems;
-        public List<SystemInRoute> CurrentRoute => currentRoute;
+        public ConcurrentDictionary<ulong, StarSystem> Systems => systems;
+        public List<StarSystem> CurrentRoute => currentRoute;
         public IEnumerable<ShipInfo> Ships => commandersShips.Values;
         public Station? CurrentStation => currentStation;
+        public OrganicScanItem? CurrentBioItem { get; private set; }
         #endregion
 
         #region Events
-        public EventHandler<StarSystem?>? CurrentSystemChanged;
-        public EventHandler<string?>? CurrentBody_StationChanged;
-        public EventHandler<StationMarket?>? MarketEvent;
-        public EventHandler<ShipInfo?>? ShipChangedEvent;
-        public EventHandler<ShipInfo?>? ShipCargoUpdatedEvent;
-        public EventHandler<ShipInfo?>? ShipStatsUpdated;
-        public EventHandler? BountiesUpdated;
-        public EventHandler<CommodityPurchase>? PurchasesUpdated;
-        public EventHandler<WatchedMarket>? WatchedMarketUpdated;
-        public EventHandler<WatchedMarketsUpdatedEventArgs>? WatchedMarketsUpdated;
-        public EventHandler<StarSystem>? SystemBodiesUpdated;
-        public EventHandler<StarSystem>? SystemDSSScaned;
-        public EventHandler<Station?>? Docked;
-        public EventHandler<List<SystemInRoute>>? CurrentRouteChanged;
+        public ODEventHandler<StarSystem?> CurrentSystemChanged = new();
+        public ODEventHandler<string?> CurrentBody_StationChanged = new();
+        public ODEventHandler<StationMarket?> MarketEvent = new();
+        public ODEventHandler<ShipInfo?> ShipChangedEvent = new();
+        public ODEventHandler<ShipInfo?> ShipCargoUpdatedEvent = new();
+        public ODEventHandler<ShipInfo?> ShipStatsUpdated = new();
+        public ODEventHandler BountiesUpdated = new();
+        public ODEventHandler<CommodityPurchase> PurchasesUpdated = new();
+        public ODEventHandler<WatchedMarket> WatchedMarketUpdated = new();
+        public ODEventHandler<WatchedMarketsUpdatedEventArgs> WatchedMarketsUpdated = new();
+        public ODEventHandler<SystemUpdatedEventArgs> SystemUpdated = new();
+        public ODEventHandler<StarSystem> SystemBodiesUpdated = new();
+        public ODEventHandler<BodyUpdatedEventArgs> BodyUpdated = new();
+        public ODEventHandler<BodyAddedEventArgs> BodyAdded = new();
+        public ODEventHandler<Station?> Docked = new();
+        public ODEventHandler<List<StarSystem>> CurrentRouteChanged = new();
+        public ODEventHandler<SystemDestination> DestinationUpdated = new();
+        public ODEventHandler CartoDataSold = new();
+        public ODEventHandler<OrganicScanItem> OnBioDataUpdated = new();
+        public ODEventHandler OnBioDataSold = new();
         #endregion
 
         public override void ClearData()
         {
-            CurrentSystem = null;          
+            odyssey = false;
+            currentCommanderId = -1;
+            systems.Clear();
+            bountiesManager.Reset();
+            CurrentSystem = null;
             CurrentShipInfo = null;
+            commanderPower = null;
             CurrentBody_Station = null;
             CurrentSystemChanged?.Invoke(this, null);
             MarketEvent?.Invoke(this, null);
@@ -151,6 +202,7 @@ namespace ODEliteTracker.Stores
             marketController.ClearData();
             commandersShips.Clear();
             WatchedMarkets.Clear();
+            ignoredCartoSystems.Clear();
             IsLive = false;
             journalManager.StopStatusWatcher(this);
         }
@@ -173,11 +225,14 @@ namespace ODEliteTracker.Stores
 
         public override void ParseJournalEvent(JournalEntry evt)
         {
-            if (EventsToParse.ContainsKey(evt.EventType) == false)
+            if (!EventsToParse.ContainsKey(evt.EventType))
                 return;
 
             switch (evt.EventData)
             {
+                case FileheaderEvent.FileheaderEventArgs fileheader:
+                    odyssey = fileheader.Odyssey;
+                    break;
                 case LoadGameEvent.LoadGameEventArgs loadGame:
                     CurrentBody = null;
                     LastLoginTime = loadGame.Timestamp;
@@ -185,8 +240,11 @@ namespace ODEliteTracker.Stores
                     UpdateCurrentBody_Station(string.Empty);
                     CurrentMarketID = 0;
                     break;
+                case GameModeChangeEvent.GameModeChangeEventArgs gameModeChangeEvent:
+                    inMainGame = gameModeChangeEvent.GameMode == "MainGame";
+                    break;
                 case ApproachBodyEvent.ApproachBodyEventArgs approachBody:
-                    CurrentBody = CurrentSystem?.Bodies.FirstOrDefault(x => x.Key == approachBody.BodyID).Value;
+                    CurrentBody = CurrentSystem?.Bodies.FirstOrDefault(x => x.Key == approachBody.BodyID).Value as SystemBody;
 
                     if (CurrentBody != null)
                         CurrentBody.Landable = true;
@@ -199,7 +257,7 @@ namespace ODEliteTracker.Stores
 
                     foreach (var reward in bounty.Rewards)
                     {
-                        bountiesManager.AddBounty(new VoucherClaim(Models.VoucherType.Bounty, reward.Faction, reward.Reward, bounty.Timestamp));
+                        bountiesManager.AddBounty(new VoucherClaim(VoucherType.Bounty, reward.Faction, reward.Reward, bounty.Timestamp));
                     }
 
                     FireBountiesChangedIfLive();
@@ -245,39 +303,134 @@ namespace ODEliteTracker.Stores
                             EliteHelpers.FactionReputationToString(carrierJump.Factions.FirstOrDefault(x => string.Equals(x.Name, carrierJump.SystemFaction.Name))?.MyReputation)
                         ]);
                     break;
+                case CodexEntryEvent.CodexEntryEventArgs codexEntry:
+                    if (string.Equals("$Codex_SubCategory_Organic_Structures;", codexEntry.SubCategory, StringComparison.OrdinalIgnoreCase) == false)
+                        break;
 
+                    if (!systems.TryGetValue(codexEntry.SystemAddress, out var codexSystem))
+                        break;
+                    if (!codexSystem.Bodies.TryGetValue(codexEntry.BodyID, out var codexBody))
+                        break;
+
+                    if (codexBody.OrganicScanItems is not null)
+                    {
+                        var genusArray = codexEntry.Name.Split('_').Take(3);
+                        var genus = string.Join('_', genusArray);
+                        var knownBios = codexBody.OrganicScanItems.Where(x => x.GenusCodex.StartsWith(genus));
+
+                        if (knownBios != null && knownBios.Count() > 1)
+                        {
+                            var speciesArray = codexEntry.Name.Split('_').Take(4);
+                            var species = string.Join('_', speciesArray);
+                            foreach (var bio in knownBios)
+                            {
+                                if (bio.SpeciesCodex.StartsWith(species, StringComparison.InvariantCultureIgnoreCase))
+                                {
+                                    bio.UpdateFromCodex(codexEntry);
+                                    TriggerBioUpdatedIfLive(bio, true);
+                                    continue;
+                                }
+                                bio.ScanStage = OrganicScanStage.Prediction;
+                                OnBioDataUpdated?.Invoke(this, bio);
+                            }
+                            codexBody.UpdateBioMinMaxValue();
+                            break;
+                        }
+
+                        if (knownBios != null && knownBios.Count() == 1)
+                        {
+                            var bio = knownBios.First();
+                            if (bio.GenusCodex.StartsWith(genus, StringComparison.InvariantCultureIgnoreCase))
+                            {
+                                bio.UpdateFromCodex(codexEntry);
+                                TriggerBioUpdatedIfLive(bio, true);
+                                break;
+                            }
+                        }
+
+                        //Fall back when it wasn't predicted but was found by the DSS
+                        var knownBio = codexBody.OrganicScanItems.FirstOrDefault(x => codexEntry.Name_Localised.StartsWith(x.GenusLocalised, StringComparison.InvariantCultureIgnoreCase));
+
+                        if (knownBio is not null)
+                        {
+                            knownBio.UpdateFromCodex(codexEntry);
+                            TriggerBioUpdatedIfLive(knownBio, true);
+                            break;
+                        }
+
+                        knownBio = codexBody.OrganicScanItems.FirstOrDefault(x => x.GenusLocalised == "Not Predicted");
+                        if (knownBio is not null)
+                        {
+                            knownBio.UpdateFromCodex(codexEntry);
+                            TriggerBioUpdatedIfLive(knownBio, true);
+                            break;
+                        }
+
+                        knownBio = new(codexEntry, codexBody);
+                        TriggerBioUpdatedIfLive(knownBio, true);
+                        break;
+                    }
+
+                    var newCodexBio = new OrganicScanItem(codexEntry, codexBody);
+                    codexBody.OrganicScanItems = [newCodexBio];
+                    TriggerBioUpdatedIfLive(newCodexBio, true);
+                    break;
                 case CommanderEvent.CommanderEventArgs commander:
                     LastLoginTime = commander.Timestamp;
                     break;
-
                 case CommitCrimeEvent.CommitCrimeEventArgs commitCrimeEvent:
                     if (!IsLive)
                         break;
-
                     notificationService.ShowCrimeNotification(commitCrimeEvent);
                     break;
-
                 case DiedEvent.DiedEventArgs died:
+                    if (!inMainGame)
+                        break;
                     bountiesManager.Reset();
-                    break;
 
-                case DockedEvent.DockedEventArgs docked:
-
-                    CurrentMarketID = docked.MarketID;
-                    var originalName = docked.StationName;
-                    docked.StationName = docked.StationName_Localised ?? docked.StationName;
-                    docked.StationName = docked.StationName.Replace("$EXT_PANEL_ColonisationShip;", "Colonisation Ship -");
-
-                    if (docked.StationType == "FleetCarrier" && carrierNames.TryGetValue(docked.StationName, out var name))
+                    if (onFoot == false)
                     {
-                        docked.StationName = name;
+                        var unsold = systems.Where(x => x.Value.UnsoldCount > 0);
+
+                        foreach (var unsoldSystem in unsold)
+                        {
+                            unsoldSystem.Value.MarkBodiesLost();
+                        }
                     }
 
-                    UpdateCurrentBody_Station(docked.StationName);
+                    var unSoldExo = systems.Values.Where(x => x.HasSoldExo);
+
+                    foreach (var unSold in unSoldExo)
+                    {
+                        unSold.MarkExoLost();
+                    }
+                    break;
+                case DisembarkEvent.DisembarkEventArgs disembark:
+                    if (!inMainGame)
+                        break;
+                    onFoot = disembark.OnPlanet;
+                    break;
+                case EmbarkEvent.EmbarkEventArgs embark:
+                    if (!inMainGame || embark.SRV || embark.Taxi || embark.Multicrew)
+                        break;
+                    onFoot = false;
+                    break;
+                case DockedEvent.DockedEventArgs docked:
+                    CurrentMarketID = docked.MarketID;
+                    var originalName = docked.StationName;
+                    var stationName = docked.StationName_Localised ?? docked.StationName;
+                    stationName = stationName.Replace("$EXT_PANEL_ColonisationShip;", "Colonisation Ship -");
+
+                    if (docked.StationType == "FleetCarrier" && carrierNames.TryGetValue(stationName, out var name))
+                    {
+                        stationName = name;
+                    }
+
+                    UpdateCurrentBody_Station(stationName);
 
                     if (CurrentSystem != null)
                     {
-                        currentStation = new(docked, new(CurrentSystem), CurrentSystem);
+                        currentStation = new(docked, new(CurrentSystem), CurrentSystem, stationName);
                     }
 
                     if (IsLive == false)
@@ -308,7 +461,7 @@ namespace ODEliteTracker.Stores
 #endif
                         stationType = type;
                     }
-                    var args = new NotificationArgs(docked.StationName,
+                    var args = new NotificationArgs(stationName,
                         [
                             $"{stationType}",
                             $"{stationFaction}",
@@ -320,14 +473,55 @@ namespace ODEliteTracker.Stores
 
                     notificationService.ShowBasicNotification(args);
                     break;
-
                 case DockingDeniedEvent.DockingDeniedEventArgs dockingDenied:
                     notificationService.ShowDockingNotification("Docking Denied", dockingDenied.Reason);
                     break;
+                case DockSRVEvent.DockSRVEventArgs dockSRV:
+                    onFoot = false;
+                    break;
+                case FSSAllBodiesFoundEvent.FSSAllBodiesFoundEventArgs fssAll:
+                    if (systems.TryGetValue(fssAll.SystemAddress, out var fssAllSystem))
+                    {
+                        fssAllSystem.DiscoveredBodyCount = fssAll.Count;
+                        fssAllSystem.AllBodiesFound = true;
+                        if (IsLive)
+                            SystemUpdated?.Invoke(this, new(JournalTypeEnum.FSSAllBodiesFound, fssAllSystem));
+                    }
+                    break;
+                case FSSBodySignalsEvent.FSSBodySignalsEventArgs fssBodySignals:
+                    if (systems.TryGetValue(fssBodySignals.SystemAddress, out var fssBodySignalsSystem))
+                    {
+                        var (body, added, updated, shouldNotify, shouldCheckPredictions) = fssBodySignalsSystem.AddBody(fssBodySignals);
 
+                        //Nothing to do as waiting for scan for details
+                        if (!IsLive || added)
+                            break;
+
+                        if (shouldCheckPredictions)
+                        {
+                            var (hasPredictions, newCodexEntries, newSpeciesEntries) = body.GetExoPredictions(fssBodySignals.Timestamp, codexStore);
+
+                            if (!hasPredictions)
+                                break;
+
+                            notificationService.NewExoNotifications(body, newCodexEntries, newSpeciesEntries);
+                        }
+                        FireBodyUpdated(evt.EventType, body);
+                    }
+                    break;
+                case FSSDiscoveryScanEvent.FSSDiscoveryScanEventArgs fssScan:
+                    if (systems.TryGetValue(fssScan.SystemAddress, out var fssScanSystem))
+                    {
+                        fssScanSystem.DiscoveredBodyCount = fssScan.BodyCount;
+                        fssScanSystem.AllBodiesFound = fssScan.Progress >= 1;
+                        if (IsLive)
+                            SystemUpdated?.Invoke(this, new(JournalTypeEnum.FSSDiscoveryScan, fssScanSystem));
+                    }
+                    break;
                 case FSDJumpEvent.FSDJumpEventArgs fsdJump:
                     if (fsdJump.SystemAddress != CurrentSystem?.Address)
                         stationTypes.Clear();
+                    onFoot = false;
                     if (CurrentShipInfo != null)
                     {
                         CurrentShipInfo.CurrentBoostValue = 1;
@@ -336,6 +530,7 @@ namespace ODEliteTracker.Stores
                     }
                     CurrentBody = null;
                     UpdateCurrentSystem(new(fsdJump));
+                    string systemVisits = CurrentSystem?.SystemVisits.ToString("N0") ?? "?";
                     UpdateCurrentBody_Station(null);
                     AddFactions(fsdJump.Factions);
                     if (fsdJump.SystemFaction is null || fsdJump.Factions is null || fsdJump.Factions.Count == 0)
@@ -344,6 +539,7 @@ namespace ODEliteTracker.Stores
                         [
                             "Unpopulated",
                             fsdJump.SystemSecurity_Localised,
+                            $"Visit # {systemVisits}"
                         ]);
                         break;
                     }
@@ -355,25 +551,47 @@ namespace ODEliteTracker.Stores
                             //fsdJump.SystemFaction.FactionState,
                             fsdJump.ControllingFactionState,
                             fsdJump.SystemSecurity_Localised,
-                            EliteHelpers.FactionReputationToString(fsdJump.Factions.FirstOrDefault(x => string.Equals(x.Name, fsdJump.SystemFaction.Name))?.MyReputation)
+                            EliteHelpers.FactionReputationToString(fsdJump.Factions.FirstOrDefault(x => string.Equals(x.Name, fsdJump.SystemFaction.Name))?.MyReputation),
+                            $"Visit # {systemVisits}"
                         ]);
                     break;
+                case FSDTargetEvent.FSDTargetEventArgs fsdTarget:
+                    systems.TryGetValue(fsdTarget.SystemAddress, out var system);
 
+                    system ??= new StarSystem(fsdTarget);
+
+                    if (currentRoute.Contains(system))
+                    {
+                        //Nothing to do as the system is in route
+                        break;
+                    }
+                    systems.TryAdd(fsdTarget.SystemAddress, system);
+                    currentRoute = [system];
+
+                    if (IsLive)
+                        CurrentRouteChanged?.Invoke(this, currentRoute);
+                    break;
                 case FSSSignalDiscoveredEvent.FSSSignalDiscoveredEventArgs fss:
-                    ProcessFSSSignals(fss);
+                    ProcessFSSSignal(fss);
                     break;
                 case FSSSignalsDiscoveredEvent.FSSSignalsDiscoveredEventArgs fssSignals:
-                    foreach(var signal in fssSignals.Signals)
+                    foreach (var signal in fssSignals.Signals)
                     {
-                        ProcessFSSSignals(signal);
+                        ProcessFSSSignal(signal);
                     }
                     break;
                 case JetConeBoostEvent.JetConeBoostEventArgs jetConeBoost:
                     CurrentShipInfo?.UpdateCurrentBoost(jetConeBoost);
                     if (IsLive)
                     {
-                        ShipStatsUpdated?.Invoke(this, CurrentShipInfo);                        
+                        ShipStatsUpdated?.Invoke(this, CurrentShipInfo);
                     }
+                    break;
+                case LaunchSRVEvent.LaunchSRVEventArgs:
+                    onFoot = true;
+                    break;
+                case LaunchVesselEvent.LaunchVesselEventArgs:
+                    onFoot = true;
                     break;
                 case LeaveBodyEvent.LeaveBodyEventArgs leaveBody:
                     CurrentBody = null;
@@ -384,7 +602,6 @@ namespace ODEliteTracker.Stores
                     if (IsLive)
                         ShipChangedEvent?.Invoke(this, CurrentShipInfo);
                     break;
-
                 case LocationEvent.LocationEventArgs location:
                     if (location.SystemAddress != CurrentSystem?.Address)
                         stationTypes.Clear();
@@ -429,7 +646,6 @@ namespace ODEliteTracker.Stores
                             EliteHelpers.FactionReputationToString(location.Factions.FirstOrDefault(x => string.Equals(x.Name, location.SystemFaction.Name))?.MyReputation)
                         ]);
                     break;
-
                 case MarketEvent.MarketEventArgs marketArgs:
                     Task.Factory.StartNew(async () =>
                     {
@@ -438,7 +654,6 @@ namespace ODEliteTracker.Stores
                         UpdateMarkets(market);
                     });
                     break;
-
                 case MarketBuyEvent.MarketBuyEventArgs marketBuy:
                     if (currentStation == null
                         || CurrentSystem == null)
@@ -486,7 +701,6 @@ namespace ODEliteTracker.Stores
                     if (IsLive)
                         PurchasesUpdated?.Invoke(this, purchase);
                     break;
-
                 case MarketSellEvent.MarketSellEventArgs sell:
                     if (IsLive == false)
                         break;
@@ -545,13 +759,12 @@ namespace ODEliteTracker.Stores
                 case PowerplayEvent.PowerplayEventArgs powerPlay:
                     commanderPower = powerPlay.Power;
                     break;
-
                 case RedeemVoucherEvent.RedeemVoucherEventArgs redeemVoucher:
 
                     if (!string.Equals(redeemVoucher.Type, "Bounty", StringComparison.OrdinalIgnoreCase))
                         break;
 
-                    var boutniesRemoved = false;
+                    var bountiesRemoved = false;
 
                     if (redeemVoucher.Factions == null || redeemVoucher.Factions.Count == 0)
                     {
@@ -559,30 +772,228 @@ namespace ODEliteTracker.Stores
                             break;
 
 
-                        boutniesRemoved = bountiesManager.FactionBountiesClaimed(redeemVoucher.Faction, redeemVoucher.Amount, redeemVoucher.BrokerPercentage);
-                        if (boutniesRemoved)
+                        bountiesRemoved = bountiesManager.FactionBountiesClaimed(redeemVoucher.Faction, redeemVoucher.Amount, redeemVoucher.BrokerPercentage);
+                        if (bountiesRemoved)
                             FireBountiesChangedIfLive();
                         break;
                     }
 
                     foreach (var faction in redeemVoucher.Factions)
                     {
-                        boutniesRemoved = bountiesManager.FactionBountiesClaimed(faction, redeemVoucher.BrokerPercentage) || boutniesRemoved;
+                        bountiesRemoved = bountiesManager.FactionBountiesClaimed(faction, redeemVoucher.BrokerPercentage) || bountiesRemoved;
                     }
 
-                    if (boutniesRemoved)
+                    if (bountiesRemoved)
                         FireBountiesChangedIfLive();
                     break;
-
-                case ScanEvent.ScanEventArgs scan:
-                    if (CurrentSystem is null || CurrentSystem.Address != scan.SystemAddress)
-                        break;
-                    if (CurrentSystem.AddBody(scan) && IsLive)
+                case SAAScanCompleteEvent.SAAScanCompleteEventArgs saaScan:
+                    if (systems.TryGetValue(saaScan.SystemAddress, out var saaSystem))
                     {
-                        SystemBodiesUpdated?.Invoke(this, CurrentSystem);
+                        var (body, updated, added) = saaSystem.AddBody(saaScan);
+
+                        if (!IsLive)
+                            break;
+
+                        if (updated)
+                        {
+                            FireBodyUpdated(evt.EventType, body);
+                        }
                     }
                     break;
+                case SAASignalsFoundEvent.SAASignalsFoundEventArgs saaSignals:
+                    //If it's a ring, we don't care
+                    if (!saaSignals.HasBodySignals())
+                        break;
+                    if (systems.TryGetValue(saaSignals.SystemAddress, out var signalsSystem))
+                    {
+                        var (body, updated, added, checkPredictions) = signalsSystem.AddBody(saaSignals);
 
+                        if (!IsLive)
+                            break;
+
+                        if (checkPredictions)
+                            body.GetExoPredictions(saaSignals.Timestamp, codexStore);
+                        if (updated)
+                        {
+                            FireBodyUpdated(evt.EventType, body);
+                        }
+                    }
+                    break;
+                case ScanEvent.ScanEventArgs scan:
+                    if (systems.TryGetValue(scan.SystemAddress, out var scanSystem))
+                    {
+                        var (body, updated, added, notify) = scanSystem.AddBody(scan, odyssey);
+                        if (IsLive)
+                        {
+                            if (body.BioSignalCount > 0)
+                            {
+                                
+                                var (hasPredictions, newCodexEntries, newSpeciesEntries) = body.GetExoPredictions(scan.Timestamp, codexStore);
+
+                                if (hasPredictions)
+                                    notificationService.NewExoNotifications(body, newCodexEntries, newSpeciesEntries);
+                            }
+                            if (added)
+                                BodyAdded.Invoke(this, new(scanSystem, body));
+                            if (updated)
+                                BodyUpdated.Invoke(this, new(evt.EventType, body));
+
+                            if (notify)
+                            {
+                                Application.Current.Dispatcher.InvokeAsync(async () =>
+                                {
+                                    notificationService.CheckForNotableNotifications(body);
+                                });
+                            }
+                        }
+                    }
+                    break;
+                case ScanBaryCentreEvent.ScanBaryCentreEventArgs baryCentre:
+                    if (systems.TryGetValue(baryCentre.SystemAddress, out var baryCentreSystem))
+                    {
+                        (bool added, SystemBody body) = baryCentreSystem.AddBody(baryCentre);
+                        if (added && IsLive)
+                        {
+                            BodyAdded?.Invoke(this, new(baryCentreSystem, body));
+                        }
+                    }
+                    break;
+                case ScanOrganicEvent.ScanOrganicEventArgs scanOrganic:
+                    if (!systems.TryGetValue(scanOrganic.SystemAddress, out var organicSystem))
+                        break;
+
+                    if (!organicSystem.Bodies.TryGetValue(scanOrganic.Body, out var organicBody))
+                        break;
+
+                    if (organicBody.OrganicScanItems != null)
+                    {
+                        IEnumerable<OrganicScanItem>? knownBio = null;
+
+                        if (scanOrganic.ScanType == OrganicScanStage.Log)
+                        {
+                            knownBio = organicBody.OrganicScanItems.Where(x => string.Equals(x.GenusCodex, scanOrganic.Genus, StringComparison.OrdinalIgnoreCase));
+                        }
+                        if (knownBio is null || !knownBio.Any())
+                        {
+                            knownBio = organicBody.OrganicScanItems.Where(x => x.Variants.Exists(v => string.Equals(v.VariantCodex, scanOrganic.Variant, StringComparison.OrdinalIgnoreCase)));
+                        }
+
+                        if (knownBio is not null && knownBio.Count() > 1)
+                        {
+                            bool found = false;
+                            foreach (var bio in knownBio)
+                            {
+                                if (string.Equals(bio.SpeciesCodex, scanOrganic.Species, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    if (bio.UpdateFromScan(scanOrganic, scanOrganic.Latitude, scanOrganic.Longitude))
+                                        TriggerBioUpdatedIfLive(bio);
+                                    found = true;
+                                    continue;
+                                }
+                                bio.ScanStage = OrganicScanStage.Prediction;
+                                OnBioDataUpdated?.Invoke(this, bio);
+                            }
+                            //Must be something not predicted
+                            if (found == false)
+                            {
+                                var newBody_Bio = new OrganicScanItem(scanOrganic, organicBody, scanOrganic.Latitude, scanOrganic.Longitude);
+                                TriggerBioUpdatedIfLive(newBody_Bio);
+                            }
+                            organicBody.UpdateBioMinMaxValue();
+                            break;
+
+                        }
+                        if (knownBio is not null && knownBio.Count() == 1)
+                        {
+                            var bio = knownBio.First();
+                            if (bio.UpdateFromScan(scanOrganic, scanOrganic.Latitude, scanOrganic.Longitude))
+                                TriggerBioUpdatedIfLive(bio);
+                            break;
+                        }
+                        var notPredicted = organicBody.OrganicScanItems.FirstOrDefault(x => x.GenusLocalised == "Not Predicted");
+                        if (notPredicted is not null)
+                        {
+                            notPredicted.UpdateFromScan(scanOrganic, scanOrganic.Latitude, scanOrganic.Longitude);
+                            TriggerBioUpdatedIfLive(notPredicted, true);
+                            break;
+                        }
+                        var newBodyBio = new OrganicScanItem(scanOrganic, organicBody, scanOrganic.Latitude, scanOrganic.Longitude);
+                        organicBody.OrganicScanItems.Add(newBodyBio);
+                        TriggerBioUpdatedIfLive(newBodyBio);
+                        break;
+                    }
+                    var newBio = new OrganicScanItem(scanOrganic, organicBody, scanOrganic.Latitude, scanOrganic.Longitude);
+                    organicBody.OrganicScanItems = [newBio];
+                    TriggerBioUpdatedIfLive(newBio);
+                    break;
+                case SellExplorationDataEvent.SellExplorationDataEventArgs sellData:
+                    foreach (string cartoSystem in sellData.Systems)
+                    {
+                        var knownCarto = systems.FirstOrDefault(x => x.Value.Name.Equals(cartoSystem, StringComparison.OrdinalIgnoreCase)).Value;
+
+                        if (knownCarto is null)
+                        {
+                            //Ignore if we don't know about it, likely scanned before history age setting
+                            continue;
+                        }
+
+                        knownCarto.MarkBodiesSold();
+                    }
+                    if (IsLive)
+                        CartoDataSold.Invoke(this, EventArgs.Empty);
+                    break;
+                case MultiSellExplorationDataEvent.MultiSellExplorationDataEventArgs multiSell:
+                    foreach (var cartoSystem in multiSell.Discovered)
+                    {
+                        var knownCarto = systems.FirstOrDefault(x => x.Value.Name.Equals(cartoSystem.SystemName, StringComparison.OrdinalIgnoreCase)).Value;
+
+                        if (knownCarto is null)
+                        {
+                            //Ignore if we don't know about it, likely scanned before history age setting
+                            continue;
+                        }
+
+                        knownCarto.MarkBodiesSold();
+                    }
+                    if (IsLive)
+                        CartoDataSold.Invoke(this, EventArgs.Empty);
+                    break;
+                case SellOrganicDataEvent.SellOrganicDataEventArgs sellOrganic:
+                    var unsoldExo = systems.Values.Where(x => x.HasUnsoldExo(settings.ExoViewSettings.IgnoredExoDate))
+                                                  .SelectMany(x => x.Bodies.Values)
+                                                  .Where(x => x.HasUnsoldExo(settings.ExoViewSettings.IgnoredExoDate))
+                                                  .SelectMany(x => x.OrganicScanItems ?? [])
+                                                  .Where(x => x.DataState == DataState.Unsold)
+                                                  .ToList();
+
+                    foreach (var organic in sellOrganic.BioData)
+                    {
+                        var bio = unsoldExo.FirstOrDefault(x => x.Variants.Exists(v => string.Equals(v.VariantCodex, organic.Variant, StringComparison.InvariantCultureIgnoreCase)) 
+                                        && x.ScanStage == OrganicScanStage.Analyse);
+
+                        if (bio is not null)
+                        {
+                            bio.DataState = DataState.SoldFSS;
+                            unsoldExo.Remove(bio);
+                            continue;
+                        }
+
+                        bio = unsoldExo.FirstOrDefault(x => string.Equals(x.SpeciesCodex, organic.Species, StringComparison.InvariantCultureIgnoreCase) 
+                                        && x.ScanStage == OrganicScanStage.Analyse);
+
+                        if (bio is not null)
+                        {
+                            bio.DataState = DataState.SoldFSS;
+                            unsoldExo.Remove(bio);
+                            continue;
+                        }
+                    }
+
+                    if (!IsLive)
+                        break;
+
+                    OnBioDataSold.Invoke(this, EventArgs.Empty);
+                    break;
                 case ShipTargetedEvent.ShipTargetedEventArgs shipTargeted:
 
                     if (shipTargeted.ScanStage != 3)
@@ -638,11 +1049,12 @@ namespace ODEliteTracker.Stores
                     break;
                 case SupercruiseEntryEvent.SupercruiseEntryEventArgs:
                     CurrentBody = null;
+                    onFoot = false;
                     break;
-                    case SynthesisEvent.SynthesisEventArgs synthesisEventArgs:
+                case SynthesisEvent.SynthesisEventArgs synthesisEventArgs:
                     if (CurrentShipInfo == null)
                         break;
-                    if(CurrentShipInfo.ProcessSynth(synthesisEventArgs) && IsLive)
+                    if (CurrentShipInfo.ProcessSynth(synthesisEventArgs) && IsLive)
                     {
                         ShipStatsUpdated?.Invoke(this, CurrentShipInfo);
                     }
@@ -652,15 +1064,80 @@ namespace ODEliteTracker.Stores
                     currentStation = null;
                     UpdateCurrentBody_Station(CurrentBody?.BodyName);
                     break;
-
-                case FSSDiscoveryScanEvent.FSSDiscoveryScanEventArgs discoveryScan:
-                    if (systems.TryGetValue(discoveryScan.SystemAddress, out var knownSystem))
-                    {
-                        knownSystem.BodyCount = discoveryScan.BodyCount;
-                        SystemDSSScaned?.Invoke(this, knownSystem);
-                    }
-                    break;
             }
+        }
+
+        public override void RunBeforeParsingHistory(int currentCmdrId)
+        {
+            currentCommanderId = currentCmdrId;
+            bountiesManager.Initialise(currentCmdrId);
+            marketController.ClearData();
+            WatchedMarkets.Clear();
+            colonisationWishList.Clear();
+            var wishListItem = databaseProvider.GetColonisationWishList(currentCmdrId);
+            foreach (var wish in wishListItem)
+            {
+                colonisationWishList.TryAdd(wish.Key, wish.Value);
+            }
+        }
+
+        public override void RunAfterParsingHistory()
+        {
+            journalManager.StartStatusWatcher(this);
+
+            GetShipCargo();
+
+            var market = marketController.GetMarket();
+
+            if (market != null)
+            {
+                if (carrierNames.TryGetValue(market.StationName, out var name))
+                {
+                    market.StationName = name;
+                }
+                MarketEvent?.Invoke(this, CurrentMarket);
+            }
+
+            var watchedMarkets = databaseProvider.GetWatchedMarkets(settings.SelectedCommanderID);
+
+            if (watchedMarkets != null)
+            {
+                WatchedMarkets = watchedMarkets;
+            }
+
+            if (databaseProvider is ODEliteTrackerDatabaseProvider provider)
+            {
+                var ignored = provider.GetIgnoredCartoSystemsDictionary(settings.SelectedCommanderID);
+
+                ignoredCartoSystems.Clear();
+
+                foreach (var kvp in ignored)
+                {
+                    ignoredCartoSystems.Add(kvp.Key, kvp.Value);
+                }
+            }
+            base.RunAfterParsingHistory();
+        }
+
+        public override void SetStoreLiveStatus(bool v)
+        {
+            var bodiesWithBio = CurrentSystem?.Bodies.Where(x => x.Value.BioSignalCount > 0);
+
+            if (bodiesWithBio != null && bodiesWithBio.Any())
+            {
+                foreach (var body in bodiesWithBio)
+                {
+                    body.Value.GetExoPredictions(DateTime.UtcNow, codexStore);
+                }
+            }
+            base.SetStoreLiveStatus(v);
+        }
+        public override void SaveData()
+        {
+            if (currentCommanderId <= 0)
+                return;
+            databaseProvider.SaveWatchedMarkets(WatchedMarkets, settings.SelectedCommanderID);
+            databaseProvider.UpdateColonisationWishList(settings.SelectedCommanderID, colonisationWishList);
         }
 
         private void GetShipCargo()
@@ -681,9 +1158,9 @@ namespace ODEliteTracker.Stores
             }
         }
 
-        private void ProcessFSSSignals(FSSSignalDiscoveredEvent.FSSSignalDiscoveredEventArgs fss)
+        private void ProcessFSSSignal(FSSSignalDiscoveredEvent.FSSSignalDiscoveredEventArgs fss)
         {
-            if ((!string.Equals("Outpost", fss.SignalType) || fss.IsStation == false) && string.IsNullOrEmpty(fss.SignalName)) 
+            if ((!string.Equals("Outpost", fss.SignalType) || fss.IsStation == false) && string.IsNullOrEmpty(fss.SignalName))
                 return;
 
             switch (fss.SignalType)
@@ -711,13 +1188,13 @@ namespace ODEliteTracker.Stores
                     _ = carrierNames.TryAdd(ids, fss.SignalName);
                     break;
 
-                case "StationAsteroid":                    
-                case "StationBernalSphere" :
-                case "StationCoriolis" :
-                case "StationDodec" :
-                case "StationMegaShip" :
-                case "StationONeilCylinder" :
-                case "StationONeilOrbis" :
+                case "StationAsteroid":
+                case "StationBernalSphere":
+                case "StationCoriolis":
+                case "StationDodec":
+                case "StationMegaShip":
+                case "StationONeilCylinder":
+                case "StationONeilOrbis":
                     if (stationTypes.ContainsKey(fss.SignalName))
                         return;
 
@@ -742,12 +1219,26 @@ namespace ODEliteTracker.Stores
                 return;
             }
 
-            currentRoute = [.. route.Route];
+            var routeSystems = new List<StarSystem>();
+
+            foreach (var routeSys in route.Route)
+            {
+                if (systems.TryGetValue(routeSys.SystemAddress, out var system))
+                {
+                    system.UpdateFromNavRoute(routeSys);
+                    routeSystems.Add(system);
+                    continue;
+                }
+                var newSystem = new StarSystem(routeSys);
+                systems.TryAdd(newSystem.Address, newSystem);
+                routeSystems.Add(newSystem);
+            }
+            currentRoute = routeSystems;
             CurrentRouteChanged?.Invoke(this, currentRoute);
         }
 
         private void UpdateShips(LoadoutEvent.LoadoutEventArgs loadout)
-        {    
+        {
             if (commandersShips.TryGetValue(loadout.ShipID, out ShipInfo? value))
             {
                 value.Update(loadout);
@@ -757,13 +1248,16 @@ namespace ODEliteTracker.Stores
 
             var ship = new ShipInfo(loadout);
             CurrentShipInfo = ship;
-            commandersShips.TryAdd(loadout.ShipID, ship);            
+            commandersShips.TryAdd(loadout.ShipID, ship);
         }
 
         private void UpdateMarkets(StationMarket? market)
         {
             if (market != null)
             {
+                CurrentMarket = market.Clone();
+                if (CurrentMarket != null)
+                    CurrentMarket.StationName = CurrentBody_Station ?? market.StationName;
                 MarketEvent?.Invoke(this, CurrentMarket);
 
                 var watched = WatchedMarkets.FirstOrDefault(x => x.MarketID == market.MarketID);
@@ -807,7 +1301,7 @@ namespace ODEliteTracker.Stores
             if (CurrentMarket != null && marketId == CurrentMarket.MarketID)
             {
                 known = new WatchedMarket(CurrentMarket);
-                databaseProvider.AddWatchedMarket(known, settings.SelectedCommanderID); 
+                databaseProvider.AddWatchedMarket(known, settings.SelectedCommanderID);
                 WatchedMarkets.Add(known);
                 WatchedMarketsUpdated?.Invoke(this, new(MarketStatus.Added, known));
             }
@@ -839,6 +1333,9 @@ namespace ODEliteTracker.Stores
                 return;
             }
 
+            if (CurrentSystem != null)
+                foreach (var body in CurrentSystem.Bodies.Values)
+                    body.GetExoPredictions(DateTime.UtcNow, codexStore);
             CurrentSystemChanged?.Invoke(this, CurrentSystem);
         }
 
@@ -876,20 +1373,6 @@ namespace ODEliteTracker.Stores
             }
         }
 
-        public override void RunBeforeParsingHistory(int currentCmdrId)
-        {
-            currentCommanderId = currentCmdrId;
-            bountiesManager.Initialise(currentCmdrId);
-            marketController.ClearData();
-            WatchedMarkets.Clear();
-            colonisationWishList.Clear();
-            var wishListItem = databaseProvider.GetColonisationWishList(currentCmdrId);
-            foreach (var wish in wishListItem)
-            {
-                colonisationWishList.TryAdd(wish.Key, wish.Value);
-            }
-        }
-
         public void IgnoreAllBounties()
         {
             foreach (var bounty in bountiesManager.GetBounties())
@@ -924,46 +1407,6 @@ namespace ODEliteTracker.Stores
             }
         }
 
-        public override void RunAfterParsingHistory()
-        {
-            journalManager.StartStatusWatcher(this);
-
-            GetShipCargo();
-
-            var market = marketController.GetMarket();
-
-            if (market != null)
-            {
-                if (carrierNames.TryGetValue(market.StationName, out var name))
-                {
-                    market.StationName = name;
-                }
-                MarketEvent?.Invoke(this, CurrentMarket);
-            }
-
-            var watchedMarkets = databaseProvider.GetWatchedMarkets(currentCommanderId);
-
-            if (watchedMarkets != null)
-            {
-                WatchedMarkets = watchedMarkets;
-            }
-
-            base.RunAfterParsingHistory();
-        }
-
-        public override void SaveData()
-        {
-            Save();
-        }
-
-        public void Save()
-        {
-            if (currentCommanderId <= 0)
-                return;
-            databaseProvider.SaveWatchedMarkets(WatchedMarkets, currentCommanderId);
-            databaseProvider.UpdateColonisationWishList(currentCommanderId, colonisationWishList);
-        }
-
         public Tuple<IEnumerable<MaterialTrader>, IEnumerable<MaterialTrader>, IEnumerable<MaterialTrader>> GetNearestTraders()
         {
             //This should never happen if we have any logs
@@ -989,19 +1432,259 @@ namespace ODEliteTracker.Stores
 
         public NavigationRoute? GetNavRoute() => journalManager.ReadNavRouteJson(currentCommanderId);
 
-        private void JournalManager_OnStatusFileUpdate(object? sender, StatusFileEvent e)
+        private SystemDestination? CurrentDestination;
+        private bool onFootForNotification;
+        public void JournalManager_OnStatusFileUpdate(object? sender, StatusFileEvent e)
         {
             if (!IsLive || e.CommanderId != settings.SelectedCommanderID)
                 return;
 
+            onFootForNotification = e.Flags2.HasFlag(MoreStatusFlags.OnFoot);
+            latitude = e.Latitude;
+            longitude = e.Longitude;
+
+            CheckCurrentBioRange(e);
+
             if (!e.Flags.HasFlag(StatusFlags.InMainShip))
                 return;
 
+            onFoot = false;
+            if (e.Destination != CurrentDestination)
+            {
+                CurrentDestination = new(e.Destination);
+                DestinationUpdated?.Invoke(this, CurrentDestination);
+            }
             if (CurrentShipInfo == null)
                 return;
 
             if (CurrentShipInfo.UpdateFromStatus(e))
                 ShipStatsUpdated?.Invoke(this, CurrentShipInfo);
         }
+
+        internal async Task<(bool systemUpdated, bool bodiesUpdated)> UpdateSystemFromAPIDump(StarSystem starSystem)
+        {
+            var apiSystem = await spanshClient.GetSystemDump(starSystem.Address);
+            if (apiSystem == null || apiSystem.System == null)
+            {
+                return (false, false);
+            }
+
+            var ret = starSystem.UpdateFromSpanshDump(apiSystem.System);
+
+            if (IsLive)
+            {
+                if (ret.systemUpdated)
+                    SystemUpdated?.Invoke(this, new(JournalTypeEnum.Unknown, starSystem));
+                if (ret.bodiesUpdated)
+                    SystemBodiesUpdated?.Invoke(this, starSystem);
+            }
+            return ret;
+        }
+        internal async Task<(bool systemUpdated, bool bodiesUpdated)> UpdateSystemFromAPI(StarSystem starSystem)
+        {
+            var apiSystem = await spanshClient.GetSpanshSystem(starSystem.Address);
+            starSystem.LastAPICheck = DateTime.UtcNow;
+            if (apiSystem == null || apiSystem.System == null)
+            {
+                return (false, false);
+            }
+
+            var ret = starSystem.UpdateFromSpansh(apiSystem.System);
+
+            if (IsLive)
+            {
+                if (ret.systemUpdated)
+                    SystemUpdated?.Invoke(this, new(JournalTypeEnum.Unknown, starSystem));
+                if (ret.bodiesUpdated)
+                    SystemBodiesUpdated?.Invoke(this, starSystem);
+            }
+            return ret;
+        }
+
+        internal void CheckRoute()
+        {
+            if (IsLive && currentRoute != null && currentRoute.Count > 0)
+            {
+                CurrentRouteChanged?.Invoke(this, currentRoute);
+                return;
+            }
+            var route = journalManager.ReadNavRouteJson(settings.SelectedCommanderID);
+
+            if (route == null || route.Route.Any() == false)
+            {
+                SetNavRoute(null);
+                return;
+            }
+            SetNavRoute(route);
+        }
+
+
+        private void FireBodyUpdated(JournalTypeEnum type, SystemBody body)
+        {
+            if (!IsLive)
+                return;
+
+            BodyUpdated?.Invoke(this, new(type, body));
+        }
+
+        #region Carto
+        internal ulong GetEstimatedBaseCartoValue()
+        {
+            var ret = 0Ul;
+            foreach (var system in systems.Values)
+            {
+                if (system.Address == CurrentSystem?.Address
+                    || !system.HasBodyScansAfterDate(settings.ExplorationViewSettings.IgnoredCartoDate)
+                    || ignoredCartoSystems.ContainsKey(system.Address))
+                    continue;
+                ret += system.GetCommanderCartoValue(settings.ExplorationViewSettings.IgnoredCartoDate);
+            }
+
+            return ret;
+        }
+
+        internal List<StarSystem> GetUnsoldCartoSystems()
+        {
+            var ret = systems.Values.Where(system => !ignoredCartoSystems.ContainsKey(system.Address) && system.HasUnsold && system.GetCommanderCartoValue(settings.ExplorationViewSettings.IgnoredCartoDate) > 0);
+
+            return [.. ret];
+        }
+
+        internal List<StarSystem> GetSoldCartoSystems()
+        {
+            var ret = systems.Values.Where(x => x.HasSold);
+
+            return [.. ret];
+        }
+
+        internal List<StarSystem> GetLostCartoSystems()
+        {
+            var ret = systems.Values.Where(x => x.HasLost);
+
+            return [.. ret];
+        }
+        #endregion
+
+        #region Exo 
+        internal long GetEstimatedBaseExoValue()
+        {
+            return systems.Values.Where(x => x.Address != CurrentSystem?.Address && x.HasUnsoldExo(settings.ExoViewSettings.IgnoredExoDate))
+                                 .SelectMany(x => x.Bodies.Values)
+                                 .Where(x => x.HasUnsoldExo(settings.ExoViewSettings.IgnoredExoDate))
+                                 .SelectMany(x => x.OrganicScanItems ?? [])
+                                 .Where(x => x.ScanTime >= settings.ExoViewSettings.IgnoredExoDate && x.DataState == DataState.Unsold)
+                                 .Sum(x => x.TotalValue);           
+        }
+        public List<StarSystem> GetSystemsWithExoData()
+        {
+            return [.. systems.Values.Where(x => x.HasScannedExo)];
+        }
+
+        private void TriggerBioUpdatedIfLive(OrganicScanItem knownBio, bool fromCodex = false)
+        {
+            if (IsLive == false)
+                return;
+
+            if (!fromCodex)
+                SetCurrentBio(knownBio);
+
+            OnBioDataUpdated?.Invoke(this, knownBio);
+
+            if (fromCodex && onFootForNotification || knownBio.Info is null)
+                return;
+            notificationService.ShowExoBioNotification(knownBio);
+
+        }
+
+        private void CheckCurrentBioRange(StatusFileEvent e)
+        {
+            if (string.IsNullOrEmpty(e.BodyName))
+            {
+                CurrentBioItem = null;
+                return;
+            }
+
+            if (CurrentBioItem?.Info is null || CurrentBioItem.ScanStage <= OrganicScanStage.Codex)
+                return;
+
+            var colonyRange = CurrentBioItem.Info.ColonyRange;
+
+            foreach (var scan in CurrentBioItem.ScanLocations)
+            {
+                scan.Distance = MathsHelpers.DistanceBetweenLongLats(scan.Latitude, scan.Longitude, e.Latitude, e.Longitude, e.PlanetRadius);
+
+                var newState = scan.Distance >= colonyRange ? ScanNotificationState.FarEnough : ScanNotificationState.TooClose;
+
+                scan.DistanceState = newState;
+            }
+
+            if (!settings.ExoViewSettings.NotificationOptions.HasFlag(ExoNotificationOptions.Distance))
+                return;
+
+            var locations = CurrentBioItem.ScanLocations.Where(x => x.ScanStage > OrganicScanStage.Codex);
+
+            if (locations.All(x => x.HasPos && x.DistanceState == ScanNotificationState.FarEnough)
+                && CurrentBioItem.NotificationState == ScanNotificationState.TooClose)
+            {
+                CurrentBioItem.NotificationState = ScanNotificationState.FarEnough;
+                notificationService.ShowExoBioNotification(CurrentBioItem, "Minimum Distance Travelled");
+                return;
+            }
+
+            if (locations.Any(x => x.HasPos && x.DistanceState == ScanNotificationState.TooClose)
+                && CurrentBioItem.NotificationState == ScanNotificationState.FarEnough)
+            {
+                CurrentBioItem.NotificationState = ScanNotificationState.TooClose;
+                notificationService.ShowExoBioNotification(CurrentBioItem, "Moved Too Close To Scans");
+            }
+        }
+
+        private void SetCurrentBio(OrganicScanItem scanItem)
+        {
+            if (scanItem.ScanStage == OrganicScanStage.Analyse)
+            {
+                CurrentBioItem = null;
+                return;
+            }
+            //If we've scanned something new without finishing the last item
+            //then clear the scan locations
+            if (CurrentBioItem != scanItem && CurrentBioItem?.ScanStage < OrganicScanStage.Analyse)
+            {
+                CurrentBioItem.ScanLocations.RemoveAll(x => x.ScanStage >= OrganicScanStage.Codex);
+                CurrentBioItem.NotificationState = ScanNotificationState.TooClose;
+            }
+            CurrentBioItem = scanItem;
+        }
+        #endregion
+
+        #region Ignored Systems Methods
+        internal bool AddIngoredCartoSystem(StarSystemVM vm)
+        {
+            if (ignoredCartoSystems.TryAdd(vm.Address, vm.Name))
+            {
+                databaseProvider.AddIgnoreSystem(vm.Address, vm.Name, settings.SelectedCommanderID);
+                return true;
+            }
+
+            return false;
+        }
+
+        internal bool RemoveIgnoredCartoSystem(IgnoredSystemVM vm)
+        {
+            if (ignoredCartoSystems.ContainsKey(vm.Address))
+            {
+                ignoredCartoSystems.Remove(vm.Address);
+                databaseProvider.RemoveIgnoreSystem(vm.Address, settings.SelectedCommanderID);
+                return true;
+            }
+
+            return false;
+        }
+
+        internal List<IgnoredSystem> GetIgnoredSystems()
+        {
+            return databaseProvider.GetIgnoredCartoSystems(settings.SelectedCommanderID);
+        }
+        #endregion
     }
 }

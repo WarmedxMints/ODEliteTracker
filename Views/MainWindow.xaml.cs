@@ -1,7 +1,9 @@
-﻿using ODEliteTracker.ViewModels;
+﻿using ODEliteTracker.Services;
+using ODEliteTracker.ViewModels;
 using ODMVVM.Navigation;
 using ODMVVM.Services.MessageBox;
 using ODMVVM.Views;
+using System.Drawing;
 using System.Windows;
 
 namespace ODEliteTracker.Views
@@ -12,7 +14,7 @@ namespace ODEliteTracker.Views
     public partial class MainWindow : ODWindowBase
     {
         private bool loaded;
-        public MainWindow(IODNavigationService oDNavigationService)
+        public MainWindow(NavigationService oDNavigationService)
         {
             InitializeComponent();
             NavView.AssignNavigation(oDNavigationService);
@@ -29,6 +31,11 @@ namespace ODEliteTracker.Views
                 base.WindowBase_Loaded(sender, e);
                 viewModel.WindowPositionReset += OnWindowPositionReset;
                 await viewModel.Initialise();
+
+                if (!IsOnScreen())
+                {
+                    viewModel.ResetWindowPositionCommand.Execute(this);
+                }
             }
 
             loaded = true;           
@@ -62,6 +69,31 @@ namespace ODEliteTracker.Views
                 vm.WindowPosition.State = WindowState;
             }
             base.StateChangeRaised(sender, e);
+        }
+
+        private bool IsOnScreen()
+        {
+            // 1. Get the WPF window's current bounding box
+            Rect wpfBounds = new(Left, Top, Width, Height);
+            // 2. Convert WPF Rect to System.Drawing.Rectangle for the Screen API
+            Rectangle windowDrawingBounds = new(
+                (int)wpfBounds.Left,
+                (int)wpfBounds.Top,
+                (int)wpfBounds.Width,
+                (int)wpfBounds.Height
+            );
+
+            // 3. Loop through all connected screens and check for an intersection
+            foreach (var screen in System.Windows.Forms.Screen.AllScreens)
+            {
+                // IntersectsWith returns true if even a single pixel of the window is on this screen
+                if (screen.Bounds.IntersectsWith(windowDrawingBounds))
+                {
+                    return true;
+                }
+            }
+
+            return false; // The window is completely off-screen
         }
     }
 }

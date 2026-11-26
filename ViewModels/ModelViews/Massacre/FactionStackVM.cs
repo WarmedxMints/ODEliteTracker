@@ -92,7 +92,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
                 return false;
             }
 
-            //mission is either completed, failed or abandoned so not part of the stack
+            //mission is either completed, failed or abandoned so not Part of the stack
             missions.Remove(mission);
             UpdateAllStats();
             return true;

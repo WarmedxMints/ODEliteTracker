@@ -13,7 +13,7 @@ namespace ODEliteTracker.Services
                                                EdsmApiService esdmApi,
                                                SettingsStore settings,
                                                ulong systemAddress,
-                                               uint bodyID,
+                                               int bodyID,
                                                double lat,
                                                double lon)
         {

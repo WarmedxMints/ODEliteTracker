@@ -1,0 +1,45 @@
+﻿using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace ODEliteTracker.Migrations
+{
+    /// <inheritdoc />
+    public partial class JournalIndexes : Migration
+    {
+        /// <inheritdoc />
+        protected override void Up(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.CreateIndex(
+                name: "IX_JournalEntries_CommanderID_TimeStamp",
+                table: "JournalEntries",
+                columns: new[] { "CommanderID", "TimeStamp" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_JournalEntries_Offset",
+                table: "JournalEntries",
+                column: "Offset");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_JournalEntries_TimeStamp",
+                table: "JournalEntries",
+                column: "TimeStamp");
+        }
+
+        /// <inheritdoc />
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.DropIndex(
+                name: "IX_JournalEntries_CommanderID_TimeStamp",
+                table: "JournalEntries");
+
+            migrationBuilder.DropIndex(
+                name: "IX_JournalEntries_Offset",
+                table: "JournalEntries");
+
+            migrationBuilder.DropIndex(
+                name: "IX_JournalEntries_TimeStamp",
+                table: "JournalEntries");
+        }
+    }
+}

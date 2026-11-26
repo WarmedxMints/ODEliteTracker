@@ -35,8 +35,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Bookmarks
 
         public int Id { get; set; }
 
-        private uint bodyID;
-        public uint BodyId
+        private int bodyID;
+        public int BodyId
         {
             get => bodyID;
             set

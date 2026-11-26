@@ -141,7 +141,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
 
         internal override SpanshApiParameters? GetRouteParameters(ShipInfoVM? vm)
         {
-            apiParameters.Source = SourceSystem.SystemName;
+            if (SourceSystem.HasNameChanged(apiParameters.From)
+                || (to?.HasNameChanged(apiParameters.To) ?? false))
+            {
+                apiParameters.JobId = null;
+            }
+
+            apiParameters.From = SourceSystem.SystemName;
             apiParameters.To = Loop ? null : TargetSystem?.SystemName ?? string.Empty;
             apiParameters.MinValue = 1;
             return apiParameters;

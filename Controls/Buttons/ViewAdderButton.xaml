@@ -1,0 +1,66 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.Buttons.ViewAdderButton"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:ODEliteTracker.Controls.Buttons"
+             xmlns:core="clr-namespace:System;assembly=mscorlib"
+             mc:Ignorable="d" 
+             x:Name="AdderBtn"
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <core:Double x:Key="BtnSize">160</core:Double>
+        <core:Double x:Key="BtnGridSize">150</core:Double>
+    </UserControl.Resources>
+    <!--CommandParameter="{x:Type viewmodels:MassacreMissionsViewModel}"-->
+    <Border Height="{StaticResource BtnSize}"
+            Width="{StaticResource BtnSize}"            
+            Background="{DynamicResource EliteBtnBG}">
+        <Grid Height="{StaticResource BtnGridSize}"             
+              Width="{StaticResource BtnGridSize}">
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Rectangle Fill="{DynamicResource EliteBtnFG}"
+                       Height="48"
+                       Width="48">
+                <Rectangle.OpacityMask>
+                    <VisualBrush>
+                        <VisualBrush.Visual>
+                            <Image Source="{Binding ElementName=AdderBtn, Path=ImageSource}" />
+                        </VisualBrush.Visual>
+                    </VisualBrush>
+                </Rectangle.OpacityMask>
+            </Rectangle>
+            <TextBlock Text="{Binding ElementName=AdderBtn, Path=Text}"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource EliteBtnFG}"
+                       Margin="5"
+                       TextAlignment="Center"
+                       Grid.Row="1" />
+
+            <Button Style="{DynamicResource EliteStyleImageButton}"
+                    Command="{Binding NavigationService.AddButtonCommand}"
+                    CommandParameter="{Binding ElementName=AdderBtn, Path=CommandParameter}"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    ToolTip="Add button to sidebar"
+                    Width="32"
+                    Height="32">
+                <Image Source="/Assets/Icons/sidebar.png" />
+            </Button>
+
+            <Button Style="{DynamicResource EliteStyleImageButton}"
+                    Command="{Binding AdditionalWindowService.OpenAdditionalWindowCommand}"
+                    CommandParameter="{Binding ElementName=AdderBtn, Path=CommandParameter}"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    ToolTip="Open in new window"
+                    Width="32"
+                    Height="32">
+                <Image Source="/Assets/Icons/expand.png" />
+            </Button>
+        </Grid>
+    </Border>
+</UserControl>

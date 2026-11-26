@@ -1,0 +1,275 @@
+﻿using ODEliteTracker.ViewModels;
+using ODEliteTracker.ViewModels.ModelViews.Galaxy;
+using ODEliteTracker.WPFConverters;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+
+namespace ODEliteTracker.Controls.Exploration
+{
+    public enum BodyGridValueBinding
+    {
+        MaxValue,
+        CommanderValue
+    }
+    /// <summary>
+    /// Interaction logic for BodiesGrid.xaml
+    /// </summary>
+    public partial class BodiesGrid : UserControl
+    {
+        private ExplorationViewModel? _currentVm;
+        private readonly CollectionViewSource? collectionView;
+        private readonly BodyDisplayOptionsToWidthConverter _widthConverter = new();
+        private static IEnumerable<SortDescription> BodyIdSortDescription =>
+        [
+            new SortDescription(nameof(SystemBodyVM.BodyID), ListSortDirection.Ascending)
+        ];
+
+        public BodiesGrid()
+        {
+            InitializeComponent();
+            BodiesDataGrid.Loaded += (s, e) => RaiseEvent(new RoutedEventArgs(DataGridLoadedEvent, s));
+            BodiesDataGrid.Loaded += OnDataGridLoaded;
+            BodiesDataGrid.Unloaded += (s, e) => RaiseEvent(new RoutedEventArgs(DataGridUnloadedEvent, s));
+
+            collectionView = TryFindResource("BodiesCVS") as CollectionViewSource;
+        }
+
+        public static readonly DependencyProperty ItemsSortDescriptionsProperty =
+                                        DependencyProperty.Register(
+                                            nameof(ItemsSortDescriptions),
+                                            typeof(IEnumerable<SortDescription>),
+                                            typeof(BodiesGrid),
+                                            new PropertyMetadata(BodyIdSortDescription, OnItemsSortDescriptionsChanged));
+        public IEnumerable<SortDescription> ItemsSortDescriptions
+        {
+            get => (IEnumerable<SortDescription>)GetValue(ItemsSortDescriptionsProperty);
+            set => SetValue(ItemsSortDescriptionsProperty, value);
+        }        
+
+        public static readonly DependencyProperty ItemsFilterProperty =
+                                        DependencyProperty.Register(
+                                            nameof(ItemsFilter),
+                                            typeof(Predicate<object>),
+                                            typeof(BodiesGrid),
+                                            new PropertyMetadata(null));
+        public Predicate<object> ItemsFilter
+        {
+            get => (Predicate<object>)GetValue(ItemsFilterProperty);
+            set => SetValue(ItemsFilterProperty, value);
+        }
+
+        public static readonly RoutedEvent DataGridLoadedEvent =
+                                                EventManager.RegisterRoutedEvent(
+                                                    nameof(DataGridLoaded),
+                                                    RoutingStrategy.Bubble,
+                                                    typeof(RoutedEventHandler),
+                                                    typeof(BodiesGrid));
+        public event RoutedEventHandler DataGridLoaded
+        {
+            add => AddHandler(DataGridLoadedEvent, value);
+            remove => RemoveHandler(DataGridLoadedEvent, value);
+        }
+
+        public static readonly RoutedEvent DataGridUnloadedEvent =
+                                                EventManager.RegisterRoutedEvent(
+                                                    nameof(DataGridUnloaded),
+                                                    RoutingStrategy.Bubble,
+                                                    typeof(RoutedEventHandler),
+                                                    typeof(BodiesGrid));
+        public event RoutedEventHandler DataGridUnloaded
+        {
+            add => AddHandler(DataGridUnloadedEvent, value);
+            remove => RemoveHandler(DataGridUnloadedEvent, value);
+        }
+
+        public ObservableCollection<SystemBodyVM> Bodies
+        {
+            get { return (ObservableCollection<SystemBodyVM>)GetValue(BodiesProperty); }
+            set { SetValue(BodiesProperty, value); }
+        }
+        // Using a DependencyProperty as the backing store for Bodies.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty BodiesProperty =
+            DependencyProperty.Register(nameof(Bodies), typeof(ObservableCollection<SystemBodyVM>), typeof(BodiesGrid), new PropertyMetadata(null));
+
+        public SystemBodyVM SelectedBody
+        {
+            get { return (SystemBodyVM)GetValue(SelectedBodyProperty); }
+            set { SetValue(SelectedBodyProperty, value); }
+        }
+        // Using a DependencyProperty as the backing store for SelectedBody.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty SelectedBodyProperty =
+            DependencyProperty.Register(nameof(SelectedBody), typeof(SystemBodyVM), typeof(BodiesGrid), new PropertyMetadata());
+
+        public Style RowStyle
+        {
+            get { return (Style)GetValue(RowStyleProperty); }
+            set { SetValue(RowStyleProperty, value); }
+        }
+        // Using a DependencyProperty as the backing store for RowStyle.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty RowStyleProperty =
+            DependencyProperty.Register(nameof(RowStyle), typeof(Style), typeof(BodiesGrid), new PropertyMetadata());
+
+        public Style CellStyle
+        {
+            get { return (Style)GetValue(CellStyleProperty); }
+            set { SetValue(CellStyleProperty, value); }
+        }
+        // Using a DependencyProperty as the backing store for CellStyle.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty CellStyleProperty =
+            DependencyProperty.Register(nameof(CellStyle), typeof(Style), typeof(BodiesGrid), new PropertyMetadata());
+
+        public DataGridHeadersVisibility HeadersVisbility
+        {
+            get { return (DataGridHeadersVisibility)GetValue(HeadersVisbilityProperty); }
+            set { SetValue(HeadersVisbilityProperty, value); }
+        }
+        // Using a DependencyProperty as the backing store for HeadersVisbility.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty HeadersVisbilityProperty =
+            DependencyProperty.Register(nameof(HeadersVisbility), typeof(DataGridHeadersVisibility), typeof(BodiesGrid), new PropertyMetadata(DataGridHeadersVisibility.None));      
+
+        public DataGridGridLinesVisibility GridLineVisibilty
+        {
+            get { return (DataGridGridLinesVisibility)GetValue(GridLineVisibiltyProperty); }
+            set { SetValue(GridLineVisibiltyProperty, value); }
+        }
+        // Using a DependencyProperty as the backing store for GridLineVisibilty.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty GridLineVisibiltyProperty =
+            DependencyProperty.Register(nameof(GridLineVisibilty), typeof(DataGridGridLinesVisibility), typeof(BodiesGrid), new PropertyMetadata(DataGridGridLinesVisibility.None));
+
+        public BodyGridValueBinding BodyGridValueBinding
+        {
+            get { return (BodyGridValueBinding)GetValue(BodyGridValueBindingProperty); }
+            set { SetValue(BodyGridValueBindingProperty, value); }
+        }
+        // Using a DependencyProperty as the backing store for BodyGridValueBinding.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty BodyGridValueBindingProperty =
+            DependencyProperty.Register(nameof(BodyGridValueBinding), typeof(BodyGridValueBinding), typeof(BodiesGrid), new PropertyMetadata(BodyGridValueBinding.MaxValue));
+
+        private void OnDataGridLoaded(object sender, RoutedEventArgs e)
+        {
+            var dpd = DependencyPropertyDescriptor.FromProperty(ItemsControl.ItemsSourceProperty, typeof(DataGrid));
+            dpd?.AddValueChanged(BodiesDataGrid, SetupDataGridCollectionView);
+            SetupDataGridCollectionView(null, EventArgs.Empty);
+
+            string bindingName = BodyGridValueBinding switch
+            {
+                BodyGridValueBinding.CommanderValue => nameof(SystemBodyVM.CommanderValueString),
+                _ => nameof(SystemBodyVM.ValueString),
+            };
+
+            Binding valueBinding = new(bindingName)
+            {
+                Mode = BindingMode.OneWay,
+                UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged
+            };
+
+            ValueColumn.Binding = valueBinding;
+
+            if (BodiesDataGrid.DataContext is ExplorationViewModel vm)
+            {
+                // Unsubscribe first to prevent duplicate handlers on reload
+                if (_currentVm != null)
+                    _currentVm.PropertyChanged -= ViewModel_PropertyChanged;
+
+                _currentVm = vm;
+                _currentVm.PropertyChanged += ViewModel_PropertyChanged;
+
+                // Immediately recalculate width with the latest BodyDisplayOptions on reload
+                UpdateInfoColumnWidth();
+            }
+        }
+
+        private void MyDataGrid_Unloaded(object? sender, RoutedEventArgs e)
+        {
+            if (_currentVm != null)
+            {
+                _currentVm.PropertyChanged -= ViewModel_PropertyChanged;
+                _currentVm = null;
+            }
+        }
+
+        public void RefreshGrid()
+        {
+            if (collectionView == null)
+                return;
+            collectionView.View.Refresh();
+        }
+
+        public bool Contains(SystemBodyVM vm)
+        {
+            if (collectionView == null)
+                return false;
+
+            return collectionView.View?.Contains(vm) ?? false;
+        }
+
+        internal void ScrollIntoView(SystemBodyVM e)
+        {
+            BodiesDataGrid.ScrollIntoView(e);
+        }
+
+        private void CollectionViewSource_Filter(object sender, FilterEventArgs e)
+        {
+            e.Accepted = ItemsFilter.Invoke(e.Item);
+        }
+
+        private void ApplySortDescriptions()
+        {
+            if (collectionView == null)
+                return;
+
+            collectionView.SortDescriptions.Clear();
+
+            foreach (var sort in ItemsSortDescriptions)
+            {
+                collectionView.SortDescriptions.Add(sort);
+            }
+        }
+
+        private static void OnItemsSortDescriptionsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is BodiesGrid control)
+            {
+                control.ApplySortDescriptions();
+            }
+        }
+
+
+
+        private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(ExplorationViewModel.ExplorationViewContainer.BodyDisplayOptions))
+            {
+                UpdateInfoColumnWidth();
+            }
+        }
+
+        private void UpdateInfoColumnWidth()
+        {
+            if (_currentVm == null)
+                return;
+
+            var newWidth = (DataGridLength)_widthConverter.Convert(
+                _currentVm.ExplorationViewContainer.BodyDisplayOptions,
+                typeof(DataGridLength),
+                null,
+                System.Globalization.CultureInfo.CurrentCulture);
+
+            InfoColumn.Visibility = newWidth.Value > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+            if (newWidth.Value > 0)
+            {
+                InfoColumn.Width = newWidth;
+                return;
+            }
+        }
+
+        private void SetupDataGridCollectionView(object? sender, EventArgs e)
+        {
+            ApplySortDescriptions();
+        }
+    }
+}

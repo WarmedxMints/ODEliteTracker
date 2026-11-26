@@ -2,6 +2,7 @@
 using EliteJournalReader.Events;
 using ODEliteTracker.Models.Missions;
 using ODJournalDatabase.JournalManagement;
+using ODMVVM.Events;
 
 namespace ODEliteTracker.Stores
 {
@@ -43,9 +44,9 @@ namespace ODEliteTracker.Stores
             };
         }
 
-        public EventHandler<MassacreMission>? MissionAddedEvent;
-        public EventHandler<MassacreMission>? MissionUpdatedEvent;
-        public EventHandler? MissionsUpdatedEvent;
+        public ODEventHandler<MassacreMission> MissionAddedEvent = new();
+        public ODEventHandler<MassacreMission> MissionUpdatedEvent = new();
+        public ODEventHandler MissionsUpdatedEvent = new();
         private bool inMainGame;
 
         public override void ParseJournalEvent(JournalEntry evt)

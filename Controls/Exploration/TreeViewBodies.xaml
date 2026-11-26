@@ -1,0 +1,370 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.Exploration.TreeViewBodies"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
+             xmlns:odmvvm="clr-namespace:ODMVVM.Helpers;assembly=ODMVVM"
+             xmlns:models="clr-namespace:ODEliteTracker.Models"
+             mc:Ignorable="d"
+             x:Name="BodiesRoot"
+             d:DesignHeight="450"
+             d:DesignWidth="800">
+    <UserControl.Resources>
+        <odmvvm:WpfBindingProxy x:Key="proxy"
+                                Data="{Binding ElementName=BodiesRoot, Path=ViewContainer}" />
+    </UserControl.Resources>
+    <DataGrid Grid.Row="1"
+              x:Name="BodiesGrid"
+              MaxWidth="2560"
+              MaxHeight="1600"
+              ItemsSource="{Binding Children, Mode=OneWay, IsAsync=True}"
+              SelectedItem="{Binding ElementName=BodiesRoot, Path=ViewContainer.TvSelectedBody, Mode=TwoWay}"
+              Style="{StaticResource BaseDataGridStyle}"
+              CellStyle="{StaticResource ExplorationCell}"
+              IsReadOnly="True"
+              GridLinesVisibility="None"
+              HeadersVisibility="Row"
+              RowHeight="22"
+              SelectionMode="Single"
+              EnableColumnVirtualization="True"
+              EnableRowVirtualization="True"
+              HorizontalScrollBarVisibility="Disabled"
+              VerticalScrollBarVisibility="Auto"
+              PreviewMouseWheel="BodiesGrid_PreviewMouseWheel">
+        <DataGrid.RowStyle>
+            <Style TargetType="{x:Type DataGridRow}"
+                   BasedOn="{StaticResource ExplorationBodyRowsTree}">
+                <Setter Property="DetailsVisibility"
+                        Value="{Binding Children.Count, ConverterParameter={x:Static Visibility.Collapsed}, Converter={StaticResource IntToVisibilty}}" />
+                <EventSetter Event="PreviewMouseDown"
+                             Handler="DataGridRow_PreviewMouseDown" />
+            </Style>
+        </DataGrid.RowStyle>
+        <DataGrid.RowHeaderStyle>
+            <Style TargetType="{x:Type DataGridRowHeader}">
+                <Setter Property="OverridesDefaultStyle"
+                        Value="False" />
+                <Setter Property="Height"
+                        Value="22" />
+                <Setter Property="VerticalAlignment"
+                        Value="Top" />
+                <Setter Property="Background"
+                        Value="{StaticResource ViewBackground}" />
+                <Setter Property="Foreground"
+                        Value="{StaticResource DataGridRowHighValueBodyBackground}" />
+            </Style>
+        </DataGrid.RowHeaderStyle>
+        <DataGrid.RowHeaderTemplate>
+            <DataTemplate>
+                <Grid>
+                    <TextBlock FontSize="18"
+                               FontFamily="Segoe MDL2 Assets"
+                               Text="&#xEDDA;"
+                               Visibility="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=DataContext.IsSelected, Converter={StaticResource BoolToVis}}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center" />
+                </Grid>
+            </DataTemplate>
+        </DataGrid.RowHeaderTemplate>
+        <DataGrid.Columns>
+            <DataGridTextColumn Header="ID"
+                                Width="{StaticResource IDWidth}"
+                                HeaderStyle="{StaticResource ExplorationDataGridHeaderCenter}"
+                                Visibility="{Binding Data.BodyDisplayOptions, 
+                                  Source={StaticResource proxy},
+                                  Converter={StaticResource EnumFlagToVisibilty}, 
+                                  ConverterParameter={x:Static models:BodyInfoDisplay.BodyId}, Mode=OneWay}"
+                                CellStyle="{StaticResource ExplorationCellRightContentRightBorder}"
+                                Binding="{Binding Body.BodyID}" />
+            <DataGridTemplateColumn Width="{StaticResource BodyIconWidth}"
+                                    Visibility="{Binding Data.BodyDisplayOptions, 
+                                      Source={StaticResource proxy},
+                                      Converter={StaticResource EnumFlagToVisibilty}, 
+                                      ConverterParameter={x:Static models:BodyInfoDisplay.BodyIcon}, Mode=OneWay}"
+                                    CellStyle="{StaticResource ExplorationCellCenterContentRightBorder}">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <Rectangle Style="{DynamicResource BodyRectangle}"
+                                   DataContext="{Binding Body}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Height="18"
+                                   Width="18" />
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn Header="Name"
+                                Width="*"
+                                HeaderStyle="{StaticResource DataGridHeaderLeft}"
+                                CellStyle="{StaticResource ExplorationCellLeftContentRightBorder}"
+                                Binding="{Binding Body.BodyNameLocal}"
+                                IsReadOnly="True" />
+            <DataGridTextColumn Header="Type"
+                                Width="{StaticResource BodyTypeWidth}"
+                                CellStyle="{StaticResource ExplorationCellLeftContentRightBorder}"
+                                HeaderStyle="{StaticResource DataGridHeaderLeft}"
+                                Visibility="{Binding Data.BodyDisplayOptions, 
+                                  Source={StaticResource proxy},
+                                  Converter={StaticResource EnumFlagToVisibilty}, 
+                                  ConverterParameter={x:Static models:BodyInfoDisplay.BodyType}, Mode=OneWay}"
+                                Binding="{Binding Body.Type}"
+                                IsReadOnly="True" />
+            <DataGridTextColumn Binding="{Binding Body.AtmosphereFormula}"
+                                Width="{StaticResource AtmosphereForumulaWidth}"
+                                FontSize="14"
+                                Visibility="{Binding Data.BodyDisplayOptions, 
+                                  Source={StaticResource proxy},
+                                  Converter={StaticResource EnumFlagToVisibilty}, 
+                                  ConverterParameter={x:Static models:BodyInfoDisplay.AtmosphereType}, Mode=OneWay}"
+                                CellStyle="{StaticResource ExplorationCellLeftContentRightBorder}" />
+            <DataGridTextColumn Binding="{Binding Body.SurfaceTemp}"
+                                Width="{StaticResource SurfaceTempWidth}"
+                                FontSize="14"
+                                Visibility="{Binding Data.BodyDisplayOptions, 
+                                  Source={StaticResource proxy}, Converter={StaticResource EnumFlagToVisibilty}, 
+                                  ConverterParameter={x:Static models:BodyInfoDisplay.SurfaceTemp}, Mode=OneWay}"
+                                CellStyle="{StaticResource ExplorationCellRightContentRightBorder}" />
+            <DataGridTextColumn Binding="{Binding Body.SurfacePressure}"
+                                Width="{StaticResource SurfacePressureWidth}"
+                                FontSize="14"
+                                Visibility="{Binding Data.BodyDisplayOptions, 
+                                  Source={StaticResource proxy}, Converter={StaticResource EnumFlagToVisibilty}, 
+                                  ConverterParameter={x:Static models:BodyInfoDisplay.SurfacePressure}, Mode=OneWay}"
+                                CellStyle="{StaticResource ExplorationCellRightContentRightBorder}" />
+            <DataGridTemplateColumn Width="{StaticResource InfoIconWidth}"
+                                    Visibility="{Binding Data.BodyDisplayOptions, 
+                                  Source={StaticResource proxy}, Converter={StaticResource EnumFlagToVisibilty}, 
+                                  ConverterParameter={x:Static models:BodyInfoDisplay.WasDiscovered}, Mode=OneWay}"
+                                    CellStyle="{StaticResource ExplorationCellCenterContentNoBorder}">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <Rectangle Style="{StaticResource Rectangle Style}"
+                                   Height="18"
+                                   Width="18"
+                                   DataContext="{Binding Body}"
+                                   Visibility="{Binding WasDiscovered, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
+                                   Margin="0,0,3,0">
+                            <Rectangle.OpacityMask>
+                                <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/binoculars.png" />
+                            </Rectangle.OpacityMask>
+                        </Rectangle>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn Width="{StaticResource InfoIconWidth}"
+                                    Visibility="{Binding Data.BodyDisplayOptions, 
+                                  Source={StaticResource proxy}, Converter={StaticResource EnumFlagToVisibilty}, 
+                                  ConverterParameter={x:Static models:BodyInfoDisplay.Unmapped}, Mode=OneWay}"
+                                    CellStyle="{StaticResource ExplorationCellCenterContentNoBorder}">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <Rectangle Style="{StaticResource Rectangle Style}"
+                                   Height="18"
+                                   Width="18"
+                                   DataContext="{Binding Body}"
+                                   Visibility="{Binding WasMapped, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
+                                   Margin="0,0,3,0">
+                            <Rectangle.OpacityMask>
+                                <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/moon-landing.png" />
+                            </Rectangle.OpacityMask>
+                        </Rectangle>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn Width="{StaticResource InfoIconWidth}"
+                                    Visibility="{Binding Data.BodyDisplayOptions, 
+                                  Source={StaticResource proxy}, Converter={StaticResource EnumFlagToVisibilty}, 
+                                  ConverterParameter={x:Static models:BodyInfoDisplay.Footfall}, Mode=OneWay}"
+                                    CellStyle="{StaticResource ExplorationCellCenterContentNoBorder}">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <Rectangle Style="{StaticResource Rectangle Style}"
+                                   Height="18"
+                                   Width="18"
+                                   DataContext="{Binding Body}"
+                                   Visibility="{Binding WasFootfalled, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
+                                   Margin="0,0,3,0">
+                            <Rectangle.OpacityMask>
+                                <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/footfall.png" />
+                            </Rectangle.OpacityMask>
+                        </Rectangle>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn Width="{StaticResource InfoIconWidth}"
+                                    Visibility="{Binding Data.BodyDisplayOptions, 
+                                  Source={StaticResource proxy}, Converter={StaticResource EnumFlagToVisibilty}, 
+                                  ConverterParameter={x:Static models:BodyInfoDisplay.Terraformable}, Mode=OneWay}"
+                                    CellStyle="{StaticResource ExplorationCellCenterContentNoBorder}">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <Rectangle Style="{StaticResource Rectangle Style}"
+                                   Height="18"
+                                   Width="18"
+                                   DataContext="{Binding Body}"
+                                   Visibility="{Binding Terraformable, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}"
+                                   Margin="0,0,3,0">
+                            <Rectangle.OpacityMask>
+                                <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/cooling-tower.png" />
+                            </Rectangle.OpacityMask>
+                        </Rectangle>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn Width="{StaticResource InfoIconWidth}"
+                                    Visibility="{Binding Data.BodyDisplayOptions, 
+                                  Source={StaticResource proxy}, Converter={StaticResource EnumFlagToVisibilty}, 
+                                  ConverterParameter={x:Static models:BodyInfoDisplay.HasRings}, Mode=OneWay}"
+                                    CellStyle="{StaticResource ExplorationCellCenterContentNoBorder}">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <Rectangle Style="{StaticResource Rectangle Style}"
+                                   Visibility="{Binding HasRings, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}"
+                                   Height="18"
+                                   DataContext="{Binding Body}"
+                                   Width="18">
+                            <Rectangle.OpacityMask>
+                                <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/saturn.png" />
+                            </Rectangle.OpacityMask>
+                        </Rectangle>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn Width="{StaticResource LandmarkIconWidth}"
+                                    Visibility="{Binding Data.BodyDisplayOptions, 
+                                  Source={StaticResource proxy}, Converter={StaticResource EnumFlagToVisibilty}, 
+                                  ConverterParameter={x:Static models:BodyInfoDisplay.GeoSignals}, Mode=OneWay}"
+                                    CellStyle="{StaticResource ExplorationCellCenterContentNoBorder}">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <Grid Visibility="{Binding Body.GeoSignals, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="18" />
+                                <ColumnDefinition Width="24" />
+                            </Grid.ColumnDefinitions>
+                            <Rectangle Style="{StaticResource Rectangle Style}"
+                                       Height="18"
+                                       DataContext="{Binding Body}"
+                                       Width="18">
+                                <Rectangle.OpacityMask>
+                                    <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/volcano.png" />
+                                </Rectangle.OpacityMask>
+                            </Rectangle>
+                            <TextBlock FontSize="18"
+                                       Margin="2"
+                                       Grid.Column="1"
+                                       HorizontalAlignment="Right"
+                                       Text="{Binding Body.GeoSignals}" />
+                        </Grid>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn Width="{StaticResource LandmarkIconWidth}"
+                                    Visibility="{Binding Data.BodyDisplayOptions, 
+                                  Source={StaticResource proxy}, Converter={StaticResource EnumFlagToVisibilty}, 
+                                  ConverterParameter={x:Static models:BodyInfoDisplay.BioSignals}, Mode=OneWay}"
+                                    CellStyle="{StaticResource ExplorationCellCenterContentNoBorder}">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <Grid Visibility="{Binding Body.BiologicalSignals, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="18" />
+                                <ColumnDefinition Width="24" />
+                            </Grid.ColumnDefinitions>
+                            <Rectangle Style="{StaticResource Rectangle Style}"
+                                       Height="18"
+                                       DataContext="{Binding Body}"
+                                       Width="18">
+                                <Rectangle.OpacityMask>
+                                    <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/DNA.png" />
+                                </Rectangle.OpacityMask>
+                            </Rectangle>
+                            <TextBlock FontSize="18"
+                                       Margin="2"
+                                       Grid.Column="1"
+                                       HorizontalAlignment="Right"
+                                       Text="{Binding Body.BiologicalSignals}" />
+                        </Grid>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn Width="{StaticResource LandmarkIconWidth}"
+                                    Visibility="{Binding Data.BodyDisplayOptions, 
+                                  Source={StaticResource proxy}, Converter={StaticResource EnumFlagToVisibilty}, 
+                                  ConverterParameter={x:Static models:BodyInfoDisplay.MiningLocations}, Mode=OneWay}"
+                                    CellStyle="{StaticResource ExplorationCellLeftContentNoBorder}">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <Grid  Visibility="{Binding Body.PlanetaryMiningSignals, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="18" />
+                                <ColumnDefinition Width="24" />
+                            </Grid.ColumnDefinitions>
+                            <Rectangle Style="{StaticResource Rectangle Style}"
+                                       Height="18"
+                                       DataContext="{Binding Body}"
+                                       Width="18">
+                                <Rectangle.OpacityMask>
+                                    <ImageBrush ImageSource="/Assets/Icons/pickaxe.png" />
+                                </Rectangle.OpacityMask>
+                            </Rectangle>
+                            <TextBlock FontSize="18"
+                                       Grid.Column="1"
+                                       HorizontalAlignment="Right"
+                                       Text="{Binding Body.PlanetaryMiningSignals}" />
+                        </Grid>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn Width="{StaticResource GravityWidth}"
+                                    Visibility="{Binding Data.BodyDisplayOptions, 
+                                  Source={StaticResource proxy}, Converter={StaticResource EnumFlagToVisibilty}, 
+                                  ConverterParameter={x:Static models:BodyInfoDisplay.SurfaceGravity}, Mode=OneWay}"
+                                    CellStyle="{StaticResource ExplorationCellStretchContentNoBorder}">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <Border VerticalAlignment="Stretch"
+                                HorizontalAlignment="Stretch"
+                                Background="Black"
+                                DataContext="{Binding Body}"
+                                Visibility="{Binding LandableBool, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}">
+                            <TextBlock Text="{Binding Gravity}"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center"
+                                       FontSize="18"                                       
+                                       Style="{StaticResource GravityTextBox}" />
+                        </Border>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn Header="Distance"
+                                Width="{StaticResource DistanceWidth}"
+                                Visibility="{Binding Data.BodyDisplayOptions, 
+                                  Source={StaticResource proxy}, Converter={StaticResource EnumFlagToVisibilty}, 
+                                  ConverterParameter={x:Static models:BodyInfoDisplay.Distance}, Mode=OneWay}"
+                                Binding="{Binding Body.DistanceFromArrivalLs}"
+                                CellStyle="{StaticResource ExplorationCellRightContentLeftBorder}"
+                                IsReadOnly="True" />
+            <DataGridTextColumn Header="Max Value"
+                                Width="{StaticResource ValueWidth}"
+                                Binding="{Binding Body.ValueString}"
+                                Visibility="{Binding Data.BodyDisplayOptions, 
+                                  Source={StaticResource proxy}, Converter={StaticResource EnumFlagToVisibilty}, 
+                                  ConverterParameter={x:Static models:BodyInfoDisplay.Value}, Mode=OneWay}"
+                                CellStyle="{StaticResource ExplorationCellRightContentLeftBorder}"
+                                IsReadOnly="True" />
+        </DataGrid.Columns>
+        <DataGrid.RowDetailsTemplate>
+            <DataTemplate>
+                <Grid Background="{DynamicResource ViewBackground}"
+                      Margin="{StaticResource BodiesBackingGridMargin}">
+                    <local:TreeViewBodies DataContext="{Binding }"
+                                          Margin="{DynamicResource BodiesDataGridMargin}"
+                                          ViewContainer="{Binding ElementName=Root, Path=DataContext}" />
+                </Grid>
+            </DataTemplate>
+        </DataGrid.RowDetailsTemplate>
+    </DataGrid>
+</UserControl>

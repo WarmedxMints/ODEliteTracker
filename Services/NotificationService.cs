@@ -1,12 +1,18 @@
 ﻿using EliteJournalReader;
 using EliteJournalReader.Events;
+using ODEliteTracker.Models;
+using ODEliteTracker.Models.Exploration;
+using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Notifications;
 using ODEliteTracker.Notifications.Docking;
+using ODEliteTracker.Notifications.ExplorationNotifications;
 using ODEliteTracker.Notifications.ScanNotification;
 using ODEliteTracker.Notifications.Test;
 using ODEliteTracker.Stores;
+using ODMVVM.Helpers;
 using System.Collections.Concurrent;
+using System.Text;
 using System.Windows;
 using ToastNotifications;
 using ToastNotifications.Core;
@@ -89,7 +95,7 @@ namespace ODEliteTracker.Services
 
         internal void ShowTestNotification(NotificationSettings notificationSettings)
         {
-            notifier.Notify(() => new TestNotification(string.Empty, messageOptions, notificationSettings));
+            Notify(() => new TestNotification(string.Empty, messageOptions, notificationSettings));
         }
 
         internal void SetClipboard(string? value)
@@ -99,13 +105,10 @@ namespace ODEliteTracker.Services
                 return;
             }
 
-            Application.Current.Dispatcher.Invoke(() =>
+            if (ODMVVM.Helpers.OperatingSystem.SetStringToClipboard(value) && NotificationsEnabled)
             {
-                if (ODMVVM.Helpers.OperatingSystem.SetStringToClipboard(value))
-                {
-                    ShowBasicNotification(new("Clipboard", [value, "Copied To Clipboard"], NotificationOptions.CopyToClipboard));
-                }
-            });
+                ShowBasicNotification(new("Clipboard", [value, "Copied To Clipboard"], NotificationOptions.CopyToClipboard));
+            }
         }
 
         internal void ShowBasicNotification(NotificationArgs args)
@@ -113,10 +116,7 @@ namespace ODEliteTracker.Services
             if (NotificationsEnabled == false || settingsStore.NotificationSettings.Options.HasFlag(args.Type) == false)
                 return;
 
-            Application.Current.Dispatcher.Invoke(() =>
-            {
-                notifier.Notify(() => new BasicNotification(string.Empty, messageOptions, args, settingsStore.NotificationSettings));
-            });
+            Notify(() => new BasicNotification(string.Empty, messageOptions, args, settingsStore.NotificationSettings));
         }
 
         internal void ShowShipTargetedNotification(string name, string type, TargetType targetType, int bounty, string faction, string? power)
@@ -124,7 +124,7 @@ namespace ODEliteTracker.Services
             if (NotificationsEnabled == false || settingsStore.NotificationSettings.Options.HasFlag(NotificationOptions.ShipScanned) == false)
                 return;
 
-            Application.Current.Dispatcher.Invoke(() =>
+            Application.Current.Dispatcher.InvokeAsync(() =>
             {
                 if (shipScanNotifications.TryGetValue(name, out var notification))
                 {
@@ -134,7 +134,7 @@ namespace ODEliteTracker.Services
 
                 var newNotification = new ShipScannedNotification(name, messageOptions, settingsStore.NotificationSettings, type, targetType, bounty, faction, power);
                 shipScanNotifications.TryAdd(name, newNotification);
-                notifier.Notify(() => newNotification);
+                Notify(() => newNotification);
             });
         }
 
@@ -143,7 +143,7 @@ namespace ODEliteTracker.Services
             if (NotificationsEnabled == false || settingsStore.NotificationSettings.Options.HasFlag(NotificationOptions.Docking) == false)
                 return;
 
-            Application.Current.Dispatcher.Invoke(() =>
+            Application.Current.Dispatcher.InvokeAsync(() =>
             {
                 if (dockingNotification != null)
                 {
@@ -152,7 +152,7 @@ namespace ODEliteTracker.Services
                 }
 
                 dockingNotification = new DockingNotification(header, messageOptions, settingsStore.NotificationSettings, reason);         
-                notifier.Notify(() => dockingNotification);
+                Notify(() => dockingNotification);
             });
         }
 
@@ -245,7 +245,7 @@ namespace ODEliteTracker.Services
                     notificationText.Add("Carrying Wanted Passenger");
                     break;
                 case "piracy":
-                    notificationText.Add($"Priacy on {victim}");
+                    notificationText.Add($"Piracy on {victim}");
                     break;
                 case "recklessWeaponsDischarge":
                     notificationText.Add("Reckless Weapons Discharge");
@@ -266,6 +266,308 @@ namespace ODEliteTracker.Services
             }
 
             ShowBasicNotification(new NotificationArgs("Commit Crime", [.. notificationText], NotificationOptions.Crime));
+        }
+
+        internal void NewExoNotifications(SystemBody body, Dictionary<string, bool> newCodexEntries, Dictionary<string, bool> newSpeciesEntries)
+        {
+            if (!settingsStore.NotificationSettings.NotificationsEnabled)
+                return;
+
+            if (settingsStore.ExoViewSettings.NotificationOptions.HasFlag(ExoNotificationOptions.ValuableBioPlanet)
+               && body.MinExoValue >= settingsStore.ExoViewSettings.ExoValuableBodyValue)
+            {
+                var min = body.MinExoValue;
+                var max = body.MaxExoValue;
+                var valueString = string.Empty;
+
+                valueString = min == max ? $"{EliteHelpers.FormatNumber(max)}" : $"{EliteHelpers.FormatNumber(min)} - {EliteHelpers.FormatNumber(max)}";
+                var countString = body.BioSignalCount > 1 ? $"{body.BioSignalCount} Signals" : $"{body.BioSignalCount} Signal";
+
+                Notify(() => new ExoValuableBodyNotification(settingsStore.NotificationSettings, messageOptions, body.BodyName, valueString, countString, "Valuable Exobiology Body"));
+            }
+
+            if (newCodexEntries.Count > 0
+                && settingsStore.ExoViewSettings.NotificationOptions.HasFlag(ExoNotificationOptions.NewBioCodexEntry))
+            {
+                Notify(() => new NewCodexEntriesNotification(settingsStore.NotificationSettings, messageOptions, body.BodyName, newCodexEntries, "Possible New Genus Codex", body.Owner.Region.Name));
+            }
+
+            if (newSpeciesEntries.Count > 0
+                && settingsStore.ExoViewSettings.NotificationOptions.HasFlag(ExoNotificationOptions.NewBioSpecies))
+            {
+                Notify(() => new NewCodexEntriesNotification(settingsStore.NotificationSettings, messageOptions, body.BodyName, newSpeciesEntries, "Possible New Species Codex", body.Owner.Region.Name));
+            }
+        }
+
+        internal void ShowExoBioNotification(OrganicScanItem knownBio, string header = "")
+        {
+            if (!settingsStore.NotificationSettings.NotificationsEnabled
+                || !settingsStore.ExoViewSettings.NotificationOptions.HasFlag(ExoNotificationOptions.BioScanned))
+                return;
+
+            Notify(() => new ExoBioNotification(knownBio, header, settingsStore.NotificationSettings, messageOptions, settingsStore));
+        }
+
+        internal void CheckForNotableNotifications(SystemBody body)
+        {
+            if (settingsStore.NotificationSettings.NotificationsEnabled == false)
+                return;
+
+            var settings = settingsStore.ExplorationViewSettings.BodyNotificationOptions;
+
+            if (settings.BodyNotifications.HasFlag(BodyNotification.WorthMapping) && body.MappedValue >= settingsStore.ExplorationViewSettings.WorthMappingValue)
+            {
+                Notify(() => new NotableBodyNotification(BodyNotification.WorthMapping, body,
+                                                         "Valuable Body",
+                                                         [
+                                                             body.PlanetClass.GetEnumDescription(),
+                                                             $"{body.MappedValue:N0} cr",
+                                                             $"{body.DistanceFromArrivalLs:N0} ls",
+                                                         ], settingsStore.NotificationSettings, messageOptions));
+
+            }
+            
+            if (settings.BodyNotifications.HasFlag(BodyNotification.SmallPlanet) && body.Radius <= settings.SmallRadius)
+            {
+                var radius = settingsStore.ExplorationViewSettings.DistanceUnit switch
+                {
+                    Distance.Miles => $"{body.Radius * 0.62137:N0} mi",
+                    _ => $"{body.Radius:N0} km"
+                };
+
+                Notify(() => new NotableBodyNotification(BodyNotification.SmallPlanet, body,
+                                                         "Small Radius Body",
+                                                         [radius],
+                                                         settingsStore.NotificationSettings, messageOptions));
+            }
+
+            if (settings.BodyNotifications.HasFlag(BodyNotification.HighEccentricity) && body.Eccentricity >= settings.EccentricityMin)
+            {
+
+                Notify(() => new NotableBodyNotification(BodyNotification.HighEccentricity, body,
+                                                         "High Eccentricity Body",
+                                                         [$"Eccentricity: {body.Eccentricity:N4}"],
+                                                         settingsStore.NotificationSettings, messageOptions));
+            }
+
+            if (body.Parents != null && settings.BodyNotifications.HasFlag(BodyNotification.NestedMoon)
+                && body.Parents.Count > 1
+               && body.Parents[0].Type == ParentType.Planet
+               && body.Parents[1].Type == ParentType.Planet)
+            {
+                Notify(() => new NotableBodyNotification(BodyNotification.NestedMoon, body,
+                                                         "Nested Moon",
+                                                         [],
+                                                         settingsStore.NotificationSettings, messageOptions));
+            }
+
+            if (settings.BodyNotifications.HasFlag(BodyNotification.FastRotation)
+               && body.TidalLock == false
+               && Math.Abs(body.RotationPeriod * 24) <= settings.FastRotationMin)
+            {
+                Notify(() => new NotableBodyNotification(BodyNotification.FastRotation, body,
+                                                         "Fast Rotating Body",
+                                                         [$"Period: {Math.Abs(body.RotationPeriod * 24):N1} hours"],
+                                                         settingsStore.NotificationSettings, messageOptions));
+            }
+
+            if (settings.BodyNotifications.HasFlag(BodyNotification.FastOrbit)
+                && Math.Abs(body.OrbitalPeriod * 24) <= settings.FastOrbit)
+            {
+                Notify(() => new NotableBodyNotification(BodyNotification.FastOrbit, body,
+                                                         "Body With Fast Orbit",
+                                                         [$"Period: {Math.Abs(body.OrbitalPeriod * 24):N1} hours"],
+                                                         settingsStore.NotificationSettings, messageOptions));
+            }
+
+            if (settings.BodyNotifications.HasFlag(BodyNotification.WideRings)
+               &&  body.Rings?.Count > 0)
+            {
+                if (body.Rings == null)
+                    return;
+                var rings = body.Rings.Where(x => !x.Name.Contains("Belt"));
+      
+                foreach (var ring in rings)
+                {
+                    var ringWidth = ring.OuterRad - ring.InnerRad;
+
+                    if (ringWidth > body.Radius * 1000 * settings.RingWidthRadiusMultiplier)
+                    {
+                        var ringName = ring.Name.Replace(body.BodyName, "").Trim();
+
+                        var widthLs = $"{ringWidth * 3.3356e-9:N2} ls";
+                        var widthUser = settingsStore.ExplorationViewSettings.DistanceUnit switch
+                        {
+                            Distance.Miles => $"{ringWidth * 0.00062137:N0} mi",
+                            _ => $"{ringWidth / 1000:N0} km"
+                        };
+
+                        var radius = settingsStore.ExplorationViewSettings.DistanceUnit switch
+                        {
+                            Distance.Miles => $"{body.Radius * 0.62137:N0} mi",
+                            _ => $"{body.Radius:N0} km"
+                        };
+
+                        Notify(() => new NotableBodyNotification(BodyNotification.WideRings, body,
+                                                                          "Body With Wide Ring",
+                                                                          [$"{ringName}\nWidth: {widthLs} | {widthUser}\nParent Radius: {radius}"],
+                                                                          settingsStore.NotificationSettings, messageOptions));
+                    }
+                }
+            }
+
+            if (settings.BodyNotifications.HasFlag(BodyNotification.ShepherdMoon)
+                && body.Parents is not null && body.Parents?.Count > 0
+                && body.Parents?.First().Type != ParentType.Null)
+            {
+                var parent = GetParent(body);
+
+                var parentRings = parent?.Rings?.Where(x => !x.Name.Contains("Belt"))?.LastOrDefault();
+
+                if (parentRings != null && parentRings?.OuterRad > body.SemiMajorAxis)
+                {
+                    var ringRadius = parentRings?.OuterRad;
+                    var ringRadiusLs = $"{ringRadius * 3.3356e-9:N2} ls";
+                    var ringRadiusUser = settingsStore.ExplorationViewSettings.DistanceUnit switch
+                    {
+                        Distance.Miles => $"{ringRadius * 0.00062137:N0} mi",
+                        _ => $"{ringRadius / 1000:N0} km"
+                    };
+
+                    var bodyOrbitLs = $"{body.SemiMajorAxis * 3.3356e-9:N2} ls";
+                    var bodyOrbitUser = settingsStore.ExplorationViewSettings.DistanceUnit switch
+                    {
+                        Distance.Miles => $"{body.SemiMajorAxis * 0.00062137:N0} mi",
+                        _ => $"{body.SemiMajorAxis / 1000:N0} km"
+                    };
+
+                    Notify(() => new NotableBodyNotification(BodyNotification.ShepherdMoon, body,
+                                                                          "Shepherd Moon",
+                                                                          [$"Moon Orbit: {bodyOrbitLs} | {bodyOrbitUser}\nRing Radius: {ringRadiusLs} | {ringRadiusUser}"],
+                                                                          settingsStore.NotificationSettings, messageOptions));
+                }
+            }
+
+            if (body.Landable == false)
+            {
+                return;
+            }
+
+            if (settings.BodyNotifications.HasFlag(BodyNotification.LargeRocky)
+                && body.PlanetClass == PlanetClass.RockyBody
+                && body.Radius >= settings.LargeRadiusRocky)
+            {
+                var sb = new StringBuilder();
+
+                sb.AppendLine(settingsStore.ExplorationViewSettings.DistanceUnit switch
+                {
+                    Distance.Miles => $"{body.Radius * 0.62137:N0} mi",
+                    _ => $"{body.Radius:N0} km"
+                });
+
+                sb.AppendLine(body.GeoSignalCount > 0 ? $"{body.GeoSignalCount} Geo Signals" : "No Geological");
+                sb.AppendLine(body.GeoSignalCount > 0 ? $"{body.GeoSignalCount} Bio Signals" : "No Biological");
+
+                Notify(() => new NotableBodyNotification(BodyNotification.SmallPlanet, body,
+                                                                  "Large Radius Rocky Body",
+                                                                  [sb.ToString().TrimEnd('\r', '\n')],
+                                                                  settingsStore.NotificationSettings, messageOptions));
+
+            }
+
+            if (settings.BodyNotifications.HasFlag(BodyNotification.LandableTerraformable) && body.Terraformable)
+            {
+                Notify(() => new NotableBodyNotification(BodyNotification.LandableTerraformable, body,
+                                                                  "Landable Terraformable Body",
+                                                                  [body.TerraformState.GetEnumDescription()],
+                                                                  settingsStore.NotificationSettings, messageOptions));
+            }
+
+            if (settings.BodyNotifications.HasFlag(BodyNotification.LandableWithRings) && body.Rings?.Count > 0)
+            {
+                Notify(() => new NotableBodyNotification(BodyNotification.LandableWithRings, body,
+                                                                  "Landable Body With Rings",
+                                                                  [string.Empty],
+                                                                  settingsStore.NotificationSettings, messageOptions));
+            }
+
+            if (settings.BodyNotifications.HasFlag(BodyNotification.LandableHighGravity) && body.SurfaceGravity >= settings.HighSurfaceGravity)
+            {
+                Notify(() => new NotableBodyNotification(BodyNotification.LandableHighGravity, body,
+                                                                  "Landable High Gravity Body",
+                                                                  [$"{body.SurfaceGravity:N2} g"],
+                                                                  settingsStore.NotificationSettings, messageOptions));
+            }
+
+            if (settings.BodyNotifications.HasFlag(BodyNotification.LandableLargeRadius) && body.Radius >= settings.LargeRadius)
+            {
+                var radius = settingsStore.ExplorationViewSettings.DistanceUnit switch
+                {
+                    Distance.Miles => $"{body.Radius * 0.62137:N0} mi",
+                    _ => $"{body.Radius:N0} km"
+                };
+
+                Notify(() => new NotableBodyNotification(BodyNotification.LandableLargeRadius, body,
+                                                                  "Landable Large Radius Body",
+                                                                  [radius],
+                                                                  settingsStore.NotificationSettings, messageOptions));
+            }
+
+            if (settings.BodyNotifications.HasFlag(BodyNotification.BioSignals) && body.BioSignalCount > 0)
+            {
+                var message = body.BioSignalCount > 1 ? "Signals" : "Signal";
+
+                Notify(() => new NotableBodyNotification(BodyNotification.BioSignals, body,
+                                                         "Body with Biological Signals",
+                                                         [$"{body.BioSignalCount} Biological {message}"],
+                                                         settingsStore.NotificationSettings, messageOptions));
+            }
+
+            if (settings.BodyNotifications.HasFlag(BodyNotification.MiningSignals) && body.PlanetaryMiningSignalCount > 0)
+            {
+                var message = body.PlanetaryMiningSignalCount > 1 ? "Locationss" : "Locations";
+
+                Notify(() => new NotableBodyNotification(BodyNotification.MiningSignals, body,
+                                                         "Body with Mining Locations",
+                                                         [$"{body.PlanetaryMiningSignalCount} Mining {message}"],
+                                                         settingsStore.NotificationSettings, messageOptions));
+            }
+
+            if (settings.BodyNotifications.HasFlag(BodyNotification.GeoSignals) && body.GeoSignalCount > 0)
+            {
+                var message = body.GeoSignalCount > 1 ? "Signals" : "Signal";
+
+                Notify(() => new NotableBodyNotification(BodyNotification.GeoSignals, body,
+                                                         "Body with Geological Signals",
+                                                         [$"{body.GeoSignalCount} Geological {message}"],
+                                                         settingsStore.NotificationSettings, messageOptions));
+            }
+        }
+
+        private static SystemBody? GetParent(SystemBody body)
+        {
+            var parentId = body.Parents?.First().BodyID;
+
+            if (parentId == null)
+            {
+                return null;
+            }
+
+            var parent = body.Owner.Bodies.Values.FirstOrDefault(b => b.BodyId == parentId);
+
+            if (parent == null || parent is not SystemBody ret)
+            {
+                return null;
+            }
+            return ret;
+        }
+
+        private void Notify<T>(Func<T> createNotificationFunc) where T : INotification
+        {
+            Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                notifier.Notify(createNotificationFunc);
+            });
         }
 
         private static double GetNotificationWidth(NotificationSize size)
@@ -291,6 +593,6 @@ namespace ODEliteTracker.Services
         internal void Dispose()
         {
             notifier?.Dispose();
-        }
+        }        
     }
 }

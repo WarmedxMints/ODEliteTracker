@@ -1,6 +1,7 @@
 ﻿using ODEliteTracker.ViewModels.ModelViews;
 using ODJournalDatabase.Database.Interfaces;
 using ODMVVM.Commands;
+using ODMVVM.Events;
 using ODMVVM.Extensions;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
@@ -15,7 +16,7 @@ namespace ODEliteTracker.ViewModels.Dialogs
 
         public ICommand MigrateCommander { get; }
 
-        public EventHandler<bool>? OnMigrationComplete;
+        public ODEventHandler<bool> OnMigrationComplete = new();
 
         public MigrationDialogViewModel(IODDatabaseProvider databaseProvider,
                                         JournalCommanderVM currentCommander) 

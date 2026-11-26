@@ -1,6 +1,7 @@
 ﻿using Newtonsoft.Json.Linq;
 using ODEliteTracker.Models.Settings;
 using ODMVVM.Commands;
+using ODMVVM.Events;
 using ODMVVM.ViewModels;
 using System.Windows;
 using System.Windows.Input;
@@ -19,8 +20,8 @@ namespace ODEliteTracker.ViewModels.PopOuts
         }
 
         private bool _isClosing;
-		public event EventHandler<PopOutViewModel>? WindowClosed;
-		public event EventHandler? CloseWindowEvent;
+		public ODEventHandler<PopOutViewModel> WindowClosed = new();
+		public ODEventHandler CloseWindowEvent = new();
 
         public ODWindowPosition Position { get; set; } = new();
 		public abstract string Name { get; }

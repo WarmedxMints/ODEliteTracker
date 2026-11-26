@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using EliteJournalReader.Events;
+using Newtonsoft.Json;
 namespace ODEliteTracker.Models.Spansh
 {
     public sealed class Position
@@ -56,7 +57,7 @@ namespace ODEliteTracker.Models.Spansh
         public string? Government { get; set; }
 
         [JsonProperty("id64")]
-        public long Id64 { get; set; }
+        public ulong Id64 { get; set; }
 
         [JsonProperty("name")]
         public string Name { get; set; } = string.Empty;
@@ -122,16 +123,16 @@ namespace ODEliteTracker.Models.Spansh
         public double AscendingNode { get; set; }
 
         [JsonProperty("bodyId")]
-        public long BodyId { get; set; }
+        public int BodyId { get; set; }
 
         [JsonProperty("id64")]
-        public long Id64 { get; set; }
+        public ulong Id64 { get; set; }
 
         [JsonProperty("meanAnomaly")]
         public double MeanAnomaly { get; set; }
 
         [JsonProperty("name")]
-        public string? Name { get; set; }
+        public required string Name { get; set; }
 
         [JsonProperty("orbitalEccentricity")]
         public double OrbitalEccentricity { get; set; }
@@ -175,8 +176,8 @@ namespace ODEliteTracker.Models.Spansh
         [JsonProperty("mainStar", NullValueHandling = NullValueHandling.Ignore)]
         public bool? MainStar { get; set; }
 
-        [JsonProperty("parents", NullValueHandling = NullValueHandling.Ignore)]
-        public List<Parent>? Parents { get; set; }
+        [JsonProperty("parents", NullValueHandling = NullValueHandling.Ignore), JsonConverter(typeof(BodyParentConverter))]
+        public IReadOnlyList<BodyParent>? Parents { get; set; }
 
         [JsonProperty("rotationalPeriod", NullValueHandling = NullValueHandling.Ignore)]
         public double? RotationalPeriod { get; set; }
@@ -200,7 +201,7 @@ namespace ODEliteTracker.Models.Spansh
         public IReadOnlyList<Ring>? Belts { get; set; }
 
         [JsonProperty("atmosphereComposition", NullValueHandling = NullValueHandling.Ignore)]
-        public AtmosphereComposition? AtmosphereComposition { get; set; }
+        public Dictionary<string, double>? AtmosphereComposition { get; set; }
 
         [JsonProperty("atmosphereType")]
         public string? AtmosphereType { get; set; }
@@ -212,7 +213,7 @@ namespace ODEliteTracker.Models.Spansh
         public double? Gravity { get; set; }
 
         [JsonProperty("isLandable", NullValueHandling = NullValueHandling.Ignore)]
-        public bool? IsLandable { get; set; }
+        public bool IsLandable { get; set; }
 
         [JsonProperty("radius", NullValueHandling = NullValueHandling.Ignore)]
         public double? Radius { get; set; }
@@ -221,7 +222,7 @@ namespace ODEliteTracker.Models.Spansh
         public bool? RotationalPeriodTidallyLocked { get; set; }
 
         [JsonProperty("solidComposition", NullValueHandling = NullValueHandling.Ignore)]
-        public SolidComposition? SolidComposition { get; set; }
+        public Dictionary<string, double>? SolidComposition { get; set; }
 
         [JsonProperty("surfacePressure", NullValueHandling = NullValueHandling.Ignore)]
         public double? SurfacePressure { get; set; }
@@ -245,80 +246,18 @@ namespace ODEliteTracker.Models.Spansh
         public IReadOnlyList<Ring>? Rings { get; set; }
     }
 
-    public partial class AtmosphereComposition
-    {
-        [JsonProperty("Carbon dioxide", NullValueHandling = NullValueHandling.Ignore)]
-        public double? CarbonDioxide { get; set; }
-
-        [JsonProperty("Sulphur dioxide", NullValueHandling = NullValueHandling.Ignore)]
-        public double? SulphurDioxide { get; set; }
-
-        [JsonProperty("Nitrogen", NullValueHandling = NullValueHandling.Ignore)]
-        public double? Nitrogen { get; set; }
-
-        [JsonProperty("Water", NullValueHandling = NullValueHandling.Ignore)]
-        public double? Water { get; set; }
-
-        [JsonProperty("Oxygen", NullValueHandling = NullValueHandling.Ignore)]
-        public double? Oxygen { get; set; }
-
-        [JsonProperty("Ammonia", NullValueHandling = NullValueHandling.Ignore)]
-        public double? Ammonia { get; set; }
-
-        [JsonProperty("Argon", NullValueHandling = NullValueHandling.Ignore)]
-        public double? Argon { get; set; }
-
-        [JsonProperty("Helium", NullValueHandling = NullValueHandling.Ignore)]
-        public double? Helium { get; set; }
-    }
-
-    public partial class Parent
-    {
-        [JsonProperty("Null", NullValueHandling = NullValueHandling.Ignore)]
-        public long? Null { get; set; }
-
-        [JsonProperty("Planet", NullValueHandling = NullValueHandling.Ignore)]
-        public long? Planet { get; set; }
-
-        [JsonProperty("Star", NullValueHandling = NullValueHandling.Ignore)]
-        public long? Star { get; set; }
-    }
-
     public partial class BodySignals
     {
         [JsonProperty("genuses", NullValueHandling = NullValueHandling.Ignore)]
         public IReadOnlyList<string>? Genuses { get; set; }
 
         [JsonProperty("signals")]
-        public SignalsSignals? Signals { get; set; }
+        public Dictionary<string, uint>? Signals { get; set; }
 
         [JsonProperty("updateTime")]
         public DateTimeOffset UpdateTime { get; set; }
     }
 
-    public partial class SignalsSignals
-    {
-        [JsonProperty("$PlanetaryMiningLocation_Name;")]
-        public long PlanetaryMiningLocationName { get; set; }
-
-        [JsonProperty("$SAA_SignalType_Biological;", NullValueHandling = NullValueHandling.Ignore)]
-        public long? SaaSignalTypeBiological { get; set; }
-
-        [JsonProperty("$SAA_SignalType_Human;", NullValueHandling = NullValueHandling.Ignore)]
-        public long? SaaSignalTypeHuman { get; set; }
-    }
-
-    public partial class SolidComposition
-    {
-        [JsonProperty("Ice")]
-        public double Ice { get; set; }
-
-        [JsonProperty("Metal")]
-        public double Metal { get; set; }
-
-        [JsonProperty("Rock")]
-        public double Rock { get; set; }
-    }
 
     public partial class BodyTimestamps
     {
@@ -378,22 +317,7 @@ namespace ODEliteTracker.Models.Spansh
 
         [JsonProperty("outfitting", NullValueHandling = NullValueHandling.Ignore)]
         public Outfitting? Outfitting { get; set; }
-    }
-
-    public partial class PurpleEconomies
-    {
-        [JsonProperty("Colony", NullValueHandling = NullValueHandling.Ignore)]
-        public long? Colony { get; set; }
-
-        [JsonProperty("Agriculture", NullValueHandling = NullValueHandling.Ignore)]
-        public long? Agriculture { get; set; }
-
-        [JsonProperty("Industrial", NullValueHandling = NullValueHandling.Ignore)]
-        public long? Industrial { get; set; }
-
-        [JsonProperty("Refinery", NullValueHandling = NullValueHandling.Ignore)]
-        public long? Refinery { get; set; }
-    }
+    }    
 
     public partial class LandingPads
     {

@@ -2,7 +2,7 @@
 {
     public sealed class SpanshRouteSettings
     {
-        public bool AutoCopySystemToClipboard { get; set; } = true;
+        public AutoCopyMode AutoCopyMode { get; set; } = AutoCopyMode.GalaxyMap;
         public Dictionary<int,List<SpanshAPISave>> CmdrApiData { get; set; } = [];
         public Dictionary<int, SpanshRouteTypeComboBox> SelectedApi { get; set; } = [];
         public Dictionary<int, int> SelectedShipID { get; set; } = [];

@@ -12,7 +12,12 @@ using System.Collections.ObjectModel;
 namespace ODEliteTracker.ViewModels
 {
     public sealed class TradeMissionViewModel : ODViewModel
-    { 
+    {
+        public override string ToString()
+        {
+            return "Trade Mission Tracker";
+        }
+
         public TradeMissionViewModel(TradeMissionStore missionStore, SharedDataStore sharedDatastore, SettingsStore settings, FleetCarrierDataStore fcDataStore) 
         {
             this.missionStore = missionStore;
@@ -32,7 +37,7 @@ namespace ODEliteTracker.ViewModels
 
             if (this.missionStore.IsLive)
             {
-                _ = OnStoreLive(null, true);
+                OnStoreLive(null, true);
             }
 
             this.fcDataStore.SwitchableCarrierStockUpdated += OnCarrierStockUpdated;
@@ -69,7 +74,7 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        private async Task OnStoreLive(object? sender, bool e)
+        private void OnStoreLive(object? sender, bool e)
         {
             if(e)
             {
@@ -193,13 +198,12 @@ namespace ODEliteTracker.ViewModels
             expiryTimeUpdateTimer.Dispose();
         }
 
-        private Task OnFcStoreLive(object? sender, bool e)
+        private void OnFcStoreLive(object? sender, bool e)
         {
             if (e && fcDataStore.SwitchableCarrierData != null)
             {
                 OnCarrierStockUpdated(sender, fcDataStore.SwitchableCarrierData);
             }
-            return Task.CompletedTask;
         }
 
         private void OnCarrierStockUpdated(object? sender, FleetCarrier e)

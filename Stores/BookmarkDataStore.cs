@@ -3,6 +3,7 @@ using ODEliteTracker.Database.DTOs;
 using ODEliteTracker.Models.Bookmarks;
 using ODEliteTracker.ViewModels.ModelViews.Bookmarks;
 using ODJournalDatabase.Database.Interfaces;
+using ODMVVM.Events;
 using ODMVVM.Services.MessageBox;
 
 namespace ODEliteTracker.Stores
@@ -22,8 +23,8 @@ namespace ODEliteTracker.Stores
 
         public List<SystemBookmark> Bookmarks { get; private set; } = [];
 
-        public event EventHandler<bool>? StoreLive;
-        public event EventHandler? BookmarksUpdated;
+        public ODEventHandler<bool> StoreLive = new();
+        public ODEventHandler BookmarksUpdated = new();
 
         private bool isLive = false;
         public bool IsLive 
@@ -34,7 +35,7 @@ namespace ODEliteTracker.Stores
                 if (isLive != value)
                 {
                     isLive = value;
-                    StoreLive?.Invoke(this, value);
+                    StoreLive.Invoke(this, value);
                 }
             }
         }

@@ -141,7 +141,7 @@
             </Setter.Value>
         </Setter>
     </Style>
-    
+
     <Style TargetType="{x:Type Button}"
            x:Key="ClipboardBtn">
         <Setter Property="SnapsToDevicePixels"
@@ -210,7 +210,7 @@
             </Setter.Value>
         </Setter>
     </Style>
-    
+
     <Style TargetType="{x:Type Button}"
            x:Key="EliteStyleButton">
         <Setter Property="SnapsToDevicePixels"
@@ -346,7 +346,7 @@
                                            SnapsToDevicePixels="True"
                                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
                                     <Rectangle.OpacityMask>
-                                        <VisualBrush Stretch="None"                                                    
+                                        <VisualBrush Stretch="None"
                                                      Visual="{Binding ElementName=MyContentPresenter}" />
                                     </Rectangle.OpacityMask>
                                 </Rectangle>
@@ -368,7 +368,6 @@
                 Value="Center" />
         <Setter Property="BorderThickness"
                 Value="0" />
-
         <Setter Property="BorderBrush"
                 Value="{DynamicResource EliteBtnBorder}" />
         <Setter Property="BorderThickness"
@@ -423,7 +422,100 @@
             </Setter.Value>
         </Setter>
     </Style>
-    
+
+    <Style TargetType="{x:Type ToggleButton}"
+           x:Key="CartoViewSelectionToggleButton">
+        <Setter Property="SnapsToDevicePixels"
+                Value="True" />
+        <Setter Property="VerticalContentAlignment"
+                Value="Center" />
+        <Setter Property="HorizontalContentAlignment"
+                Value="Center" />
+        <Setter Property="BorderThickness"
+                Value="0" />
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource EliteBtnBorder}" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Border Name="border"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="2"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                CornerRadius="1"
+                                Background="{TemplateBinding Background}">
+                            <TextBlock FontSize="18"
+                                       x:Name="buttonText"
+                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                       FontFamily="Segoe MDL2 Assets"
+                                       Text="&#xE71D;" />
+                        </Border>
+                        <TextBlock HorizontalAlignment="Left"
+                                   VerticalAlignment="Center"
+                                   x:Name="labelText"
+                                   Text="{TemplateBinding Tag}"
+                                   Grid.Column="1"
+                                   Margin="5 0 0 0" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter Property="Background"
+                                    TargetName="border"
+                                    Value="{DynamicResource EliteBtnBGMouseOver}" />
+                            <Setter Property="Foreground"
+                                    TargetName="buttonText"
+                                    Value="{DynamicResource EliteBtnFGMouseOver}" />
+                            <Setter Property="Foreground"
+                                    TargetName="labelText"
+                                    Value="{DynamicResource EliteBtnBGMouseOver}" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver"
+                                 Value="False">
+                            <Setter Property="Background"
+                                    TargetName="border"
+                                    Value="{DynamicResource EliteBtnBG}" />
+                            <Setter Property="Foreground"
+                                    TargetName="buttonText"
+                                    Value="{DynamicResource EliteBtnFG}" />
+                            <Setter Property="Foreground"
+                                    TargetName="buttonText"
+                                    Value="{DynamicResource EliteBtnFG}" />
+                            <Setter Property="Foreground"
+                                    TargetName="labelText"
+                                    Value="{DynamicResource Header}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed"
+                                 Value="True">
+                            <Setter Property="Background"
+                                    TargetName="border"
+                                    Value="{DynamicResource EliteBtnBGPressed}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter Property="Background"
+                                    TargetName="border"
+                                    Value="{DynamicResource NavBtnBackgroundDisabled}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource NavBtnForegroundDisabled}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="True">
+                        </Trigger>
+                    </ControlTemplate.Triggers>                    
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="{x:Type ToggleButton}"
            x:Key="EliteSytleImageToggleBtn">
         <Setter Property="SnapsToDevicePixels"
@@ -651,7 +743,7 @@
                             <DoubleAnimationUsingKeyFrames BeginTime="00:00:00"
                                                            Storyboard.TargetName="OnText"
                                                            Storyboard.TargetProperty="(UIElement.Opacity)">
-                     
+
                                 <SplineDoubleKeyFrame KeyTime="00:00:00.2"
                                                       Value="1" />
                             </DoubleAnimationUsingKeyFrames>
@@ -682,7 +774,7 @@
                             </DoubleAnimationUsingKeyFrames>
                             <DoubleAnimationUsingKeyFrames BeginTime="00:00:00"
                                                            Storyboard.TargetName="OffText"
-                                                           Storyboard.TargetProperty="(UIElement.Opacity)">                  
+                                                           Storyboard.TargetProperty="(UIElement.Opacity)">
                                 <SplineDoubleKeyFrame KeyTime="00:00:00.2"
                                                       Value="1" />
                             </DoubleAnimationUsingKeyFrames>

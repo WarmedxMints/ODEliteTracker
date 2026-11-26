@@ -1,0 +1,184 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.Exploration.ExplorationContentControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
+             xmlns:controls="clr-namespace:ODEliteTracker.Controls.Buttons"
+             xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
+             xmlns:models="clr-namespace:ODEliteTracker.Models"
+             xmlns:odmvvm="clr-namespace:ODMVVM.Helpers;assembly=ODMVVM"
+             d:DataContext="{d:DesignInstance viewmodels:ExplorationViewModel}"
+             mc:Ignorable="d"
+             x:Name="ExplorationControlRoot"
+             d:DesignHeight="450"
+             d:DesignWidth="800">
+    <UserControl.Resources>
+        <odmvvm:WpfBindingProxy x:Key="proxy"
+                                Data="{Binding }" />
+    </UserControl.Resources>
+    <Grid Margin="5">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="5" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        <controls:ToggleButonWithPopup  Height="25"
+                                        Margin="5,0"
+                                        HorizontalAlignment="Left"
+                                        ButtonStyle="{DynamicResource CartoViewSelectionToggleButton}"
+                                        Tag="{Binding ElementName=ExplorationControlRoot, Path=ExplorationControl, Converter={StaticResource EnumDescriptionConverter}}"
+                                        x:Name="ControlPopup"
+                                        CloseOnClick="True">
+            <controls:ToggleButonWithPopup.PopupContent>
+                <Menu Width="200"
+                      FontSize="16"
+                      Background="{DynamicResource ViewBackground}"
+                      HorizontalAlignment="Left">
+                    <MenuItem Header="Current System"
+                              HorizontalAlignment="Stretch"
+                              Margin="0,2"
+                              HorizontalContentAlignment="Left"
+                              Command="{Binding RelativeSource={RelativeSource AncestorType=local:ExplorationContentControl}, Path=ChangeControlCommand}"
+                              CommandParameter="{x:Static models:ExplorationControl.CurrentSystem}"
+                              Style="{DynamicResource EliteBtnMenuStyle}" />
+                    <MenuItem Header="Current System Tree View"
+                              HorizontalAlignment="Stretch"
+                              Margin="0,2"
+                              HorizontalContentAlignment="Left"
+                              Command="{Binding RelativeSource={RelativeSource AncestorType=local:ExplorationContentControl}, Path=ChangeControlCommand}"
+                              CommandParameter="{x:Static models:ExplorationControl.TreeView}"
+                              Style="{DynamicResource EliteBtnMenuStyle}" />
+                    <MenuItem Header="Current Route"
+                              HorizontalAlignment="Stretch"
+                              Margin="0,2"
+                              HorizontalContentAlignment="Left"
+                              Command="{Binding RelativeSource={RelativeSource AncestorType=local:ExplorationContentControl}, Path=ChangeControlCommand}"
+                              CommandParameter="{x:Static models:ExplorationControl.Route}"
+                              Style="{DynamicResource EliteBtnMenuStyle}" />
+                    <MenuItem Header="Current Route - Basic"
+                              HorizontalAlignment="Stretch"
+                              Margin="0,2"
+                              HorizontalContentAlignment="Left"
+                              Command="{Binding RelativeSource={RelativeSource AncestorType=local:ExplorationContentControl}, Path=ChangeControlCommand}"
+                              CommandParameter="{x:Static models:ExplorationControl.RouteMinimal}"
+                              Style="{DynamicResource EliteBtnMenuStyle}" />
+                    <MenuItem Header="Detailed Body Info"
+                              HorizontalAlignment="Stretch"
+                              Margin="0,2"
+                              HorizontalContentAlignment="Left"
+                              Command="{Binding RelativeSource={RelativeSource AncestorType=local:ExplorationContentControl}, Path=ChangeControlCommand}"
+                              CommandParameter="{x:Static models:ExplorationControl.BodyInfo}"
+                              Style="{DynamicResource EliteBtnMenuStyle}" />
+                    <MenuItem Header="Body Info"
+                              HorizontalAlignment="Stretch"
+                              Margin="0,2"
+                              HorizontalContentAlignment="Left"
+                              Command="{Binding RelativeSource={RelativeSource AncestorType=local:ExplorationContentControl}, Path=ChangeControlCommand}"
+                              CommandParameter="{x:Static models:ExplorationControl.MiniBodyInfo}"
+                              Style="{DynamicResource EliteBtnMenuStyle}" />
+                    <MenuItem Header="Exobiology Info"
+                              HorizontalAlignment="Stretch"
+                              Margin="0,2"
+                              HorizontalContentAlignment="Left"
+                              Command="{Binding RelativeSource={RelativeSource AncestorType=local:ExplorationContentControl}, Path=ChangeControlCommand}"
+                              CommandParameter="{x:Static models:ExplorationControl.ExoView}"
+                              Style="{DynamicResource EliteBtnMenuStyle}" />
+                </Menu>
+            </controls:ToggleButonWithPopup.PopupContent>
+        </controls:ToggleButonWithPopup>
+
+        <ContentControl Grid.Row="2"
+                        Content="{Binding }"
+                        Margin="5 0">
+            <ContentControl.Style>
+                <Style TargetType="{x:Type ContentControl}">
+                    <Setter Property="ContentTemplate">
+                        <Setter.Value>
+                            <DataTemplate>
+                                <TextBlock Text="No View Selected"
+                                           FontSize="20"
+                                           Foreground="{DynamicResource Header}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ElementName=ExplorationControlRoot, Path=ExplorationControl}"
+                                     Value="{x:Static models:ExplorationControl.CurrentSystem}">
+                            <Setter Property="ContentTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <local:ExplorationCurrentSystemControl />
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding ElementName=ExplorationControlRoot, Path=ExplorationControl}"
+                                     Value="{x:Static models:ExplorationControl.Route}">
+                            <Setter Property="ContentTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <local:ExplorationRouteControl />
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding ElementName=ExplorationControlRoot, Path=ExplorationControl}"
+                                     Value="{x:Static models:ExplorationControl.RouteMinimal}">
+                            <Setter Property="ContentTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <local:MinimalRouteControl />
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding ElementName=ExplorationControlRoot, Path=ExplorationControl}"
+                                     Value="{x:Static models:ExplorationControl.BodyInfo}">
+                            <Setter Property="ContentTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <local:ExplorationBodyInfoControl BodyVM="{Binding SelectedBody}" />
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding ElementName=ExplorationControlRoot, Path=ExplorationControl}"
+                                     Value="{x:Static models:ExplorationControl.TreeView}">
+                            <Setter Property="ContentTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <local:ExplorationTreeViewSystem />
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding ElementName=ExplorationControlRoot, Path=ExplorationControl}"
+                                     Value="{x:Static models:ExplorationControl.MiniBodyInfo}">
+                            <Setter Property="ContentTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <local:MiniBodyInfoControl BodyVM="{Binding SelectedBody}" />
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding ElementName=ExplorationControlRoot, Path=ExplorationControl}"
+                                     Value="{x:Static models:ExplorationControl.ExoView}">
+                            <Setter Property="ContentTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <local:ExoBodiesGrid StarSystem="{Binding CurrentSystem}"
+                                                             SelectedBody="{Binding SelectedBody, Mode=TwoWay}" />
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ContentControl.Style>
+        </ContentControl>
+    </Grid>
+</UserControl>

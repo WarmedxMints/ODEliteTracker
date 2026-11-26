@@ -39,6 +39,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
 
         internal override SpanshApiParameters? GetRouteParameters(ShipInfoVM? vm)
         {
+            CheckSystemNames();
+
             apiParameters.Mass = SquadCarrier ? 15000 : 25000;
             apiParameters.DestinationSystems = [];
             apiParameters.SourceSystem = SourceSystem.SystemName;
@@ -50,6 +52,26 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
             return apiParameters;
         }
 
+        private void CheckSystemNames()
+        {
+            if (SourceSystem.HasNameChanged(apiParameters.SourceSystem))
+            {
+                apiParameters.JobId = null;
+                return;
+            }
+
+            if (apiParameters.DestinationSystems.Count == 0)
+                return;
+
+            foreach (var system in AdditionalSystems)
+            {
+                if (!apiParameters.DestinationSystems.Any(x => string.Equals(x, system.SystemName, StringComparison.InvariantCultureIgnoreCase)))
+                {
+                    apiParameters.JobId = null;
+                    break;
+                }
+            }
+        }
         public override bool CanImportDestinations => true;
         public override bool CanImportStats => true;
         internal override void ImportStats(Models.FleetCarrier.FleetCarrier? vm)

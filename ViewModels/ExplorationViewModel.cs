@@ -1,0 +1,444 @@
+﻿using ODEliteTracker.Models;
+using ODEliteTracker.Models.Settings;
+using ODEliteTracker.Services;
+using ODEliteTracker.Stores;
+using ODEliteTracker.ViewModels.Interfaces;
+using ODEliteTracker.ViewModels.ModelViews.Exploration;
+using ODEliteTracker.ViewModels.ModelViews.Galaxy;
+using ODMVVM.Commands;
+using ODMVVM.Extensions;
+using ODMVVM.ViewModels;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows.Input;
+
+namespace ODEliteTracker.ViewModels
+{
+    public sealed class ExplorationViewModel : ODViewModel, IContainerUser
+    {
+        public override string ToString()
+        {
+            return "Exploration Tracker";
+        }
+
+        private readonly SharedDataStore sharedData;
+        private readonly SettingsStore settings;
+        private readonly NotificationService notificationService;
+        private readonly ExplorationViewContainer explorationViewContainer;
+        private readonly ExoBioCheckListContainer exoCheckList;
+
+        public override bool IsLive => sharedData.IsLive;
+        public ExplorationViewContainer ExplorationViewContainer => explorationViewContainer;
+        public ICommand SetBodyFilterOptionsCommand { get; }
+        public ICommand SetBodyNotificationsCommand { get; }
+        public ICommand SetExoNotificationsCommand { get; }
+        public ICommand AddIgnoredSystemCommand { get; }
+        public ICommand RestoreIgnoredSystemCommand { get; }
+        public ExoBioCheckListContainer ExoBioCheckListContainer => exoCheckList;
+        public ExplorationViewModel(SharedDataStore sharedData,
+                                    SettingsStore settings,
+                                    NotificationService notificationService,
+                                    ExplorationViewContainer explorationViewContainer,
+                                    ExoBioCheckListContainer exoCheckList)
+        {
+            this.sharedData = sharedData;
+            this.settings = settings;
+            this.notificationService = notificationService;
+            this.explorationViewContainer = explorationViewContainer;
+            this.exoCheckList = exoCheckList;
+            this.sharedData.StoreLive.Subscribe(OnStoreLive);
+            this.sharedData.OnBioDataSold.Subscribe(OnBioSold);
+            this.sharedData.CartoDataSold.Subscribe(OnCartoDataSold);
+
+            if (sharedData.IsLive)
+            {
+                OnStoreLive(null, true);
+            }
+
+            SetBodyFilterOptionsCommand = new ODRelayCommand<BodyFilterOptions>(SetBodyFilterOptions);          
+            SetBodyNotificationsCommand = new ODRelayCommand<BodyNotification>(SetBodyNotifications);
+            SetExoNotificationsCommand = new ODRelayCommand<ExoNotificationOptions>(SetExoNotifications);
+
+            AddIgnoredSystemCommand = new ODRelayCommand<StarSystemVM>(AddIgnoredSystem, system => system != null);
+            RestoreIgnoredSystemCommand = new ODRelayCommand<IgnoredSystemVM>(RestoreIgnoredSystem, system => system != null);
+        }
+
+        public override void Dispose()
+        {
+            sharedData.StoreLive.Unsubscribe(OnStoreLive);
+            sharedData.OnBioDataSold.Unsubscribe(OnBioSold);
+            sharedData.CartoDataSold.Unsubscribe(OnCartoDataSold);
+            explorationViewContainer.Dispose(this);
+            exoCheckList.Dispose();
+        }
+
+        private void OnCartoDataSold(object? sender, EventArgs e)
+        {
+            PopulateUnsold();
+            PopulateSold();
+        }
+
+        private void OnBioSold(object? sender, EventArgs e)
+        {
+            PopulateExoSystems();
+        }
+
+        private void OnStoreLive(object? sender, bool e)
+        {
+            if (e)
+            {
+                explorationViewContainer.Initialise(this);
+                PopulateUnsold();
+                PopulateSold();
+                PopulateLost();
+                PopulatedIgnored();
+                PopulateExoSystems();
+            }
+        }
+
+        private void SetBodyNotifications(BodyNotification notification)
+        {
+            if ((BodyNoticiations & notification) == notification)
+            {
+                BodyNoticiations &= ~notification;
+                return;
+            }
+            BodyNoticiations |= notification;
+        }
+
+        private void SetExoNotifications(ExoNotificationOptions options)
+        {
+            if((ExoNotificationOptions & options) == options)
+            {
+                ExoNotificationOptions &= ~options;
+                return;
+            }
+            ExoNotificationOptions |= options;
+        }
+
+        private void SetBodyFilterOptions(BodyFilterOptions options)
+        {
+            if ((BodyFilters & options) == options)
+            {
+                BodyFilters &= ~options;
+                return;
+            }
+            BodyFilters |= options;
+        }
+
+        public ObservableCollection<StarSystemVM> UnsoldCarto { get; set; } = [];
+        private StarSystemVM? selectedUnsoldSystem;
+        public StarSystemVM? SelectedUnsoldSystem
+        {
+            get
+            {
+                selectedUnsoldSystem ??= UnsoldCarto.FirstOrDefault();
+                return selectedUnsoldSystem;
+            }
+            set
+            {
+                selectedUnsoldSystem = value;
+                OnPropertyChanged(nameof(SelectedUnsoldSystem));
+            }
+        }
+
+        public ObservableCollection<StarSystemVM> SoldCarto { get; set; } = [];
+        private StarSystemVM? selectedSoldSystem;
+        public StarSystemVM? SelectedSoldSystem
+        {
+            get
+            {
+                selectedSoldSystem ??= SoldCarto.FirstOrDefault();
+                return selectedSoldSystem;
+            }
+            set
+            {
+                selectedSoldSystem = value;
+                OnPropertyChanged(nameof(SelectedSoldSystem));
+            }
+        }
+
+        public ObservableCollection<StarSystemVM> LostCarto { get; set; } = [];
+        private StarSystemVM? selectedLostSystem;
+        public StarSystemVM? SelectedLostSystem
+        {
+            get
+            {
+                selectedLostSystem ??= LostCarto.FirstOrDefault();
+                return selectedLostSystem;
+            }
+            set
+            {
+                selectedLostSystem = value;
+                OnPropertyChanged(nameof(SelectedLostSystem));
+            }
+        }
+
+        public ObservableCollection<StarSystemVM> ExoSystems { get; set; } = [];
+        public ObservableCollection<IgnoredSystemVM> IgnoredSystems { get; set; } = [];
+
+        public ExplorationSelectedTab SelectedTab
+        {
+            get => settings.ExplorationViewSettings.SelectedTab;
+            set
+            {
+                if (settings.ExplorationViewSettings.SelectedTab == ExplorationSelectedTab.ExoOptions)
+                {
+                    explorationViewContainer.CurrentSystem?.RefreshBios();
+                }
+                settings.ExplorationViewSettings.SelectedTab = value;
+                OnPropertyChanged(nameof(SelectedTab));
+            }
+        }
+        public ExplorationViewSettings ViewSettings => explorationViewContainer.ViewSettings;
+        public GridSize GridSize => explorationViewContainer.GridSize;
+        public GridSize CartoDataGridSize => explorationViewContainer.CartoDataGridSize;
+        public GridSize ExoDataGridSize => explorationViewContainer.ExoDataGridSize;
+        public BodyInfoDisplay BodyDisplayOptions => explorationViewContainer.BodyDisplayOptions;
+        public BodySortCategory BodySortCategory
+        {
+            get => ViewSettings.BodySortingOptions;
+            set => ViewSettings.BodySortingOptions = value;
+        }
+
+        public ListSortDirection SortDirection
+        {
+            get => ViewSettings.SortDirection;
+            set => ViewSettings.SortDirection = value;
+        }
+
+        public bool ExcludeStarsFromRoute
+        {
+            get => ViewSettings.ExcludeStarsFromSorting;
+            set => ViewSettings.ExcludeStarsFromSorting = value;
+        }
+
+        public bool ExcludeNonBodies
+        {
+            get => ViewSettings.ExcludeNonBodies;
+            set => ViewSettings.ExcludeNonBodies = value;
+        }
+
+
+        public Temperature Temperature
+        {
+            get => ViewSettings.TemperatureDisplay;
+            set
+            {
+                ViewSettings.TemperatureDisplay = value;
+                explorationViewContainer.SelectedBody?.UpdateUnits();
+                OnPropertyChanged(nameof(Temperature));
+            }
+        }
+
+        public Dictionary<Distance, string> ExoDistance { get; } = new()
+        {
+            { Distance.Miles , "Feet" },
+            { Distance.Kilometres, "Meters" }
+        };
+
+        public Distance Distance
+        {
+            get => ViewSettings.DistanceUnit;
+            set
+            {
+                ViewSettings.DistanceUnit = value;
+                explorationViewContainer.SelectedBody?.UpdateUnits();
+                OnPropertyChanged(nameof(Distance));
+            }
+        }
+
+        public Pressure Pressure
+        {
+            get => ViewSettings.PressureUnit;
+            set
+            {
+                ViewSettings.PressureUnit = value;
+                explorationViewContainer.SelectedBody?.UpdateUnits();
+                OnPropertyChanged(nameof(Pressure));
+            }
+        }
+
+        public ulong WorthMappingValue
+        {
+            get => ViewSettings.WorthMappingValue;
+            set
+            {
+                ViewSettings.WorthMappingValue = value;
+                OnPropertyChanged(nameof(WorthMappingValue));
+            }
+        }
+        public BodyFilterOptions BodyFilters
+        {
+            get => ViewSettings.BodyFilters;
+            set
+            {
+                ViewSettings.BodyFilters = value;
+                OnPropertyChanged(nameof(BodyFilters));
+            }
+        }
+
+        public BodyNotification BodyNoticiations
+        {
+            get => ViewSettings.BodyNotificationOptions.BodyNotifications;
+            set
+            {
+                ViewSettings.BodyNotificationOptions.BodyNotifications = value;
+                OnPropertyChanged(nameof(BodyNoticiations));
+            }
+        }
+
+        public int CartoDataSelectedTab
+        {
+            get => ViewSettings.CartoDataSelectedTab;
+            set
+            {
+                ViewSettings.CartoDataSelectedTab = value;
+                OnPropertyChanged(nameof(CartoDataSelectedTab));
+            }
+        }
+
+        public int ExoDataSelectedTab
+        {
+            get => ViewSettings.ExoDtaSelectedTab;
+            set
+            {
+                ViewSettings.ExoDtaSelectedTab = value;
+                OnPropertyChanged(nameof(ExoDataSelectedTab));
+            }
+        }
+
+        public bool FilterUnconfirmedExo
+        {
+            get => settings.ExoViewSettings.FilterUnconfirmed;
+            set
+            {
+                settings.ExoViewSettings.FilterUnconfirmed = value;
+                OnPropertyChanged(nameof(FilterUnconfirmedExo));
+            }
+        }
+
+        public int ExoValuableBodyValue
+        {
+            get => settings.ExoViewSettings.ExoValuableBodyValue;
+            set
+            {
+                settings.ExoViewSettings.ExoValuableBodyValue = value;              
+                OnPropertyChanged(nameof(ExoValuableBodyValue));
+            }
+        }
+
+        public int MinExoBioValue
+        {
+            get => settings.ExoViewSettings.MinBioValue;
+            set
+            {
+                settings.ExoViewSettings.MinBioValue = value;
+                OnPropertyChanged(nameof(MinExoBioValue));
+            }
+        }
+
+        public ExoNotificationOptions ExoNotificationOptions
+        {
+            get => settings.ExoViewSettings.NotificationOptions;
+            set
+            {
+                settings.ExoViewSettings.NotificationOptions = value;
+                OnPropertyChanged(nameof(ExoNotificationOptions));
+            }
+        }
+
+        private void PopulateUnsold()
+        {
+            List<StarSystemVM> unsold = [.. sharedData.GetUnsoldCartoSystems()
+                                                            .Where(x => x.HasBodyScansAfterDate(ViewSettings.IgnoredCartoDate))
+                                                            .OrderBy(x => x.Name, StringComparer.InvariantCultureIgnoreCase)
+                                                            .Select(x => new StarSystemVM(x, settings, false))];
+
+            UnsoldCarto.ClearCollection();
+            UnsoldCarto.AddRange(unsold);
+            SelectedUnsoldSystem ??= UnsoldCarto.FirstOrDefault();
+        }
+
+        private void PopulateSold()
+        {
+            List<StarSystemVM> sold = [.. sharedData.GetSoldCartoSystems()
+                                                            .OrderBy(x => x.Name, StringComparer.InvariantCultureIgnoreCase)
+                                                            .Select(x => new StarSystemVM(x, settings, false))];
+
+            SoldCarto.ClearCollection();
+            SoldCarto.AddRange(sold);
+            SelectedUnsoldSystem ??= UnsoldCarto.FirstOrDefault();
+        }
+
+        private void PopulateLost()
+        {
+            List<StarSystemVM> lost = [.. sharedData.GetLostCartoSystems()
+                                                            .OrderBy(x => x.Name, StringComparer.InvariantCultureIgnoreCase)
+                                                            .Select(x => new StarSystemVM(x, settings, false))];
+
+            LostCarto.ClearCollection();
+            LostCarto.AddRange(lost);
+            SelectedUnsoldSystem ??= UnsoldCarto.FirstOrDefault();
+        }
+
+        private void PopulatedIgnored()
+        {
+            List<IgnoredSystemVM> ignored = [.. sharedData.GetIgnoredSystems().OrderBy(x => x.Name).Select(x => new IgnoredSystemVM(x))];
+
+            IgnoredSystems.ClearCollection();
+            IgnoredSystems.AddRange(ignored);
+        }
+
+        private void PopulateExoSystems()
+        {
+            List<StarSystemVM> systems = [.. sharedData.GetSystemsWithExoData().OrderBy(x => x.Name).Select(x => new StarSystemVM(x, settings, false))];
+
+            ExoSystems.ClearCollection();
+            ExoSystems.AddRange(systems);
+        }
+        private void AddIgnoredSystem(StarSystemVM vM)
+        {
+            var added = sharedData.AddIngoredCartoSystem(vM);
+
+            if (!added)
+                return;
+
+            PopulatedIgnored();
+            PopulateUnsold();
+            explorationViewContainer.SetCartoBaseValue();
+
+        }
+
+        private void RestoreIgnoredSystem(IgnoredSystemVM vM)
+        {
+            var removed = sharedData.RemoveIgnoredCartoSystem(vM);
+
+            if (!removed)
+                return;
+
+            IgnoredSystems.RemoveItem(vM);
+            PopulateUnsold();
+            explorationViewContainer.SetCartoBaseValue();
+        }
+
+        internal void ShowClipboardNotificaitonWithoutCopy(string text)
+        {
+            notificationService.ShowBasicNotification(new("Clipboard", [text, "Copied To Clipboard"], Models.Settings.NotificationOptions.CopyToClipboard));
+        } 
+
+        internal void SetIgnoredCartoDate(DateTime dateTime)
+        {
+            explorationViewContainer.ViewSettings.IgnoredCartoDate = dateTime;
+            explorationViewContainer.SetCartoBaseValue();
+            PopulateUnsold();
+        }
+
+        internal void SetIgnoredExoDate(DateTime dateTime)
+        {
+            settings.ExoViewSettings.IgnoredExoDate = dateTime;
+            explorationViewContainer.SetExoBaseValue();
+            PopulateExoSystems();
+        }
+    }
+}

@@ -2146,13 +2146,21 @@ namespace ODEliteTracker.Services.GalacticRegion
 
         }
 
-        internal static SystemBoxel FindRegionForBoxel(long id64)
+        internal static GalacticRegion FindRegion(Position position)
         {
-            int masscode = (int)(id64 & 7);
-            double x = (((id64 >> (30 - masscode * 2)) & (0x3FFF >> masscode)) << masscode) * 10 + x0;
-            double y = (((id64 >> (17 - masscode)) & (0x1FFF >> masscode)) << masscode) * 10 + y0;
-            double z = (((id64 >> 3) & (0x3FFF >> masscode)) << masscode) * 10 + z0;
+            return FindRegion(position.X, position.Z);
+        }
 
+        internal static SystemBoxel FindRegionForBoxel(ulong id64)
+        {
+            int masscode = (int)(id64 & 7UL);
+            //double x = (((id64 >> (30 - masscode * 2)) & (0x3FFF >> masscode)) << masscode) * 10 + x0;
+            //double y = (((id64 >> (17 - masscode)) & (0x1FFF >> masscode)) << masscode) * 10 + y0;
+            //double z = (((id64 >> 3) & (0x3FFF >> masscode)) << masscode) * 10 + z0;
+
+            double x = (((id64 >> (30 - masscode * 2)) & (0x3FFFUL >> masscode)) << masscode) * 10.0 + x0;
+            double y = (((id64 >> (17 - masscode)) & (0x1FFFUL >> masscode)) << masscode) * 10.0 + y0;
+            double z = (((id64 >> 3) & (0x3FFFUL >> masscode)) << masscode) * 10.0 + z0;
             return new SystemBoxel(x, y, z, FindRegion(x, z));
         }
 

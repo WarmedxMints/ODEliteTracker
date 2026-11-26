@@ -11,6 +11,11 @@ namespace ODEliteTracker.ViewModels
 {
     public sealed class PopOutControlViewModel : ODViewModel
     {
+        public override string ToString()
+        {
+            return "Pop Out";
+        }
+
         public PopOutControlViewModel(PopOutService popOutService, SettingsStore settings, OverlayThemeManager themeManager)
         {
             this.popOutService = popOutService;

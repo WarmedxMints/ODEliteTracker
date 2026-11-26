@@ -1,7 +1,8 @@
-﻿using EliteJournalReader.Events;
-using EliteJournalReader;
+﻿using EliteJournalReader;
+using EliteJournalReader.Events;
 using ODEliteTracker.Models.Missions;
 using ODJournalDatabase.JournalManagement;
+using ODMVVM.Events;
 
 namespace ODEliteTracker.Stores
 {
@@ -43,10 +44,10 @@ namespace ODEliteTracker.Stores
             };
         }
 
-        public EventHandler<TradeMission>? OnMissionAddedEvent;
-        public EventHandler<TradeMission>? OnMissionUpdatedEvent;
-        public EventHandler<TradeMission>? OnCargoDepot;
-        public EventHandler? OnMissionsUpdatedEvent;
+        public ODEventHandler<TradeMission> OnMissionAddedEvent = new();
+        public ODEventHandler<TradeMission> OnMissionUpdatedEvent = new();
+        public ODEventHandler<TradeMission> OnCargoDepot = new();
+        public ODEventHandler OnMissionsUpdatedEvent = new();
 
         public override void ParseJournalEvent(JournalEntry evt)
         {

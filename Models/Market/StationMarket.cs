@@ -41,6 +41,16 @@ namespace ODEliteTracker.Models.Market
             TimeStamp = docked.Timestamp;
         }
 
+        public StationMarket(StationMarket market)
+        {
+            MarketID = market.MarketID;
+            StationName = market.StationName;
+            StarSystem = market.StarSystem;
+            ItemsForSale = [.. market.ItemsForSale];
+            ItemsForPurchase = [.. market.ItemsForPurchase];
+            TimeStamp = market.TimeStamp;
+        }
+
         private void ProcessCAPIOrders(MarketCommodities commodities)
         {
             if (commodities.Sales != null)
@@ -78,6 +88,11 @@ namespace ODEliteTracker.Models.Market
 
                 ItemsForPurchase.Add(new StationCommodity(item));
             }
+        }
+
+        internal StationMarket? Clone()
+        {
+            return new StationMarket(this);
         }
 
         public DateTime TimeStamp { get; set; }

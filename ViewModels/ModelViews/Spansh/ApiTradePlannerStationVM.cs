@@ -3,8 +3,6 @@ using ODEliteTracker.Models.Spansh;
 using ODEliteTracker.ViewModels.ModelViews.Galaxy;
 using ODMVVM.Helpers;
 using System.Text.Json.Serialization;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Spansh
 {

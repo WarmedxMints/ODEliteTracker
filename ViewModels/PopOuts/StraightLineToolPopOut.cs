@@ -12,7 +12,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
             if (this.colonisationStore.IsLive)
             {
-                _ = OnStoreLive(null, true);
+                OnStoreLive(null, true);
             }
         }
 
@@ -31,7 +31,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             planner.Dispose();
             this.colonisationStore.StoreLive -= OnStoreLive;
         }
-        private async Task OnStoreLive(object? sender, bool e)
+        private void OnStoreLive(object? sender, bool e)
         {
             if (e)
             {

@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using NLog;
 using ODEliteTracker.Database;
+using ODMVVM.Events;
 using ODMVVM.Helpers.IO;
 using ODMVVM.Models;
 using ODMVVM.Services.MessageBox;
@@ -32,7 +33,7 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        public EventHandler<bool>? InitialiseComplete;
+        public ODEventHandler<bool> InitialiseComplete = new();
 
         public async Task Initialise()
         {

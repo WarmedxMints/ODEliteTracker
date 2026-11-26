@@ -23,7 +23,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             this.sharedData.ShipCargoUpdatedEvent += OnCargoUpdated;
 
             if (this.miningData.IsLive)
-                _ = OnStoreLive(this.miningData, true);
+                OnStoreLive(this.miningData, true);
         }
 
         protected override void Dispose()
@@ -65,7 +65,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             }
         }
 
-        private async Task OnStoreLive(object? sender, bool e)
+        private void OnStoreLive(object? sender, bool e)
         {
             if (e)
             {

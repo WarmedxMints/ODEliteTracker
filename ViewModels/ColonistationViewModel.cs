@@ -39,6 +39,11 @@ namespace ODEliteTracker.ViewModels
 
     public sealed class ColonisationViewModel : ODViewModel
     {
+        public override string ToString()
+        {
+            return "Colonisation Tracker";
+        }
+
         public ColonisationViewModel(ColonisationStore colonisationStore,
                                      SharedDataStore sharedDataStore,
                                      FleetCarrierDataStore fcDataStore,
@@ -77,7 +82,7 @@ namespace ODEliteTracker.ViewModels
             this.watchlistController.UpdateWatchListMarket += OnUpdateWatchlistMarket;
             if (this.sharedData.IsLive)
             {
-                _ = OnSharedDataLive(null, true);
+                OnSharedDataLive(null, true);
             }
 
             SetSelectedDepotCommand = new ODRelayCommand<ConstructionDepotVM?>(SetSelectedDepot);
@@ -99,7 +104,7 @@ namespace ODEliteTracker.ViewModels
 
             if (colonisationStore.IsLive)
             {
-                _ = OnStoreLive(null, true);
+                OnStoreLive(null, true);
             }
 
             this.fcDataStore.SwitchableCarrierStockUpdated += OnCarrierStockUpdated;
@@ -107,7 +112,7 @@ namespace ODEliteTracker.ViewModels
 
             if (fcDataStore.IsLive)
             {
-                _ = OnFcStoreLive(null, true);
+                OnFcStoreLive(null, true);
             }
 
             this.settings.ColonisationSettings.CommoditySortingChanged += ColonisationSettings_CommoditySortingChanged;
@@ -377,7 +382,7 @@ namespace ODEliteTracker.ViewModels
                         inactiveSelectedDepot = selectedDepot.MarketID;
                 }
                 CheckMarket();
-                _ = OnFcStoreLive(null, true);
+                OnFcStoreLive(null, true);
                 OnPropertyChanged(nameof(SelectedDepot));
                 OnPropertyChanged(nameof(ActiveButtonText));
                 OnPropertyChanged(nameof(SelectedDepotResources));
@@ -664,7 +669,7 @@ namespace ODEliteTracker.ViewModels
 
             ConstructionTotals.AddItem(new("Total", sortedDict.Sum(x => x.Value)));
 
-            var known = Depots.FirstOrDefault(x => x.MarketID == e.MarketID);
+            var known = Depots.FirstOrDefault(x => x.MarketID == e.MarketID && x.SystemAddress == e.SystemAddress);
 
             if (known != null)
             {
@@ -685,7 +690,7 @@ namespace ODEliteTracker.ViewModels
 
                 OnPropertyChanged(nameof(SelectedDepotResources));
                 OnPropertyChanged(nameof(EstimatedTrips));
-                CheckMarket();
+                //CheckMarket();
                 if (colonisationStore.ShoppingList.Contains(Tuple.Create(known.MarketID, known.SystemAddress)))
                 {
                     ShoppingList.PopulateResources(fcDataStore.SwitchableCarrierData, sharedData.MarketPurchases);
@@ -698,7 +703,7 @@ namespace ODEliteTracker.ViewModels
             OnNewDepot(sender, e);
         }
 
-        private async Task OnSharedDataLive(object? sender, bool e)
+        private void OnSharedDataLive(object? sender, bool e)
         {
             if (this.sharedData.CurrentShipInfo != null)
                 OnShipChanged(null, this.sharedData.CurrentShipInfo);
@@ -707,7 +712,7 @@ namespace ODEliteTracker.ViewModels
 
             ColonisationBuildTotals.OnSharedDataLive();
         }
-        private async Task OnStoreLive(object? sender, bool e)
+        private void OnStoreLive(object? sender, bool e)
         {
             if (e == false)
                 return;
@@ -937,7 +942,7 @@ namespace ODEliteTracker.ViewModels
             SelectedCommanderSystem = vM;
         }
 
-        private async Task OnFcStoreLive(object? sender, bool e)
+        private void OnFcStoreLive(object? sender, bool e)
         {
             if (e && fcDataStore.SwitchableCarrierData != null)
             {
@@ -965,7 +970,7 @@ namespace ODEliteTracker.ViewModels
 
             ColonisationBuildTotals.OnCarrierStockUpdated(e);
             ShoppingList.UpdateCarrierStock(e);
-            CheckMarket();
+            //CheckMarket();
 
             OnPropertyChanged(nameof(ShoppingListResources));
             OnPropertyChanged(nameof(SelectedDepotResources));

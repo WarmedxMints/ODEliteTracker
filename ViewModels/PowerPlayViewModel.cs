@@ -5,12 +5,18 @@ using ODEliteTracker.ViewModels.ModelViews.PowerPlay;
 using ODMVVM.Commands;
 using ODMVVM.Helpers;
 using ODMVVM.ViewModels;
+using System.Linq;
 using System.Windows.Input;
 
 namespace ODEliteTracker.ViewModels
 {
     public sealed class PowerPlayViewModel : ODViewModel
     {
+        public override string ToString()
+        {
+            return "Powerplay Tracker";
+        }
+
         public PowerPlayViewModel(PowerPlayDataStore dataStore, SettingsStore settings, NotificationService notification, SharedDataStore sharedData)
         {
             this.dataStore = dataStore;
@@ -32,7 +38,7 @@ namespace ODEliteTracker.ViewModels
             currentCycleNo = EliteHelpers.CurrentCycleNo();
 
             if (this.dataStore.IsLive)
-                _ = OnStoreLive(null, true);
+                OnStoreLive(null, true);
         }
 
         private readonly PowerPlayDataStore dataStore;
@@ -90,7 +96,7 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        public List<PowerPlaySystemVM>? lastCycleSystems { get; private set; }
+        private List<PowerPlaySystemVM>? lastCycleSystems;
         public IEnumerable<PowerPlaySystemVM>? LastCycleSystems
         {
             get
@@ -102,7 +108,7 @@ namespace ODEliteTracker.ViewModels
                 return lastCycleSystems;
             }
         }
-        public List<PowerPlaySystemVM>? thisCycleSystems { get; private set; }
+        private List<PowerPlaySystemVM>? thisCycleSystems;
         public IEnumerable<PowerPlaySystemVM>? ThisCycleSystems
         {
             get
@@ -134,8 +140,8 @@ namespace ODEliteTracker.ViewModels
                 if (selectedSystem is null)
                     return null;
 
-                if (selectedSystem.Data.TryGetValue(GetSelectedCycle(), out var data))
-                    return data;
+                //if (selectedSystem.Data.TryGetValue(GetSelectedCycle(), out var data))
+                return selectedSystem.Data; //data;
                 return null;
             }
         }
@@ -170,7 +176,7 @@ namespace ODEliteTracker.ViewModels
             UpdateSystems(null);
         }
 
-        private async Task OnStoreLive(object? sender, bool e)
+        private void OnStoreLive(object? sender, bool e)
         {
             if (e)
             {
@@ -198,13 +204,13 @@ namespace ODEliteTracker.ViewModels
 
         private void UpdateSystems(PowerPlaySystem? system)
         {
-            lastCycleSystems = dataStore.Systems.Where(x => x.CycleData.ContainsKey(dataStore.PreviousCycle) /* && x.MeritsEarned > 0*/)
+            lastCycleSystems = [.. dataStore.Systems.Where(x => x.CycleData.ContainsKey(dataStore.PreviousCycle) /* && x.MeritsEarned > 0*/)
                                                 .OrderBy(x => x.Name)
-                                                .Select(x => new PowerPlaySystemVM(x)).ToList();
+                                                .Select(x => new PowerPlaySystemVM(x, new (x.CycleData[dataStore.PreviousCycle])))];
 
-            thisCycleSystems = dataStore.Systems.Where(x => x.CycleData.ContainsKey(dataStore.CurrentCycle)/* && x.MeritsEarned > 0*/)
+            thisCycleSystems = [.. dataStore.Systems.Where(x => x.CycleData.ContainsKey(dataStore.CurrentCycle)/* && x.MeritsEarned > 0*/)
                                                 .OrderBy(x => x.Name)
-                                                .Select(x => new PowerPlaySystemVM(x)).ToList();
+                                                .Select(x => new PowerPlaySystemVM(x,new (x.CycleData[dataStore.CurrentCycle])))];
 
             if (system != null)
             {

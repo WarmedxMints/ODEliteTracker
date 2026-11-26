@@ -1,0 +1,151 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sliders="clr-namespace:ODEliteTracker.Controls.Sliders"
+                    xmlns:odtext="clr-namespace:ODEliteTracker.Controls.TextBox">
+
+    <ControlTemplate x:Key="SliderTextBoxRight"
+                     TargetType="{x:Type sliders:SliderWithTextBox}">
+        <Border x:Name="border"
+                Background="{TemplateBinding Background}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                SnapsToDevicePixels="True">
+            <Grid MinHeight="{TemplateBinding MinHeight}">
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{TemplateBinding HeaderText}"
+                           Margin="0,0,0,5"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="{x:Type TextBlock}">
+                            <Setter Property="Foreground"
+                                    Value="{Binding RelativeSource={RelativeSource AncestorType=sliders:SliderWithTextBox}, Path=HeaderFontColour}" />
+                            <Style.Triggers>
+                                <Trigger Property="IsEnabled"
+                                         Value="False">
+                                    <Setter Property="Foreground"
+                                            Value="{DynamicResource PrimaryForegroundDisabled}" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <Border x:Name="TrackBackground"
+                        Background="{DynamicResource PrimaryControlBorder}"
+                        BorderThickness="1"
+                        BorderBrush="{DynamicResource PrimaryControlBorder}"
+                        Height="4.0"
+                        Margin="5,5"
+                        Grid.Row="1"
+                        VerticalAlignment="Center" >
+                    <Canvas Margin="-6,-1">
+                        <Rectangle x:Name="PART_SelectionRange"
+                                   Fill="{DynamicResource PrimaryControlForeground}"
+                                   Height="4.0"
+                                   Visibility="Hidden" />
+                    </Canvas>
+                </Border>
+                <Track x:Name="PART_Track"
+                       Grid.Row="1">
+                    <Track.DecreaseRepeatButton>
+                        <RepeatButton Command="{x:Static Slider.DecreaseLarge}"
+                                      Style="{DynamicResource RepeatButtonTransparent}" />
+                    </Track.DecreaseRepeatButton>
+                    <Track.IncreaseRepeatButton>
+                        <RepeatButton Command="{x:Static Slider.IncreaseLarge}"
+                                      Style="{DynamicResource RepeatButtonTransparent}" />
+                    </Track.IncreaseRepeatButton>
+                    <Track.Thumb>
+                        <Thumb x:Name="Thumb"
+                               Focusable="False"
+                               Height="18"
+                               OverridesDefaultStyle="True"
+                               Template="{DynamicResource SliderThumbHorizontalDefault}"
+                               VerticalAlignment="Center"
+                               Width="8" />
+                    </Track.Thumb>
+                </Track>
+                <odtext:NumberInputTextBox AllowDecimals="{TemplateBinding AllowDecimals}"
+                                           Minimum="{TemplateBinding Minimum}"
+                                           Maximum="{TemplateBinding Maximum}"
+                                           Value="{Binding RelativeSource={RelativeSource AncestorType=sliders:SliderWithTextBox}, Path=Value}"
+                                           Width="{TemplateBinding TextBoxWidth}"
+                                           Height="{TemplateBinding TextBoxHeight}"
+                                           Margin="{TemplateBinding TextMargin}"
+                                           Style="{DynamicResource EliteTextBox}"
+                                           ZeroDisplayText="{TemplateBinding ZeroDisplayText}"
+                                           DecimalPlaces="{TemplateBinding TextBoxDecimalPlaces}"
+                                           HorizontalContentAlignment="Right"
+                                           VerticalAlignment="Center"
+                                           Grid.Column="1"
+                                           Grid.RowSpan="2" />
+            </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsSelectionRangeEnabled"
+                     Value="true">
+                <Setter Property="Visibility"
+                        TargetName="PART_SelectionRange"
+                        Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused"
+                     Value="true">
+                <Setter Property="Foreground"
+                        TargetName="Thumb"
+                        Value="Blue" />
+            </Trigger>
+            <Trigger Property="IsEnabled"
+                     Value="False">
+                <Setter Property="Background"
+                        TargetName="TrackBackground"
+                        Value="{DynamicResource PrimaryForegroundDisabled}" />
+                <Setter Property="BorderBrush"
+                        TargetName="TrackBackground"
+                        Value="{DynamicResource PrimaryForegroundDisabled}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style TargetType="{x:Type sliders:SliderWithTextBox}">
+        <Setter Property="Stylus.IsPressAndHoldEnabled"
+                Value="false" />
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="BorderBrush"
+                Value="Transparent" />
+        <Setter Property="Foreground"
+                Value="{DynamicResource SliderThumb.Static.Foreground}" />
+        <Setter Property="Template"
+                Value="{DynamicResource SliderTextBoxRight}" />
+        <Style.Triggers>
+            <Trigger Property="Orientation"
+                     Value="Vertical">
+                <Setter Property="Template"
+                        Value="{DynamicResource SliderVertical}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <LinearGradientBrush x:Key="PressedBrush"
+                         StartPoint="0,0"
+                         EndPoint="0,1">
+        <GradientBrush.GradientStops>
+            <GradientStopCollection>
+                <GradientStop Color="#BBB"
+                              Offset="0.0" />
+                <GradientStop Color="#EEE"
+                              Offset="0.1" />
+                <GradientStop Color="#EEE"
+                              Offset="0.9" />
+                <GradientStop Color="#FFF"
+                              Offset="1.0" />
+            </GradientStopCollection>
+        </GradientBrush.GradientStops>
+    </LinearGradientBrush>
+</ResourceDictionary>

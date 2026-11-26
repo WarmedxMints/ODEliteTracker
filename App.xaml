@@ -4,29 +4,18 @@
              xmlns:local="clr-namespace:ODEliteTracker"
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
              xmlns:views="clr-namespace:ODEliteTracker.Views"
-             xmlns:themes="clr-namespace:ODEliteTracker.Themes"
-             xmlns:converters="clr-namespace:ODMVVM.WpfConverters;assembly=ODMVVM"
-             xmlns:wpfconverters="clr-namespace:ODEliteTracker.WPFConverters"
+             xmlns:themes="clr-namespace:ODEliteTracker.Themes"            
              xmlns:notification="clr-namespace:ODEliteTracker.Notifications.Themes"
              xmlns:overlay="clr-namespace:ODEliteTracker.Themes.Overlay"
              DispatcherUnhandledException="OnDispatcherUnhandledException"
              Exit="OnExit"
              Startup="OnStartup">
     <Application.Resources>
-        <ResourceDictionary>            
-            <BooleanToVisibilityConverter x:Key="BoolToVis" />
-            <converters:InvertibleBooleanToVisibilityConverter x:Key="InvertibleBoolToVis" />
-            <wpfconverters:BoolToScrollBarVisConverter x:Key="ScollBarBoolToVis" />
-            <converters:EnumDescriptionConverter x:Key="EnumDescriptionConverter" />
-            <wpfconverters:NullToVisibilityConverter x:Key="NullToVis" />
-            <converters:FlagsEnumValueConverter x:Key="EnumFlagConverter" />
-            <wpfconverters:CentreToolTipConverter x:Key="CentreToolTipConverter" />
-            <wpfconverters:VisibilityToBoolConverter x:Key="VisToBoolConverter" />
-            <wpfconverters:IntToColourConverter x:Key="IntToColour" />
-            <wpfconverters:AssetFilterToBoolConverter x:Key="AssetFilterConvertor" />
-            <FontFamily x:Key="Eurostile">pack://application:,,,/Assets/Fonts/#Eurostile</FontFamily>
+        <ResourceDictionary>
             <!--<FontFamily x:Key="Eurostile">Verdana</FontFamily>-->
             <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Controls/Converters.xaml" />
+                <ResourceDictionary Source="/Themes/ExplorationColours.xaml" />
                 <ResourceDictionary Source="/Views/ViewDataTemplates.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/BusyIndicator;component/Theme/Default.xaml" />
                 <ResourceDictionary Source="/Controls/ControlsResources.xaml" />             

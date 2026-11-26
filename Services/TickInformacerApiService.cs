@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using ODMVVM.Events;
 using System.Net.Http;
 using System.Net.Http.Json;
 
@@ -13,7 +14,7 @@ namespace ODEliteTracker.Services
     public sealed class TickInformacerApiService(HttpClient httpClient)
     {
         private readonly HttpClient httpClient = httpClient;
-        public event EventHandler<Exception>? OnError;
+        public ODEventHandler<Exception> OnError = new();
         private readonly DateTime EDReleaseDate = new(2014, 12, 16);
         public async Task<DateTime> GetLastestTick()
         {

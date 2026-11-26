@@ -1,5 +1,6 @@
 ﻿using ODCapi.Services;
 using ODEliteTracker.Models;
+using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.Themes;
 using ODEliteTracker.ViewModels.Dialogs;
@@ -20,9 +21,14 @@ namespace ODEliteTracker.ViewModels
 {
     public sealed class SettingsViewModel : ODViewModel
     {
+        public override string ToString()
+        {
+            return "Settings View";
+        }
+
         public SettingsViewModel(ThemeManager themeManager,
                                  SettingsStore setting,
-                                 IODNavigationService navigationService,
+                                 NavigationService navigationService,
                                  IODDatabaseProvider databaseProvider,
                                  IManageJournalEvents journalManager,
                                  CAPIService capiService,
@@ -59,7 +65,7 @@ namespace ODEliteTracker.ViewModels
 
         private readonly ThemeManager themeManager;
         private readonly SettingsStore setting;
-        private readonly IODNavigationService navigationService;
+        private readonly NavigationService navigationService;
         private readonly IODDatabaseProvider databaseProvider;
         private readonly IManageJournalEvents journalManager;
         private readonly CAPIService capiService;

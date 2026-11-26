@@ -1,4 +1,5 @@
 ﻿using EliteJournalReader.Events;
+using ODMVVM.Events;
 using System.ComponentModel;
 
 namespace ODEliteTracker.Models.BGS
@@ -26,7 +27,7 @@ namespace ODEliteTracker.Models.BGS
         internal string SupportingFaction { get; set; } = string.Empty;
         internal string VictimFaction {  get; set; } = string.Empty;
         internal string SettlementName { get; set; } = string.Empty;
-        internal EventHandler<SettlementActivity>? ActivityUpdated;
+        internal ODEventHandler<SettlementActivity> ActivityUpdated = new();
         #region Events
         internal void OnApproachSettlement(ApproachSettlementEvent.ApproachSettlementEventArgs e)
         {

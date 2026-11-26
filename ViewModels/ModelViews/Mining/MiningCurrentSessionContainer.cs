@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Stores;
+using ODMVVM.Events;
 using ODMVVM.ViewModels;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Mining
@@ -21,7 +22,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Mining
             miningData.CurrentSessionUpdated -= OnCurrentSessionUpdated;
         }
 
-        public EventHandler? SessionUpdated;
+        public ODEventHandler SessionUpdated = new();
 
         private MiningSessionVM? currentSession;
         public MiningSessionVM? CurrentSession

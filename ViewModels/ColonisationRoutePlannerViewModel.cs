@@ -2,6 +2,7 @@
 using ODEliteTracker.Helpers;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Colonisation;
+using ODEliteTracker.Models.EventArgs;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Models.Spansh;
@@ -11,6 +12,7 @@ using ODEliteTracker.ViewModels.ModelViews;
 using ODEliteTracker.ViewModels.ModelViews.Colonisation;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Commands;
+using ODMVVM.Events;
 using ODMVVM.Extensions;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
@@ -55,13 +57,13 @@ namespace ODEliteTracker.ViewModels
             this.popOutService = popOutService;
             this.spanshClient = spanshClient;
             this.journalManager = (JournalManager)journalManager;
-            store.StoreLive += OnStoreLive;      
+            store.StoreLive += async (s,e) => await OnStoreLive(s,e);
 
             sharedData.CurrentSystemChanged += OnCurrentSystemChanged;
-            sharedData.SystemDSSScaned += OnSystemDSSScanned;
+            sharedData.SystemUpdated += OnSystemUpdated;
             settings.ColonisationSettings.StraightLineStarPosChanged += ColonisationSettings_StraightLineStarPosChanged;
             settings.ColonisationSettings.StraightLineEndPosChanged += ColonisationSettings_StraightLineEndPosChanged;
-          
+
             RemoveAfterSelectedCommand = new ODRelayCommand(RemoveAfterSelected, (_) => SelectedSystem != null);
             ToggleSelectedHubCommand = new ODRelayCommand(ToggleSelectedHub, (_) => SelectedSystem != null);
             ToggleSelectedBuiltCommand = new ODRelayCommand(ToggleSelectedBuilt, (_) => SelectedSystem != null);
@@ -101,7 +103,7 @@ namespace ODEliteTracker.ViewModels
             store.ImportCommandersColonisationRoute(vM.Id);
             var routeSystems = store.RouteSystems.Where(x => x.HopNumber >= 0).Select(x => new ColonisationRouteSystemVM(x, this)).ToList();
 
-            if (!routeSystems.Any())
+            if (routeSystems.Count == 0)
                 return;
 
             RouteSystems.ClearCollection();
@@ -149,7 +151,7 @@ namespace ODEliteTracker.ViewModels
             {
                 routeSystem.Built = true;
                 CalcDistances();
-                DataChanged = true;        
+                DataChanged = true;
             }
 
             if (AutoSelect)
@@ -158,25 +160,27 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        private void OnSystemDSSScanned(object? sender, StarSystem e)
+        private void OnSystemUpdated(object? sender, SystemUpdatedEventArgs e)
         {
-            var routeSystem = RouteSystems.FirstOrDefault(x => x.SystemAddress == e.Address);
+            if (e.EventType != EliteJournalReader.JournalTypeEnum.FSSDiscoveryScan)
+                return;
+            var routeSystem = RouteSystems.FirstOrDefault(x => x.SystemAddress == e.System.Address);
 
             if (routeSystem == null)
                 return;
 
-            Task.Run(() => UpdateBodyCountFromDSSScan(routeSystem, e));
+            UpdateBodyCountFromDSSScan(routeSystem, e.System);
         }
 
-        private async Task UpdateBodyCountFromDSSScan(ColonisationRouteSystemVM routeSystem, StarSystem system)
+        private void UpdateBodyCountFromDSSScan(ColonisationRouteSystemVM routeSystem, StarSystem system)
         {
-            //The game will fire the dss event before the scan events
-            //We are in no rush to update the data so we will give it a second
-            await Task.Delay(1000);
-            Application.Current.Dispatcher.Invoke(() =>
+            Application.Current.Dispatcher.InvokeAsync(async () =>
             {
-                routeSystem.BodyCount = system.BodyCount;
-                routeSystem.StarCount = system.Bodies.Count(x => x.Value.StarType != EliteJournalReader.StarType.Unknown);
+                //The game will fire the dss event before the scan events
+                //We are in no rush to update the data so we will give it a second
+                await Task.Delay(1000);
+                routeSystem.BodyCount = system.DiscoveredBodyCount;
+                routeSystem.StarCount = system.Bodies.Where(x => x.Value is not null).Count(x => x.Value.StarType != EliteJournalReader.StarType.Unknown);
                 DataChanged = true;
             });
         }
@@ -272,9 +276,9 @@ namespace ODEliteTracker.ViewModels
 
         public string TargetSystemText => targetSystem == null ?
             string.Empty : $"{targetSystem.Distance:N2} ly away from {targetSystem.SystemName}";
-        internal EventHandler? DataChangedWarning;
-        internal EventHandler? OnViewModelLive;
-        internal EventHandler<ColonisationRouteSystemVM>? SelectedSystemChanged;
+        internal ODEventHandler DataChangedWarning = new();
+        internal ODEventHandler OnViewModelLive = new();
+        internal ODEventHandler<ColonisationRouteSystemVM> SelectedSystemChanged = new();
         private async Task OnStoreLive(object? sender, bool e)
         {
             if (e)
@@ -292,13 +296,13 @@ namespace ODEliteTracker.ViewModels
                 }
                 await Application.Current.Dispatcher.InvokeAsync(async () =>
                 {
-                    await LoadFromDatabase();                    
+                    await LoadFromDatabase();
 
                     CalcLineValues();
                     IsBusy = false;
 
                     OnViewModelLive?.Invoke(this, EventArgs.Empty);
-                });        
+                });
                 return;
             }
         }
@@ -323,7 +327,7 @@ namespace ODEliteTracker.ViewModels
             });
         }
 
-        internal bool ShouldCheckSpansh =>  settings.ColonisationSettings.CheckSpansh;
+        internal bool ShouldCheckSpansh => settings.ColonisationSettings.CheckSpansh;
 
         internal async Task<bool> CheckAllSystemCounts(bool checkSpansh)
         {
@@ -338,7 +342,7 @@ namespace ODEliteTracker.ViewModels
             }
             if (updated)
                 CalcDistances();
-            return updated; 
+            return updated;
         }
         internal async Task<bool> UpdateSystemBodyCounts(ColonisationRouteSystemVM routesystem, bool checkSpansh)
         {
@@ -348,7 +352,7 @@ namespace ODEliteTracker.ViewModels
 
             if (sharedData.Systems.TryGetValue(routesystem.SystemAddress, out var system) && shouldCheck)
             {
-                routesystem.BodyCount = system.BodyCount;
+                routesystem.BodyCount = system.DiscoveredBodyCount;
                 routesystem.StarCount = system.Bodies.Count(x => x.Value.StarType != EliteJournalReader.StarType.Unknown);
                 if (!routesystem.Built)
                     routesystem.Built = system.FactionCount > 1;
@@ -359,7 +363,7 @@ namespace ODEliteTracker.ViewModels
             if (!checkSpansh || !shouldCheck)
                 return DataChanged;
 
-            var spanshDump = await spanshClient.GetSystem(routesystem.SystemAddress);
+            var spanshDump = await spanshClient.GetSystemDump(routesystem.SystemAddress);
 
             if (spanshDump == null || spanshDump.System == null)
                 return false;
@@ -375,13 +379,13 @@ namespace ODEliteTracker.ViewModels
         public void Dispose()
         {
             if (isDisposing)
-            { 
+            {
                 return;
             }
 
             isDisposing = true;
             sharedData.CurrentSystemChanged -= OnCurrentSystemChanged;
-            sharedData.SystemDSSScaned -= OnSystemDSSScanned;
+            sharedData.SystemUpdated -= OnSystemUpdated;
             settings.ColonisationSettings.StraightLineStarPosChanged -= ColonisationSettings_StraightLineStarPosChanged;
             settings.ColonisationSettings.StraightLineEndPosChanged -= ColonisationSettings_StraightLineEndPosChanged;
 
@@ -913,7 +917,7 @@ namespace ODEliteTracker.ViewModels
                 return $"{lessText} {dist:N2} ly";
 
             return "---";
-        }        
+        }
         #endregion
     }
 }

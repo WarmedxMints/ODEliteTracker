@@ -16,6 +16,35 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<None Remove="Assets\Exploration\JumponiumBasic.png" />
+		<None Remove="Assets\Exploration\JumponiumPremium.png" />
+		<None Remove="Assets\Exploration\JumponiumStandard.png" />
+		<None Remove="Assets\Exploration\NotificationIcons\exobtn.png" />
+		<None Remove="Assets\Exploration\NotificationIcons\language.png" />
+		<None Remove="Assets\Exploration\NotificationIcons\moon-landing.png" />
+		<None Remove="Assets\Exploration\NotificationIcons\nestedmoon.png" />
+		<None Remove="Assets\Exploration\NotificationIcons\pickaxe.png" />
+		<None Remove="Assets\Exploration\NotificationIcons\planet.png" />
+		<None Remove="Assets\Exploration\NotificationIcons\refuel.png" />
+		<None Remove="Assets\Exploration\NotificationIcons\saturn.png" />
+		<None Remove="Assets\Exploration\NotificationIcons\shepherdmoon.png" />
+		<None Remove="Assets\Exploration\NotificationIcons\UCsmall.png" />
+		<None Remove="Assets\Exploration\NotificationIcons\volcano.png" />
+		<None Remove="Assets\Exploration\SystemGridIcons\asteroid.png" />
+		<None Remove="Assets\Exploration\SystemGridIcons\binoculars.png" />
+		<None Remove="Assets\Exploration\SystemGridIcons\cooling-tower.png" />
+		<None Remove="Assets\Exploration\SystemGridIcons\DNA.png" />
+		<None Remove="Assets\Exploration\SystemGridIcons\earth.png" />
+		<None Remove="Assets\Exploration\SystemGridIcons\footfall.png" />
+		<None Remove="Assets\Exploration\SystemGridIcons\jupiter.png" />
+		<None Remove="Assets\Exploration\SystemGridIcons\language.png" />
+		<None Remove="Assets\Exploration\SystemGridIcons\moon-landing.png" />
+		<None Remove="Assets\Exploration\SystemGridIcons\organic-structure.png" />
+		<None Remove="Assets\Exploration\SystemGridIcons\planet.png" />
+		<None Remove="Assets\Exploration\SystemGridIcons\saturn.png" />
+		<None Remove="Assets\Exploration\SystemGridIcons\StarIcon.png" />
+		<None Remove="Assets\Exploration\SystemGridIcons\volcano.png" />
+		<None Remove="Assets\Exploration\SystemGridIcons\water.png" />
 		<None Remove="Assets\Fonts\EUROSTILE.TTF" />
 		<None Remove="Assets\Icons\assassin-large.png" />
 		<None Remove="Assets\Icons\assassin.png" />
@@ -32,12 +61,21 @@
 		<None Remove="Assets\Icons\docking.png" />
 		<None Remove="Assets\Icons\edassets_larger.png" />
 		<None Remove="Assets\Icons\edsmlogo.png" />
+		<None Remove="Assets\Icons\expand.png" />
+		<None Remove="Assets\Icons\Exploration.png" />
+		<None Remove="Assets\Icons\ExplorationButtons\FourwayBtn.png" />
+		<None Remove="Assets\Icons\ExplorationButtons\HorizontalSplitViewBtn.png" />
+		<None Remove="Assets\Icons\ExplorationButtons\SingleViewBtn.png" />
+		<None Remove="Assets\Icons\ExplorationButtons\ThreeWayHorizontalVerticalBtn.png" />
+		<None Remove="Assets\Icons\ExplorationButtons\ThreeWayVerticalHorizontalBtn.png" />
+		<None Remove="Assets\Icons\ExplorationButtons\VerticalSplitViewBtn.png" />
 		<None Remove="Assets\Icons\GitHub_Logo_White.png" />
 		<None Remove="Assets\Icons\inaramenulogo.png" />
 		<None Remove="Assets\Icons\Mega-Ship_Icon.png" />
 		<None Remove="Assets\Icons\OD.png" />
 		<None Remove="Assets\Icons\orrery_map.png" />
 		<None Remove="Assets\Icons\paypal-donate-button.png" />
+		<None Remove="Assets\Icons\pickaxe.png" />
 		<None Remove="Assets\Icons\pirate.png" />
 		<None Remove="Assets\Icons\PopOutBtn.png" />
 		<None Remove="Assets\Icons\powerplay.png" />
@@ -49,6 +87,7 @@
 		<None Remove="Assets\Icons\shipstatsbtnimage.png" />
 		<None Remove="Assets\Icons\ShoppingCart.png" />
 		<None Remove="Assets\Icons\ShowInTaskBar.png" />
+		<None Remove="Assets\Icons\sidebar.png" />
 		<None Remove="Assets\Icons\SmallStations\ConstructionDepot.png" />
 		<None Remove="Assets\Icons\SmallStations\Coriolis_sm.png" />
 		<None Remove="Assets\Icons\SmallStations\Dodec.png" />
@@ -136,14 +175,53 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\EliteJournalReader\EliteJournalReader\EliteJournalReader.csproj" />
 		<ProjectReference Include="..\ODCapi\ODCapi.csproj" />
 		<ProjectReference Include="..\ODCompass\ODCompass\ODCompass.csproj" />
+		<ProjectReference Include="..\ODExobiology\ODExobiology\ODExobiology.csproj" />
 		<ProjectReference Include="..\ODJournalDatabase\ODJournalDatabase.csproj" />
 		<ProjectReference Include="..\ODMvvm\ODMVVM.csproj" />
 		<ProjectReference Include="..\ToastNotifications\Src\ToastNotifications\ToastNotifications.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
+		<Resource Include="Assets\Exploration\JumponiumBasic.png" />
+		<Resource Include="Assets\Exploration\JumponiumPremium.png" />
+		<Resource Include="Assets\Exploration\JumponiumStandard.png" />
+		<Resource Include="Assets\Exploration\NotificationIcons\exobtn.png">
+		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+		</Resource>
+		<Resource Include="Assets\Exploration\NotificationIcons\language.png" />
+		<Resource Include="Assets\Exploration\NotificationIcons\moon-landing.png" />
+		<Resource Include="Assets\Exploration\NotificationIcons\nestedmoon.png" />
+		<Resource Include="Assets\Exploration\NotificationIcons\pickaxe.png">
+		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+		</Resource>
+		<Resource Include="Assets\Exploration\NotificationIcons\planet.png" />
+		<Resource Include="Assets\Exploration\NotificationIcons\refuel.png" />
+		<Resource Include="Assets\Exploration\NotificationIcons\saturn.png" />
+		<Resource Include="Assets\Exploration\NotificationIcons\shepherdmoon.png" />
+		<Resource Include="Assets\Exploration\NotificationIcons\UCsmall.png">
+		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+		</Resource>
+		<Resource Include="Assets\Exploration\NotificationIcons\volcano.png" />
+		<Resource Include="Assets\Exploration\SystemGridIcons\asteroid.png" />
+		<Resource Include="Assets\Exploration\SystemGridIcons\binoculars.png" />
+		<Resource Include="Assets\Exploration\SystemGridIcons\cooling-tower.png" />
+		<Resource Include="Assets\Exploration\SystemGridIcons\DNA.png" />
+		<Resource Include="Assets\Exploration\SystemGridIcons\earth.png" />
+		<Resource Include="Assets\Exploration\SystemGridIcons\footfall.png" />
+		<Resource Include="Assets\Exploration\SystemGridIcons\jupiter.png" />
+		<Resource Include="Assets\Exploration\SystemGridIcons\language.png" />
+		<Resource Include="Assets\Exploration\SystemGridIcons\moon-landing.png" />
+		<Resource Include="Assets\Exploration\SystemGridIcons\organic-structure.png">
+		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+		</Resource>
+		<Resource Include="Assets\Exploration\SystemGridIcons\planet.png" />
+		<Resource Include="Assets\Exploration\SystemGridIcons\saturn.png" />
+		<Resource Include="Assets\Exploration\SystemGridIcons\StarIcon.png" />
+		<Resource Include="Assets\Exploration\SystemGridIcons\volcano.png" />
+		<Resource Include="Assets\Exploration\SystemGridIcons\water.png" />
 		<Resource Include="Assets\Fonts\EUROSTILE.TTF" />
 		<Resource Include="Assets\Icons\assassin-large.png" />
 		<Resource Include="Assets\Icons\assassin.png" />
@@ -160,6 +238,28 @@
 		<Resource Include="Assets\Icons\docking.png" />
 		<Resource Include="Assets\Icons\edassets_larger.png" />
 		<Resource Include="Assets\Icons\edsmlogo.png" />
+		<Resource Include="Assets\Icons\expand.png">
+		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+		</Resource>
+		<Resource Include="Assets\Icons\Exploration.png" />
+		<Resource Include="Assets\Icons\ExplorationButtons\FourwayBtn.png">
+		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+		</Resource>
+		<Resource Include="Assets\Icons\ExplorationButtons\HorizontalSplitViewBtn.png">
+		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+		</Resource>
+		<Resource Include="Assets\Icons\ExplorationButtons\SingleViewBtn.png">
+		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+		</Resource>
+		<Resource Include="Assets\Icons\ExplorationButtons\ThreeWayHorizontalVerticalBtn.png">
+		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+		</Resource>
+		<Resource Include="Assets\Icons\ExplorationButtons\ThreeWayVerticalHorizontalBtn.png">
+		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+		</Resource>
+		<Resource Include="Assets\Icons\ExplorationButtons\VerticalSplitViewBtn.png">
+		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+		</Resource>
 		<Resource Include="Assets\Icons\fleetcarrier.png" />
 		<Resource Include="Assets\Icons\GitHub_Logo_White.png" />
 		<Resource Include="Assets\Icons\inaramenulogo.png" />
@@ -167,6 +267,7 @@
 		<Resource Include="Assets\Icons\OD.png" />
 		<Resource Include="Assets\Icons\orrery_map.png" />
 		<Resource Include="Assets\Icons\paypal-donate-button.png" />
+		<Resource Include="Assets\Icons\pickaxe.png" />
 		<Resource Include="Assets\Icons\pirate.png" />
 		<Resource Include="Assets\Icons\PopOutBtn.png" />
 		<Resource Include="Assets\Icons\powerplay.png" />
@@ -178,6 +279,9 @@
 		<Resource Include="Assets\Icons\shipstatsbtnimage.png" />
 		<Resource Include="Assets\Icons\ShoppingCart.png" />
 		<Resource Include="Assets\Icons\ShowInTaskBar.png" />
+		<Resource Include="Assets\Icons\sidebar.png">
+		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+		</Resource>
 		<Resource Include="Assets\Icons\SmallStations\Asteroid.png" />
 		<Resource Include="Assets\Icons\SmallStations\ConstructionDepot.png" />
 		<Resource Include="Assets\Icons\SmallStations\Coriolis_sm.png" />

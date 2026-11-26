@@ -25,7 +25,15 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="../Controls/Spansh/SpanshAPITemplates.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <sys:Double x:Key="ButtonWidth">130</sys:Double>
+            <sys:Double x:Key="ButtonWidth">135</sys:Double>
+            <sys:Double x:Key="ButtonFontSize">18</sys:Double>
+            <ObjectDataProvider x:Key="AutoCopyEnum"
+                                MethodName="GetValues"
+                                ObjectType="{x:Type sys:Enum}">
+                <ObjectDataProvider.MethodParameters>
+                    <x:Type TypeName="models:AutoCopyMode" />
+                </ObjectDataProvider.MethodParameters>
+            </ObjectDataProvider>
         </ResourceDictionary>
     </UserControl.Resources>
     <Grid TextBlock.FontSize="18">
@@ -51,7 +59,7 @@
                                Foreground="{DynamicResource Header}"
                                FontSize="22"
                                VerticalAlignment="Center"
-                               Margin="10,0,20,0" />
+                               Margin="10,0,10,0" />
 
                     <buttons:ToggleButonWithPopup ToggleButtonContent="Import"
                                                   Margin="0,0,10,0"
@@ -119,71 +127,82 @@
                     <StackPanel Orientation="Horizontal"
                                 Height="40">
                         <Button Content="Road to Riches"
-                                FontSize="18"
+                                FontSize="{StaticResource ButtonFontSize}"
                                 Command="{Binding RouteController.SetCurrentRouteTypeCommand}"
                                 CommandParameter="{x:Static spanshModels:SpanshRouteType.RoadToRiches}"
                                 Style="{DynamicResource TabButton}"
                                 Width="{StaticResource ButtonWidth}" />
                         <Button Content="Neutron Plotter"
-                                FontSize="18"
+                                FontSize="{StaticResource ButtonFontSize}"
                                 Command="{Binding RouteController.SetCurrentRouteTypeCommand}"
                                 CommandParameter="{x:Static spanshModels:SpanshRouteType.NeutronRoute}"
                                 Style="{DynamicResource TabButton}"
                                 Width="{StaticResource ButtonWidth}" />
                         <Button Content="World Type"
-                                FontSize="18"
+                                FontSize="{StaticResource ButtonFontSize}"
                                 Command="{Binding RouteController.SetCurrentRouteTypeCommand}"
                                 CommandParameter="{x:Static spanshModels:SpanshRouteType.WorldTypeRoute}"
                                 Style="{DynamicResource TabButton}"
                                 Width="{StaticResource ButtonWidth}" />
                         <Button Content="Tourist Planner"
-                                FontSize="18"
+                                FontSize="{StaticResource ButtonFontSize}"
                                 Command="{Binding RouteController.SetCurrentRouteTypeCommand}"
                                 CommandParameter="{x:Static spanshModels:SpanshRouteType.TouristRoute}"
                                 Style="{DynamicResource TabButton}"
                                 Width="{StaticResource ButtonWidth}" />
                         <Button Content="Fleet Carrier"
-                                FontSize="18"
+                                FontSize="{StaticResource ButtonFontSize}"
                                 Command="{Binding RouteController.SetCurrentRouteTypeCommand}"
                                 CommandParameter="{x:Static spanshModels:SpanshRouteType.FleetCarrier}"
                                 Style="{DynamicResource TabButton}"
                                 Width="{StaticResource ButtonWidth}" />
                         <Button Content="Galaxy Plotter"
-                                FontSize="18"
+                                FontSize="{StaticResource ButtonFontSize}"
                                 Command="{Binding RouteController.SetCurrentRouteTypeCommand}"
                                 CommandParameter="{x:Static spanshModels:SpanshRouteType.GalaxyPlotter}"
                                 Style="{DynamicResource TabButton}"
                                 Width="140" />
                         <Button Content="Exobiology"
-                                FontSize="18"
+                                FontSize="{StaticResource ButtonFontSize}"
                                 Command="{Binding RouteController.SetCurrentRouteTypeCommand}"
                                 CommandParameter="{x:Static spanshModels:SpanshRouteType.Exobiology}"
                                 Style="{DynamicResource TabButton}"
                                 Width="{StaticResource ButtonWidth}" />
                         <Button Content="Colonisation"
-                                FontSize="18"
+                                FontSize="{StaticResource ButtonFontSize}"
                                 Command="{Binding RouteController.SetCurrentRouteTypeCommand}"
                                 CommandParameter="{x:Static spanshModels:SpanshRouteType.Colonisation}"
                                 Style="{DynamicResource TabButton}"
                                 Width="{StaticResource ButtonWidth}" />
                         <Button Content="Trade Planner"
-                                FontSize="18"
+                                FontSize="{StaticResource ButtonFontSize}"
                                 Command="{Binding RouteController.SetCurrentRouteTypeCommand}"
                                 CommandParameter="{x:Static spanshModels:SpanshRouteType.TradePlanner}"
                                 Style="{DynamicResource TabButton}"
                                 Width="{StaticResource ButtonWidth}" />
                     </StackPanel>
                 </ScrollViewer>
-                <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Auto Copy Next System&#10;To Clipboard"
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Auto Copy to Clipboard Mode"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               FontSize="16"/>
+                    <ComboBox ItemsSource="{Binding Source={StaticResource AutoCopyEnum}}"
+                          SelectedItem="{Binding RouteController.AutoCopyMode}"
+                          Height="25"
+                          Width="220"
                           HorizontalAlignment="Center"
                           VerticalAlignment="Center"
-                          VerticalContentAlignment="Center"
-                          Foreground="{DynamicResource PrimaryControlForeground}"
-                          IsChecked="{Binding RouteController.AutoCopyNextSystem}"
-                          Margin="10,0"
-                          Grid.Column="2">
-                </CheckBox>
+                          Margin="2">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}"
+                                       Margin="5 0"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                </StackPanel>
                 <Button Command="{Binding OpenPopOut}"
                         CommandParameter="{x:Type popouts:SpanshPopOutViewModel}"
                         Style="{DynamicResource EliteStyleImageButton}"
@@ -786,187 +805,186 @@
                         <ScrollViewer HorizontalScrollBarVisibility="Auto"
                                       VerticalScrollBarVisibility="Auto"
                                       Grid.Row="1">
-                        <Grid  
-                               DataContext="{Binding ApiController.SelectedShip, Mode=OneWay}"
-                               HorizontalAlignment="Stretch"
-                               Margin="10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="210" />
-                                <ColumnDefinition Width="210" />
-                                <ColumnDefinition Width="210" />
-                                <ColumnDefinition Width="210" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <TextBlock Text="Name"
-                                       Grid.Column="0"
-                                       Grid.Row="0"
-                                       Foreground="{DynamicResource Header}"
-                                       FontSize="20" />
-                            <TextBlock Text="{Binding Name}"
-                                       Grid.Column="0"
-                                       Grid.Row="1"
-                                       Margin="10" />
-                            <TextBlock Text="Ident"
-                                       Grid.Column="0"
-                                       Grid.Row="2"
-                                       Foreground="{DynamicResource Header}"
-                                       FontSize="20" />
-                            <TextBlock Text="{Binding Ident}"
-                                       Grid.Column="0"
-                                       Grid.Row="3"
-                                       Margin="10" />
-                            <TextBlock Text="Model"
-                                       Grid.Column="1"
-                                       Grid.Row="0"
-                                       Foreground="{DynamicResource Header}"
-                                       FontSize="20" />
-                            <TextBlock Text="{Binding ShipType}"
-                                       Grid.Column="1"
-                                       Grid.Row="1"
-                                       Margin="10" />
-                            <TextBlock Text="Cargo   |  Capacity"
-                                       Grid.Column="1"
-                                       Grid.Row="2"
-                                       Foreground="{DynamicResource Header}"
-                                       FontSize="20" />
-                            <Grid Grid.Column="1"
-                                  HorizontalAlignment="Left"
-                                  Grid.Row="3"
-                                  Margin="0 10">
+                            <Grid DataContext="{Binding ApiController.SelectedShip, Mode=OneWay}"
+                                  HorizontalAlignment="Stretch"
+                                  Margin="10">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="51" />
-                                    <ColumnDefinition Width="30" />
-                                    <ColumnDefinition Width="50" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding CurrentCargo, StringFormat={}{0:N0}}"
-                                           HorizontalAlignment="Right" />
-                                <TextBlock Text="|"
-                                           HorizontalAlignment="Center"
-                                           Grid.Column="1" />
-                                <TextBlock Text="{Binding CargoCapacity, StringFormat={}{0:N0}}"
-                                           HorizontalAlignment="Right"
-                                           Grid.Column="2" />
-                            </Grid>
-                            <StackPanel Orientation="Horizontal"
-                                        Grid.Column="2"
-                                        Grid.Row="0">
-                                <TextBlock Text="Jump Range"
-                                           Grid.Column="1"
-                                           Grid.Row="2"
-                                           VerticalAlignment="Center"
-                                           Foreground="{DynamicResource Header}"
-                                           FontSize="20" />
-                                <TextBlock Text="(Current)"
-                                           Margin="5 2 0 0"
-                                           VerticalAlignment="Center"
-                                           Foreground="{DynamicResource Header}"
-                                           FontSize="14" />
-                            </StackPanel>
-                            <TextBlock Text="{Binding JumpRangeString}"
-                                       Grid.Column="2"
-                                       Grid.Row="1"
-                                       Margin="10" />
-                            <StackPanel Orientation="Horizontal"
-                                        Grid.Column="2"
-                                        Grid.Row="2">
-                                <TextBlock Text="Jump Range"
-                                           Grid.Column="1"
-                                           Grid.Row="2"
-                                           VerticalAlignment="Center"
-                                           Foreground="{DynamicResource Header}"
-                                           FontSize="20" />
-                                <TextBlock Text="(Laden)"
-                                           Margin="5 2 0 0"
-                                           VerticalAlignment="Center"
-                                           Foreground="{DynamicResource Header}"
-                                           FontSize="14" />
-                            </StackPanel>
-                            <TextBlock Text="{Binding JumpRangeLaden}"
-                                       Grid.Column="2"
-                                       Grid.Row="3"
-                                       Margin="10" />
-                            <StackPanel Orientation="Horizontal"
-                                        HorizontalAlignment="Left"
-                                        Grid.Column="3"
-                                        Grid.Row="0">
-                                <TextBlock Text="Total Range"
-                                           Grid.Column="1"
-                                           Grid.Row="2"
-                                           VerticalAlignment="Center"
-                                           Foreground="{DynamicResource Header}"
-                                           FontSize="20" />
-                                <TextBlock Text="(Current)"
-                                           Margin="5 2 0 0"
-                                           VerticalAlignment="Center"
-                                           Foreground="{DynamicResource Header}"
-                                           FontSize="14" />
-                            </StackPanel>
-                            <TextBlock Text="{Binding TotalRangeText}"
-                                       Grid.Column="3"
-                                       Grid.Row="1"
-                                       Margin="10" />
-
-                            <Grid Grid.Column="3"
-                                  Grid.Row="2"
-                                  Width="190"
-                                  HorizontalAlignment="Left"
-                                  Grid.RowSpan="2">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition />
-                                    <ColumnDefinition />
-                                    <ColumnDefinition />
+                                    <ColumnDefinition Width="210" />
+                                    <ColumnDefinition Width="210" />
+                                    <ColumnDefinition Width="210" />
+                                    <ColumnDefinition Width="210" />
                                 </Grid.ColumnDefinitions>
                                 <Grid.RowDefinitions>
-                                    <RowDefinition />
-                                    <RowDefinition />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="Scoop"
+                                <TextBlock Text="Name"
                                            Grid.Column="0"
                                            Grid.Row="0"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"
                                            Foreground="{DynamicResource Header}"
                                            FontSize="20" />
-                                <TextBlock Text="{Binding HasScoopYesNo}"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"
+                                <TextBlock Text="{Binding Name}"
                                            Grid.Column="0"
+                                           Grid.Row="1"
+                                           Margin="10" />
+                                <TextBlock Text="Ident"
+                                           Grid.Column="0"
+                                           Grid.Row="2"
+                                           Foreground="{DynamicResource Header}"
+                                           FontSize="20" />
+                                <TextBlock Text="{Binding Ident}"
+                                           Grid.Column="0"
+                                           Grid.Row="3"
+                                           Margin="10" />
+                                <TextBlock Text="Model"
+                                           Grid.Column="1"
+                                           Grid.Row="0"
+                                           Foreground="{DynamicResource Header}"
+                                           FontSize="20" />
+                                <TextBlock Text="{Binding ShipType}"
+                                           Grid.Column="1"
+                                           Grid.Row="1"
+                                           Margin="10" />
+                                <TextBlock Text="Cargo   |  Capacity"
+                                           Grid.Column="1"
+                                           Grid.Row="2"
+                                           Foreground="{DynamicResource Header}"
+                                           FontSize="20" />
+                                <Grid Grid.Column="1"
+                                      HorizontalAlignment="Left"
+                                      Grid.Row="3"
+                                      Margin="0 10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="51" />
+                                        <ColumnDefinition Width="30" />
+                                        <ColumnDefinition Width="50" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding CurrentCargo, StringFormat={}{0:N0}}"
+                                               HorizontalAlignment="Right" />
+                                    <TextBlock Text="|"
+                                               HorizontalAlignment="Center"
+                                               Grid.Column="1" />
+                                    <TextBlock Text="{Binding CargoCapacity, StringFormat={}{0:N0}}"
+                                               HorizontalAlignment="Right"
+                                               Grid.Column="2" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal"
+                                            Grid.Column="2"
+                                            Grid.Row="0">
+                                    <TextBlock Text="Jump Range"
+                                               Grid.Column="1"
+                                               Grid.Row="2"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource Header}"
+                                               FontSize="20" />
+                                    <TextBlock Text="(Current)"
+                                               Margin="5 2 0 0"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource Header}"
+                                               FontSize="14" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding JumpRangeString}"
+                                           Grid.Column="2"
+                                           Grid.Row="1"
+                                           Margin="10" />
+                                <StackPanel Orientation="Horizontal"
+                                            Grid.Column="2"
+                                            Grid.Row="2">
+                                    <TextBlock Text="Jump Range"
+                                               Grid.Column="1"
+                                               Grid.Row="2"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource Header}"
+                                               FontSize="20" />
+                                    <TextBlock Text="(Laden)"
+                                               Margin="5 2 0 0"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource Header}"
+                                               FontSize="14" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding JumpRangeLaden}"
+                                           Grid.Column="2"
+                                           Grid.Row="3"
+                                           Margin="10" />
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Left"
+                                            Grid.Column="3"
+                                            Grid.Row="0">
+                                    <TextBlock Text="Total Range"
+                                               Grid.Column="1"
+                                               Grid.Row="2"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource Header}"
+                                               FontSize="20" />
+                                    <TextBlock Text="(Current)"
+                                               Margin="5 2 0 0"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource Header}"
+                                               FontSize="14" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding TotalRangeText}"
+                                           Grid.Column="3"
                                            Grid.Row="1"
                                            Margin="10" />
 
-                                <TextBlock Text="DSS"
-                                           Grid.Column="1"
-                                           Grid.Row="0"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"
-                                           Foreground="{DynamicResource Header}"
-                                           FontSize="20" />
-                                <TextBlock Text="{Binding HasDSS}"
-                                           Grid.Column="1"
-                                           Grid.Row="1"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"
-                                           Margin="10" />
-                                <TextBlock Text="AFMU"
-                                           Grid.Column="2"
-                                           Grid.Row="0"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"
-                                           Foreground="{DynamicResource Header}"
-                                           FontSize="20" />
-                                <TextBlock Text="{Binding HasAFMU}"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"
-                                           Grid.Column="2"
-                                           Grid.Row="2" />
+                                <Grid Grid.Column="3"
+                                      Grid.Row="2"
+                                      Width="190"
+                                      HorizontalAlignment="Left"
+                                      Grid.RowSpan="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition />
+                                        <ColumnDefinition />
+                                        <ColumnDefinition />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition />
+                                        <RowDefinition />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Scoop"
+                                               Grid.Column="0"
+                                               Grid.Row="0"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource Header}"
+                                               FontSize="20" />
+                                    <TextBlock Text="{Binding HasScoopYesNo}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Grid.Column="0"
+                                               Grid.Row="1"
+                                               Margin="10" />
+
+                                    <TextBlock Text="DSS"
+                                               Grid.Column="1"
+                                               Grid.Row="0"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource Header}"
+                                               FontSize="20" />
+                                    <TextBlock Text="{Binding HasDSS}"
+                                               Grid.Column="1"
+                                               Grid.Row="1"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Margin="10" />
+                                    <TextBlock Text="AFMU"
+                                               Grid.Column="2"
+                                               Grid.Row="0"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource Header}"
+                                               FontSize="20" />
+                                    <TextBlock Text="{Binding HasAFMU}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Grid.Column="2"
+                                               Grid.Row="2" />
+                                </Grid>
+
                             </Grid>
-
-                        </Grid>
                         </ScrollViewer>
                     </Grid>
                 </Border>

@@ -46,9 +46,9 @@ namespace ODEliteTracker.ViewModels.PopOuts
             this.sharedDataStore.ShipChangedEvent += ShipChanged;
             this.sharedDataStore.ShipStatsUpdated += ShipStatsUpdated;
             if (sharedDataStore.IsLive)
-                _ = SharedDataStoreLive(null, true);
+                SharedDataStoreLive(null, true);
         }
-        private async Task SharedDataStoreLive(object? sender, bool e)
+        private void SharedDataStoreLive(object? sender, bool e)
         {
             if (e)
             {

@@ -43,7 +43,10 @@
     <DataTemplate DataType="{x:Type viewmodels:MiningViewModel}">
         <views:MiningView />
     </DataTemplate>
-    
+    <DataTemplate DataType="{x:Type viewmodels:ExplorationViewModel}">
+        <views:ExplorationView />
+    </DataTemplate>
+
     <DataTemplate DataType="{x:Type popoutsVMs:ColonisationPopOut}">
         <popouts:ColonisationPopOut />
     </DataTemplate>

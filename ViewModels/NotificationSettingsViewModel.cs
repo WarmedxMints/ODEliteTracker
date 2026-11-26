@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Settings;
+﻿using ODEliteTracker.Models;
+using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Notifications.Themes;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
@@ -12,6 +13,11 @@ namespace ODEliteTracker.ViewModels
 {
     public sealed class NotificationSettingsViewModel : ODViewModel
     {
+        public override string ToString()
+        {
+            return "Notification Settings";
+        }
+
         public override bool IsLive => true;
 
         public NotificationSettingsViewModel(SettingsStore settings, NotificationService notificationService, NotificationThemeManager themeManager)
@@ -29,6 +35,8 @@ namespace ODEliteTracker.ViewModels
             SaveSettings = new ODRelayCommand(OnSaveSettings, (_) => NotificationSettings.Modified);
             SetTheme = new ODRelayCommand<NotificationTheme>(OnSetTheme);
             SetOptions = new ODRelayCommand<NotificationOptions>(OnSetOptions);
+            SetBodyNotificationsCommand = new ODRelayCommand<BodyNotification>(SetBodyNotifications);
+            SetExoNotificationsCommand = new ODRelayCommand<ExoNotificationOptions>(SetExoNotifications);
         }
 
         private readonly SettingsStore settings;
@@ -45,6 +53,38 @@ namespace ODEliteTracker.ViewModels
         public ICommand SaveSettings { get; }
         public ICommand SetTheme { get; }
         public ICommand SetOptions { get; }
+        public ICommand SetBodyNotificationsCommand { get; }
+        public ICommand SetExoNotificationsCommand { get; }
+        public ExplorationViewSettings ViewSettings => settings.ExplorationViewSettings;
+        public BodyNotification BodyNoticiations
+        {
+            get => settings.ExplorationViewSettings.BodyNotificationOptions.BodyNotifications;
+            set
+            {
+                settings.ExplorationViewSettings.BodyNotificationOptions.BodyNotifications = value;
+                OnPropertyChanged(nameof(BodyNoticiations));
+            }
+        }
+
+        public ExoNotificationOptions ExoNotificationOptions
+        {
+            get => settings.ExoViewSettings.NotificationOptions;
+            set
+            {
+                settings.ExoViewSettings.NotificationOptions = value;
+                OnPropertyChanged(nameof(ExoNotificationOptions));
+            }
+        }
+
+        public CodexEntryHistory CodexRegion
+        {
+            get => settings.ExoViewSettings.CodexEntryHistory;
+            set
+            {
+                settings.ExoViewSettings.CodexEntryHistory = value;
+                OnPropertyChanged(nameof(CodexRegion));
+            }
+        }
 
         private void OnChangeSize(NotificationSize size)
         {
@@ -64,7 +104,6 @@ namespace ODEliteTracker.ViewModels
         private void OnTestNotification(object? obj)
         {
             var settings = NotificationSettings.ToSettings();
-          //  notificationService.UpdateNotificationSettings(settings);
             notificationService.ShowTestNotification(settings);
         }
 
@@ -97,6 +136,26 @@ namespace ODEliteTracker.ViewModels
             }
 
             NotificationSettings.Options |= options;
+        }
+
+        private void SetBodyNotifications(BodyNotification notification)
+        {
+            if ((BodyNoticiations & notification) == notification)
+            {
+                BodyNoticiations &= ~notification;
+                return;
+            }
+            BodyNoticiations |= notification;
+        }
+
+        private void SetExoNotifications(ExoNotificationOptions options)
+        {
+            if ((ExoNotificationOptions & options) == options)
+            {
+                ExoNotificationOptions &= ~options;
+                return;
+            }
+            ExoNotificationOptions |= options;
         }
 
         public override void Dispose()

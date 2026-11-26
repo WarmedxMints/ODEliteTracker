@@ -278,7 +278,7 @@ namespace ODEliteTracker.Services
 
         private static CsvParserReturn ProcessGalaxyPlotterRoute(TextFieldParser parser)
         {
-            //"System Name", "Distance", "Distance Remaining", "Fuel Left", "Fuel Used", "Refuel", "Neutron Star"
+            //"StarSystem Name", "Distance", "Distance Remaining", "Fuel Left", "Fuel Used", "Refuel", "Neutron Star"
 
             CsvParserReturn ret = new()
             {
@@ -311,7 +311,7 @@ namespace ODEliteTracker.Services
 
         private static CsvParserReturn ProcessNeutronRoute(TextFieldParser parser)
         {
-            //"System Name","Distance To Arrival","Distance Remaining","Neutron Star","Jumps"
+            //"StarSystem Name","Distance To Arrival","Distance Remaining","Neutron Star","Jumps"
 
             CsvParserReturn ret = new()
             {
@@ -345,7 +345,7 @@ namespace ODEliteTracker.Services
         private static CsvParserReturn ProcessFleetCarrierRoute(TextFieldParser parser)
         {
             //    0            1             2                  3                    4                 5         6         7             8
-            //"System Name","Distance","Distance Remaining","Tritium in tank","Tritium in market","Fuel Used","Icy Ring","Pristine","Restock Tritium"
+            //"StarSystem Name","Distance","Distance Remaining","Tritium in tank","Tritium in market","Fuel Used","Icy Ring","Pristine","Restock Tritium"
 
             CsvParserReturn ret = new()
             {
@@ -409,7 +409,7 @@ namespace ODEliteTracker.Services
                     target = new SpanshTargetSystem
                     {
                         SystemName = systemName.ToUpperInvariant(),
-                        Property1 = fields[7] //Jumps to System
+                        Property1 = fields[7] //Jumps to StarSystem
                     };
 
                     ret.Targets.Add(target);

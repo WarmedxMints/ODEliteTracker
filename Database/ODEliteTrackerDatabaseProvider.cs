@@ -2,10 +2,10 @@
 using EliteJournalReader;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
-using ODCapi.Models;
 using ODEliteTracker.Database.DTOs;
 using ODEliteTracker.Models.Bookmarks;
 using ODEliteTracker.Models.Colonisation;
+using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Models.Spansh;
 using ODEliteTracker.ViewModels.ModelViews.Bookmarks;
 using ODEliteTracker.ViewModels.ModelViews.Colonisation;
@@ -13,7 +13,6 @@ using ODJournalDatabase.Database.DTOs;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Helpers.IO;
-using System.ComponentModel.Design;
 using BGSIgnoredSystems = ODEliteTracker.Models.BGS.BGSIgnoredSystems;
 
 namespace ODEliteTracker.Database
@@ -169,6 +168,15 @@ namespace ODEliteTracker.Database
         #endregion
 
         #region Journal Methods
+        private ODEliteTrackerDbContext? journalContext;
+        public bool HasJournalEntry(string filename, long offset, bool newContext = false)
+        {
+            journalContext ??= _contextFactory.CreateDbContext();
+
+            var context = newContext ? _contextFactory.CreateDbContext() : journalContext;
+
+            return context.JournalEntries.Any(x => x.Filename == filename && x.Offset == offset);
+        }
         public void AddJournalEntries(List<JournalEntry> journalEntries)
         {
             var entriesToAdd = journalEntries
@@ -187,7 +195,6 @@ namespace ODEliteTracker.Database
             using var context = _contextFactory.CreateDbContext();
 
             context.BulkInsertOrUpdate(entriesToAdd, new BulkConfig() { PropertiesToIncludeOnCompare = ["TimeStamp", "Offset"] });
-            //context.UpsertRange(entriesToAdd).On(x => new { x.TimeStamp, x.Offset}).Run();
 
             var connection = context.Database.GetDbConnection();
             connection.Open();
@@ -196,6 +203,9 @@ namespace ODEliteTracker.Database
                 command.CommandText = "pragma optimize;";
                 command.ExecuteNonQuery();
             }
+
+            //refresh our context
+            journalContext = _contextFactory.CreateDbContext();
         }
 
         public async Task<List<JournalEntry>> GetAllJournalEntries(int cmdrId)
@@ -223,21 +233,23 @@ namespace ODEliteTracker.Database
             return await GetJournalEntriesOfType(cmdrId, types, DateTime.MinValue);
         }
 
-        public async Task GetJournalsStream(int cmdrId, IEnumerable<JournalTypeEnum> types, DateTime age, Func<JournalEntry, Task> callBack)
+        public async Task GetJournalsStream(int cmdrId, IEnumerable<JournalTypeEnum> types, DateTime age, Func<JournalEntry, Task> callBack, IProgress<int> progress)
         {
             using var context = _contextFactory.CreateDbContext();
-            var journals = context.JournalEntries.Where(x => x.CommanderID == cmdrId
-                            && x.TimeStamp.Date >= age.Date
-                            && types.Contains((JournalTypeEnum)x.EventTypeId))
-                .OrderBy(x => x.TimeStamp)
-                .ThenBy(x => x.Offset)
-                .AsNoTrackingWithIdentityResolution();
-            await StreamJournals(journals, callBack);
+            var journals = context.JournalEntries.Where(x => x.CommanderID == cmdrId && x.TimeStamp.Date >= age.Date)
+                                                 .Where(x => types.Contains((JournalTypeEnum)x.EventTypeId))
+                                                 .OrderBy(x => x.TimeStamp)
+                                                 .ThenBy(x => x.Offset)
+                                                 .AsNoTrackingWithIdentityResolution();
+            await StreamJournals(journals, callBack, progress);
         }
 
-        private static async Task StreamJournals(IQueryable<JournalEntryDTO> journals, Func<JournalEntry, Task> callBack)
+        private static async Task StreamJournals(IQueryable<JournalEntryDTO> journals, Func<JournalEntry, Task> callBack, IProgress<int> progress)
         {
-            foreach (var x in journals)
+            int total = await journals.CountAsync();
+            double processedCount = 0;
+            int lastReportedPercent = -1;
+            await foreach (var x in journals.AsAsyncEnumerable())
             {
                 var entry = new JournalEntry(
                     x.Filename,
@@ -248,6 +260,14 @@ namespace ODEliteTracker.Database
                     null);
 
                 await callBack(entry);
+                processedCount++;
+                int currentPercent = (int)((processedCount / total) * 100);
+
+                if (currentPercent > lastReportedPercent)
+                {
+                    lastReportedPercent = currentPercent;
+                    progress?.Report(currentPercent);
+                }                  
             }
         }
 
@@ -897,7 +917,7 @@ namespace ODEliteTracker.Database
         #endregion
 
         #region BGS
-        public List<BGSIgnoredSystems> GetIgnoredSystems()
+        public List<BGSIgnoredSystems> GetBGSIgnoredSystems()
         {
             using var context = _contextFactory.CreateDbContext();
 
@@ -924,7 +944,100 @@ namespace ODEliteTracker.Database
             }
 
             context.SaveChanges();
-        }        
+        }
+        #endregion
+
+        #region IgnoredSystems Methods
+        public Task AddIgnoreSystem(ulong address, string name, int cmdrId)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            var cmdr = context.JournalCommanders.First(x => x.Id == cmdrId);
+
+            var system = context.CartoIgnoredSystems.Include(x => x.Commanders).FirstOrDefault(x => x.Address == address);
+
+            if (system == null)
+            {
+                context.CartoIgnoredSystems.Add(new CartoIgnoredSystemsDTO
+                {
+                    Address = address,
+                    Name = name,
+                    Commanders = [cmdr]
+                });
+                context.SaveChanges(true);
+                return Task.CompletedTask;
+            }
+            if (system.Commanders.Contains(cmdr) == false)
+            {
+                system.Commanders.Add(cmdr);
+                context.SaveChanges(true);
+            }
+            return Task.CompletedTask;
+        }
+
+        public Task RemoveIgnoreSystem(ulong address, int cmdrId)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            var cmdr = context.JournalCommanders.First(x => x.Id == cmdrId);
+
+            var system = context.CartoIgnoredSystems.Include(x => x.Commanders).FirstOrDefault(x => x.Address == address && x.Commanders.Contains(cmdr));
+
+            if (system != null)
+            {
+                system.Commanders.Remove(cmdr);
+
+                if (system.Commanders.Count == 0)
+                {
+                    context.CartoIgnoredSystems.Remove(system);
+                }
+
+                context.SaveChanges();
+            }
+
+            return Task.CompletedTask;
+        }
+
+        public Dictionary<ulong, string> GetIgnoredCartoSystemsDictionary(int cmdrId)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            var cmdr = context.JournalCommanders.FirstOrDefault(x => x.Id == cmdrId);
+
+            if (cmdr == null)
+            {
+                return [];
+            }
+            var systems = context.CartoIgnoredSystems
+                .Include(x => x.Commanders)
+                .Where(x => x.Commanders.Contains(cmdr));
+
+            return systems.ToDictionary(x => x.Address, x => x.Name);
+        }
+
+        public List<IgnoredSystem> GetIgnoredCartoSystems(int cmdrId)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            var cmdr = context.JournalCommanders.FirstOrDefault(x => x.Id == cmdrId);
+
+            if (cmdr == null)
+            {
+                return [];
+            }
+
+            var ret = context.CartoIgnoredSystems
+                .Include(x => x.Commanders)
+                .Where(x => x.Commanders.Contains(cmdr))
+                .OrderBy(x => x.Name)
+                .Select(x => new IgnoredSystem(
+                    x.Address,
+                    x.Name,
+                    cmdrId))
+                    .ToList();
+
+            return ret;
+        }
         #endregion
     }
 }

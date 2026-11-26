@@ -1,5 +1,6 @@
 ﻿using ODJournalDatabase.JournalManagement;
 using ODMVVM.Commands;
+using ODMVVM.Events;
 using ODMVVM.ViewModels;
 using System.Windows.Input;
 
@@ -7,6 +8,11 @@ namespace ODEliteTracker.ViewModels
 {
     public sealed class LoadingViewModel : ODViewModel
     {
+        public override string ToString()
+        {
+            return "Loading View";
+        }
+
         public LoadingViewModel(JournalEventParser eventParser)
         {
             this.eventParser = eventParser;
@@ -19,7 +25,8 @@ namespace ODEliteTracker.ViewModels
         public override bool IsLive => false;
         private readonly JournalEventParser eventParser;
 
-        private string statusText = "Reading History";
+        public ODEventHandler<bool> Loading = new();
+        private string statusText = string.Empty;
         public string StatusText
         {
             get => statusText;
@@ -29,6 +36,17 @@ namespace ODEliteTracker.ViewModels
                 OnPropertyChanged(nameof(StatusText));
             }
         }
+        private int percentage;
+        public int Percentage
+        {
+            get => percentage;
+            set
+            {
+                percentage = value;
+                OnPropertyChanged(nameof(Percentage));
+            }
+        }
+
         public ICommand OpenUrlCommand { get; }
 
         private void OpenUrl(string? url)
@@ -38,9 +56,24 @@ namespace ODEliteTracker.ViewModels
             ODMVVM.Helpers.OperatingSystem.OpenUrl(url);
         }
 
-        private void EventParser_OnReadingNewFile(object? sender, string e)
+        public void StartLoading(object sender)
         {
-            StatusText = e;
+            StatusText = "Loading...";
+            Percentage = 0;
+            Loading.Invoke(sender, true);
+        }
+
+        public void FinishLoading(object sender)
+        {
+            Loading.Invoke(sender, false);
+            StatusText = "Loading...";
+            Percentage = 0;
+        }
+
+        private void EventParser_OnReadingNewFile(object? sender, (string text, int percentage) e)
+        {
+            StatusText = e.text;
+            Percentage = e.percentage;
         }
 
         public override void Dispose()

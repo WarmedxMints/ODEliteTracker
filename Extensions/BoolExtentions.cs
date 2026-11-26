@@ -7,5 +7,9 @@ namespace ODEliteTracker.Extensions
         {
             return v ? trueValue : falseValue;
         }
+        internal static string ToYesNo(this bool v)
+        {
+            return v ? "Yes" : "No";
+        }
     }
 }

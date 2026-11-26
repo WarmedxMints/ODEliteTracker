@@ -5,7 +5,13 @@ using System.Windows.Input;
 
 namespace ODEliteTracker.Controls.TextBox
 {
-    public sealed partial class NumberInputTextBox : System.Windows.Controls.TextBox
+    public enum DecimalPlaces
+    {
+        One,
+        Two,
+        Three
+    }
+    public sealed partial class NumberInputTextBox : AutoSelectTextBox
     {
 
         [GeneratedRegex("[^0-9.-]+")]
@@ -14,8 +20,8 @@ namespace ODEliteTracker.Controls.TextBox
         [GeneratedRegex("[^0-9-]+")]
         private static partial Regex NumberWithouDecimals();
 
-        private readonly Regex _numberWithDecinmals = NumberWithDecimals();
-        private readonly Regex _numberWithOutDecinmals = NumberWithouDecimals();
+        private readonly Regex _numberWithDecimals = NumberWithDecimals();
+        private readonly Regex _numberWithOutDecimals = NumberWithouDecimals();
 
         public NumberInputTextBox()
         {
@@ -38,9 +44,9 @@ namespace ODEliteTracker.Controls.TextBox
             ProcessText();
         }
 
-        private void NumberInputTextBox_KeyUp(object sender, System.Windows.Input.KeyEventArgs e)
+        private void NumberInputTextBox_KeyUp(object sender, KeyEventArgs e)
         {
-            if (e.Key == System.Windows.Input.Key.Enter || e.Key == System.Windows.Input.Key.Return)
+            if (e.Key == Key.Enter || e.Key == Key.Return)
             {
                 ProcessText();
             }
@@ -53,9 +59,9 @@ namespace ODEliteTracker.Controls.TextBox
             {
                 if (double.TryParse(Text, NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint, null,  out var result))
                 {
-                    Value = Math.Clamp(result, Minimum, Maximum);
+                    SetValue(ValueProperty, Math.Clamp(result, Minimum, Maximum));
                 }
-                Text = $"{Value:N0}";
+                SetText(Value);
                 parent?.Focus();
                 Keyboard.ClearFocus();
                 ValueChanged?.Invoke(this, new());
@@ -63,8 +69,8 @@ namespace ODEliteTracker.Controls.TextBox
             }
             if (int.TryParse(Text, NumberStyles.AllowThousands, null, out var intResult))
             {
-                Value = Math.Clamp(intResult, Minimum, Maximum);
-                Text = $"{Value:N0}";
+                SetValue(ValueProperty, Math.Clamp(intResult, Minimum, Maximum));
+                SetText(Value);
                 parent?.Focus();
                 Keyboard.ClearFocus();
                 ValueChanged?.Invoke(this, new());
@@ -114,34 +120,76 @@ namespace ODEliteTracker.Controls.TextBox
         public static readonly DependencyProperty MaximumProperty =
             DependencyProperty.Register(nameof(Maximum), typeof(double), typeof(NumberInputTextBox), new PropertyMetadata(double.MaxValue));
 
+        public DecimalPlaces DecimalPlaces
+        {
+            get { return (DecimalPlaces)GetValue(DecimalPlacesProperty); }
+            set { SetValue(DecimalPlacesProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for DecimalPlaces.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty DecimalPlacesProperty =
+            DependencyProperty.Register(nameof(DecimalPlaces), typeof(DecimalPlaces), typeof(NumberInputTextBox), new PropertyMetadata(DecimalPlaces.Two));
+
+
+        public string ZeroDisplayText
+        {
+            get { return (string)GetValue(ZeroDisplayTextProperty); }
+            set { SetValue(ZeroDisplayTextProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for ZeroDisplayText.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty ZeroDisplayTextProperty =
+            DependencyProperty.Register(nameof(ZeroDisplayText), typeof(string), typeof(NumberInputTextBox), new PropertyMetadata(null));
+
 
         private static void OnValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             ApplyText(d, e.NewValue);
         }
 
-        private static bool ApplyText(DependencyObject d, object value)
+        private static void ApplyText(DependencyObject d, object value)
         {
             if (d is not NumberInputTextBox tb)
-                return false;
+                return;
 
-            if (tb.AllowDecimals)
+            tb.SetText((double)value);
+        }
+
+        private void SetText(double value)
+        {
+            if (!string.IsNullOrEmpty(ZeroDisplayText)
+                && value == 0)
             {
-                tb.Text = $"{value:N2}";
-                return false;
+                Text = ZeroDisplayText;
+                return;
             }
-            tb.Text = $"{value:N0}";
-            return true;
+            if (AllowDecimals)
+            {
+                switch (DecimalPlaces)
+                {
+                    case DecimalPlaces.One:
+                        Text = $"{value:N1}";
+                        return;
+                    case DecimalPlaces.Three:
+                        Text = $"{value:N3}";
+                        return;
+                    case DecimalPlaces.Two:
+                    default:
+                        Text = $"{value:N2}";
+                        return;
+                }
+            }
+            Text = $"{value:N0}";
         }
 
         private bool IsTextAllowed(string text)
         {
             if (AllowDecimals)
             {
-                return !_numberWithDecinmals.IsMatch(text);
+                return !_numberWithDecimals.IsMatch(text);
             }
 
-            return !_numberWithOutDecinmals.IsMatch(text);
+            return !_numberWithOutDecimals.IsMatch(text);
         }
        
         private void NumberInputTextBox_PreviewTextInput(object sender, System.Windows.Input.TextCompositionEventArgs e)

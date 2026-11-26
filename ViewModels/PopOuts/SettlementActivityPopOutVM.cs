@@ -15,7 +15,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             this.dataStore.SettlementActivityUpdated += DataStore_SettlementActivityUpdated;
 
             if (this.dataStore.IsLive)
-                _ = OnStoreLive(null, true);
+                OnStoreLive(null, true);
         }
 
         private readonly BGSDataStore dataStore;
@@ -51,7 +51,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             }
         }
 
-        private async Task OnStoreLive(object? sender, bool e)
+        private void OnStoreLive(object? sender, bool e)
         {
             if (e)
             {

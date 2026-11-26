@@ -17,6 +17,11 @@ namespace ODEliteTracker.ViewModels
 {
     public sealed class BGSViewModel : ODViewModel
     {
+        public override string ToString()
+        {
+            return "BGS Tracker";
+        }
+
         public BGSViewModel(BGSDataStore dataStore,
                             SharedDataStore sharedDataStore,
                             SettingsStore settings,
@@ -59,10 +64,10 @@ namespace ODEliteTracker.ViewModels
             materialTraders = new(this.notification);
 
             if (this.dataStore.IsLive)
-                _ = OnStoreLive(null, true);
+                OnStoreLive(null, true);
 
             if (this.sharedDataStore.IsLive)
-                _ = OnSharedDataLive(null, true);
+                OnSharedDataLive(null, true);
         }
 
         public override void Dispose()
@@ -138,7 +143,7 @@ namespace ODEliteTracker.ViewModels
 
         public IEnumerable<ConflictCounts> ConflictCounts => SelectedSystem?.Factions.Where(x => x.Wars?.Total > 0).Select(x => new ModelViews.BGS.ConflictCounts(x)) ?? [];
 
-        private ObservableCollection<BGSTickSystemVM> systems { get; set; } = [];
+        private readonly ObservableCollection<BGSTickSystemVM> systems = [];
         public IEnumerable<BGSTickSystemVM> Systems
         {
             get
@@ -210,7 +215,7 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        private async Task OnStoreLive(object? sender, bool e)
+        private void OnStoreLive(object? sender, bool e)
         {
             if (e)
             {
@@ -441,7 +446,7 @@ namespace ODEliteTracker.ViewModels
             MaterialTraders.PopulateTraders(sharedDataStore.GetNearestTraders(), e.Position);
         }
 
-        private async Task OnSharedDataLive(object? sender, bool e)
+        private void OnSharedDataLive(object? sender, bool e)
         {
             if (e)
             {

@@ -47,6 +47,109 @@
         </Setter>
     </Style>
 
+    <Style TargetType="{x:Type TabItem}"
+           x:Key="HeaderStyleTabItem">
+        <Setter Property="Foreground"
+                Value="{DynamicResource PrimaryForeground}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <!--The four values of CornerRadius represent the four corners of the TabItem.-->
+                    <Border Name="Border"
+                            BorderThickness="0"
+                            CornerRadius="2,2,0,0"
+                            Margin="0,0,5,0">
+                        <ContentPresenter x:Name="ContentSite"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Center"
+                                          ContentSource="Header"   
+                                          Margin="10,2" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected"
+                                 Value="True">
+                            <Setter TargetName="Border"
+                                    Property="Background"
+                                    Value="{DynamicResource CardBackground}" />
+                            <Setter Property="TextBlock.Foreground"
+                                    TargetName="Border"
+                                    Value="{DynamicResource Header}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected"
+                                 Value="False">
+                            <Setter TargetName="Border"
+                                    Property="Background"
+                                    Value="{DynamicResource CardBackgroundMouseOver}" />
+                            <Setter Property="TextBlock.Foreground"
+                                    TargetName="Border"
+                                    Value="{DynamicResource PrimaryForegroundDisabled}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter TargetName="Border"
+                                    Property="Background"
+                                    Value="{DynamicResource CardBackgroundMouseOver}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource PrimaryForegroundDisabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type TabItem}"
+           x:Key="LargerHeaderStyleTabItem">
+        <Setter Property="Foreground"
+                Value="{DynamicResource PrimaryForeground}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <!--The four values of CornerRadius represent the four corners of the TabItem.-->
+                    <Border Name="Border"
+                            BorderThickness="0"
+                            TextBlock.FontSize="22"
+                            CornerRadius="2,2,0,0"
+                            Margin="0,0,5,0">
+                        <ContentPresenter x:Name="ContentSite"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Center"
+                                          ContentSource="Header"
+                                          Margin="10,2" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected"
+                                 Value="True">
+                            <Setter TargetName="Border"
+                                    Property="Background"
+                                    Value="{DynamicResource CardBackground}" />
+                            <Setter Property="TextBlock.Foreground"
+                                    TargetName="Border"
+                                    Value="{DynamicResource Header}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected"
+                                 Value="False">
+                            <Setter TargetName="Border"
+                                    Property="Background"
+                                    Value="{DynamicResource CardBackgroundMouseOver}" />
+                            <Setter Property="TextBlock.Foreground"
+                                    TargetName="Border"
+                                    Value="{DynamicResource PrimaryForegroundDisabled}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter TargetName="Border"
+                                    Property="Background"
+                                    Value="{DynamicResource CardBackgroundMouseOver}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource PrimaryForegroundDisabled}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    
     <Style  TargetType="{x:Type TabControl}">
         <Setter Property="OverridesDefaultStyle"
                 Value="True" />

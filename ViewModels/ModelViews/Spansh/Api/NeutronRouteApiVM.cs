@@ -53,6 +53,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
 
         internal override SpanshApiParameters? GetRouteParameters(ShipInfoVM? vm)
         {
+            CheckSystemNames();
             apiParameters.From = SourceSystem.SystemName;
             apiParameters.To = TargetSystem?.SystemName ?? string.Empty;
 
@@ -64,7 +65,27 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
 
             return apiParameters;
         }
+        private void CheckSystemNames()
+        {
+            if (SourceSystem.HasNameChanged(apiParameters.From)
+                || (to?.HasNameChanged(apiParameters.To) ?? false))
+            {
+                apiParameters.JobId = null;
+                return;
+            }
 
+            if (apiParameters.Via is null || apiParameters.Via.Count == 0)
+                return;
+
+            foreach (var system in AdditionalSystems)
+            {
+                if (!apiParameters.Via.Any(x => string.Equals(x, system.SystemName, StringComparison.InvariantCultureIgnoreCase)))
+                {
+                    apiParameters.JobId = null;
+                    break;
+                }
+            }
+        }
         internal override bool CanAddAdditional(List<string> systemNames)
         {
             var count = 0;

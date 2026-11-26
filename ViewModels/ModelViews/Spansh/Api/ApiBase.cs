@@ -17,7 +17,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
         public virtual ObservableCollection<ApiRouteSystemVM> AdditionalSystems { get => additionalSystems; set {  additionalSystems = value;  OnPropertyChanged(nameof(AdditionalSystems)); } }
         public ApiBase()
         {
-            PropertyChanged += ApiBasePropertyChanged;
+            PropertyChanged += ApiBasePropertyChanged;           
         }
 
         protected virtual void ApiBasePropertyChanged(object? sender, PropertyChangedEventArgs e)

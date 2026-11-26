@@ -108,15 +108,13 @@ namespace ODEliteTracker.ViewModels.PopOuts
             return JObject.FromObject(Settings.GetSettings());
         }
 
-        private Task OnColonisationStoreLive(object? sender, bool e)
+        private void OnColonisationStoreLive(object? sender, bool e)
         {
             if (e == false)
-                return Task.CompletedTask;
+                return;
 
             BuildShoppingList();
             OnModelLive();
-
-            return Task.CompletedTask;
         }
 
         private void OnShoppingListUpdated(object? sender, bool e)
@@ -152,13 +150,12 @@ namespace ODEliteTracker.ViewModels.PopOuts
             OnPropertyChanged(nameof(ShoppingListResources));
         }
 
-        private Task OnFcStoreLive(object? sender, bool e)
+        private void OnFcStoreLive(object? sender, bool e)
         {
             if (e && fcDataStore.SwitchableCarrierData != null)
             {
                 OnCarrierStockUpdated(sender, fcDataStore.SwitchableCarrierData);
             }
-            return Task.CompletedTask;
         }
 
         private void OnCarrierStockUpdated(object? sender, FleetCarrier e)

@@ -31,6 +31,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
 
         internal override SpanshApiParameters? GetRouteParameters(ShipInfoVM? vm)
         {
+            CheckSystemNames();
+
             apiParameters.Source = SourceSystem.SystemName;
             apiParameters.FinalDestination = Loop ? null : TargetSystem?.SystemName ?? string.Empty;
 
@@ -43,6 +45,27 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
             return apiParameters;
         }
 
+        private void CheckSystemNames()
+        {
+            if (SourceSystem.HasNameChanged(apiParameters.Source)
+                || (finalDestination?.HasNameChanged(apiParameters.FinalDestination) ?? false))
+            {
+                apiParameters.JobId = null;
+                return;
+            }
+
+            if (apiParameters.Destinations is null || apiParameters.Destinations.Count == 0)
+                return;
+
+            foreach (var system in AdditionalSystems)
+            {
+                if (!apiParameters.Destinations.Any(x => string.Equals(x, system.SystemName, StringComparison.InvariantCultureIgnoreCase)))
+                {
+                    apiParameters.JobId = null;
+                    break;
+                }
+            }
+        }
         internal override List<ApiRouteSystemVM> GetSystemNamesToCheck()
         {
             var ret = new List<ApiRouteSystemVM>()

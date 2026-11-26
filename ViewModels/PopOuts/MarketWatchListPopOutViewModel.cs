@@ -32,7 +32,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             this.watchListController.PropertyChanged += OnWatchListPropertyChanged;
             if (colonisationStore.IsLive)
             {
-                _ = OnStoreLive(null, true);
+                OnStoreLive(null, true);
             }
         }
 
@@ -147,7 +147,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             Application.Current.Dispatcher.Invoke(() => CurrentMarket = newMarket);
         }
 
-        private async Task OnStoreLive(object? sender, bool e)
+        private void OnStoreLive(object? sender, bool e)
         {
             if (e)
             {  

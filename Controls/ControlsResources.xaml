@@ -3,7 +3,29 @@
                     xmlns:System="clr-namespace:System;assembly=netstandard"
                     xmlns:models="clr-namespace:ODEliteTracker.Models"
                     xmlns:spanshmodels="clr-namespace:ODEliteTracker.Models.Spansh"
-                    xmlns:colonisation="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Colonisation">
+                    xmlns:colonisation="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Colonisation"
+                    xmlns:tb="http://www.hardcodet.net/taskbar">
+
+    <tb:TaskbarIcon IconSource="pack://application:,,,/ODEliteTracker;component/Assets/OD.ico"
+                    x:Key="TrayIcon" />
+
+    <ContextMenu x:Key="TrayContextMenu">
+        <MenuItem Header="Show"
+                  Style="{DynamicResource EliteContextMenuItemStyle}"
+                  Command="{Binding ShowWindowCommand}" />
+        <MenuItem Header="Minimize to Tray"
+                  IsCheckable="True"
+                  Style="{DynamicResource EliteContextMenuItemStyleCheckBox}"
+                  IsChecked="{Binding MinimizeToTray, Mode=TwoWay}" />
+        <Separator Style="{DynamicResource EliteSeparatorStyle}" />
+        <MenuItem Header="Reset Window Position"
+                  Style="{DynamicResource EliteContextMenuItemStyle}"
+                  Command="{Binding ResetWindowPositionCommand}" />
+        <Separator Style="{DynamicResource EliteSeparatorStyle}" />
+        <MenuItem Header="Exit"
+                  Style="{DynamicResource EliteContextMenuItemStyle}"
+                  Command="{Binding ExitAppCommand}" />
+    </ContextMenu>
 
     <ObjectDataProvider x:Key="CommodityEnum"
                         MethodName="GetValues"

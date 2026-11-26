@@ -7,13 +7,15 @@
              xmlns:themes="clr-namespace:ODEliteTracker.Themes"            
              xmlns:notification="clr-namespace:ODEliteTracker.Notifications.Themes"
              xmlns:overlay="clr-namespace:ODEliteTracker.Themes.Overlay"
+             xmlns:tb="http://www.hardcodet.net/taskbar"
              DispatcherUnhandledException="OnDispatcherUnhandledException"
              Exit="OnExit"
              Startup="OnStartup">
     <Application.Resources>
         <ResourceDictionary>
+           
             <!--<FontFamily x:Key="Eurostile">Verdana</FontFamily>-->
-            <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary.MergedDictionaries>                
                 <ResourceDictionary Source="/Controls/Converters.xaml" />
                 <ResourceDictionary Source="/Themes/ExplorationColours.xaml" />
                 <ResourceDictionary Source="/Views/ViewDataTemplates.xaml" />
@@ -25,7 +27,7 @@
                                                           Source="pack://application:,,,/ODEliteTracker;component/Notifications/Themes/EliteStyleNotificationTheme.xaml" />
                 <overlay:OverlayThemeDictionary DefaultSource="pack://application:,,,/ODEliteTracker;component/Themes/Overlay/ODBrightTheme.xaml"
                                                 Source="pack://application:,,,/ODEliteTracker;component/Themes/Overlay/ODBrightTheme.xaml" />
-            </ResourceDictionary.MergedDictionaries>            
+            </ResourceDictionary.MergedDictionaries>          
         </ResourceDictionary>
     </Application.Resources>
 </Application>

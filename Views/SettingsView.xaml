@@ -63,13 +63,14 @@
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
             <ColumnDefinition />
         </Grid.ColumnDefinitions>
 
         <Border Background="{DynamicResource CardBackground}"
                 Margin="5"
                 Padding="5"
-                Grid.ColumnSpan="5"
+                Grid.ColumnSpan="6"
                 CornerRadius="5">
 
             <Grid Margin="10"
@@ -497,12 +498,41 @@
         </Border>
         
         <Border Background="{DynamicResource CardBackground}"
+                HorizontalAlignment="Left"
+                Margin="5"
+                Padding="5"
+                Grid.Row="1"
+                Grid.Column="4"
+                CornerRadius="5">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="APPLICATION"
+                           HorizontalAlignment="Left"
+                           Grid.ColumnSpan="3"
+                           Margin="0,0,0,10"
+                           Foreground="{DynamicResource Header}"
+                           Background="Transparent" />
+
+                <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
+                          Content="Minimise To Tray"
+                          Grid.Row="1"
+                          Margin="5"
+                          VerticalAlignment="Center"
+                          IsChecked="{Binding MinimiseToTray}"
+                          IsThreeState="False" />
+            </Grid>
+        </Border>
+        
+        <Border Background="{DynamicResource CardBackground}"
                 VerticalAlignment="Stretch"
                 HorizontalAlignment="Right"
                 Margin="5"
                 Padding="5"
                 Grid.Row="1"
-                Grid.Column="4"
+                Grid.Column="5"
                 CornerRadius="5">
             <Grid>
                 <Grid.RowDefinitions>

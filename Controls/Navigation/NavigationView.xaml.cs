@@ -67,7 +67,7 @@ namespace ODEliteTracker.Controls.Navigation
                 return;
 
             view._sidebarAnimation?.BeginAnimation(WidthProperty, null);
-
+            //var closedWidth = view.BtnsScrollViewer.ComputedVerticalScrollBarVisibility == Visibility.Visible ? view.ClosedWidth + 20 : view.ClosedWidth;
             var targetWidth = (bool)e.NewValue ? view.OpenWidth : view.ClosedWidth;
             view._sidebarAnimation = new DoubleAnimation(targetWidth, TimeSpan.FromMilliseconds(view.ExpandTime))
             {

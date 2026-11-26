@@ -189,7 +189,7 @@ namespace ODEliteTracker.ViewModels
         {
             var index = RouteSystems.IndexOf(routeSystem);
 
-            if (index >= RouteSystems.Count || index < 0)
+            if (index >= RouteSystems.Count - 1 || index < 0)
                 return;
 
             ColonisationRouteSystemVM systemToCopy;

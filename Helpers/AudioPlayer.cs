@@ -16,7 +16,7 @@ namespace ODEliteTracker.Helpers
                     try
                     {
                         using var audioFile = new AudioFileReader(file);
-                        using var outputDevice = new WaveOutEvent();
+                        using var outputDevice = new WaveOut();
                         outputDevice.Init(audioFile);
                         outputDevice.Volume = volume;
                         outputDevice.Play();

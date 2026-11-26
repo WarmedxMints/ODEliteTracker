@@ -29,6 +29,7 @@
               BorderThickness="0"
               IsReadOnly="True"
               IsHitTestVisible="True"
+              HorizontalScrollBarVisibility="Disabled"
               Style="{StaticResource BaseDataGridStyle}"
               RowStyle="{StaticResource ExoBioBodyRowStyle}"
               CellStyle="{DynamicResource ExoBodyGrid}"
@@ -95,8 +96,7 @@
         </DataGrid.Columns>
         <DataGrid.RowDetailsTemplate>
             <DataTemplate>
-                <Grid Margin="20,5,0,10"
-                      HorizontalAlignment="Stretch">                    
+                <Grid Margin="20,5,0,10">
                     <Grid>
                         <local:ExoGenusDataGridControl Visibility="{Binding HasUnfilteredBios, Converter={StaticResource BoolToVis}}" />                        
                     </Grid>

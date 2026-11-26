@@ -73,6 +73,7 @@ namespace ODEliteTracker.Stores
         public SpanshRouteSettings SpanshRouteSettings { get; set; } = new();
         public FleetCarrierSettings FleetCarrierSettings { get; set; } = new();
         public List<Type> MenuButtons { get; set; } = [];
+        public bool MinimizeToTray { get; set; }
 
         #region Persistance
         public void LoadSettings()
@@ -103,6 +104,7 @@ namespace ODEliteTracker.Stores
                 ExplorationViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ExplorationViewSettings)), new ExplorationViewSettings());
                 ExoViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ExoViewSettings)), new ExoViewSettings());
                 MenuButtons = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(MenuButtons)), new List<Type>());
+                MinimizeToTray = SettingsDTOHelpers.SettingsDtoToBool(settings.GetSettingDTO(nameof(MinimizeToTray)), false);
             }
 
             //Apply Themes
@@ -143,6 +145,7 @@ namespace ODEliteTracker.Stores
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(ExplorationViewSettings), ExplorationViewSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(ExoViewSettings), ExoViewSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(MenuButtons), MenuButtons),
+                SettingsDTOHelpers.BoolToSettingsDTO(nameof(MinimizeToTray), MinimizeToTray),
             };
 
             databaseProvider.AddSettings(settings);

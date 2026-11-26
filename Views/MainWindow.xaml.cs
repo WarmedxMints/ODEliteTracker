@@ -1,8 +1,10 @@
 ﻿using ODEliteTracker.Services;
+using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels;
 using ODMVVM.Services.MessageBox;
 using ODMVVM.Views;
 using System.Drawing;
+using System.Runtime;
 using System.Windows;
 
 namespace ODEliteTracker.Views
@@ -13,12 +15,18 @@ namespace ODEliteTracker.Views
     public partial class MainWindow : ODWindowBase
     {
         private bool loaded;
-        public MainWindow(NavigationService oDNavigationService)
+        private readonly SettingsStore settings;
+        private readonly TaskbarNofiticationService taskbarNofitication;
+
+        public MainWindow(NavigationService oDNavigationService, SettingsStore settings, MainViewModel model, TaskbarNofiticationService taskbarNofitication)
         {
             InitializeComponent();
+            DataContext = model;
             NavView.AssignNavigation(oDNavigationService);
             Loaded += MainWindow_Loaded;
             Closing += MainWindow_Closing;
+            this.settings = settings;
+            this.taskbarNofitication = taskbarNofitication;
         }
 
         private async void MainWindow_Loaded(object sender, System.Windows.RoutedEventArgs e)
@@ -34,6 +42,11 @@ namespace ODEliteTracker.Views
                 if (!IsOnScreen())
                 {
                     viewModel.ResetWindowPositionCommand.Execute(this);
+                }
+
+                if (WindowState == WindowState.Minimized && settings.MinimizeToTray)
+                {
+                    taskbarNofitication.ShowNotification("Minimised To Tray", "OD Elite Tracker has been minised to the tray");
                 }
             }
 
@@ -56,10 +69,7 @@ namespace ODEliteTracker.Views
             }
         }
 
-        private void OnWindowPositionReset(object? sender, EventArgs e)
-        {
-            WindowState = System.Windows.WindowState.Normal;
-        }
+        private void OnWindowPositionReset(object? sender, EventArgs e) => WindowState = WindowState.Normal;
 
         protected override void StateChangeRaised(object? sender, EventArgs e)
         {
@@ -67,14 +77,20 @@ namespace ODEliteTracker.Views
             {
                 vm.WindowPosition.State = WindowState;
             }
+
+            if (WindowState == WindowState.Minimized && settings.MinimizeToTray)
+            {
+                taskbarNofitication.ShowNotification("Minimised To Tray", "OD Elite Tracker has been minised to the tray");
+                Hide();
+            }
             base.StateChangeRaised(sender, e);
         }
 
         private bool IsOnScreen()
         {
-            // 1. Get the WPF window's current bounding box
+            // Get the WPF window's current bounding box
             Rect wpfBounds = new(Left, Top, Width, Height);
-            // 2. Convert WPF Rect to System.Drawing.Rectangle for the Screen API
+            // Convert WPF Rect to System.Drawing.Rectangle for the Screen API
             Rectangle windowDrawingBounds = new(
                 (int)wpfBounds.Left,
                 (int)wpfBounds.Top,
@@ -82,7 +98,7 @@ namespace ODEliteTracker.Views
                 (int)wpfBounds.Height
             );
 
-            // 3. Loop through all connected screens and check for an intersection
+            // Loop through all connected screens and check for an intersection
             foreach (var screen in System.Windows.Forms.Screen.AllScreens)
             {
                 // IntersectsWith returns true if even a single pixel of the window is on this screen

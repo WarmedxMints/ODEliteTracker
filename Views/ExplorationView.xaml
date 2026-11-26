@@ -243,7 +243,7 @@
                                                                                                ViewSettings="{Binding ViewSettings}"
                                                                                                Index="0" />
                                                         <GridSplitter Grid.Column="1"
-                                                                      Style="{DynamicResource HorizonalSpliiter}" />
+                                                                      Style="{DynamicResource VerticalSpliiter}" />
                                                         <exploration:ExplorationContentControl ExplorationControl="{Binding Control2, Mode=TwoWay}"
                                                                                                ViewSettings="{Binding ViewSettings}"
                                                                                                Index="1"

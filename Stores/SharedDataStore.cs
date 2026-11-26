@@ -386,6 +386,7 @@ namespace ODEliteTracker.Stores
                 case DiedEvent.DiedEventArgs died:
                     if (!inMainGame)
                         break;
+                    CurrentBioItem = null;
                     bountiesManager.Reset();
 
                     if (onFoot == false)
@@ -522,6 +523,7 @@ namespace ODEliteTracker.Stores
                     if (fsdJump.SystemAddress != CurrentSystem?.Address)
                         stationTypes.Clear();
                     onFoot = false;
+                    CurrentBioItem = null;
                     if (CurrentShipInfo != null)
                     {
                         CurrentShipInfo.CurrentBoostValue = 1;
@@ -595,6 +597,7 @@ namespace ODEliteTracker.Stores
                     break;
                 case LeaveBodyEvent.LeaveBodyEventArgs leaveBody:
                     CurrentBody = null;
+                    CurrentBioItem = null;
                     UpdateCurrentBody_Station(null);
                     break;
                 case LoadoutEvent.LoadoutEventArgs loadout:
@@ -885,7 +888,7 @@ namespace ODEliteTracker.Stores
                             {
                                 if (string.Equals(bio.SpeciesCodex, scanOrganic.Species, StringComparison.OrdinalIgnoreCase))
                                 {
-                                    if (bio.UpdateFromScan(scanOrganic, scanOrganic.Latitude, scanOrganic.Longitude))
+                                    if (bio.UpdateFromScan(scanOrganic, scanOrganic.Longitude, scanOrganic.Latitude))
                                         TriggerBioUpdatedIfLive(bio);
                                     found = true;
                                     continue;
@@ -896,7 +899,7 @@ namespace ODEliteTracker.Stores
                             //Must be something not predicted
                             if (found == false)
                             {
-                                var newBody_Bio = new OrganicScanItem(scanOrganic, organicBody, scanOrganic.Latitude, scanOrganic.Longitude);
+                                var newBody_Bio = new OrganicScanItem(scanOrganic, organicBody, scanOrganic.Longitude, scanOrganic.Latitude);
                                 TriggerBioUpdatedIfLive(newBody_Bio);
                             }
                             organicBody.UpdateBioMinMaxValue();
@@ -906,23 +909,23 @@ namespace ODEliteTracker.Stores
                         if (knownBio is not null && knownBio.Count() == 1)
                         {
                             var bio = knownBio.First();
-                            if (bio.UpdateFromScan(scanOrganic, scanOrganic.Latitude, scanOrganic.Longitude))
+                            if (bio.UpdateFromScan(scanOrganic, scanOrganic.Longitude, scanOrganic.Latitude))
                                 TriggerBioUpdatedIfLive(bio);
                             break;
                         }
                         var notPredicted = organicBody.OrganicScanItems.FirstOrDefault(x => x.GenusLocalised == "Not Predicted");
                         if (notPredicted is not null)
                         {
-                            notPredicted.UpdateFromScan(scanOrganic, scanOrganic.Latitude, scanOrganic.Longitude);
+                            notPredicted.UpdateFromScan(scanOrganic, scanOrganic.Longitude, scanOrganic.Latitude);
                             TriggerBioUpdatedIfLive(notPredicted, true);
                             break;
                         }
-                        var newBodyBio = new OrganicScanItem(scanOrganic, organicBody, scanOrganic.Latitude, scanOrganic.Longitude);
+                        var newBodyBio = new OrganicScanItem(scanOrganic, organicBody, scanOrganic.Longitude, scanOrganic.Latitude);
                         organicBody.OrganicScanItems.Add(newBodyBio);
                         TriggerBioUpdatedIfLive(newBodyBio);
                         break;
                     }
-                    var newBio = new OrganicScanItem(scanOrganic, organicBody, scanOrganic.Latitude, scanOrganic.Longitude);
+                    var newBio = new OrganicScanItem(scanOrganic, organicBody, scanOrganic.Longitude, scanOrganic.Latitude);
                     organicBody.OrganicScanItems = [newBio];
                     TriggerBioUpdatedIfLive(newBio);
                     break;
@@ -1582,11 +1585,11 @@ namespace ODEliteTracker.Stores
 
         private void TriggerBioUpdatedIfLive(OrganicScanItem knownBio, bool fromCodex = false)
         {
-            if (IsLive == false)
-                return;
-
             if (!fromCodex)
                 SetCurrentBio(knownBio);
+
+            if (IsLive == false)
+                return;            
 
             OnBioDataUpdated?.Invoke(this, knownBio);
 
@@ -1598,6 +1601,8 @@ namespace ODEliteTracker.Stores
 
         private void CheckCurrentBioRange(StatusFileEvent e)
         {
+            if (!IsLive)
+                return;
             if (string.IsNullOrEmpty(e.BodyName))
             {
                 CurrentBioItem = null;

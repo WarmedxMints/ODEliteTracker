@@ -1,11 +1,16 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Hardcodet.Wpf.TaskbarNotification;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NLog;
 using ODEliteTracker.Extensions;
+using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
+using ODEliteTracker.ViewModels;
 using ODEliteTracker.Views;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Threading;
 
 namespace ODEliteTracker
@@ -28,6 +33,7 @@ namespace ODEliteTracker
         
         private static readonly string CAPIAppName = $"OD Elite Tracker v{AppVersion}";
 
+        private TaskbarIcon? trayIcon;
         private static readonly IHost _host = Host
             .CreateDefaultBuilder()
             .ConfigureServices((context, services) =>
@@ -70,7 +76,11 @@ namespace ODEliteTracker
             LogManager.Setup().LoadConfiguration(builder => {
                 builder.ForLogger().FilterMinLevel(LogLevel.Debug).WriteToFile(fileName: Path.Combine(BaseDirectory, "Logs", "Error.txt"));
             });
-
+#if DEBUG
+            PresentationTraceSources.Refresh();
+            PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
+            PresentationTraceSources.DataBindingSource.Listeners.Add(new BindingErrorTraceListener());
+#endif
             await _host.StartAsync();
             //Disable shutdown when the dialog closes
             ShutdownMode = ShutdownMode.OnExplicitShutdown; 
@@ -86,9 +96,43 @@ namespace ODEliteTracker
 
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             var mainWindow = Services.GetRequiredService<MainWindow>();
+            mainWindow.Left = settings.MainWindowPosition.Left;
+            mainWindow.Top = settings.MainWindowPosition.Top;
             mainWindow.Show();
-        }
 
+            trayIcon = TryFindResource("TrayIcon") as TaskbarIcon;
+            if (trayIcon != null)
+            {
+                var vm = Services.GetRequiredService<TrayViewModel>();
+                trayIcon.DataContext = vm;
+                trayIcon.DoubleClickCommand = vm.ShowWindowCommand;
+                trayIcon.ToolTip = vm.TaskBarToolTip;
+                trayIcon.ContextMenu = TryFindResource("TrayContextMenu") as ContextMenu;
+            }
+
+            var tbNotifiaction = Services.GetRequiredService<TaskbarNofiticationService>();
+            tbNotifiaction.Initilise(trayIcon);
+        }
+#if DEBUG
+        public class BindingErrorTraceListener : TraceListener
+        {
+            public override void Write(string? message) 
+            {
+                if (message != null)
+                {
+                    //Debugger.Break();
+                }
+            }
+
+            public override void WriteLine(string? message)
+            {
+                if (message != null)
+                {
+                    //Debugger.Break(); 
+                }
+            }
+        }
+#endif
         /// <summary>
         /// Occurs when the application is closing.
         /// </summary>
@@ -99,6 +143,7 @@ namespace ODEliteTracker
                 var settings = Services.GetRequiredService<SettingsStore>();
                 settings.SaveSettings();
             }
+            trayIcon?.Dispose();
             await _host.StopAsync();
             _host.Dispose();
         }

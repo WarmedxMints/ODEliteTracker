@@ -4,12 +4,13 @@ using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Stores;
 using ODExobiology;
 using ODMVVM.Helpers;
+using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
 using System.Windows;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 {
-    public sealed class ExoBioCheckListContainer : ODObservableObject
+    public sealed class ExoBioCheckListContainer : ODObservableObject, ISharedInstance, IDisposable
     {
         private readonly ExplorationCodexStore codexStore;
         private readonly SettingsStore settingsStore;

@@ -22,8 +22,6 @@
     <DataGrid Style="{DynamicResource BaseDataGridStyle}"
               ItemsSource="{Binding Source={StaticResource SortedGenar}}"
               x:Name="OrganicGrid"
-              Width="{Binding RelativeSource={RelativeSource AncestorType=Grid}, Path=ActualWidth}"
-              HorizontalAlignment="Stretch"
               BorderThickness="0"
               FontSize="18"
               IsHitTestVisible="True"
@@ -43,11 +41,11 @@
                                 SortMemberPath="Genus"
                                 SortDirection="Ascending"
                                 Width="1*"
-                                MinWidth="120"
+                                MinWidth="110"
                                 MaxWidth="200" />
             <DataGridTemplateColumn Header="Species"
                                     HeaderStyle="{DynamicResource DataGridHeaderLeft}"
-                                    MinWidth="120"
+                                    MinWidth="110"
                                     MaxWidth="200"
                                     Width="1*">
                 <DataGridTemplateColumn.CellTemplate>
@@ -69,9 +67,9 @@
                     </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn MinWidth="120"
+            <DataGridTemplateColumn MinWidth="110"
                                     HeaderStyle="{DynamicResource DataGridHeaderLeft}"
-                                    Width="2*"
+                                    Width="1.25*"
                                     Header="Variant">
                 <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate>

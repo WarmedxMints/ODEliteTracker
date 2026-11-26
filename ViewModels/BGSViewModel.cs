@@ -223,7 +223,8 @@ namespace ODEliteTracker.ViewModels
                 var ticks = dataStore.TickData.OrderByDescending(x => x.Time).Select(x => new TickDataVM(x));
                 Ticks.AddRange(ticks);
 
-                SelectedTick = Ticks.FirstOrDefault(x => string.Equals(x.ID, dataStore.SelectedTick?.ID)) ?? Ticks.FirstOrDefault();
+                //SelectedTick = Ticks.FirstOrDefault(x => string.Equals(x.ID, dataStore.SelectedTick?.ID)) ?? Ticks.FirstOrDefault();
+                SelectedTick = Ticks.FirstOrDefault();
                 PopulateSystems();
                 PopulateMegaships();
                 PopulateMissions();

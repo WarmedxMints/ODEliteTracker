@@ -38,7 +38,7 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <views:ODTitleBar TitleBarIcon="/Assets/Icons/OD.png"
+            <views:ODTitleBar TitleBarIcon="pack://application:,,,/Assets/Icons/OD.png"
                               TitleBarForeground="{DynamicResource TitlebarForeGround}"
                               TitleBarBackground="{DynamicResource TitleBarBackGround}"
                               TitleBarMouseOver="{DynamicResource TitlebarMouseOver}" />

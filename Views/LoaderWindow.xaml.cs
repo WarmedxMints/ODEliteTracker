@@ -8,9 +8,10 @@ namespace ODEliteTracker.Views
     /// </summary>
     public partial class LoaderWindow : ODWindowBase
     {
-        public LoaderWindow()
+        public LoaderWindow(LoaderViewModel model)
         {
             InitializeComponent();
+            DataContext = model;
             Loaded += LoaderWindow_Loaded;
         }
 

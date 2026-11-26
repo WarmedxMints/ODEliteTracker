@@ -10,6 +10,8 @@ using ODEliteTracker.ViewModels.ModelViews.Galaxy;
 using ODMVVM.Commands;
 using ODMVVM.Events;
 using ODMVVM.Extensions;
+using ODMVVM.SharedInstance;
+using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -17,11 +19,12 @@ using System.Windows.Input;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 {
-    public sealed class ExplorationViewContainer : ViewContainer, IExplorationView
+    public sealed class ExplorationViewContainer : ODObservableObject, IExplorationView, ISharedInstance
     {
         private readonly SharedDataStore sharedData;
         private readonly SettingsStore settings;
         private readonly NotificationService notificationService;
+        private bool initialised;
 
         #region ctor and dispose
         public ExplorationViewContainer(SharedDataStore sharedData, SettingsStore settings, NotificationService notificationService)
@@ -41,19 +44,23 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             this.sharedData.OnBioDataSold.Subscribe(OnBioSold);
             this.sharedData.CartoDataSold.Subscribe(OnCartoSold);
             this.settings.ExplorationViewSettings.ViewChanged.Subscribe(OnViewChanged);
+
             ChangeViewLayoutCommand = new ODRelayCommand<ExplorationViewMode>(ChangeViewLayout, (layout) => layout != CurrentMode);
             OpenSpanshCommand = new ODRelayCommand<StarSystemVM>(OpenSpansh, (system) => system != null);
             CopyToClipboardCommand = new ODRelayCommand<object?>(CopyToClipboard, (obj) => obj != null);
             SetBodyInfoDisplayCommand = new ODRelayCommand<BodyInfoDisplay>(SetBodyInfoDisplay);
         } 
 
-        protected override void Initialise()
-        {            
+        internal void Initialise()
+        {
+            if (initialised)
+                return;
+            initialised = true;
             CurrentSystemChanged(null, sharedData.CurrentSystem);
             CurrentRouteChanged(null, sharedData.CurrentRoute);
         }
 
-        protected override void Dispose()
+        public void Dispose()
         {
             sharedData.CurrentSystemChanged.Unsubscribe(CurrentSystemChanged);
             sharedData.CurrentRouteChanged.Unsubscribe(CurrentRouteChanged);

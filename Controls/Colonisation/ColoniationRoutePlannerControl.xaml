@@ -653,6 +653,7 @@
                                      TextWrapping="Wrap"
                                      VerticalScrollBarVisibility="Auto"
                                      HorizontalScrollBarVisibility="Auto"
+                                     VerticalContentAlignment="Top"
                                      Style="{DynamicResource EliteTextBox}"
                                      Foreground="{DynamicResource PrimaryControlForeground}"
                                      HorizontalAlignment="Stretch"

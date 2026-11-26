@@ -7,6 +7,7 @@ using ODEliteTracker.ViewModels.ModelViews.Exploration;
 using ODEliteTracker.ViewModels.ModelViews.Galaxy;
 using ODMVVM.Commands;
 using ODMVVM.Extensions;
+using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -24,7 +25,9 @@ namespace ODEliteTracker.ViewModels
         private readonly SharedDataStore sharedData;
         private readonly SettingsStore settings;
         private readonly NotificationService notificationService;
+        private readonly InstanceLease<ExplorationViewContainer> explorationViewContainerLease;
         private readonly ExplorationViewContainer explorationViewContainer;
+        private readonly InstanceLease<ExoBioCheckListContainer> exoCheckListLease;
         private readonly ExoBioCheckListContainer exoCheckList;
 
         public override bool IsLive => sharedData.IsLive;
@@ -38,14 +41,16 @@ namespace ODEliteTracker.ViewModels
         public ExplorationViewModel(SharedDataStore sharedData,
                                     SettingsStore settings,
                                     NotificationService notificationService,
-                                    ExplorationViewContainer explorationViewContainer,
-                                    ExoBioCheckListContainer exoCheckList)
+                                    ISharedInstancePool pool)
         {
             this.sharedData = sharedData;
             this.settings = settings;
             this.notificationService = notificationService;
-            this.explorationViewContainer = explorationViewContainer;
-            this.exoCheckList = exoCheckList;
+            explorationViewContainerLease = pool.Acquire<ExplorationViewContainer>();
+            explorationViewContainer = explorationViewContainerLease.Instance;
+            exoCheckListLease = pool.Acquire<ExoBioCheckListContainer>();
+            exoCheckList = exoCheckListLease.Instance;
+
             this.sharedData.StoreLive.Subscribe(OnStoreLive);
             this.sharedData.OnBioDataSold.Subscribe(OnBioSold);
             this.sharedData.CartoDataSold.Subscribe(OnCartoDataSold);
@@ -68,8 +73,8 @@ namespace ODEliteTracker.ViewModels
             sharedData.StoreLive.Unsubscribe(OnStoreLive);
             sharedData.OnBioDataSold.Unsubscribe(OnBioSold);
             sharedData.CartoDataSold.Unsubscribe(OnCartoDataSold);
-            explorationViewContainer.Dispose(this);
-            exoCheckList.Dispose();
+            explorationViewContainerLease.Dispose();
+            exoCheckListLease.Dispose();
         }
 
         private void OnCartoDataSold(object? sender, EventArgs e)
@@ -87,7 +92,7 @@ namespace ODEliteTracker.ViewModels
         {
             if (e)
             {
-                explorationViewContainer.Initialise(this);
+                explorationViewContainer.Initialise();
                 PopulateUnsold();
                 PopulateSold();
                 PopulateLost();

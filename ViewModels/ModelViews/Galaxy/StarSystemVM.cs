@@ -294,6 +294,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
 
             OnPropertyChanged(nameof(PercentageScanned));
             OnPropertyChanged(nameof(ScannedExoCount));
+            OnPropertyChanged(nameof(EsimatedValueString));
             return (true, body);
         }
 
@@ -312,6 +313,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
                 if (!JustLandable)
                     CheckForOrphans();
                 OnPropertyChanged(nameof(PercentageScanned));
+                OnPropertyChanged(nameof(EsimatedValueString));
                 return (true, false, known);
             }
             var ret = new SystemBodyVM(body, this, settings, true);
@@ -319,6 +321,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
             if (!JustLandable)
                 AddToTreeView(ret);
             OnPropertyChanged(nameof(PercentageScanned));
+            OnPropertyChanged(nameof(EsimatedValueString));
             return (false, true, ret);
         }
         #region Jumponium 

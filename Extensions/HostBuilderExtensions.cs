@@ -31,14 +31,8 @@ namespace ODEliteTracker.Extensions
 
         public static void AddWindows(this IServiceCollection services)
         {
-            services.AddSingleton(provider => new MainWindow(provider.GetRequiredService<NavigationService>())
-            {
-                DataContext = provider.GetRequiredService<MainViewModel>()
-            });
-            services.AddTransient(provider => new LoaderWindow()
-            {
-                DataContext = provider.GetRequiredService<LoaderViewModel>()
-            });
+            services.AddSingleton<MainWindow>();
+            services.AddTransient<LoaderWindow>();
         }
 
         public static void AddNavigation(this IServiceCollection services)
@@ -89,6 +83,7 @@ namespace ODEliteTracker.Extensions
             services.AddScoped<ExplorationViewModel>();
 
             services.AddSingleton<LoadingViewModel>();
+            services.AddSingleton<TrayViewModel>();
 
             services.AddTransient<AdditionalWindowViewModel>();
         }
@@ -101,6 +96,7 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton<OverlayThemeManager>();
             services.AddSingleton<JournalEventParser>();
             services.AddSingleton<NotificationService>();
+            services.AddSingleton<TaskbarNofiticationService>();
             services.AddSingleton<IManageJournalEvents, JournalManager>();
             services.AddSingleton(provider => new CAPIService(provider.GetRequiredService<OAuthService>(), basePath));
         }
@@ -132,8 +128,8 @@ namespace ODEliteTracker.Extensions
 
         public static void AddContainers(this IServiceCollection services)
         {
-            services.AddTransient<ExplorationViewContainer>();
-            services.AddTransient<ExoBioCheckListContainer>();
+            services.AddScoped<ExplorationViewContainer>();
+            services.AddScoped<ExoBioCheckListContainer>();
         }
         public static void AddHttpClients(this IServiceCollection services, string appName)
         {

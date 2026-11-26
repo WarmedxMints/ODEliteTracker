@@ -129,6 +129,15 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
+        public bool MinimiseToTray
+        {
+            get => setting.MinimizeToTray;
+            set
+            {
+                setting.MinimizeToTray = value;
+                OnPropertyChanged(nameof(MinimiseToTray));
+            }
+        }
         private ObservableCollection<JournalCommanderVM> journalCommanderViewModelCollection = [];
         public ObservableCollection<JournalCommanderVM> JournalCommanderViews
         {

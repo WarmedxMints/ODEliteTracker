@@ -17,7 +17,6 @@ namespace ODEliteTracker.Services
 {
     public sealed class NavigationService : ODNavigationService
     {
-        private InstanceLease? loadingLease;
         private readonly LoadingViewModel loadingViewModel;
         private ODViewModel? cachedView;
         public override ObservableCollection<ODNavigationButton> MenuButtons { get; } = [];
@@ -97,7 +96,7 @@ namespace ODEliteTracker.Services
                 Loading(true);
                 return false;
             }
-            //var newView = _viewModelFactory.Invoke(typeof(TOdViewModel));
+
             var newView = _pool.Acquire<TOdViewModel>();
             return NavigateToView(newView);
         }
@@ -115,7 +114,7 @@ namespace ODEliteTracker.Services
                 Loading(true);
                 return false;
             }
-            //var newView = _viewModelFactory.Invoke(type);
+
             var newView = _pool.Acquire(type);
             return NavigateToView(newView);
         }
@@ -149,16 +148,6 @@ namespace ODEliteTracker.Services
         protected override bool NavigateToView(InstanceLease newLease)
         {
             var currentView = CurrentView;
-            //var loadingView = newLease.Instance.GetType() == typeof(LoadingViewModel);
-            //var lease = loadingView ? newLease : _pool.Acquire<LoadingViewModel>();
-            //loadingLease?.Dispose();
-            //loadingLease = lease;
-            //CurrentView = loadingLease.Instance as ODViewModel;
-            //if (loadingView)
-            //{                
-            //    return false;
-            //}
-            //var oldLease = _currentLease;
             _currentLease?.Dispose();
             _currentLease = newLease;
             _nextCurrentView = newLease.Instance as ODViewModel;
@@ -195,7 +184,6 @@ namespace ODEliteTracker.Services
                 }
                 finally
                 {
-                    //loadingLease?.Dispose();
                     Loading(false);
                     base.OnCurrentViewLive(sender, v);
                 }

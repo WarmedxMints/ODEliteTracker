@@ -10,7 +10,6 @@ using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Commands;
 using ODMVVM.Extensions;
-using ODMVVM.Navigation;
 using ODMVVM.Services.MessageBox;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;

@@ -9,7 +9,6 @@ using ODJournalDatabase.JournalManagement;
 using ODMVVM.Commands;
 using ODMVVM.Events;
 using ODMVVM.Extensions;
-using ODMVVM.Navigation;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
 using System.Windows;

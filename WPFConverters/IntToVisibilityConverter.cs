@@ -25,7 +25,10 @@ namespace ODEliteTracker.WPFConverters
                     int enumVal = (int)value;
                     return enumVal > 0 ? Visibility.Visible : visibility ?? Visibility.Collapsed;
                 }
-
+                if (value is double d)
+                {
+                    return Math.Abs(d) > 0.99d ? Visibility.Visible : visibility ?? Visibility.Collapsed;
+                }
                 return Visibility.Visible;
             }
 

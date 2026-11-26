@@ -5,7 +5,6 @@ using ODEliteTracker.ViewModels.ModelViews.PowerPlay;
 using ODMVVM.Commands;
 using ODMVVM.Helpers;
 using ODMVVM.ViewModels;
-using System.Linq;
 using System.Windows.Input;
 
 namespace ODEliteTracker.ViewModels

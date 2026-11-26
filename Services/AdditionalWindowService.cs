@@ -1,5 +1,4 @@
 ﻿using ODEliteTracker.Models.CustomClasses;
-using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels;
 using ODEliteTracker.Views;
 using ODMVVM.Commands;
@@ -7,7 +6,7 @@ using ODMVVM.Extensions;
 using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
 using System.Windows.Input;
-//TODO COlonisation save
+
 namespace ODEliteTracker.Services
 {
     public sealed class AdditionalWindowService

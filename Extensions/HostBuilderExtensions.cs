@@ -15,7 +15,6 @@ using ODEliteTracker.ViewModels.PopOuts;
 using ODEliteTracker.Views;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
-using ODMVVM.Navigation;
 using ODMVVM.SharedInstance;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -44,7 +43,7 @@ namespace ODEliteTracker.Extensions
 
         public static void AddNavigation(this IServiceCollection services)
         {
-            services.AddSingleton</*IODNavigationService, */NavigationService>();
+            services.AddSingleton<NavigationService>();
             services.AddSingleton<ISharedInstancePool, SharedInstancePool>();
             services.AddSingleton<AdditionalWindowService>();
             services.AddSingleton<Func<AdditionalWindowViewModel>>(provider => provider.GetRequiredService<AdditionalWindowViewModel>);
@@ -83,7 +82,7 @@ namespace ODEliteTracker.Extensions
             services.AddScoped<LoaderViewModel>();
             services.AddScoped<NotificationSettingsViewModel>();
             services.AddScoped<FleetCarrierViewModel>();
-            services.AddScoped<PopOutControlViewModel>();   
+            services.AddScoped<PopOutControlViewModel>();
             services.AddScoped<SpanshViewModel>();
             services.AddScoped<MiningViewModel>();
             services.AddScoped<ColonisationRoutePlannerViewModel>();
@@ -103,7 +102,7 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton<JournalEventParser>();
             services.AddSingleton<NotificationService>();
             services.AddSingleton<IManageJournalEvents, JournalManager>();
-            services.AddSingleton(provider => new CAPIService(provider.GetRequiredService<OAuthService>(), basePath));            
+            services.AddSingleton(provider => new CAPIService(provider.GetRequiredService<OAuthService>(), basePath));
         }
 
         public static void AddControllers(this IServiceCollection services)
@@ -171,7 +170,7 @@ namespace ODEliteTracker.Extensions
                     ConnectTimeout = TimeSpan.FromSeconds(10),
                 };
             });
-            
+
             services.AddHttpClient("OAuthService", ctx =>
             {
                 ctx.DefaultRequestHeaders.CacheControl = new CacheControlHeaderValue
@@ -224,14 +223,14 @@ namespace ODEliteTracker.Extensions
                     NoCache = true,
                 };
             })
-                .ConfigurePrimaryHttpMessageHandler(() =>
+            .ConfigurePrimaryHttpMessageHandler(() =>
+            {
+                return new SocketsHttpHandler
                 {
-                    return new SocketsHttpHandler
-                    {
-                        PooledConnectionLifetime = TimeSpan.FromSeconds(60),
-                        ConnectTimeout = TimeSpan.FromSeconds(30),
-                    };
-                });
+                    PooledConnectionLifetime = TimeSpan.FromSeconds(60),
+                    ConnectTimeout = TimeSpan.FromSeconds(30),
+                };
+            });
         }
     }
 }

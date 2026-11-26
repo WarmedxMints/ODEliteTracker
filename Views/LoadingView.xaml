@@ -121,14 +121,14 @@
                          Color="#FF333333" />
         
         <Style x:Key="ScalableCircularProgressStyle"
-               TargetType="ProgressBar">
+               TargetType="{x:Type ProgressBar}">
             <Setter Property="Foreground"
                     Value="{StaticResource ProgressBarForeground}" />
             <Setter Property="Background"
                     Value="{StaticResource ProgressBarTrack}" />
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="ProgressBar">
+                    <ControlTemplate TargetType="{x:Type ProgressBar}">
                         <!-- Viewbox scales the 120x120 vector canvas to any parent container size -->
                         <Viewbox Stretch="Uniform">
                             <Grid Width="120"
@@ -198,7 +198,9 @@
                                 </Path>
 
                                 <!-- 4. Center Percentage Readout -->
-                                <TextBlock Text="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=Value, StringFormat={}{0:0}%}"                                           
+                                <TextBlock Text="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=Value, StringFormat={}{0:0}%}"
+                                           Visibility="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=Value, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}"
+                                           x:Name="ProgressText"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
                                            FontSize="20" />
@@ -214,7 +216,7 @@
                                                          Storyboard.TargetProperty="Angle"
                                                          From="0"
                                                          To="360"
-                                                         Duration="0:0:1.6" />
+                                                         Duration="0:0:1.9" />
                                     </Storyboard>
                                 </BeginStoryboard>
                             </EventTrigger>
@@ -254,27 +256,15 @@
             </Grid.RowDefinitions>
             <ProgressBar Width="120"
                          Height="120"
+                         Style="{DynamicResource ScalableCircularProgressStyle}"
                          HorizontalAlignment="Center"
                          VerticalAlignment="Center"
-                         Value="{Binding Percentage}">
-                <ProgressBar.Style>
-                    <Style TargetType="{x:Type ProgressBar}"
-                           BasedOn="{StaticResource ScalableCircularProgressStyle}">
-                        <!--<Style.Triggers>
-                            <DataTrigger Binding="{Binding Path=Percentage}"
-                                         Value="0">
-                                <Setter Property="Visibility"
-                                        Value="Hidden" />
-                            </DataTrigger>
-                        </Style.Triggers>-->
-                    </Style>
-                </ProgressBar.Style>
-            </ProgressBar>
+                         Value="{Binding Percentage}" />
 
             <TextBlock Text="{Binding StatusText}"
                        Foreground="{StaticResource ProgressBarForeground}"
                        Grid.Row="1"
-                       FontSize="24"
+                       FontSize="24"                      
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center" />
         </Grid>

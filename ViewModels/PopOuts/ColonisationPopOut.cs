@@ -21,9 +21,9 @@ namespace ODEliteTracker.ViewModels.PopOuts
             this.fcDataStore = fcDataStore;
             this.settings = settings;
             this.buildStatsHelper = buildStatsHelper;
-            this.colonisationStore.StoreLive += OnStoreLive;
-            this.colonisationStore.DepotUpdated += OnDepotUpdated;
-            this.colonisationStore.NewDepot += OnNewDepot;
+            this.colonisationStore.StoreLive.Subscribe(OnStoreLive);
+            this.colonisationStore.DepotUpdated.Subscribe(OnDepotUpdated);
+            this.colonisationStore.NewDepot.Subscribe(OnNewDepot);
 
             if (this.colonisationStore.IsLive)
             {
@@ -37,7 +37,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
                 OnStoreLive(null, true);
             }
 
-            this.fcDataStore.SwitchableCarrierStockUpdated += OnCarrierStockUpdated;
+            this.fcDataStore.SwitchableCarrierStockUpdated.Subscribe(OnCarrierStockUpdated);
             this.fcDataStore.StoreLive += OnFcStoreLive;
 
             if (fcDataStore.IsLive)
@@ -45,19 +45,19 @@ namespace ODEliteTracker.ViewModels.PopOuts
                 OnFcStoreLive(null, true);
             }
 
-            this.settings.ColonisationSettings.CommoditySortingChanged += ColonisationSettings_CommoditySortingChanged;
+            this.settings.ColonisationSettings.CommoditySortingChanged.Subscribe(ColonisationSettings_CommoditySortingChanged);
         }
 
         protected override void Dispose()
         {
-            this.colonisationStore.StoreLive -= OnStoreLive;
-            this.colonisationStore.DepotUpdated -= OnDepotUpdated;
-            this.colonisationStore.NewDepot -= OnNewDepot;
+            this.colonisationStore.StoreLive.Unsubscribe(OnStoreLive);
+            this.colonisationStore.DepotUpdated.Unsubscribe(OnDepotUpdated);
+            this.colonisationStore.NewDepot.Unsubscribe(OnNewDepot);
 
             this.sharedData.MarketEvent -= (_, _) => CheckMarket();
 
-            this.fcDataStore.SwitchableCarrierStockUpdated -= OnCarrierStockUpdated;
-            this.fcDataStore.StoreLive -= OnFcStoreLive;
+            this.fcDataStore.SwitchableCarrierStockUpdated.Unsubscribe(OnCarrierStockUpdated);
+            this.fcDataStore.StoreLive.Unsubscribe(OnFcStoreLive);
 
             this.settings.ColonisationSettings.CommoditySortingChanged -= ColonisationSettings_CommoditySortingChanged;
         }

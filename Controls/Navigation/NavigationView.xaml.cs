@@ -1,5 +1,4 @@
-﻿using ODEliteTracker.Services;
-using ODEliteTracker.ViewModels;
+﻿using ODEliteTracker.ViewModels;
 using ODMVVM.Navigation;
 using ODMVVM.Navigation.Controls;
 using System.Windows;

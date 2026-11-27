@@ -8,8 +8,23 @@ namespace ODEliteTracker.Models.Settings
 {
     public sealed class ExplorationViewSettings
     {
+        public ExplorationViewSettings() 
+        {
+            worthMappindDetailsChangedTimer = new Timer(FireWorthMapping, null, Timeout.Infinite, Timeout.Infinite);
+        }
+
+        private void FireWorthMapping(object? state)
+        {
+            WorthMappingDetailsChanged.Invoke(this, System.EventArgs.Empty);
+            worthMappindDetailsChangedTimer.Change(Timeout.Infinite, Timeout.Infinite);
+        }
+
+        private readonly Timer worthMappindDetailsChangedTimer;
+
         [JsonIgnore]
         public ODEventHandler<int> ViewChanged = new();
+        [JsonIgnore]
+        public ODEventHandler WorthMappingDetailsChanged = new();
         /* ViewModes
          * Single,
          * HorizontalSplit,
@@ -92,8 +107,26 @@ namespace ODEliteTracker.Models.Settings
         public Temperature TemperatureDisplay { get; set; } = Temperature.Kelvin;
         public Pressure PressureUnit { get; set; } = Pressure.Pascal;
         public Distance DistanceUnit { get; set; } = Distance.Kilometres;
-        public ulong WorthMappingValue { get; set; } = 500_000;
-        public ulong WorthMappDistance { get; set; } = 0;
+        private ulong worthMapppingValue = 500_000;
+        public ulong WorthMappingValue
+        {
+            get => worthMapppingValue;
+            set
+            {
+                worthMapppingValue = value;
+                worthMappindDetailsChangedTimer.Change(1000, Timeout.Infinite);
+            }
+        }
+        private ulong worthMappingDistance = 0;
+        public ulong WorthMappingDistance
+        {
+            get => worthMappingDistance;
+            set
+            {
+                worthMappingDistance = value;
+                worthMappindDetailsChangedTimer.Change(1000, Timeout.Infinite);
+            }
+        }
         public BodyInfoDisplay BodyDisplayOptions { get; set; } = BodyInfoDisplay.All & ~BodyInfoDisplay.BodyId;
         public BodySortCategory BodySortingOptions { get; set; } = BodySortCategory.WorthMappingBodyID;
         public ListSortDirection SortDirection { get; set; } = ListSortDirection.Descending;

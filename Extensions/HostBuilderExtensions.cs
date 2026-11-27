@@ -60,6 +60,7 @@ namespace ODEliteTracker.Extensions
             services.AddTransient<SettlementActivityPopOutVM>();
             services.AddTransient<StraightLineToolPopOut>();
             services.AddTransient<ShipStatsPopOutVM>();
+            services.AddTransient<BodiesPopOutVM>();
         }
 
         public static void AddViewModels(this IServiceCollection services)

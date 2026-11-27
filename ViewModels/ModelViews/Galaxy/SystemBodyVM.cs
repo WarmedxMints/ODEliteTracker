@@ -360,7 +360,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
                 return DiscoveryStatus.UnDiscovered;
             }
         }
-        public bool WorthMapping => Status == DiscoveryStatus.WorthMapping && settings.ExplorationViewSettings.WorthMappDistance == 0 || DistanceFromArrival <= settings.ExplorationViewSettings.WorthMappDistance;
+        public bool WorthMapping => Status == DiscoveryStatus.WorthMapping && settings.ExplorationViewSettings.WorthMappingDistance == 0 || DistanceFromArrival <= settings.ExplorationViewSettings.WorthMappingDistance;
         public bool IsHighValueExo => body.MinExoValue > settings.ExoViewSettings.ExoValuableBodyValue;
         public bool HasUnfilteredBios => OrganicScanItems?.Any(x => !x.Filter) ?? false;
         #endregion

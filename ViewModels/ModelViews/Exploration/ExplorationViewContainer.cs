@@ -24,7 +24,6 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         private readonly SharedDataStore sharedData;
         private readonly SettingsStore settings;
         private readonly NotificationService notificationService;
-        private bool initialised;
 
         #region ctor and dispose
         public ExplorationViewContainer(SharedDataStore sharedData, SettingsStore settings, NotificationService notificationService)
@@ -33,7 +32,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             this.settings = settings;
             this.notificationService = notificationService;
 
-            this.sharedData.CurrentSystemChanged.Subscribe(CurrentSystemChanged);
+            this.sharedData.CurrentSystemChanged.Subscribe(StoreCurrentSystemChanged);
             this.sharedData.CurrentRouteChanged.Subscribe(CurrentRouteChanged);
             this.sharedData.SystemUpdated.Subscribe(SystemUpdated);
             this.sharedData.SystemBodiesUpdated.Subscribe(SystemBodiesUpdated);
@@ -53,16 +52,16 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
         internal void Initialise()
         {
-            if (initialised)
+            if (IsLive)
                 return;
-            initialised = true;
-            CurrentSystemChanged(null, sharedData.CurrentSystem);
+            StoreCurrentSystemChanged(null, sharedData.CurrentSystem);
             CurrentRouteChanged(null, sharedData.CurrentRoute);
+            isLive = true;
         }
 
         public void Dispose()
         {
-            sharedData.CurrentSystemChanged.Unsubscribe(CurrentSystemChanged);
+            sharedData.CurrentSystemChanged.Unsubscribe(StoreCurrentSystemChanged);
             sharedData.CurrentRouteChanged.Unsubscribe(CurrentRouteChanged);
             sharedData.SystemUpdated.Unsubscribe(SystemUpdated);
             sharedData.SystemBodiesUpdated.Unsubscribe(SystemBodiesUpdated);
@@ -75,14 +74,26 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         }
         #endregion
 
+        private bool isLive;
+        public bool IsLive { get => isLive; set { isLive = value; OnPropertyChanged(nameof(IsLive)); } }
         #region Events
         public ODEventHandler<SystemBodyVM> ChangeSelectedBody { get; set; } = new();
         public ODEventHandler<TreeViewBodyVM> ChangedTvSelectedBody { get; set; } = new();
+        public ODEventHandler<StarSystemVM?> CurrentSystemChanged { get; set; } = new();
         #endregion
 
         #region System Properties and Collections
         private StarSystemVM? currentSystem;
-        public StarSystemVM? CurrentSystem { get => currentSystem; set { currentSystem = value; OnPropertyChanged(nameof(CurrentSystem)); } }
+        public StarSystemVM? CurrentSystem 
+        { 
+            get => currentSystem; 
+            set 
+            { 
+                currentSystem = value; 
+                OnPropertyChanged(nameof(CurrentSystem));
+                CurrentSystemChanged.Invoke(this, currentSystem);
+            } 
+        }
         private SystemBodyVM? selectedBody;
         public SystemBodyVM? SelectedBody
         {
@@ -312,7 +323,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         #endregion
 
         #region Store Listeners
-        private void CurrentSystemChanged(object? sender, StarSystem? e)
+        private void StoreCurrentSystemChanged(object? sender, StarSystem? e)
         {
             Application.Current.Dispatcher.InvokeAsync(async () =>
             {

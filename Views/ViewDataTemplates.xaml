@@ -83,4 +83,7 @@
     <DataTemplate DataType="{x:Type popoutsVMs:ShipStatsPopOutVM}">
         <popouts:ShipStatsPopOut />
     </DataTemplate>
+    <DataTemplate DataType="{x:Type popoutsVMs:BodiesPopOutVM}">
+        <popouts:BodiesPopOutView />
+    </DataTemplate>
 </ResourceDictionary>

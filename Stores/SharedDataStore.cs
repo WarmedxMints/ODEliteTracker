@@ -249,8 +249,11 @@ namespace ODEliteTracker.Stores
                     if (CurrentBody != null)
                         CurrentBody.Landable = true;
                     UpdateCurrentBody_Station(approachBody.Body);
+                    
+                    //Update exploration view target body
+                    if (IsLive)
+                        DestinationUpdated.Invoke(this, new SystemDestination(approachBody.StarSystem, approachBody.BodyID, approachBody.Body));
                     break;
-
                 case BountyEvent.BountyEventArgs bounty:
                     if (bounty.Rewards is null || bounty.Rewards.Count == 0)
                         break;

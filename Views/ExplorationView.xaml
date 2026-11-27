@@ -1759,7 +1759,7 @@
                                                                    AllowDecimals="False"
                                                                    HeaderText="Maximum Distance (ls)"
                                                                    HeaderFontColour="{DynamicResource PrimaryForeground}"
-                                                                   Value="{Binding ViewSettings.WorthMappDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                                                   Value="{Binding ViewSettings.WorthMappingDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                                     </StackPanel>
                                 </Grid>

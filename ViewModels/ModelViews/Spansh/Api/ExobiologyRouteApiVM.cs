@@ -61,8 +61,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
                 apiParameters.JobId = null;
             }
             apiParameters.UseMappingValue = true;
-            apiParameters.From = SourceSystem.SystemName;
-            apiParameters.To = Loop ? null : TargetSystem?.SystemName;
+            apiParameters.From = SourceSystem.ToApiSystemDetails();
+            apiParameters.To = Loop ? null : TargetSystem?.ToApiSystemDetails();
             return apiParameters;
         }
         internal override bool WarnAboutDSS => true;

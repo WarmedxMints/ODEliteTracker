@@ -116,7 +116,7 @@ namespace ODEliteTracker.Models.Spansh
                     ret.RouteType = SpanshRouteType.WorldTypeRoute;
                     ret.Targets = [.. worldType.Result.Select(x => SpanshTargetSystem.CreateFromApi(SpanshRouteType.WorldTypeRoute, x))];
                     break;
-                case ApiExoviologyRoute exo:
+                case ApiExobiologyRoute exo:
                     ret.RouteType = exo.Parameters.GetRouteType();
                     ret.Targets = [.. exo.Result.Select(x => SpanshTargetSystem.CreateFromApi(exo.Parameters.GetRouteType(), x))];
                     break;

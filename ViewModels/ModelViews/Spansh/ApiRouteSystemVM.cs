@@ -1,5 +1,7 @@
-﻿using ODEliteTracker.Models.Galaxy;
+﻿using ODCapi.Models;
+using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Settings;
+using ODEliteTracker.Models.Spansh;
 using ODEliteTracker.ViewModels.ModelViews.Shared;
 using ODMVVM.ViewModels;
 
@@ -26,6 +28,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
                 OnPropertyChanged(nameof(SystemName)); 
             } 
         }
+        public double X { get; set; }
+        public double Y { get; set; }
+        public double Z { get; set; }
         private NameCheckStatus status = NameCheckStatus.Unchecked;
         public NameCheckStatus Status { get => status; set { status = value; OnPropertyChanged(nameof(Status)); } }
         public ApiRouteSystemVM() { }
@@ -64,6 +69,23 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
         public bool HasNameChanged(string? name)
         {
             return string.Equals(name, systemName, StringComparison.InvariantCultureIgnoreCase);
+        }
+
+        internal ApiSystemDetails? ToApiSystemDetails() => new()
+        {
+            Id64 = Id64,
+            Name = systemName,
+            X =X, 
+            Y =Y,
+            Z =Z,
+        };
+
+        internal bool HasNameChanged(ApiSystemDetails? from)
+        {
+            if (from == null)
+                return true;
+
+            return string.Equals(from.Name, systemName, StringComparison.InvariantCultureIgnoreCase);
         }
     }
 }

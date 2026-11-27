@@ -27,16 +27,16 @@ namespace ODEliteTracker.Models.Spansh
         public int CurrentFuel { get; set; }
 
         [JsonProperty("destination_systems")]
-        public IReadOnlyList<string> DestinationSystems { get; set; } = [];
+        public IReadOnlyList<ApiSystemDetails> DestinationSystems { get; set; } = [];
 
         [JsonProperty("mass")]
         public int Mass { get; set; } 
 
         [JsonProperty("refuel_destinations")]
-        public IReadOnlyList<string> RefuelDestinations { get; set; } = [];
+        public IReadOnlyList<ApiSystemDetails> RefuelDestinations { get; set; } = [];
 
         [JsonProperty("source_system")]
-        public string SourceSystem { get; set; } = string.Empty;
+        public ApiSystemDetails? SourceSystem { get; set; }
 
         [JsonProperty("tritium_amount")]
         public long TritiumAmount { get; set; }
@@ -55,7 +55,7 @@ namespace ODEliteTracker.Models.Spansh
         public int CapacityUsed { get; set; }
 
         [JsonProperty("destinations")]
-        public IReadOnlyList<string>? Destinations { get; set; }
+        public IReadOnlyList<ApiSystemDetails>? Destinations { get; set; }
 
         [JsonProperty("fuel_loaded")]
         public int FuelLoaded { get; set; }
@@ -70,7 +70,7 @@ namespace ODEliteTracker.Models.Spansh
         public IReadOnlyList<string>? RefuelDestinations { get; set; }
 
         [JsonProperty("source")]
-        public required string Source { get; set; }
+        public required ApiSystemDetails Source { get; set; }
 
         [JsonProperty("tritium_stored")]
         public int TritiumStored { get; set; }

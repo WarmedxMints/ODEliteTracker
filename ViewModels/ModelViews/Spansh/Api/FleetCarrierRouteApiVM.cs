@@ -43,10 +43,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
 
             apiParameters.Mass = SquadCarrier ? 15000 : 25000;
             apiParameters.DestinationSystems = [];
-            apiParameters.SourceSystem = SourceSystem.SystemName;
+            apiParameters.SourceSystem = SourceSystem.ToApiSystemDetails();
             if (additionalSystems.Count != 0)
             {
-                apiParameters.DestinationSystems = [.. additionalSystems.Select(x => x.SystemName)];
+                var systems = additionalSystems.Select(x => x.ToApiSystemDetails()).OfType<ApiSystemDetails>().ToList();
+                apiParameters.DestinationSystems = systems;
             }
 
             return apiParameters;
@@ -65,7 +66,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
 
             foreach (var system in AdditionalSystems)
             {
-                if (!apiParameters.DestinationSystems.Any(x => string.Equals(x, system.SystemName, StringComparison.InvariantCultureIgnoreCase)))
+                if (!apiParameters.DestinationSystems.Any(x => string.Equals(x.Name, system.SystemName, StringComparison.InvariantCultureIgnoreCase)))
                 {
                     apiParameters.JobId = null;
                     break;

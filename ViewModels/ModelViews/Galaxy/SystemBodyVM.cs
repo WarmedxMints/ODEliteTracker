@@ -374,15 +374,27 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
                     OnPropertyChanged(nameof(GeoSignals));
                     OnPropertyChanged(nameof(BiologicalSignals));
                     OnPropertyChanged(nameof(PlanetaryMiningSignals));
-                    if (BiologicalSignals == 0 || OrganicScanItems == null)
+                    if (BiologicalSignals == 0 || body.OrganicScanItems == null)
                         break;
 
-                    foreach (var item in OrganicScanItems)
+                    OrganicScanItems ??= [];
+
+                    foreach( var item in body.OrganicScanItems)
                     {
-                        item?.OnInfoUpdated();
+                        var known = OrganicScanItems.FirstOrDefault(x => x.Item == item);
+
+                        if (known != null)
+                        {
+                            known.OnInfoUpdated();
+                            continue;
+                        }
+
+                        known = new OrganicScanItemViewModel(item, settings);
+                        OrganicScanItems.AddItem(known);
                     }
                     OnPropertyChanged(nameof(IsHighValueExo));
                     OnPropertyChanged(nameof(HasUnfilteredBios));
+                    OnPropertyChanged(nameof(OrganicScanItems));
                     SetAlternationIndexes();
                     break;
                 case JournalTypeEnum.SAAScanComplete:

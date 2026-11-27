@@ -347,6 +347,9 @@ namespace ODEliteTracker.Stores
                     {
                         system.Id64 = result.Id64;
                         system.Status = NameCheckStatus.Good;
+                        system.X = result.X;
+                        system.Y = result.Y;
+                        system.Z = result.Z;
                         break;
                     }
                 }
@@ -383,7 +386,7 @@ namespace ODEliteTracker.Stores
                     }
                     break;
                 case ApiExobiologyRouteParameters exoParams:
-                    var exuRoute = await spanshClient.GetApiRoute(exoParams, textUpdate) as ApiExoviologyRoute;
+                    var exuRoute = await spanshClient.GetApiRoute(exoParams, textUpdate) as ApiExobiologyRoute;
                     if (exuRoute != null && CheckSpanshResponse(exuRoute))
                     {
                         GenerateRoute(exuRoute);

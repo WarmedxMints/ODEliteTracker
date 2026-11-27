@@ -22,6 +22,7 @@ namespace ODEliteTracker.Controls.Exploration
             _viewDescriptor = DependencyPropertyDescriptor.FromProperty(
             CollectionViewSource.ViewProperty, typeof(CollectionViewSource));
             _viewDescriptor.AddValueChanged(bioBodiesCvs, OnCvsViewChanged);
+            Loaded += (s, e) => ApplyFilterAndSorting();
             Unloaded += OnUnloaded;
         }
 
@@ -102,6 +103,9 @@ namespace ODEliteTracker.Controls.Exploration
                     source.SortDescriptions.Add(new SortDescription(nameof(SystemBodyVM.BodyID), ListSortDirection.Ascending));
                     source.LiveSortingProperties.Clear();
                     source.LiveSortingProperties.Add(nameof(SystemBodyVM.BodyID));
+                    source.LiveFilteringProperties.Clear();
+                    source.LiveFilteringProperties.Add(nameof(SystemBodyVM.BiologicalSignals));
+                    source.IsLiveFilteringRequested = true;
                     source.IsLiveSortingRequested = true;
                     source.View.Refresh();
                     if (SelectedBody != null)

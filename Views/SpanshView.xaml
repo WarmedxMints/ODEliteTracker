@@ -497,7 +497,7 @@
                                         <MenuItem Header="Copy To Clipboard"
                                                   Style="{DynamicResource EliteMenuStyle}"
                                                   Command="{Binding Data.RouteController.CopyToClipboardCommand, Source={StaticResource proxy}}"
-                                                  CommandParameter="{Binding }" />
+                                                  CommandParameter="{Binding SystemName}" />
                                     </ContextMenu>
                                 </DataGrid.Resources>
                                 <DataGrid.ItemContainerStyle>

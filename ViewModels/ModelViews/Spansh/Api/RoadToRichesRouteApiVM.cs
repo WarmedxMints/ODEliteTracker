@@ -27,7 +27,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
                 Radius > 0 &&
                 MaxResults > 0;
         }
-    
+
         internal override List<ApiRouteSystemVM> GetSystemNamesToCheck()
         {
             if (!from.HasValue)
@@ -62,8 +62,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
                 apiParameters.JobId = null;
             }
 
-            apiParameters.From = SourceSystem.SystemName;
-            apiParameters.To = Loop ? null : TargetSystem?.SystemName ?? string.Empty;
+            apiParameters.From = SourceSystem.ToApiSystemDetails();
+            apiParameters.To = Loop ? null : TargetSystem?.ToApiSystemDetails();
 
             return apiParameters;
         }
@@ -78,7 +78,6 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
         {
             if (saveData.Json == null)
                 return;
-
             var parameters = JsonConvert.DeserializeObject<ApiRoadToRichesParameters>(saveData.Json);
 
             if (parameters == null)

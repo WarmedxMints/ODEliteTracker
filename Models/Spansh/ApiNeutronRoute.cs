@@ -14,10 +14,10 @@ namespace ODEliteTracker.Models.Spansh
     public sealed record ApiNeutronParameters : SpanshApiParameters
     {
         [JsonProperty("from"), DefaultValue("")]
-        public string From { get; set; } = string.Empty;
+        public ApiSystemDetails? From { get; set; }
 
         [JsonProperty("to"), DefaultValue("")]
-        public string To { get; set; } = string.Empty;
+        public ApiSystemDetails? To { get; set; }
 
         [JsonProperty("range")]
         public double Range { get; set; }
@@ -29,7 +29,7 @@ namespace ODEliteTracker.Models.Spansh
         public int Efficiency { get; set; } = 60;
 
         [JsonProperty("via")]
-        public List<string>? Via { get; set; }
+        public List<ApiSystemDetails>? Via { get; set; }
 
         public override SpanshRouteType GetRouteType() => SpanshRouteType.NeutronRoute;
         
@@ -38,7 +38,7 @@ namespace ODEliteTracker.Models.Spansh
     public sealed record ApiNeutronResult
     {
         [JsonProperty("destination_system")]
-        public string DestinationSystem { get; set; } = string.Empty;
+        public ApiSystemDetails? DestinationSystem { get; set; }
 
         [JsonProperty("distance")]
         public double Distance { get; set; }
@@ -53,10 +53,13 @@ namespace ODEliteTracker.Models.Spansh
         public string Range { get; set; } = string.Empty;
 
         [JsonProperty("source_system")]
-        public string SourceSystem { get; set; } = string.Empty;
+        public ApiSystemDetails? SourceSystem { get; set; }
 
         [JsonProperty("system_jumps")]
         public IReadOnlyList<ApiNeutronSystemJump> SystemJumps { get; set; } = [];
+
+        [JsonProperty("every_jump")]
+        public IReadOnlyList<ApiNeutronSystemJump> EveryJump { get; set; } = [];
 
         [JsonProperty("total_jumps")]
         public int TotalJumps { get; set; }

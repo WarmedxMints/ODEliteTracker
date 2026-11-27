@@ -3,6 +3,20 @@ using ODEliteTracker.Helpers.JsonCoverters;
 
 namespace ODEliteTracker.Models.Spansh
 {
+    public sealed record ApiSystemDetails()
+    {
+        [JsonProperty("id64")]
+        public ulong Id64 { get; set; }
+        [JsonProperty("name")]
+        public required string Name { get; set; }
+        [JsonProperty("x")]
+        public double X { get; set; }
+        [JsonProperty("y")]
+        public double Y { get; set; }
+        [JsonProperty("z")]
+        public double Z { get; set; }
+    }
+
     public sealed record ApiRoadToRichesRoute : SpanshResponseBase
     {
         [JsonProperty("parameters")]
@@ -15,7 +29,7 @@ namespace ODEliteTracker.Models.Spansh
     public record ApiRoadToRichesParameters : SpanshApiParameters
     {
         [JsonProperty("to")]
-        public string? To { get; set; }
+        public ApiSystemDetails? To { get; set; }
 
         [JsonProperty("destinations")]
         public IReadOnlyList<string> DestinationSystems { get; set; } = [];
@@ -36,10 +50,12 @@ namespace ODEliteTracker.Models.Spansh
         public double Range { get; set; }
 
         [JsonProperty("from")]
-        public string From { get; set; } = string.Empty;
+        public ApiSystemDetails? From { get; set; }
 
         [JsonProperty("source")]
-        public string? Source { get; set; }
+        public ApiSystemDetails? Source { get; set; }
+        [JsonProperty("destination")]
+        public ApiSystemDetails? Destination { get; set; }
 
         [JsonProperty("use_mapping_value"), JsonConverter(typeof(BoolConvertor))]
         public bool UseMappingValue { get; set; }

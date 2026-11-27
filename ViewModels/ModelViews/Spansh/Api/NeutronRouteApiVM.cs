@@ -54,13 +54,14 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
         internal override SpanshApiParameters? GetRouteParameters(ShipInfoVM? vm)
         {
             CheckSystemNames();
-            apiParameters.From = SourceSystem.SystemName;
-            apiParameters.To = TargetSystem?.SystemName ?? string.Empty;
+            apiParameters.From = SourceSystem.ToApiSystemDetails();
+            apiParameters.To = TargetSystem?.ToApiSystemDetails();
 
             apiParameters.Via = null;
             if (additionalSystems.Count != 0)
             {
-                apiParameters.Via = [.. additionalSystems.Select(x => x.SystemName)];
+                var systems = additionalSystems.Select(x => x.ToApiSystemDetails()).OfType<ApiSystemDetails>().ToList();
+                apiParameters.Via = systems;
             }
 
             return apiParameters;
@@ -79,7 +80,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
 
             foreach (var system in AdditionalSystems)
             {
-                if (!apiParameters.Via.Any(x => string.Equals(x, system.SystemName, StringComparison.InvariantCultureIgnoreCase)))
+                if (!apiParameters.Via.Any(x => string.Equals(x.Name, system.SystemName, StringComparison.InvariantCultureIgnoreCase)))
                 {
                     apiParameters.JobId = null;
                     break;

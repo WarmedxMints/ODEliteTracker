@@ -13,10 +13,9 @@ namespace ODEliteTracker.Models.Spansh
     public sealed record ApiColonisationParameters : SpanshApiParameters
     {
         [JsonProperty("source_system")]
-        public string SourceSystem { get; set; } = string.Empty;
+        public ApiSystemDetails? SourceSystem { get; set; }
         [JsonProperty("destination_system")]
-        public string DestinationSystem { get; set; } = string.Empty;
-
+        public ApiSystemDetails? DestinationSystem { get; set; }
         public override SpanshRouteType GetRouteType() =>  SpanshRouteType.Colonisation;
     }
 

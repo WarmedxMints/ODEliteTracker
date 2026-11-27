@@ -56,7 +56,7 @@ namespace ODEliteTracker.Models.Spansh
         [JsonProperty("unique"), JsonConverter(typeof(BoolConvertor))]
         public bool Unique { get; set; }
         [JsonProperty("system")]
-        public string? System { get; set; }
+        public ApiSystemDetails? System { get; set; }
         [JsonProperty("station")]
         public string? Station { get; set; }
 

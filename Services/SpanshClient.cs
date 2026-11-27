@@ -9,6 +9,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Web;
+using System.Windows;
 
 namespace ODEliteTracker.Services
 {
@@ -220,8 +221,9 @@ namespace ODEliteTracker.Services
 
                 var request = string.Join("&", headers);
 
-                var body = new StringContent(request, Encoding.ASCII, "application/x-www-form-urlencoded");
+                using var body = new StringContent(request, Encoding.UTF8, "application/x-www-form-urlencoded");
                 await Task.Delay(500);
+           
                 textUpdate?.Invoke("Contacting Spansh");
 
                 var ret = await spanshClient.PostAsync(html, body);
@@ -278,9 +280,16 @@ namespace ODEliteTracker.Services
             if (token.Value.Type == JTokenType.Array)
             {
                 List<string> ret = [];
+            
                 foreach (var value in token.Value)
                 {
-                    ret.Add(string.Format(CultureInfo.InvariantCulture, "{0}={1}", token.Name, value));
+                    if (value is JObject obj && obj.TryGetValue("name", out var val))
+                    {
+                        ret.Add(string.Format(CultureInfo.InvariantCulture, "{0}={1}", token.Name, val));
+                        continue;
+                    }
+
+                    ret.Add(string.Format(CultureInfo.InvariantCulture, "{0}={1}", token.Name, Uri.EscapeDataString(value.ToString())));
                 }
                 return string.Join("&", ret);
             }
@@ -290,7 +299,14 @@ namespace ODEliteTracker.Services
                 var res = b ? "1" : "0";
                 return $"{token.Name}={res}";
             }
-            return string.Format(CultureInfo.InvariantCulture, "{0}={1}", token.Name, token.Value);
+            if (token.Value.Type == JTokenType.Object)
+            {
+                if (token.Value is JObject obj && obj.TryGetValue("name", out var val))
+                {
+                    return $"{token.Name}={val}";
+                }                    
+            }
+            return string.Format(CultureInfo.InvariantCulture, "{0}={1}", token.Name, Uri.EscapeDataString(token.Value.ToString()));
         }
 
         private async Task<SpanshResponseBase?> GetResults(SpanshRouteType type, string job, Action<string>? textUpdate, int maxTimeSeconds = 60)
@@ -303,7 +319,7 @@ namespace ODEliteTracker.Services
                 SpanshRouteType.FleetCarrier => await GetResultsActual<ApiFleetCarrierRoute>(job, textUpdate, maxTimeSeconds),
                 SpanshRouteType.GalaxyPlotter => await GetResultsActual<ApiGalaxyPlotterRoute>(job, textUpdate, maxTimeSeconds),
                 SpanshRouteType.WorldTypeRoute => await GetResultsActual<ApiWorldTypeRoute>(job, textUpdate, maxTimeSeconds),
-                SpanshRouteType.Exobiology => await GetResultsActual<ApiExoviologyRoute>(job, textUpdate, maxTimeSeconds),
+                SpanshRouteType.Exobiology => await GetResultsActual<ApiExobiologyRoute>(job, textUpdate, maxTimeSeconds),
                 SpanshRouteType.TouristRoute => await GetResultsActual<ApiTouristRoute>(job, textUpdate, maxTimeSeconds),
                 SpanshRouteType.TradePlanner => await GetResultsActual<ApiTradePlannerRoute>(job, textUpdate, maxTimeSeconds),
                 _ => null,
@@ -321,7 +337,7 @@ namespace ODEliteTracker.Services
                 JsonSerializerSettings ignoreNull = new()
                 {
                     NullValueHandling = NullValueHandling.Ignore,
-                    DefaultValueHandling = DefaultValueHandling.IgnoreAndPopulate
+                    DefaultValueHandling = DefaultValueHandling.IgnoreAndPopulate,
                 };
 
                 var pollIntervalMs = 5000;

@@ -724,7 +724,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
                         break;
                     case SpanshRouteType.Exobiology:
                     case SpanshRouteType.ExobiologyOld:
-                        responseBase = JsonConvert.DeserializeObject<ApiExoviologyRoute>(json);
+                        responseBase = JsonConvert.DeserializeObject<ApiExobiologyRoute>(json);
                         break;
                     case SpanshRouteType.Colonisation:
                         responseBase = JsonConvert.DeserializeObject<ApiColonisationRoute>(json);
@@ -760,12 +760,16 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
             apiArgsVM.Clear();
             foreach (var args in savedata)
             {
-                var vm = GetApiBase(args.RouteType);
-                vm.LoadFromSave(args);
-                if (!apiArgsVM.TryAdd(args.RouteType, vm))
+                try
                 {
-                    continue;
+                    var vm = GetApiBase(args.RouteType);
+                    vm.LoadFromSave(args);
+                    if (!apiArgsVM.TryAdd(args.RouteType, vm))
+                    {
+                        continue;
+                    }
                 }
+                catch { }
             }
 
             ApiBase? galaxyArgs = null;

@@ -58,7 +58,7 @@ namespace ODEliteTracker.Models.Spansh
         public int Cargo { get; set; }
 
         [JsonProperty("destination_system")]
-        public string DestinationSystem { get; set; } = string.Empty;
+        public ApiSystemDetails? DestinationSystem { get; set; }
 
         [JsonProperty("exclude_secondary")]
         public bool ExcludeSecondary { get; set; }
@@ -100,7 +100,7 @@ namespace ODEliteTracker.Models.Spansh
         public string ShipBuild { get; set; } = string.Empty;
 
         [JsonProperty("source_system")]
-        public string SourceSystem { get; set; } = string.Empty;
+        public ApiSystemDetails? SourceSystem { get; set; }
 
         [JsonProperty("supercharge_multiplier")]
         public double SuperchargeMultiplier { get; set; }

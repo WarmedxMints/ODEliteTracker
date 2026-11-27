@@ -108,7 +108,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
             {
                 apiParameters.JobId = null;
             }
-            apiParameters.System = system.SystemName;
+            apiParameters.System = system.ToApiSystemDetails();
             apiParameters.Station = selectedStation?.StationName;
             return apiParameters;
         }

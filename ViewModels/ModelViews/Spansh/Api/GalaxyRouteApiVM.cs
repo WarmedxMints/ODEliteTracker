@@ -62,8 +62,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
             apiParameters.RangeBoost = info.GFSDRangeBoost;
             apiParameters.SuperchargeMultiplier = info.SuperChargeMultipler;
             apiParameters.TankSize = info.TankSize;            
-            apiParameters.SourceSystem = SourceSystem.SystemName;
-            apiParameters.DestinationSystem = TargetSystem?.SystemName ?? string.Empty;
+            apiParameters.SourceSystem = SourceSystem.ToApiSystemDetails();
+            apiParameters.DestinationSystem = TargetSystem?.ToApiSystemDetails();
           
             return apiParameters;
         }

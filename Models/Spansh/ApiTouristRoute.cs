@@ -15,15 +15,15 @@ namespace ODEliteTracker.Models.Spansh
     public sealed record ApiTouristRouteApiParameters : SpanshApiParameters
     {
         [JsonProperty("source")]
-        public string Source { get; set; } = string.Empty;
+        public ApiSystemDetails? Source { get; set; }
         [JsonProperty("range")]
         public double Range { get; set; }
 
         [JsonProperty("destination")]
-        public List<string>? Destinations { get; set; }
+        public List<ApiSystemDetails>? Destinations { get; set; }
 
         [JsonProperty("final_destination")]
-        public string? FinalDestination { get; set; }
+        public ApiSystemDetails? FinalDestination { get; set; }
 
         [JsonProperty("loop"), JsonConverter(typeof(BoolConvertor))]
         public bool Loop { get; set; }
@@ -34,7 +34,7 @@ namespace ODEliteTracker.Models.Spansh
     public sealed record ApiTouristRouteResult
     {
         [JsonProperty("destination_systems")]
-        public List<string> DestinationSystems { get; } = [];
+        public List<ApiSystemDetails> DestinationSystems { get; } = [];
 
         [JsonProperty("job")]
         public string? Job { get; set; }
@@ -43,7 +43,7 @@ namespace ODEliteTracker.Models.Spansh
         public double Range { get; set; }
 
         [JsonProperty("source_system")]
-        public required string SourceSystem { get; set; }
+        public required ApiSystemDetails SourceSystem { get; set; }
 
         [JsonProperty("system_jumps")]
         public List<ApiTouristRouteSystemJump> SystemJumps { get; } = [];

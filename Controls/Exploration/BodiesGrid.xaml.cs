@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.ViewModels;
+﻿using EliteJournalReader.Events;
+using ODEliteTracker.ViewModels;
 using ODEliteTracker.ViewModels.ModelViews.Galaxy;
 using ODEliteTracker.WPFConverters;
 using System.Collections.ObjectModel;
@@ -208,7 +209,11 @@ namespace ODEliteTracker.Controls.Exploration
 
         internal void ScrollIntoView(SystemBodyVM e)
         {
-            BodiesDataGrid.ScrollIntoView(e);
+            BodiesDataGrid.UpdateLayout();
+            BodiesDataGrid.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                BodiesDataGrid.ScrollIntoView(e);
+            }), System.Windows.Threading.DispatcherPriority.Background);
         }
 
         private void CollectionViewSource_Filter(object sender, FilterEventArgs e)

@@ -33,13 +33,14 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
         {
             CheckSystemNames();
 
-            apiParameters.Source = SourceSystem.SystemName;
-            apiParameters.FinalDestination = Loop ? null : TargetSystem?.SystemName ?? string.Empty;
+            apiParameters.Source = SourceSystem.ToApiSystemDetails();
+            apiParameters.FinalDestination = Loop ? null : TargetSystem?.ToApiSystemDetails();
 
             apiParameters.Destinations = [];
             if (additionalSystems.Count != 0)
             {
-                apiParameters.Destinations = [.. additionalSystems.Select(x => x.SystemName)];
+                var systems = additionalSystems.Select(x => x.ToApiSystemDetails()).OfType<ApiSystemDetails>().ToList();
+                apiParameters.Destinations = systems;
             }
 
             return apiParameters;
@@ -59,7 +60,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
 
             foreach (var system in AdditionalSystems)
             {
-                if (!apiParameters.Destinations.Any(x => string.Equals(x, system.SystemName, StringComparison.InvariantCultureIgnoreCase)))
+                if (!apiParameters.Destinations.Any(x => string.Equals(x.Name, system.SystemName, StringComparison.InvariantCultureIgnoreCase)))
                 {
                     apiParameters.JobId = null;
                     break;

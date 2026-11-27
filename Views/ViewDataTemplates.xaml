@@ -86,4 +86,7 @@
     <DataTemplate DataType="{x:Type popoutsVMs:BodiesPopOutVM}">
         <popouts:BodiesPopOutView />
     </DataTemplate>
+    <DataTemplate DataType="{x:Type popoutsVMs:ExoBiologyPopOutVM}">
+        <popouts:ExobiologyPopOutView />
+    </DataTemplate>
 </ResourceDictionary>

@@ -104,7 +104,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             ret[0] = vm.BiologicalSignals > 0 && FilterOptions.HasFlag(BodyOverlayFilterOptions.Biological);
             ret[1] = vm.GeoSignals > 0 && FilterOptions.HasFlag(BodyOverlayFilterOptions.GeoLogical);
             ret[2] = vm.Value >= viewSettings.WorthMappingValue && FilterOptions.HasFlag(BodyOverlayFilterOptions.WorthMapping)
-                && viewSettings.WorthMappingDistance == 0 ? true : vm.DistanceFromArrival <= viewSettings.WorthMappingDistance;
+                && viewSettings.WorthMappingDistance == 0 || vm.DistanceFromArrival <= viewSettings.WorthMappingDistance;
 
             e.Accepted = ret.Any(x => x);
         }

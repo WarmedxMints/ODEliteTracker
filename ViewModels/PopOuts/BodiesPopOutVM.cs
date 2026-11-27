@@ -97,6 +97,11 @@ namespace ODEliteTracker.ViewModels.PopOuts
                 return;
             }
 
+            if (!vm.IsPlanet)
+            {
+                e.Accepted = false;
+                return;
+            }
             var ret = new bool[3];
 
             var viewSettings = settings.ExplorationViewSettings;

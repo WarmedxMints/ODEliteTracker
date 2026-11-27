@@ -48,6 +48,7 @@
 		<None Remove="Assets\Exploration\NotificationIcons\shepherdmoon.png" />
 		<None Remove="Assets\Exploration\NotificationIcons\UCsmall.png" />
 		<None Remove="Assets\Exploration\NotificationIcons\volcano.png" />
+		<None Remove="Assets\Exploration\RouteBtn.png" />
 		<None Remove="Assets\Exploration\SystemGridIcons\asteroid.png" />
 		<None Remove="Assets\Exploration\SystemGridIcons\binoculars.png" />
 		<None Remove="Assets\Exploration\SystemGridIcons\cooling-tower.png" />
@@ -220,6 +221,7 @@
 		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
 		</Resource>
 		<Resource Include="Assets\Exploration\NotificationIcons\volcano.png" />
+		<Resource Include="Assets\Exploration\RouteBtn.png" />
 		<Resource Include="Assets\Exploration\SystemGridIcons\asteroid.png" />
 		<Resource Include="Assets\Exploration\SystemGridIcons\binoculars.png" />
 		<Resource Include="Assets\Exploration\SystemGridIcons\cooling-tower.png" />

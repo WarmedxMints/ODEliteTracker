@@ -23,8 +23,7 @@
         </ListBox.ItemsPanel>
         <ListBox.ItemTemplate>
             <DataTemplate>
-                <StackPanel Orientation="Horizontal">
-                  
+                <StackPanel Orientation="Horizontal">                  
                     <Image Height="20"
                            Width="20"
                            ToolTip="Possible new personal Codex entry"
@@ -34,6 +33,11 @@
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding NewCodex}"
                                                  Value="False">
+                                        <Setter Property="Visibility"
+                                                Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Confirmed, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
+                                                 Value="True">
                                         <Setter Property="Visibility"
                                                 Value="Collapsed" />
                                     </DataTrigger>
@@ -99,6 +103,25 @@
                                     <Setter Property="Foreground"
                                             Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridRow}}" />
                                 </Trigger>
+                                <DataTrigger Binding="{Binding NotConfirmed}"
+                                             Value="True">
+                                    <Setter Property="Foreground"
+                                            Value="{DynamicResource PrimaryControlForegroundDisabled}" />
+                                    <Setter Property="FontStyle"
+                                            Value="Italic" />
+                                </DataTrigger>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding FilterUnconfirmed}"
+                                                   Value="True" />
+                                        <Condition Binding="{Binding NotConfirmed}"
+                                                   Value="True" />
+                                    </MultiDataTrigger.Conditions>
+                                    <MultiDataTrigger.Setters>
+                                        <Setter Property="Visibility"
+                                                Value="Collapsed" />
+                                    </MultiDataTrigger.Setters>
+                                </MultiDataTrigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>

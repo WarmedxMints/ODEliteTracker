@@ -12,6 +12,7 @@
              Background="{DynamicResource ViewBackground}"
              d:DataContext="{d:DesignInstance viewmodels:ExplorationViewModel}"
              mc:Ignorable="d"
+             x:Name="Root"
              d:DesignHeight="450"
              d:DesignWidth="800">
     <DataGrid x:Name="SystemGrid"
@@ -30,6 +31,9 @@
         <DataGrid.Resources>
             <odmvvm:WpfBindingProxy x:Key="proxy"
                                     Data="{Binding }" />
+            <odmvvm:WpfBindingProxy x:Key="controlProxy"
+                                    Data="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ExplorationRouteControl}} }" />           
+
         </DataGrid.Resources>
         <DataGrid.RowStyle>
             <Style TargetType="{x:Type DataGridRow}"
@@ -74,6 +78,7 @@
             </DataGridTemplateColumn>
             <!--1-->
             <DataGridTemplateColumn Header="NAME"
+                                    HeaderStyle="{Binding Source={StaticResource controlProxy}, Path=Data.DataGridHeadLeftStyle, Mode=OneWay}"
                                     Width="*">
                 <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate>
@@ -120,7 +125,7 @@
             <DataGridTextColumn Header="VALUE"
                                 Width="100"
                                 Binding="{Binding EsimatedValueString}"
-                                HeaderStyle="{StaticResource ExplorationDataGridHeaderCenter}"
+                                HeaderStyle="{Binding Source={StaticResource controlProxy}, Path=Data.DataGridHeaderCenter, Mode=OneWay}"
                                 CellStyle="{StaticResource ExplorationCellRightContentNoBorder}" />
         </DataGrid.Columns>
         <DataGrid.RowDetailsTemplate>
@@ -165,22 +170,22 @@
                             </DataGridTemplateColumn>
                             <DataGridTextColumn Header="Name"
                                                 MinWidth="55"
-                                                HeaderStyle="{StaticResource DataGridHeaderLeft}"
+                                                HeaderStyle="{Binding Source={StaticResource controlProxy}, Path=Data.DataGridHeadLeftStyle, Mode=OneWay}"
                                                 Binding="{Binding BodyNameLocal}"
                                                 CellStyle="{StaticResource ExplorationCellLeftContentNoBorder}"
                                                 IsReadOnly="True" />
                             <DataGridTextColumn Header="Type"
                                                 Width="*"
-                                                HeaderStyle="{StaticResource DataGridHeaderLeft}"
+                                                HeaderStyle="{Binding Source={StaticResource controlProxy}, Path=Data.DataGridHeadLeftStyle, Mode=OneWay}"
                                                 Binding="{Binding Type}" />
                             <DataGridTextColumn Header="Distance"
                                                 Width="130"
-                                                HeaderStyle="{StaticResource ExplorationDataGridHeaderCenter}"
+                                                HeaderStyle="{Binding Source={StaticResource controlProxy}, Path=Data.DataGridHeaderCenter, Mode=OneWay}"
                                                 Binding="{Binding DistanceFromArrivalLs}"
                                                 CellStyle="{StaticResource ExplorationCellRightContentNoBorder}" />
                             <DataGridTextColumn Header="Max Value"
                                                 Width="130"
-                                                HeaderStyle="{StaticResource ExplorationDataGridHeaderCenter}"
+                                                HeaderStyle="{Binding Source={StaticResource controlProxy}, Path=Data.DataGridHeaderCenter, Mode=OneWay}"
                                                 Binding="{Binding ValueString}"
                                                 CellStyle="{StaticResource ExplorationCellRightContentNoBorder}" />
                         </DataGrid.Columns>

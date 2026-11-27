@@ -21,7 +21,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             this.store = store;
             Variants = [.. item.Variants.Select(x => new OrganicVariantViewModel(x, this))];
         }
-
+        public bool FilterUnconfired => store.ExoViewSettings.FilterUnconfirmed;
         public OrganicScanItem Item => item;
         public string GenusCodex => Item.GenusCodex;
         public string GenusEnglish

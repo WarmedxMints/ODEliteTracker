@@ -522,7 +522,39 @@
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
                             </Rectangle>
-                            <TextBlock Text="Exobiology&#x0a;Overlay"
+                            <TextBlock Text="Exo&#x0a;Overlay"
+                                       TextWrapping="Wrap"
+                                       Margin="5"
+                                       TextAlignment="Center"
+                                       Grid.Row="1" />
+                        </Grid>
+                    </Button>
+
+                    <Button Style="{DynamicResource EliteStyleButton}"
+                            Command="{Binding OpenPopOut}"
+                            CommandParameter="{x:Type popouts:GameRoutePopOutVM}"
+                            Margin="5"
+                            Height="{StaticResource BtnSize}"
+                            Width="{StaticResource BtnSize}">
+                        <Grid Height="{StaticResource BtnGridSize}"
+                              Width="{StaticResource BtnGridSize}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                       Height="48"
+                                       Width="48">
+                                <Rectangle.OpacityMask>
+                                    <VisualBrush>
+                                        <VisualBrush.Visual>
+                                            <Image Source="/Assets/Exploration/RouteBtn.png"
+                                                   SnapsToDevicePixels="True" />
+                                        </VisualBrush.Visual>
+                                    </VisualBrush>
+                                </Rectangle.OpacityMask>
+                            </Rectangle>
+                            <TextBlock Text="Game Route&#x0a;Overlay"
                                        TextWrapping="Wrap"
                                        Margin="5"
                                        TextAlignment="Center"

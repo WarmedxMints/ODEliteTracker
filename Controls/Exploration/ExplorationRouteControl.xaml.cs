@@ -17,6 +17,29 @@ namespace ODEliteTracker.Controls.Exploration
             InitializeComponent();
         }
 
+        public Style DataGridHeadLeftStyle
+        {
+            get { return (Style)GetValue(DataGridHeadLeftStyleProperty); }
+            set { SetValue(DataGridHeadLeftStyleProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for DataGridHeadLeftStyle.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty DataGridHeadLeftStyleProperty =
+            DependencyProperty.Register(nameof(DataGridHeadLeftStyle), typeof(Style), typeof(ExplorationRouteControl)
+                , new PropertyMetadata(Application.Current.TryFindResource("ExplorationDataGridHeaderLeft")));
+
+        public Style DataGridHeaderCenter
+        {
+            get { return (Style)GetValue(DataGridHeaderCenterProperty); }
+            set { SetValue(DataGridHeaderCenterProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for DataGridHeaderCenter.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty DataGridHeaderCenterProperty =
+            DependencyProperty.Register(nameof(DataGridHeaderCenter), typeof(Style), typeof(ExplorationRouteControl)
+                , new PropertyMetadata(Application.Current.TryFindResource("ExplorationDataGridHeaderCenter")));
+
+
         private void DataGrid_Loaded(object sender, RoutedEventArgs e)
         {
             if (sender is DataGrid dataGrid)

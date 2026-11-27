@@ -20,7 +20,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         public bool Confirmed => Variant.Confirmed;
         public VariantChance Chance => Variant.Chance;
         public bool NewCodex => Variant.NewCodexEntry;
-        public bool HasMoreVariants => NonConfirmed && vm.Variants.Count > vm.Variants.IndexOf(this) + 1;
+        public bool FilterUnconfirmed => vm.FilterUnconfired;
+        public bool HasMoreVariants => NotConfirmed && vm.Variants.Count > vm.Variants.IndexOf(this) + 1;
         public bool NotConfirmed => vm.UnConfirmed || (NonConfirmed == false && Confirmed == false);
         public bool NonConfirmed
         {

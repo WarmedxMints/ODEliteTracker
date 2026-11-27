@@ -461,6 +461,20 @@
         <Setter Property="Foreground"
                 Value="{DynamicResource PrimaryForeground}" />
     </Style>
+
+    <Style x:Key="ExplorationDataGridHeaderLeft"
+           TargetType="{x:Type DataGridColumnHeader}">
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="HorizontalContentAlignment"
+                Value="Left" />
+        <Setter Property="Padding"
+                Value="0" />
+        <Setter Property="BorderThickness"
+                Value="0" />
+        <Setter Property="Foreground"
+                Value="{DynamicResource PrimaryForeground}" />
+    </Style>
     <!--#endregion-->
 
     <!--#region DataGridRows-->

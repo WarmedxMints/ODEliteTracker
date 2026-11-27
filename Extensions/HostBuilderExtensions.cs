@@ -62,6 +62,7 @@ namespace ODEliteTracker.Extensions
             services.AddTransient<ShipStatsPopOutVM>();
             services.AddTransient<BodiesPopOutVM>();
             services.AddTransient<ExoBiologyPopOutVM>();
+            services.AddTransient<GameRoutePopOutVM>();
         }
 
         public static void AddViewModels(this IServiceCollection services)

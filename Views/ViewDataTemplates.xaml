@@ -89,4 +89,7 @@
     <DataTemplate DataType="{x:Type popoutsVMs:ExoBiologyPopOutVM}">
         <popouts:ExobiologyPopOutView />
     </DataTemplate>
+    <DataTemplate DataType="{x:Type popoutsVMs:GameRoutePopOutVM}">
+        <popouts:GameRoutePopOutView />
+    </DataTemplate>
 </ResourceDictionary>

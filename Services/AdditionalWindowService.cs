@@ -21,13 +21,14 @@ namespace ODEliteTracker.Services
             OpenAdditionalWindowCommand = new ODRelayCommand<Type>(OpenWindow, CanOpenWindow);
         }
 
+        public ICommand OpenAdditionalWindowCommand { get; }
+        public ODObservableCollection<AdditionalWindowViewModel> OpenWindows { get; } = [];
+
         private bool CanOpenWindow(Type type)
         {
             return OpenWindows.FirstOrDefault(x => type == x.ViewModel?.GetType()) == null;
         }
 
-        public ICommand OpenAdditionalWindowCommand { get; }
-        public ODObservableCollection<AdditionalWindowViewModel> OpenWindows { get; } = [];
         public void OpenWindow<TViewModel>() where TViewModel : ODViewModel
         {
             var lease = _pool.Acquire<TViewModel>();

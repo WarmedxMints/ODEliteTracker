@@ -48,6 +48,8 @@
                   IsHitTestVisible="True"
                   SelectionMode="Single"
                   GridLinesVisibility="None"
+                  VirtualizingPanel.IsVirtualizing="True"
+                  VirtualizingPanel.VirtualizationMode="Recycling"
                   BorderBrush="{DynamicResource ScrollBarLine}"
                   Background="Transparent"
                   BorderThickness="1"

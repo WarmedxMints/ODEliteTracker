@@ -20,7 +20,7 @@ namespace ODEliteTracker.Stores
         private readonly IManageJournalEvents journalManager;
         private readonly SettingsStore settings;
         public ODEventHandler OnOrganicScanDetailsUpdated = new();
-        public ODEventHandler<string> OnSpeciesUpdated = new();
+        public ODEventHandler<(string genus, GalacticRegions region)> OnSpeciesUpdated = new();
 
         public ExplorationCodexStore(IManageJournalEvents journalManager, SettingsStore settings)
         {
@@ -58,76 +58,66 @@ namespace ODEliteTracker.Stores
             switch (evt.EventData)
             {
                 case FSDJumpEvent.FSDJumpEventArgs fsdJump:
-                    {
-                        currentRegion = (GalacticRegions)RegionMap.FindRegion(fsdJump.StarPos.X, fsdJump.StarPos.Z).Id;
-                    }
+                    currentRegion = (GalacticRegions)RegionMap.FindRegion(fsdJump.StarPos.X, fsdJump.StarPos.Z).Id;
                     break;
                 case CodexEntryEvent.CodexEntryEventArgs codex:
+                    currentRegion = codex.Region;
+
+                    if (codex.Category != "$Codex_Category_Biology;")
+                        break;
+
+                    if (string.IsNullOrEmpty(codex.Name))
+                        break;
+
+                    AddCodex(codex.Name);
+
+                    var bioNames = ExoData.GetNames(codex.Name);
+
+                    if (bioNames == null)
+                        break;
+
+                    if (OrganicScanItems.TryGetValue(bioNames.GenusCodex, out var items))
                     {
-                        currentRegion = codex.Region;
+                        var item = items.FirstOrDefault(x => x.SpeciesCodex == bioNames.SpeciesCodex);
 
-                        if (codex.Category != "$Codex_Category_Biology;")
-                            break;
+                        if (item is null)
+                            return;
 
-                        if (string.IsNullOrEmpty(codex.Name))
-                            break;
+                        item.AddRegion(currentRegion, OrganicScanState.Discovered);
 
-                        AddCodex(codex.Name);
-
-                        var bioNames = ExoData.GetNames(codex.Name);
-
-                        if (bioNames == null)
-                            break;
-
-                        if (OrganicScanItems.TryGetValue(bioNames.GenusCodex, out var items))
+                        if (item.Variants.TryGetValue(currentRegion, out var variants))
                         {
-                            var item = items.FirstOrDefault(x => x.SpeciesCodex == bioNames.SpeciesCodex);
+                            var knownVariant = variants.FirstOrDefault(x => x.VariantCodex == codex.Name);
 
-                            if (item is null)
-                                return;
-
-                            item.AddRegion(currentRegion, OrganicScanState.Discovered);
-
-                            if (item.Variants.TryGetValue(currentRegion, out var variants))
+                            if (knownVariant == null)
                             {
-                                var knownVariant = variants.FirstOrDefault(x => x.VariantCodex == codex.Name);
-
-                                if (knownVariant == null)
-                                {
-                                    knownVariant = new(codex.Name, codex.Name_Localised, currentRegion, OrganicScanState.Discovered);
-                                    variants.Add(knownVariant);
-                                }
-
-                                if (knownVariant.State < OrganicScanState.Discovered)
-                                    knownVariant.State = OrganicScanState.Discovered;
-
-                                if (IsLive)
-                                    OnSpeciesUpdated?.Invoke(this, bioNames.GenusCodex);
+                                knownVariant = new(codex.Name, codex.Name_Localised, currentRegion, OrganicScanState.Discovered);
+                                variants.Add(knownVariant);
                             }
+
+                            if (knownVariant.State < OrganicScanState.Discovered)
+                                knownVariant.State = OrganicScanState.Discovered;
+
+                            if (IsLive)
+                                OnSpeciesUpdated?.Invoke(this, (bioNames.GenusCodex, currentRegion));
                         }
                     }
                     break;
                 case ScanOrganicEvent.ScanOrganicEventArgs scanOrganic:
-                    {
-                        AddBioScan(scanOrganic);
-                        if (string.IsNullOrEmpty(scanOrganic.Species) == false)
-                            AddSpecies(scanOrganic.Species);
-                        if (string.IsNullOrEmpty(scanOrganic.Variant) == false)
-                            AddCodex(scanOrganic.Variant);
-                    }
+                    AddBioScan(scanOrganic);
+                    if (string.IsNullOrEmpty(scanOrganic.Species) == false)
+                        AddSpecies(scanOrganic.Species);
+                    if (string.IsNullOrEmpty(scanOrganic.Variant) == false)
+                        AddCodex(scanOrganic.Variant);
                     break;
                 case SellOrganicDataEvent.SellOrganicDataEventArgs sellOrganic:
+                    foreach (var organic in sellOrganic.BioData)
                     {
-                        foreach (var organic in sellOrganic.BioData)
-                        {
-                            MarkBioSold(organic);
-                        }
+                        MarkBioSold(organic);
                     }
                     break;
                 case DiedEvent.DiedEventArgs:
-                    {
-                        MarkUnsoldLost();
-                    }
+                    MarkUnsoldLost();
                     break;
             }
         }
@@ -216,7 +206,7 @@ namespace ODEliteTracker.Stores
                 }
 
                 if (IsLive)
-                    OnSpeciesUpdated?.Invoke(this, scanOrganic.Genus);
+                    OnSpeciesUpdated?.Invoke(this, (scanOrganic.Genus, currentRegion));
 
                 return;
             }
@@ -259,14 +249,14 @@ namespace ODEliteTracker.Stores
                         {
                             variant.State = OrganicScanState.Sold;
                             if (IsLive)
-                                OnSpeciesUpdated?.Invoke(this, data.Genus);
+                                OnSpeciesUpdated?.Invoke(this, (data.Genus, currentRegion));
                             return;
                         }
                     }
                 }
 
                 if (IsLive)
-                    OnSpeciesUpdated?.Invoke(this, data.Genus);
+                    OnSpeciesUpdated?.Invoke(this, (data.Genus, currentRegion));
             }
         }
 

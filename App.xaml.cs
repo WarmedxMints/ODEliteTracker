@@ -9,6 +9,7 @@ using ODEliteTracker.ViewModels;
 using ODEliteTracker.Views;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -20,8 +21,7 @@ namespace ODEliteTracker
     /// </summary>
     public partial class App
     {
-        public static Version AppVersion { get; } = new Version(1, 5, 99);
-
+        public static Version AppVersion { get; } = GetCleanVersion();
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 #if INSTALL || DEBUG
         public readonly static string BaseDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ODEliteTracker");
@@ -160,6 +160,17 @@ namespace ODEliteTracker
             {
                 Logger.Fatal(e.Exception.StackTrace);
             }
+        }
+
+        private static Version GetCleanVersion()
+        {
+            var v = Assembly.GetExecutingAssembly().GetName().Version;
+            if (v is null) return new Version(1, 0);
+
+            if (v.Revision > 0) return v;
+            if (v.Build > 0) return new Version(v.Major, v.Minor, v.Build);
+
+            return new Version(v.Major, v.Minor);
         }
     }
 }

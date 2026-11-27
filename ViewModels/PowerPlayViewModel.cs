@@ -139,9 +139,7 @@ namespace ODEliteTracker.ViewModels
                 if (selectedSystem is null)
                     return null;
 
-                //if (selectedSystem.Data.TryGetValue(GetSelectedCycle(), out var data))
-                return selectedSystem.Data; //data;
-                return null;
+                return selectedSystem.Data; 
             }
         }
 

@@ -19,7 +19,7 @@ using System.Windows.Input;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 {
-    public sealed class ExplorationViewContainer : ODObservableObject, IExplorationView, ISharedInstance
+    public sealed class ExplorationViewContainer : ODObservableObject, IExplorationView, ISharedInstance, IDisposable
     {
         private readonly SharedDataStore sharedData;
         private readonly SettingsStore settings;

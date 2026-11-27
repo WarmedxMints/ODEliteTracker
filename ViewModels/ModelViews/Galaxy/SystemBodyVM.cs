@@ -407,41 +407,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
 
                 OrganicScanItems.AddRange(newExo);
             }
-            OnPropertyChanged(nameof(Landable));
-            OnPropertyChanged(nameof(LandableBool));
-            OnPropertyChanged(nameof(PlanetClass));
-            OnPropertyChanged(nameof(PlanetImage));
-            OnPropertyChanged(nameof(Type));
-            OnPropertyChanged(nameof(BodyNameLocal));
-            OnPropertyChanged(nameof(DistanceFromArrivalLs));
-            OnPropertyChanged(nameof(ValueString));
-            OnPropertyChanged(nameof(WorthMapping));
-            OnPropertyChanged(nameof(Valuable));
-            OnPropertyChanged(nameof(DataState));
-            OnPropertyChanged(nameof(ScanState));
-            OnPropertyChanged(nameof(AtmosphereFormula));
-            OnPropertyChanged(nameof(AtmosphereType));
-            OnPropertyChanged(nameof(AtmosphereDescription));
-            OnPropertyChanged(nameof(SurfacePressure));
-            OnPropertyChanged(nameof(HasAtmosphere));
-            OnPropertyChanged(nameof(SurfaceTemp));
-            OnPropertyChanged(nameof(TerraformStatus));
-            OnPropertyChanged(nameof(PlanetaryMiningSignals));
-            OnPropertyChanged(nameof(BiologicalSignals));
-            OnPropertyChanged(nameof(GeoSignals));
-            OnPropertyChanged(nameof(HasRings));
-            OnPropertyChanged(nameof(Terraformable));
-            OnPropertyChanged(nameof(Volcanism));
-            OnPropertyChanged(nameof(WasMapped));
-            OnPropertyChanged(nameof(WasFootfalled));
-            OnPropertyChanged(nameof(WasDiscovered));
-            OnPropertyChanged(nameof(StarTypeDescription));
-            OnPropertyChanged(nameof(SurfaceGravity));
-            OnPropertyChanged(nameof(Gravity));
-            OnPropertyChanged(nameof(Status));
-            OnPropertyChanged(nameof(IsStar));
-            OnPropertyChanged(nameof(IsPlanet));
-            OnPropertyChanged(nameof(IsNonBody));
+            //Update everything
+            OnPropertyChanged(string.Empty);
         }
 
         internal void UpdateUnits()

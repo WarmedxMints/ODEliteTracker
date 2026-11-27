@@ -5,12 +5,54 @@ using ODMVVM.ViewModels;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 {
-    public sealed class OrganicCheckListVariantViewModel(OrganicCheckListItemVariant? variant) : ODObservableObject
+    public class OrganicCheckListVariantViewModel : ODObservableObject
     {
-        public string CodexValue => variant?.VariantCodex ?? string.Empty;
-        public string LocalName => variant?.LocalName ?? string.Empty;
-        public string Region => variant?.Region.GetEnumDescription() ?? string.Empty;
-        public string ScanStage => variant?.State.GetEnumDescription() ?? string.Empty;
-        public OrganicScanState StageValue => variant?.State ?? OrganicScanState.Unavailable;
+        public string VariantCodex { get; }
+        public string LocalName { get; }
+
+        private OrganicScanState state;
+        public OrganicScanState State
+        {
+            get => state;
+            set
+            {
+                if (state != value)
+                {
+                    state = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public string StateString
+        {
+            get
+            {
+                if (state == OrganicScanState.None)
+                    return string.Empty;
+                return state.GetEnumDescription();
+            }
+        }
+
+        private bool isVisible = true;
+        public bool IsVisible
+        {
+            get => isVisible;
+            set
+            {
+                if (isVisible != value)
+                {
+                    isVisible = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public OrganicCheckListVariantViewModel(OrganicCheckListItemVariant model)
+        {
+            VariantCodex = model.VariantCodex;
+            LocalName = model.LocalName;
+            state = model.State;
+        }
     }
 }

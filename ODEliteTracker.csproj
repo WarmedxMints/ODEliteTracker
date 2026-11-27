@@ -8,9 +8,27 @@
 		<UseWPF>true</UseWPF>
 		<ApplicationIcon>Assets\OD.ico</ApplicationIcon>
 		<Configurations>Debug;Release;Install</Configurations>
-		<AssemblyVersion>1.5.33</AssemblyVersion>
+		<AssemblyVersion>1.5.100</AssemblyVersion>
 	</PropertyGroup>
 
+	<Target Name="BuildInnoInstaller" AfterTargets="Publish">
+		<PropertyGroup>
+
+			<InnoCompiler Condition="Exists('C:\Program Files (x86)\Inno Setup 6\ISCC.exe')">C:\Program Files (x86)\Inno Setup 6\ISCC.exe</InnoCompiler>
+			<InnoCompiler Condition="'$(InnoCompiler)' == '' And Exists('C:\Program Files\Inno Setup 6\ISCC.exe')">C:\Program Files\Inno Setup 6\ISCC.exe</InnoCompiler>
+			
+			<InnoScript>D:\InnoSetupScript\ODEliteTrackerSetup.iss</InnoScript>
+
+			<FullPublishDir>$([System.IO.Path]::GetFullPath('$(PublishDir)'))</FullPublishDir>
+			<CleanPublishDir>$(FullPublishDir.TrimEnd('\'))</CleanPublishDir>
+		</PropertyGroup>
+
+		<Error Condition="'$(InnoCompiler)' == ''" Text="Inno Setup 6 (ISCC.exe) was not found." />
+		<Message Text="Running Inno Setup compiler on $(CleanPublishDir)..." Importance="high" />
+
+		<Exec Command="&quot;$(InnoCompiler)&quot; /DPublishDir=&quot;$(CleanPublishDir)&quot; &quot;$(InnoScript)&quot;" />
+	</Target>	
+	
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Install|AnyCPU'">
 	  <Optimize>True</Optimize>
 	</PropertyGroup>

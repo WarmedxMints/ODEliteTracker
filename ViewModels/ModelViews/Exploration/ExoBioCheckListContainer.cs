@@ -1,4 +1,5 @@
 ﻿using EliteJournalReader;
+using NLog;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Stores;
@@ -6,14 +7,45 @@ using ODExobiology;
 using ODMVVM.Helpers;
 using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
+using System.Collections.Generic;
+using System.Drawing;
 using System.Windows;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 {
     public sealed class ExoBioCheckListContainer : ODObservableObject, ISharedInstance, IDisposable
     {
+        private readonly CancellationTokenSource initCts = new();
+        private readonly record struct GenusStats(int DiscoveredSpecies, int AvailableSpecies, int DiscoveredVariants, int TotalVariants);
         private readonly ExplorationCodexStore codexStore;
         private readonly SettingsStore settingsStore;
+
+        private readonly Dictionary<string, IReadOnlyList<OrganicCheckListItemViewModel>> genusCache = [];
+        private readonly Dictionary<string, GenusStats> genusCounts = [];
+        private IReadOnlyList<OrganicCheckListItemViewModel> GetGenus(string genusKey) =>
+                                                genusCache.TryGetValue(genusKey, out var list) ? list : [];
+
+        public ExoBioCheckListContainer(ExplorationCodexStore codexStore, SettingsStore settingsStore)
+        {
+            this.codexStore = codexStore;
+            this.settingsStore = settingsStore;
+            SelectedRegionText = $"{SelectedRegion.GetEnumDescription()} Selected";
+            SelectedRegionList = [SelectedRegion];
+
+            _ = SafeInitializeAsync();
+        }
+
+        public void Dispose()
+        {
+            initCts.Cancel();
+            initCts.Dispose();
+            codexStore.OnOrganicScanDetailsUpdated.Unsubscribe(CheckListDataStore_OnOrganicScanDetailsUpdated);
+            codexStore.OnSpeciesUpdated.Unsubscribe(OnCodexSpeciesUpdated);
+
+        }
+
+        private bool isLive;
+        public bool IsLive { get => isLive; set { isLive = value; OnPropertyChanged(nameof(IsLive)); } }
 
         public IEnumerable<GalacticRegions> GalacticRegionsList => [.. Enum.GetValues<GalacticRegions>()
                                                                            .OrderByDescending(x => x.GetEnumDescription() == "All")
@@ -30,7 +62,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 SelectedRegionText = $"{SelectedRegion.GetEnumDescription()} Selected";
                 OnPropertyChanged(nameof(SelectedRegionList));
                 OnPropertyChanged(nameof(SelectedRegionText));
-                CheckListDataStore_OnOrganicScanDetailsUpdated(null, EventArgs.Empty);
+                UpdateAllGenera(value);
+                RecalculateRegionTotals();
             }
         }
 
@@ -52,7 +85,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                     SelectedRegionText = regions == null ? string.Empty :
                         names is not null ? $"{names.Genus} {names.Species} Is Found In Highlighted Regions" : $"{selectedItem.Name} Is Found In Highlighted Regions";
                     OnPropertyChanged(nameof(SelectedRegionList));
-                    OnPropertyChanged(nameof(SelectedRegionText));
+                    OnPropertyChanged(nameof(SelectedRegionText));                
                     return;
                 }
 
@@ -65,242 +98,221 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
         public List<GalacticRegions> SelectedRegionList { get; private set; }
 
-        public IReadOnlyList<OrganicCheckListItemViewModel> Aleoida => CheckInRegion(codexStore.OrganicScanItems["$Codex_Ent_Aleoids_Genus_Name;"]);
-        public IReadOnlyList<OrganicCheckListItemViewModel> Bacterium => CheckInRegion(codexStore.OrganicScanItems["$Codex_Ent_Bacterial_Genus_Name;"]);
-        public IReadOnlyList<OrganicCheckListItemViewModel> Cactoida => CheckInRegion(codexStore.OrganicScanItems["$Codex_Ent_Cactoid_Genus_Name;"]);
-        public IReadOnlyList<OrganicCheckListItemViewModel> Clypeus => CheckInRegion(codexStore.OrganicScanItems["$Codex_Ent_Clypeus_Genus_Name;"]);
-        public IReadOnlyList<OrganicCheckListItemViewModel> Concha => CheckInRegion(codexStore.OrganicScanItems["$Codex_Ent_Conchas_Genus_Name;"]);
-        public IReadOnlyList<OrganicCheckListItemViewModel> Electricae => CheckInRegion(codexStore.OrganicScanItems["$Codex_Ent_Electricae_Genus_Name;"]);
-        public IReadOnlyList<OrganicCheckListItemViewModel> Fonticulua => CheckInRegion(codexStore.OrganicScanItems["$Codex_Ent_Fonticulus_Genus_Name;"]);
-        public IReadOnlyList<OrganicCheckListItemViewModel> Fumerola => CheckInRegion(codexStore.OrganicScanItems["$Codex_Ent_Fumerolas_Genus_Name;"]);
-        public IReadOnlyList<OrganicCheckListItemViewModel> Fungoida => CheckInRegion(codexStore.OrganicScanItems["$Codex_Ent_Fungoids_Genus_Name;"]);
-        public IReadOnlyList<OrganicCheckListItemViewModel> Osseus => CheckInRegion(codexStore.OrganicScanItems["$Codex_Ent_Osseus_Genus_Name;"]);
-        public IReadOnlyList<OrganicCheckListItemViewModel> Recepta => CheckInRegion(codexStore.OrganicScanItems["$Codex_Ent_Recepta_Genus_Name;"]);
-        public IReadOnlyList<OrganicCheckListItemViewModel> Frutexa => CheckInRegion(codexStore.OrganicScanItems["$Codex_Ent_Shrubs_Genus_Name;"]);
-        public IReadOnlyList<OrganicCheckListItemViewModel> Stratum => CheckInRegion(codexStore.OrganicScanItems["$Codex_Ent_Stratum_Genus_Name;"]);
-        public IReadOnlyList<OrganicCheckListItemViewModel> Tubus => CheckInRegion(codexStore.OrganicScanItems["$Codex_Ent_Tubus_Genus_Name;"]);
-        public IReadOnlyList<OrganicCheckListItemViewModel> Tussock => CheckInRegion(codexStore.OrganicScanItems["$Codex_Ent_Tussocks_Genus_Name;"]);
-        public IReadOnlyList<OrganicCheckListItemViewModel> Other => CheckInRegion(codexStore.OrganicScanItems["Other"]);
+        public IReadOnlyList<OrganicCheckListItemViewModel> Aleoida => GetGenus("$Codex_Ent_Aleoids_Genus_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> Bacterium => GetGenus("$Codex_Ent_Bacterial_Genus_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> Cactoida => GetGenus("$Codex_Ent_Cactoid_Genus_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> Clypeus => GetGenus("$Codex_Ent_Clypeus_Genus_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> Concha => GetGenus("$Codex_Ent_Conchas_Genus_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> Electricae => GetGenus("$Codex_Ent_Electricae_Genus_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> Fonticulua => GetGenus("$Codex_Ent_Fonticulus_Genus_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> Frutexa => GetGenus("$Codex_Ent_Shrubs_Genus_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> Fumerola => GetGenus("$Codex_Ent_Fumerolas_Genus_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> Fungoida => GetGenus("$Codex_Ent_Fungoids_Genus_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> Osseus => GetGenus("$Codex_Ent_Osseus_Genus_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> Recepta => GetGenus("$Codex_Ent_Recepta_Genus_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> Stratum => GetGenus("$Codex_Ent_Stratum_Genus_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> Tubus => GetGenus("$Codex_Ent_Tubus_Genus_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> Tussock => GetGenus("$Codex_Ent_Tussocks_Genus_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> Other => GetGenus("Other");
 
         public string SelectedRegionText { get; private set; } = string.Empty;
-        public string SelectedRegionSpeciesCount { get; private set; } = string.Empty;
-        public string SelectedRegionVariantCount { get; private set; } = string.Empty;
-
-        public Visibility OthersVisibility { get => Other.Count > 0 ? Visibility.Visible : Visibility.Collapsed; }
-
-        public ExoBioCheckListContainer(ExplorationCodexStore codexStore, SettingsStore settingsStore)
+        private string selectedRegionSpeciesCount = "0 / 0";
+        public string SelectedRegionSpeciesCount
         {
-            this.codexStore = codexStore;
-            this.settingsStore = settingsStore;
+            get => selectedRegionSpeciesCount;
+            private set
+            {
+                if (selectedRegionSpeciesCount != value)
+                {
+                    selectedRegionSpeciesCount = value;
+                    OnPropertyChanged(nameof(SelectedRegionSpeciesCount));
+                }
+            }
+        }
+        private string selectedRegionVariantCount = "0 / 0";
+        public string SelectedRegionVariantCount
+        {
+            get => selectedRegionVariantCount;
+            private set
+            {
+                if (selectedRegionVariantCount != value)
+                {
+                    selectedRegionVariantCount = value;
+                    OnPropertyChanged(nameof(SelectedRegionVariantCount));
+                }
+            }
+        }
+
+        public Visibility OthersVisibility { get => Other.Count > 0 ? Visibility.Visible : Visibility.Collapsed; }        
+
+        private async Task SafeInitializeAsync()
+        {
+            try
+            {
+                await InitializeFromCodexStoreAsync(initCts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                // Expected if disposed before initialization finished
+            }
+            catch (Exception ex)
+            {
+                LogManager.GetCurrentClassLogger().Error($"Checklist initialization failed: {ex}");
+            }
+        }
+
+        public async Task InitializeFromCodexStoreAsync(CancellationToken ct)
+        {
+            var initialRegion = SelectedRegion;
+
+            var (builtCache, builtCounts, speciesText, variantText) = await Task.Run(() =>
+            {
+                var cache = new Dictionary<string, IReadOnlyList<OrganicCheckListItemViewModel>>(
+                    codexStore.OrganicScanItems.Count, StringComparer.Ordinal);
+                var counts = new Dictionary<string, GenusStats>(
+                    codexStore.OrganicScanItems.Count, StringComparer.Ordinal);
+
+                int totalDiscoveredSpecies = 0;
+                int totalAvailableSpecies = 0;
+                int totalDiscoveredVariants = 0;
+                int totalAvailableVariants = 0;
+
+                foreach (var (genusKey, items) in codexStore.OrganicScanItems)
+                {
+                    ct.ThrowIfCancellationRequested();
+
+                    var vmList = new List<OrganicCheckListItemViewModel>(items.Count);
+                    int discoveredSpecies = 0;
+                    int availableSpecies = 0;
+                    int discoveredVariants = 0;
+                    int totalVariants = 0;
+
+                    foreach (var item in items)
+                    {
+                        var distinctVariants = item.Variants.Values
+                            .SelectMany(v => v)
+                            .DistinctBy(v => v.LocalName)
+                            .OrderBy(v => v.LocalName, StringComparer.Ordinal)
+                            .Select(v => new OrganicCheckListVariantViewModel(v))
+                            .ToList();
+
+                        var vm = new OrganicCheckListItemViewModel(item, distinctVariants);
+
+                        // Compute initial region state while still on the background thread
+                        vm.RefreshForRegion(initialRegion);
+
+                        if (vm.IsAvailableInRegion)
+                        {
+                            availableSpecies++;
+                            if (vm.State >= OrganicScanState.Discovered)
+                                discoveredSpecies++;
+
+                            discoveredVariants += vm.VariantCount;
+                            totalVariants += vm.TotalVariants;
+                        }
+
+                        vmList.Add(vm);
+                    }
+
+                    vmList.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.Ordinal));
+
+                    cache[genusKey] = vmList;
+                    counts[genusKey] = new GenusStats(discoveredSpecies, availableSpecies, discoveredVariants, totalVariants);
+
+                    totalDiscoveredSpecies += discoveredSpecies;
+                    totalAvailableSpecies += availableSpecies;
+                    totalDiscoveredVariants += discoveredVariants;
+                    totalAvailableVariants += totalVariants;
+                }
+
+                return (cache, counts, $"{totalDiscoveredSpecies} / {totalAvailableSpecies}", $"{totalDiscoveredVariants} / {totalAvailableVariants}");
+            }, ct);
+
+            genusCache.Clear();
+            foreach (var kvp in builtCache)
+                genusCache[kvp.Key] = kvp.Value;
+
+            genusCounts.Clear();
+            foreach (var kvp in builtCounts)
+                genusCounts[kvp.Key] = kvp.Value;
+
+            SelectedRegionSpeciesCount = speciesText;
+            SelectedRegionVariantCount = variantText;
+            
+            IsLive = true;
+
+            OnPropertyChanged(string.Empty);
+
+            codexStore.OnSpeciesUpdated.Subscribe(OnCodexSpeciesUpdated);
             codexStore.OnOrganicScanDetailsUpdated.Subscribe(CheckListDataStore_OnOrganicScanDetailsUpdated);
-            codexStore.OnSpeciesUpdated.Subscribe(CheckListDataStore_OnSpeciesUpdated);
+        }       
 
-            SelectedRegionText = $"{SelectedRegion.GetEnumDescription()} Selected";
-            SelectedRegionList = [SelectedRegion];
-
-            CountBios();
-        }
-
-        public void Dispose()
+        private void RecalculateRegionTotals()
         {
-            codexStore.OnOrganicScanDetailsUpdated.Unsubscribe(CheckListDataStore_OnOrganicScanDetailsUpdated);
-            codexStore.OnSpeciesUpdated.Unsubscribe(CheckListDataStore_OnSpeciesUpdated);
+            int totalDiscoveredSpecies = 0;
+            int totalAvailableSpecies = 0;
+            int totalDiscoveredVariants = 0;
+            int totalAvailableVariants = 0;
 
-        }
-
-        private List<OrganicCheckListItemViewModel> CheckInRegion(List<OrganicChecklistItem> items)
-        {
-            if (items is null || items.Count == 0)
-                return [];
-
-            if (SelectedRegion == GalacticRegions.Unknown)
+            foreach (var stats in genusCounts.Values)
             {
-                var ret = items.Select(x => new OrganicCheckListItemViewModel()
-                {
-                    CodexValue = x.SpeciesCodex,
-                    Name = x.Name,
-                    State = x.Region.Max(x => x.Value),
-                    Variants = [.. x.Variants.Values
-                                .Where(x => x.Any(x => x.State > OrganicScanState.Unavailable))
-                                .SelectMany(x => x)
-                                .Where(x => x.State > OrganicScanState.Unavailable)
-                                .GroupBy(x => x.LocalName)
-                                .Select(x => x.MaxBy(y => y.State))
-                                .Select(x => new OrganicCheckListVariantViewModel(x))
-                                .OrderBy(x => x.LocalName)]
-                }).OrderBy(x => x.Name).ToList();
-
-                return ret;
+                totalDiscoveredSpecies += stats.DiscoveredSpecies;
+                totalAvailableSpecies += stats.AvailableSpecies;
+                totalDiscoveredVariants += stats.DiscoveredVariants;
+                totalAvailableVariants += stats.TotalVariants;
             }
 
-            if (items.Any(x => x.Region.ContainsKey(SelectedRegion)))
-            {
-                return [.. items.Where(x => x.Region.ContainsKey(SelectedRegion)).Select(x => new OrganicCheckListItemViewModel()
-                {
-                    CodexValue = x.SpeciesCodex,
-                    Name = x.Name,
-                    State = x.Region[SelectedRegion],
-                    Variants = x.Variants.TryGetValue(SelectedRegion, out var list) ?
-                                    [.. list.Select(x => new OrganicCheckListVariantViewModel(x)).OrderBy(x => x.LocalName)] : []
-                }).OrderBy(x => x.Name)];
-            }
-            return [];
+            SelectedRegionSpeciesCount = $"{totalDiscoveredSpecies} / {totalAvailableSpecies}";
+            SelectedRegionVariantCount = $"{totalDiscoveredVariants} / {totalAvailableVariants}";
         }
 
-        private void CheckListDataStore_OnSpeciesUpdated(object? sender, string e)
+        private void OnCodexSpeciesUpdated(object? sender, (string genusCodex, GalacticRegions region) genusData)
         {
-            FireUpdatePropertyChanged(e);
+            if (genusData.region != SelectedRegion)
+                return;
+            UpdateSingleGenus(genusData.genusCodex, SelectedRegion);
+            OnPropertyChanged(string.Empty);
         }
 
         private void CheckListDataStore_OnOrganicScanDetailsUpdated(object? sender, EventArgs e)
         {
-            OnPropertyChanged(nameof(Aleoida));
-            OnPropertyChanged(nameof(Bacterium));
-            OnPropertyChanged(nameof(Cactoida));
-            OnPropertyChanged(nameof(Clypeus));
-            OnPropertyChanged(nameof(Concha));
-            OnPropertyChanged(nameof(Electricae));
-            OnPropertyChanged(nameof(Fonticulua));
-            OnPropertyChanged(nameof(Fumerola));
-            OnPropertyChanged(nameof(Fungoida));
-            OnPropertyChanged(nameof(Osseus));
-            OnPropertyChanged(nameof(Recepta));
-            OnPropertyChanged(nameof(Frutexa));
-            OnPropertyChanged(nameof(Stratum));
-            OnPropertyChanged(nameof(Tubus));
-            OnPropertyChanged(nameof(Tussock));
-            OnPropertyChanged(nameof(Other));
-            OnPropertyChanged(nameof(OthersVisibility));
-
-            CountBios();
+            UpdateAllGenera(SelectedRegion);
         }
 
-        private void CountBios()
+        private void UpdateAllGenera(GalacticRegions region)
         {
-            var species = 0;
-            var speciesFound = 0;
-            var variants = 0;
-            var variantsFound = 0;
-
-            var allSpecies = new List<OrganicCheckListItemViewModel>();
-            allSpecies.AddRange(Aleoida);
-            allSpecies.AddRange(Bacterium);
-            allSpecies.AddRange(Cactoida);
-            allSpecies.AddRange(Clypeus);
-            allSpecies.AddRange(Concha);
-            allSpecies.AddRange(Electricae);
-            allSpecies.AddRange(Fonticulua);
-            allSpecies.AddRange(Fumerola);
-            allSpecies.AddRange(Fungoida);
-            allSpecies.AddRange(Osseus);
-            allSpecies.AddRange(Fumerola);
-            allSpecies.AddRange(Recepta);
-            allSpecies.AddRange(Frutexa);
-            allSpecies.AddRange(Stratum);
-            allSpecies.AddRange(Tubus);
-            allSpecies.AddRange(Tussock);
-            allSpecies.AddRange(Other);
-
-            foreach (var specie in allSpecies)
+            foreach (var genusKey in genusCache.Keys)
             {
-                if (specie.State == OrganicScanState.Unavailable)
-                    continue;
-
-                species++;
-
-                if (specie.State >= OrganicScanState.Analysed)
-                    speciesFound++;
-                variants += specie.Variants.Count;
-
-                variantsFound += specie.Variants.Count(x => x.StageValue >= OrganicScanState.Analysed);
-            }
-
-            SelectedRegionSpeciesCount = $"{speciesFound} / {species}";
-            SelectedRegionVariantCount = $"{variantsFound} / {variants}";
-
-            OnPropertyChanged(nameof(SelectedRegionSpeciesCount));
-            OnPropertyChanged(nameof(SelectedRegionVariantCount));
-        }
-
-        private void FireUpdatePropertyChanged(string key)
-        {
-            switch (key)
-            {
-                case "$Codex_Ent_Aleoids_Genus_Name;":
-                    UpdateSpeciesCounts(Aleoida);
-                    OnPropertyChanged(nameof(Aleoida));
-                    break;
-                case "$Codex_Ent_Bacterial_Genus_Name;":
-                    UpdateSpeciesCounts(Bacterium);
-                    OnPropertyChanged(nameof(Bacterium));
-                    break;
-                case "$Codex_Ent_Cactoid_Genus_Name;":
-                    UpdateSpeciesCounts(Cactoida);
-                    OnPropertyChanged(nameof(Cactoida));
-                    break;
-                case "$Codex_Ent_Clypeus_Genus_Name;":
-                    UpdateSpeciesCounts(Clypeus);
-                    OnPropertyChanged(nameof(Clypeus));
-                    break;
-                case "$Codex_Ent_Conchas_Genus_Name;":
-                    UpdateSpeciesCounts(Concha);
-                    OnPropertyChanged(nameof(Concha));
-                    break;
-                case "$Codex_Ent_Electricae_Genus_Name":
-                    UpdateSpeciesCounts(Electricae);
-                    OnPropertyChanged(nameof(Electricae));
-                    break;
-                case "$Codex_Ent_Fonticulus_Genus_Name":
-                    UpdateSpeciesCounts(Fonticulua);
-                    OnPropertyChanged(nameof(Fonticulua));
-                    break;
-                case "$Codex_Ent_Fumerolas_Genus_Name;":
-                    UpdateSpeciesCounts(Fumerola);
-                    OnPropertyChanged(nameof(Fumerola));
-                    break;
-                case "$Codex_Ent_Fungoids_Genus_Name;":
-                    UpdateSpeciesCounts(Fungoida);
-                    OnPropertyChanged(nameof(Fungoida));
-                    break;
-                case "$Codex_Ent_Osseus_Genus_Name;":
-                    UpdateSpeciesCounts(Osseus);
-                    OnPropertyChanged(nameof(Osseus));
-                    break;
-                case "$Codex_Ent_Recepta_Genus_Name;":
-                    UpdateSpeciesCounts(Recepta);
-                    OnPropertyChanged(nameof(Recepta));
-                    break;
-                case "$Codex_Ent_Shrubs_Genus_Name;":
-                    UpdateSpeciesCounts(Frutexa);
-                    OnPropertyChanged(nameof(Frutexa));
-                    break;
-                case "$Codex_Ent_Stratum_Genus_Name;":
-                    UpdateSpeciesCounts(Stratum);
-                    OnPropertyChanged(nameof(Stratum));
-                    break;
-                case "$Codex_Ent_Tubus_Genus_Name;":
-                    UpdateSpeciesCounts(Tubus);
-                    OnPropertyChanged(nameof(Tubus));
-                    break;
-                case "$Codex_Ent_Tussocks_Genus_Name;":
-                    UpdateSpeciesCounts(Tussock);
-                    OnPropertyChanged(nameof(Tussock));
-                    break;
-                case "Other":
-                    UpdateSpeciesCounts(Other);
-                    OnPropertyChanged(nameof(Other));
-                    break;
-            }
-
-            CountBios();
-        }
-
-        private static void UpdateSpeciesCounts(IReadOnlyList<OrganicCheckListItemViewModel> list)
-        {
-            foreach (var item in list)
-            {
-                item.UpdateCounts();
+                UpdateSingleGenus(genusKey, region);
             }
         }
+
+        private void UpdateSingleGenus(string genusCodex, GalacticRegions region)
+        {
+            if (!genusCache.TryGetValue(genusCodex, out var vmList))
+                return;
+
+            int discoveredSpecies = 0;
+            int availableSpecies = 0;
+            int discoveredVariants = 0;
+            int totalVariants = 0;
+
+            foreach (var vm in vmList)
+            {
+                vm.RefreshForRegion(region);
+
+                if (vm.IsAvailableInRegion)
+                {
+                    availableSpecies++;
+                    if (vm.State >= OrganicScanState.Discovered)
+                        discoveredSpecies++;
+
+                    discoveredVariants += vm.VariantCount;
+                    totalVariants += vm.TotalVariants;
+                }
+            }
+
+            genusCounts[genusCodex] = new GenusStats(discoveredSpecies, availableSpecies, discoveredVariants, totalVariants);
+        }       
     }
 }

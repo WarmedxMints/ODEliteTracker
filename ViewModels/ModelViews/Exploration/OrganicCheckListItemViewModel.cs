@@ -1,26 +1,18 @@
-﻿using ODEliteTracker.Models;
+﻿using EliteJournalReader;
+using ODEliteTracker.Models;
+using ODEliteTracker.Models.Exploration;
 using ODMVVM.Helpers;
 using ODMVVM.ViewModels;
+using System.Collections.ObjectModel;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 {
-    public sealed class OrganicCheckListItemViewModel : ODObservableObject
+    public class OrganicCheckListItemViewModel(OrganicChecklistItem model, IEnumerable<OrganicCheckListVariantViewModel> variants) : ODObservableObject
     {
-        public string CodexValue { get; set; } = string.Empty;
-
-        private string name = string.Empty;
-        public string Name
-        {
-            get
-            {
-                return name;
-            }
-            set
-            {
-                name = value;
-                OnPropertyChanged(nameof(Name));
-            }
-        }
+        public OrganicChecklistItem Model { get; } = model;
+        public string CodexValue { get; } = model.SpeciesCodex;
+        public string Name { get; } = model.Name;
+        public ObservableCollection<OrganicCheckListVariantViewModel> Variants { get; } = new ObservableCollection<OrganicCheckListVariantViewModel>(variants);
 
         private OrganicScanState state;
         public OrganicScanState State
@@ -28,54 +20,148 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             get => state;
             set
             {
-                state = value;
-                OnPropertyChanged(nameof(State));
+                if (state != value)
+                {
+                    state = value;
+                    OnPropertyChanged(nameof(State));
+                    OnPropertyChanged(nameof(StateString));
+                }
             }
         }
-
-        public string StateString
+        public string StateString => State.GetEnumDescription();
+        private bool isAvailableInRegion = true;
+        public bool IsAvailableInRegion
         {
-            get
-            {
-                if (state == OrganicScanState.None)
-                    return string.Empty;
-                return state.GetEnumDescription();
-            }
-        }
-
-        private List<OrganicCheckListVariantViewModel> variants = [];
-        public List<OrganicCheckListVariantViewModel> Variants
-        {
-            get => variants;
+            get => isAvailableInRegion;
             set
             {
-                variants = value;
-                OnPropertyChanged(nameof(Variants));
+                if (isAvailableInRegion != value)
+                {
+                    isAvailableInRegion = value;
+                    OnPropertyChanged();
+                }
             }
         }
 
-        public string VariantCount
+        private int variantCount;
+        public int VariantCount
         {
-            get
+            get => variantCount;
+            set
             {
-                var count = Variants.Where(x => x.StageValue >= OrganicScanState.Discovered).DistinctBy(x => x.CodexValue).Count();
-                return $"{count}";
+                if (variantCount != value)
+                {
+                    variantCount = value;
+                    OnPropertyChanged(nameof(VariantCount));
+                }
             }
         }
 
-        public string TotalVariants
+        private int totalVariants;
+        public int TotalVariants
         {
-            get
+            get => totalVariants;
+            set
             {
-                var variantCount = Variants.Count;
-                return $"{variantCount}";
+                totalVariants = value;
+                OnPropertyChanged(nameof(TotalVariants));
             }
         }
 
-        public void UpdateCounts()
+        public void AddVariantSorted(OrganicCheckListVariantViewModel newVariant)
         {
-            OnPropertyChanged(nameof(VariantCount));
-            OnPropertyChanged(nameof(TotalVariants));
+            int index = 0;
+            while (index < Variants.Count &&
+                   string.Compare(Variants[index].LocalName, newVariant.LocalName, StringComparison.Ordinal) < 0)
+            {
+                index++;
+            }
+            Variants.Insert(index, newVariant);
+        }
+
+        public void RefreshForRegion(GalacticRegions region)
+        {
+            if (region == GalacticRegions.Unknown)
+            {
+                IsAvailableInRegion = true;
+
+                var maxState = OrganicScanState.Unavailable;
+                foreach (var s in Model.Region.Values)
+                {
+                    if (s > maxState)
+                        maxState = s;
+                }
+                State = maxState;
+
+                int discoveredVariants = 0;
+                int totalVariants = 0;
+
+                foreach (var vVm in Variants)
+                {
+                    var best = OrganicScanState.Unavailable;
+                    foreach (var list in Model.Variants.Values)
+                    {
+                        foreach (var v in list)
+                        {
+                            if (v.LocalName == vVm.LocalName && v.State > best)
+                                best = v.State;
+                        }
+                    }
+
+                    vVm.State = best;
+                    vVm.IsVisible = best > OrganicScanState.Unavailable;
+
+                    if (vVm.IsVisible)
+                    {
+                        totalVariants++;
+                        if (best >= OrganicScanState.Discovered)
+                            discoveredVariants++;
+                    }
+                }
+
+                VariantCount = discoveredVariants;
+                TotalVariants = totalVariants;
+                return;
+            }
+
+            if (Model.Region.TryGetValue(region, out var state))
+            {
+                IsAvailableInRegion = state > OrganicScanState.Unavailable;
+                State = state;
+
+                Model.Variants.TryGetValue(region, out var regionVariants);
+                int discoveredVariants = 0;
+                int totalVariants = regionVariants?.Count ?? 0;
+
+                foreach (var vVm in Variants)
+                {
+                    var match = regionVariants?.FirstOrDefault(v => v.LocalName == vVm.LocalName);
+                    if (match != null)
+                    {
+                        vVm.State = match.State;
+                        vVm.IsVisible = true;
+                        if (match.State >= OrganicScanState.Discovered)
+                            discoveredVariants++;
+                        continue;
+                    }
+                    vVm.State = OrganicScanState.Unavailable;
+                    vVm.IsVisible = false;
+                }
+
+
+                VariantCount = discoveredVariants;
+                TotalVariants = totalVariants;
+                return;
+            }
+
+            IsAvailableInRegion = false;
+            State = OrganicScanState.Unavailable;           
+
+            foreach (var vVm in Variants)
+            {
+                vVm.State = OrganicScanState.Unavailable;
+                vVm.IsVisible = false;
+            }
         }
     }
 }

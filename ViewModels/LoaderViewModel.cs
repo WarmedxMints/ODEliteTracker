@@ -83,6 +83,7 @@ namespace ODEliteTracker.ViewModels
             }
 
             StatusText = "Migrating Database";
+            await Task.Delay(500);
             try
             {
                 using var dbContext = contextFactory.CreateDbContext();

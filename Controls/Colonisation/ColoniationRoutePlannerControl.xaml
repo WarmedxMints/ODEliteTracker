@@ -15,6 +15,7 @@
              xmlns:models="clr-namespace:ODEliteTracker.Models"
              mc:Ignorable="d"
              x:Name="Root"
+             IsEnabled="{Binding IsLoaded}"
              d:DataContext="{d:DesignInstance viewmodels:ColonisationRoutePlannerViewModel}"
              d:DesignHeight="450"
              d:DesignWidth="1920">

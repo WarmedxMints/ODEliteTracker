@@ -57,6 +57,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             StoreCurrentSystemChanged(null, sharedData.CurrentSystem);
             CurrentRouteChanged(null, sharedData.CurrentRoute);
             isLive = true;
+            SharedInstanceLive.Invoke(this, true);
         }
 
         public void Dispose()
@@ -72,6 +73,10 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             sharedData.CartoDataSold.Unsubscribe(OnCartoSold);
             settings.ExplorationViewSettings.ViewChanged.Unsubscribe(OnViewChanged);
         }
+
+        public bool SharedIsLive => IsLive;
+
+        public ODEventHandler<bool> SharedInstanceLive { get; } = new();
         #endregion
 
         private bool isLive;
@@ -213,6 +218,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 OnPropertyChanged(nameof(BodyHeaders));
             }
         }
+
         private void OnViewChanged(object? sender, int e)
         {
             OnPropertyChanged(nameof(Control1));

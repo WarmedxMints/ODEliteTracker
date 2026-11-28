@@ -1,5 +1,6 @@
 ﻿using ODEliteTracker.ViewModels;
 using ODMVVM.Views;
+using System.Windows;
 
 namespace ODEliteTracker.Views
 {
@@ -31,7 +32,7 @@ namespace ODEliteTracker.Views
 
         private void OnWindowPosReset(object? sender, EventArgs e)
         {
-            WindowState = System.Windows.WindowState.Normal;
+            WindowState = WindowState.Normal;
         }
 
         protected override void StateChangeRaised(object? sender, EventArgs e)

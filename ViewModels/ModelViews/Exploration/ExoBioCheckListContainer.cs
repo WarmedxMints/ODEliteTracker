@@ -1,14 +1,12 @@
 ﻿using EliteJournalReader;
 using NLog;
 using ODEliteTracker.Models;
-using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Stores;
 using ODExobiology;
+using ODMVVM.Events;
 using ODMVVM.Helpers;
 using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
-using System.Collections.Generic;
-using System.Drawing;
 using System.Windows;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Exploration
@@ -44,6 +42,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
         }
 
+        public bool SharedIsLive => IsLive;
+        public ODEventHandler<bool> SharedInstanceLive { get; } = new();
         private bool isLive;
         public bool IsLive { get => isLive; set { isLive = value; OnPropertyChanged(nameof(IsLive)); } }
 
@@ -245,6 +245,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
             codexStore.OnSpeciesUpdated.Subscribe(OnCodexSpeciesUpdated);
             codexStore.OnOrganicScanDetailsUpdated.Subscribe(CheckListDataStore_OnOrganicScanDetailsUpdated);
+            SharedInstanceLive.Invoke(this, true);
         }       
 
         private void RecalculateRegionTotals()
@@ -313,6 +314,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             }
 
             genusCounts[genusCodex] = new GenusStats(discoveredSpecies, availableSpecies, discoveredVariants, totalVariants);
-        }       
+        }
+
+        public override string ToString()
+        {
+            return "Exobiology Checklist";
+        }
     }
 }

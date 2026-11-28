@@ -22,6 +22,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
+using ODMVVM.SharedInstance;
 
 namespace ODEliteTracker.ViewModels
 {
@@ -50,7 +51,7 @@ namespace ODEliteTracker.ViewModels
                                      SettingsStore settings,
                                      NotificationService notification,
                                      PopOutService popOutService,
-                                     ColonisationRoutePlannerViewModel routePlanner,
+                                     ISharedInstancePool pool,
                                      BuildStatsHelper buildStatsHelper,
                                      MarketWatchListController watchlistController)
         {
@@ -60,7 +61,8 @@ namespace ODEliteTracker.ViewModels
             this.settings = settings;
             this.notification = notification;
             this.popOutService = popOutService;
-            this.routePlanner = routePlanner;
+            routePlannerLease = pool.Acquire<ColonisationRoutePlannerViewModel>();
+            routePlanner = routePlannerLease.Instance;
             this.buildStatsHelper = buildStatsHelper;
             this.watchlistController = watchlistController;
             this.colonisationStore.StoreLive += OnStoreLive;
@@ -155,7 +157,7 @@ namespace ODEliteTracker.ViewModels
             this.watchlistController.RecheckMarket -= OnWatchlistRecheckMarket;
             this.watchlistController.UpdateWatchListMarket -= OnUpdateWatchlistMarket;
 
-            routePlanner.Dispose();
+            routePlannerLease.Dispose();
         }
 
         #region Private fields
@@ -165,6 +167,7 @@ namespace ODEliteTracker.ViewModels
         private readonly SettingsStore settings;
         private readonly NotificationService notification;
         private readonly PopOutService popOutService;
+        private readonly InstanceLease<ColonisationRoutePlannerViewModel> routePlannerLease;
         private readonly ColonisationRoutePlannerViewModel routePlanner;
         private readonly BuildStatsHelper buildStatsHelper;
         private readonly MarketWatchListController watchlistController;

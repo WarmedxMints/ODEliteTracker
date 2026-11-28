@@ -43,6 +43,7 @@
             <Button Style="{DynamicResource EliteStyleImageButton}"
                     Command="{Binding NavigationService.AddButtonCommand}"
                     CommandParameter="{Binding ElementName=AdderBtn, Path=CommandParameter}"
+                    Visibility="{Binding ElementName=AdderBtn, Path=SideBarButtnVisibilty}"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Top"
                     ToolTip="Add button to sidebar"

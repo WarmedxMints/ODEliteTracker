@@ -5,14 +5,15 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
+             xmlns:exploration="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Exploration"
              xmlns:core="clr-namespace:System;assembly=mscorlib"
              xmlns:odmvvm="clr-namespace:ODMVVM.Helpers;assembly=ODMVVM"
              xmlns:btns="clr-namespace:ODEliteTracker.Controls.Buttons"
              d:DataContext="{d:DesignInstance viewmodels:ButtonAdderViewModel}"
              mc:Ignorable="d"
              x:Name="Root"
-             d:DesignHeight="450"
-             d:DesignWidth="800">
+             d:DesignHeight="1080"
+             d:DesignWidth="1920">
     <UserControl.Resources>
         <core:Double x:Key="BtnSize">160</core:Double>
         <core:Double x:Key="BtnGridSize">150</core:Double>
@@ -20,8 +21,13 @@
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition />
-            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="450" />      
         </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        
         <Border Background="{DynamicResource CardBackground}"
                 CornerRadius="5"
                 MinHeight="180"
@@ -92,450 +98,200 @@
                                           ImageSource="/Assets/Icons/spanshbtn.png"
                                           CommandParameter="{x:Type viewmodels:SpanshViewModel}"
                                           Margin="5" />
-                </WrapPanel>
-                <!--<WrapPanel x:Name="Panels"
-                           Grid.Row="1"
+                </WrapPanel>               
+            </Grid>
+        </Border>
+        
+        <Border Background="{DynamicResource CardBackground}"
+                CornerRadius="5"
+                Grid.Row="1"
+                MinHeight="180"
+                Height="Auto"
+                VerticalAlignment="Stretch"
+                Margin="5"
+                Padding="5">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="Open Window"
+                           Foreground="{DynamicResource Header}"
+                           FontSize="20" />
+
+                <WrapPanel Grid.Row="1"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Top"
                            Orientation="Horizontal"
                            Margin="5"
                            ScrollViewer.HorizontalScrollBarVisibility="Auto"
                            ScrollViewer.VerticalScrollBarVisibility="Auto">
- 
-                    <Button Style="{DynamicResource EliteStyleButton}"
-                            Command="{Binding NavigationService.AddButtonCommand}"
-                            CommandParameter="{x:Type viewmodels:MassacreMissionsViewModel}"
-                            Margin="5"
-                            Height="{StaticResource BtnSize}"
-                            Width="{StaticResource BtnSize}">
-                        <Grid Height="{StaticResource BtnGridSize}"
-                              Width="{StaticResource BtnGridSize}">
-                            <Grid.RowDefinitions>
-                                <RowDefinition />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                       Height="48"
-                                       Width="48">
-                                <Rectangle.OpacityMask>
-                                    <VisualBrush>
-                                        <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/assassin.png" />
-                                        </VisualBrush.Visual>
-                                    </VisualBrush>
-                                </Rectangle.OpacityMask>
-                            </Rectangle>
-                            <TextBlock Text="Massacre Mission&#x0a;Tracker"
-                                       TextWrapping="Wrap"
-                                       Margin="5"
-                                       TextAlignment="Center"
-                                       Grid.Row="1" />
-                        </Grid>
-                    </Button>
 
-                    <Button Style="{DynamicResource EliteStyleButton}"
-                            Command="{Binding NavigationService.AddButtonCommand}"
-                            CommandParameter="{x:Type viewmodels:TradeMissionViewModel}"
-                            Margin="5"
-                            Height="{StaticResource BtnSize}"
-                            Width="{StaticResource BtnSize}">
-                        <Grid Height="{StaticResource BtnGridSize}"
-                              Width="{StaticResource BtnGridSize}">
-                            <Grid.RowDefinitions>
-                                <RowDefinition />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                       Height="48"
-                                       Width="48">
-                                <Rectangle.OpacityMask>
-                                    <VisualBrush>
-                                        <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/trade.png" />
-                                        </VisualBrush.Visual>
-                                    </VisualBrush>
-                                </Rectangle.OpacityMask>
-                            </Rectangle>
-                            <TextBlock Text="Trade Mission&#x0a;Tracker"
-                                       TextWrapping="Wrap"
-                                       Margin="5"
-                                       TextAlignment="Center"
-                                       Grid.Row="1" />
-                        </Grid>
-                    </Button>
-
-                    <Button Style="{DynamicResource EliteStyleButton}"
-                            Command="{Binding NavigationService.AddButtonCommand}"
-                            CommandParameter="{x:Type viewmodels:ColonisationViewModel}"
-                            Margin="5"
-                            Height="{StaticResource BtnSize}"
-                            Width="{StaticResource BtnSize}">
-                        <Grid Height="{StaticResource BtnGridSize}"
-                              Width="{StaticResource BtnGridSize}">
-                            <Grid.RowDefinitions>
-                                <RowDefinition />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                       Height="48"
-                                       Width="48">
-                                <Rectangle.OpacityMask>
-                                    <VisualBrush>
-                                        <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/ColonisationBtn.png" />
-                                        </VisualBrush.Visual>
-                                    </VisualBrush>
-                                </Rectangle.OpacityMask>
-                            </Rectangle>
-                            <TextBlock Text="Colonisation&#x0a;Tracker"
-                                       TextWrapping="Wrap"
-                                       Margin="5"
-                                       TextAlignment="Center"
-                                       Grid.Row="1" />
-                        </Grid>
-                    </Button>
-
-                    <Button Style="{DynamicResource EliteStyleButton}"
-                            Command="{Binding NavigationService.AddButtonCommand}"
-                            CommandParameter="{x:Type viewmodels:BGSViewModel}"
-                            Margin="5"
-                            Height="{StaticResource BtnSize}"
-                            Width="{StaticResource BtnSize}">
-                        <Grid Height="{StaticResource BtnGridSize}"
-                              Width="{StaticResource BtnGridSize}">
-                            <Grid.RowDefinitions>
-                                <RowDefinition />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                       Height="48"
-                                       Width="48">
-                                <Rectangle.OpacityMask>
-                                    <VisualBrush>
-                                        <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/bgs.png" />
-                                        </VisualBrush.Visual>
-                                    </VisualBrush>
-                                </Rectangle.OpacityMask>
-                            </Rectangle>
-                            <TextBlock Text="BGS&#x0a;Tracker"
-                                       TextWrapping="Wrap"
-                                       Margin="5"
-                                       TextAlignment="Center"
-                                       Grid.Row="1" />
-                        </Grid>
-                    </Button>
-
-                    <Button Style="{DynamicResource EliteStyleButton}"
-                            Command="{Binding NavigationService.AddButtonCommand}"
-                            CommandParameter="{x:Type viewmodels:ExplorationViewModel}"
-                            Margin="5"
-                            Height="{StaticResource BtnSize}"
-                            Width="{StaticResource BtnSize}">
-                        <Grid Height="{StaticResource BtnGridSize}"
-                              Width="{StaticResource BtnGridSize}">
-                            <Grid.RowDefinitions>
-                                <RowDefinition />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                       Height="48"
-                                       Width="48">
-                                <Rectangle.OpacityMask>
-                                    <VisualBrush>
-                                        <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/Exploration.png" />
-                                        </VisualBrush.Visual>
-                                    </VisualBrush>
-                                </Rectangle.OpacityMask>
-                            </Rectangle>
-                            <TextBlock Text="Exploration&#x0a;Tracker"
-                                       TextWrapping="Wrap"
-                                       Margin="5"
-                                       TextAlignment="Center"
-                                       Grid.Row="1" />
-                        </Grid>
-                    </Button>
-
-                    <Button Style="{DynamicResource EliteStyleButton}"
-                            Command="{Binding NavigationService.AddButtonCommand}"
-                            CommandParameter="{x:Type viewmodels:PowerPlayViewModel}"
-                            Margin="5"
-                            Height="{StaticResource BtnSize}"
-                            Width="{StaticResource BtnSize}">
-                        <Grid Height="{StaticResource BtnGridSize}"
-                              Width="{StaticResource BtnGridSize}">
-                            <Grid.RowDefinitions>
-                                <RowDefinition />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                       Height="48"
-                                       Width="48">
-                                <Rectangle.OpacityMask>
-                                    <VisualBrush>
-                                        <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/powerplay.png" />
-                                        </VisualBrush.Visual>
-                                    </VisualBrush>
-                                </Rectangle.OpacityMask>
-                            </Rectangle>
-                            <TextBlock Text="Powerplay&#x0a;Tracker"
-                                       TextWrapping="Wrap"
-                                       Margin="5"
-                                       TextAlignment="Center"
-                                       Grid.Row="1" />
-                        </Grid>
-                    </Button>
-
-                    <Button Style="{DynamicResource EliteStyleButton}"
-                            Command="{Binding NavigationService.AddButtonCommand}"
-                            CommandParameter="{x:Type viewmodels:MiningViewModel}"
-                            Margin="5"
-                            Height="{StaticResource BtnSize}"
-                            Width="{StaticResource BtnSize}">
-                        <Grid Height="{StaticResource BtnGridSize}"
-                              Width="{StaticResource BtnGridSize}">
-                            <Grid.RowDefinitions>
-                                <RowDefinition />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                       Height="48"
-                                       Width="48">
-                                <Rectangle.OpacityMask>
-                                    <VisualBrush>
-                                        <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/Asteroid.png" />
-                                        </VisualBrush.Visual>
-                                    </VisualBrush>
-                                </Rectangle.OpacityMask>
-                            </Rectangle>
-                            <TextBlock Text="Mining&#x0a;Tracker"
-                                       TextWrapping="Wrap"
-                                       Margin="5"
-                                       TextAlignment="Center"
-                                       Grid.Row="1" />
-                        </Grid>
-                    </Button>
-
-                    <Button Style="{DynamicResource EliteStyleButton}"
-                            Command="{Binding NavigationService.AddButtonCommand}"
-                            CommandParameter="{x:Type viewmodels:FleetCarrierViewModel}"
-                            Margin="5"
-                            Height="{StaticResource BtnSize}"
-                            Width="{StaticResource BtnSize}">
-                        <Grid Height="{StaticResource BtnGridSize}"
-                              Width="{StaticResource BtnGridSize}">
-                            <Grid.RowDefinitions>
-                                <RowDefinition />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                       Height="48"
-                                       Width="48">
-                                <Rectangle.OpacityMask>
-                                    <VisualBrush>
-                                        <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/fleetcarrier.png" />
-                                        </VisualBrush.Visual>
-                                    </VisualBrush>
-                                </Rectangle.OpacityMask>
-                            </Rectangle>
-                            <TextBlock Text="Fleet Carrier&#x0a;Tracker"
-                                       TextWrapping="Wrap"
-                                       Margin="5"
-                                       TextAlignment="Center"
-                                       Grid.Row="1" />
-                        </Grid>
-                    </Button>
-
-                    <Button Style="{DynamicResource EliteStyleButton}"
-                            Command="{Binding NavigationService.AddButtonCommand}"
-                            CommandParameter="{x:Type viewmodels:SpanshViewModel}"
-                            Margin="5"
-                            Height="{StaticResource BtnSize}"
-                            Width="{StaticResource BtnSize}">
-                        <Grid Height="{StaticResource BtnGridSize}"
-                              Width="{StaticResource BtnGridSize}">
-                            <Grid.RowDefinitions>
-                                <RowDefinition />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                       Height="48"
-                                       Width="48">
-                                <Rectangle.OpacityMask>
-                                    <VisualBrush>
-                                        <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/spanshbtn.png" />
-                                        </VisualBrush.Visual>
-                                    </VisualBrush>
-                                </Rectangle.OpacityMask>
-                            </Rectangle>
-                            <TextBlock Text="Spansh Route&#x0a;Parser"
-                                       TextWrapping="Wrap"
-                                       Margin="5"
-                                       TextAlignment="Center"
-                                       Grid.Row="1" />
-                        </Grid>
-                    </Button>
-                </WrapPanel>-->
+                    <btns:ViewAdderButton Text="Colonisation&#x0a;Route Planner"
+                                          ImageSource="/Assets/Icons/ColonisationBtn.png"
+                                          SideBarButtnVisibilty="Hidden"
+                                          CommandParameter="{x:Type viewmodels:ColonisationRoutePlannerViewModel}"
+                                          Margin="5" />
+                    
+                    <btns:ViewAdderButton Text="Exobiology&#x0a;Checklist"
+                                          ImageSource="/Assets/Exploration/NotificationIcons/exobtn.png"
+                                          SideBarButtnVisibilty="Hidden"
+                                          CommandParameter="{x:Type exploration:ExoBioCheckListContainer}"
+                                          Margin="5" />
+                    
+                </WrapPanel>               
             </Grid>
         </Border>
 
-        <Grid Grid.Column="1">
-            <Grid.RowDefinitions>
-                <RowDefinition />
-                <RowDefinition />
-            </Grid.RowDefinitions>
+        <Border Background="{DynamicResource CardBackground}"
+                CornerRadius="5"
+                MinWidth="380"
+                Grid.Column="1"
+                VerticalAlignment="Stretch"
+                Margin="5"
+                Padding="5">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
 
-            <Border Background="{DynamicResource CardBackground}"
+
+                <TextBlock Text="Buttons"
+                           FontSize="22"
+                           Margin="5"
+                           Foreground="{DynamicResource Header}" />
+
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Right">
+                    <Button Style="{DynamicResource EliteStyleButton}"
+                            FontFamily="Segoe MDL2 Assets"
+                            Content="&#xEB11;"
+                            FontSize="20"
+                            Margin="10 5 0 5"
+                            Command="{Binding MoveButtonUpCommand}"
+                            CommandParameter="{Binding SelectedButton}"
+                            VerticalAlignment="Stretch"
+                            RenderOptions.ClearTypeHint="Auto"
+                            TextOptions.TextRenderingMode="Aliased"
+                            TextOptions.TextFormattingMode="Display"
+                            Width="35">
+                        <Button.ToolTip>
+                            <TextBlock Text="Move Button Up"
+                                       FontFamily="{StaticResource Eurostile}" />
+                        </Button.ToolTip>
+                    </Button>
+
+                    <Button Style="{DynamicResource EliteStyleButton}"
+                            FontFamily="Segoe MDL2 Assets"
+                            Content="&#xEB0F;"
+                            FontSize="20"
+                            Margin="10 5 0 5"
+                            Command="{Binding MoveButtonDownCommand}"
+                            CommandParameter="{Binding SelectedButton}"
+                            VerticalAlignment="Stretch"
+                            RenderOptions.ClearTypeHint="Auto"
+                            TextOptions.TextRenderingMode="Aliased"
+                            TextOptions.TextFormattingMode="Display"
+                            Width="35">
+                        <Button.ToolTip>
+                            <TextBlock Text="Move Button Down"
+                                       FontFamily="{StaticResource Eurostile}" />
+                        </Button.ToolTip>
+                    </Button>
+                </StackPanel>
+                <ListBox ItemsSource="{Binding NavigationService.MenuButtons}"
+                         SelectedItem="{Binding SelectedButton}"
+                         Grid.Row="1"
+                         Background="Transparent"
+                         BorderThickness="0">
+                    <ListBox.Resources>
+                        <odmvvm:WpfBindingProxy x:Key="proxy"
+                                                Data="{Binding }" />
+                    </ListBox.Resources>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Background="{DynamicResource EliteBtnBG}">
+                                    <TextBlock Text="{Binding Label}"
+                                               Margin="10"
+                                               Foreground="{DynamicResource EliteBtnFG}"
+                                               FontSize="24" />
+                                </Border>
+
+                                <Button Style="{DynamicResource EliteStyleButton}"
+                                        Grid.Column="1"
+                                        FontFamily="Segoe MDL2 Assets"
+                                        Content="&#xE8BB;"
+                                        FontSize="20"
+                                        Command="{Binding Data.NavigationService.RemoveButtonCommand, Source={StaticResource proxy}}"
+                                        CommandParameter="{Binding }"
+                                        VerticalAlignment="Stretch"
+                                        RenderOptions.ClearTypeHint="Auto"
+                                        TextOptions.TextRenderingMode="Aliased"
+                                        TextOptions.TextFormattingMode="Display"
+                                        Width="35">
+                                    <Button.ToolTip>
+                                        <TextBlock Text="Remove Button"
+                                                   FontFamily="{StaticResource Eurostile}" />
+                                    </Button.ToolTip>
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="{x:Type ListBoxItem}">
+                            <Setter Property="SnapsToDevicePixels"
+                                    Value="true" />
+                            <Setter Property="OverridesDefaultStyle"
+                                    Value="False" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Border"
+                                                Padding="2"
+                                                Margin="0,2"
+                                                BorderThickness="0"
+                                                BorderBrush="{DynamicResource PrimaryControlBorder}"
+                                                Background="{TemplateBinding Background}"
+                                                SnapsToDevicePixels="true">
+                                            <VisualStateManager.VisualStateGroups>
+                                                <VisualStateGroup x:Name="SelectionStates">
+                                                    <VisualState x:Name="Unselected" />
+                                                    <VisualState x:Name="Selected" />
+                                                </VisualStateGroup>
+                                            </VisualStateManager.VisualStateGroups>
+                                            <ContentPresenter />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsSelected"
+                                                     Value="True">
+                                                <Setter Property="BorderThickness"
+                                                        TargetName="Border"
+                                                        Value="2" />
+                                                <Setter TargetName="Border"
+                                                        Property="Padding"
+                                                        Value="0" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
+            </Grid>
+        </Border>
+
+        <Border Background="{DynamicResource CardBackground}"
                     CornerRadius="5"
                     MinWidth="380"
-                    VerticalAlignment="Stretch"
-                    Margin="5"
-                    Padding="5">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition />
-                    </Grid.RowDefinitions>
-
-
-                    <TextBlock Text="Buttons"
-                               FontSize="22"
-                               Margin="5"
-                               Foreground="{DynamicResource Header}" />
-
-                    <StackPanel Orientation="Horizontal"
-                                HorizontalAlignment="Right">
-                        <Button Style="{DynamicResource EliteStyleButton}"
-                                FontFamily="Segoe MDL2 Assets"
-                                Content="&#xEB11;"
-                                FontSize="20"
-                                Margin="10 5 0 5"
-                                Command="{Binding MoveButtonUpCommand}"
-                                CommandParameter="{Binding SelectedButton}"
-                                VerticalAlignment="Stretch"
-                                RenderOptions.ClearTypeHint="Auto"
-                                TextOptions.TextRenderingMode="Aliased"
-                                TextOptions.TextFormattingMode="Display"
-                                Width="35">
-                            <Button.ToolTip>
-                                <TextBlock Text="Move Button Up"
-                                           FontFamily="{StaticResource Eurostile}" />
-                            </Button.ToolTip>
-                        </Button>
-
-                        <Button Style="{DynamicResource EliteStyleButton}"
-                                FontFamily="Segoe MDL2 Assets"
-                                Content="&#xEB0F;"
-                                FontSize="20"
-                                Margin="10 5 0 5"
-                                Command="{Binding MoveButtonDownCommand}"
-                                CommandParameter="{Binding SelectedButton}"
-                                VerticalAlignment="Stretch"
-                                RenderOptions.ClearTypeHint="Auto"
-                                TextOptions.TextRenderingMode="Aliased"
-                                TextOptions.TextFormattingMode="Display"
-                                Width="35">
-                            <Button.ToolTip>
-                                <TextBlock Text="Move Button Down"
-                                           FontFamily="{StaticResource Eurostile}" />
-                            </Button.ToolTip>
-                        </Button>
-                    </StackPanel>
-                    <ListBox ItemsSource="{Binding NavigationService.MenuButtons}"
-                             SelectedItem="{Binding SelectedButton}"
-                             Grid.Row="1"
-                             Background="Transparent"
-                             BorderThickness="0">
-                        <ListBox.Resources>
-                            <odmvvm:WpfBindingProxy x:Key="proxy"
-                                                    Data="{Binding }" />
-                        </ListBox.Resources>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <Border Background="{DynamicResource EliteBtnBG}">
-                                        <TextBlock Text="{Binding Label}"
-                                                   Margin="10"
-                                                   Foreground="{DynamicResource EliteBtnFG}"
-                                                   FontSize="24" />
-                                    </Border>
-
-                                    <Button Style="{DynamicResource EliteStyleButton}"
-                                            Grid.Column="1"
-                                            FontFamily="Segoe MDL2 Assets"
-                                            Content="&#xE8BB;"
-                                            FontSize="20"
-                                            Command="{Binding Data.NavigationService.RemoveButtonCommand, Source={StaticResource proxy}}"
-                                            CommandParameter="{Binding }"
-                                            VerticalAlignment="Stretch"
-                                            RenderOptions.ClearTypeHint="Auto"
-                                            TextOptions.TextRenderingMode="Aliased"
-                                            TextOptions.TextFormattingMode="Display"
-                                            Width="35">
-                                        <Button.ToolTip>
-                                            <TextBlock Text="Remove Button"
-                                                       FontFamily="{StaticResource Eurostile}" />
-                                        </Button.ToolTip>
-                                    </Button>
-                                </Grid>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                        <ListBox.ItemContainerStyle>
-                            <Style TargetType="{x:Type ListBoxItem}">
-                                <Setter Property="SnapsToDevicePixels"
-                                        Value="true" />
-                                <Setter Property="OverridesDefaultStyle"
-                                        Value="False" />
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="ListBoxItem">
-                                            <Border x:Name="Border"
-                                                    Padding="2"
-                                                    Margin="0,2"
-                                                    BorderThickness="0"
-                                                    BorderBrush="{DynamicResource PrimaryControlBorder}"
-                                                    Background="{TemplateBinding Background}"
-                                                    SnapsToDevicePixels="true">
-                                                <VisualStateManager.VisualStateGroups>
-                                                    <VisualStateGroup x:Name="SelectionStates">
-                                                        <VisualState x:Name="Unselected" />
-                                                        <VisualState x:Name="Selected" />
-                                                    </VisualStateGroup>
-                                                </VisualStateManager.VisualStateGroups>
-                                                <ContentPresenter />
-                                            </Border>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsSelected"
-                                                         Value="True">
-                                                    <Setter Property="BorderThickness"
-                                                            TargetName="Border"
-                                                            Value="2" />
-                                                    <Setter TargetName="Border"
-                                                            Property="Padding"
-                                                            Value="0" />
-                                                </Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </ListBox.ItemContainerStyle>
-                    </ListBox>
-                </Grid>
-            </Border>
-
-            <Border Background="{DynamicResource CardBackground}"
-                    CornerRadius="5"
-                    MinWidth="380"
+                Grid.Column="1"
                     Grid.Row="1"
                     VerticalAlignment="Stretch"
                     Margin="5"
@@ -641,7 +397,5 @@
                     </ListBox>
                 </Grid>
             </Border>
-
-        </Grid>
     </Grid>
 </UserControl>

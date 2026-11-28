@@ -45,6 +45,16 @@ namespace ODEliteTracker.Controls.Buttons
         public static readonly DependencyProperty CommandParameterProperty =
             DependencyProperty.Register(nameof(CommandParameter), typeof(object), typeof(ViewAdderButton), new PropertyMetadata(null));
 
+        public Visibility SideBarButtnVisibilty
+        {
+            get { return (Visibility)GetValue(SideBarButtnVisibiltyProperty); }
+            set { SetValue(SideBarButtnVisibiltyProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for SideBarButtnVisibilty.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty SideBarButtnVisibiltyProperty =
+            DependencyProperty.Register(nameof(SideBarButtnVisibilty), typeof(Visibility), typeof(ViewAdderButton), new PropertyMetadata(Visibility.Visible));
+
 
     }
 }

@@ -1,6 +1,7 @@
 ﻿using ODEliteTracker.Stores;
 using ODMVVM.Commands;
 using ODMVVM.Events;
+using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
 using System.Windows.Input;
 
@@ -11,7 +12,7 @@ namespace ODEliteTracker.ViewModels
         private readonly MainViewModel mainViewModel;
         private readonly SettingsStore settings;
         private readonly LoadingViewModel loadingViewModel;
-        private ODViewModel? model;       
+        private ISharedInstance? model;       
 
         public AdditionalWindowViewModel(MainViewModel mainViewModel, SettingsStore settings, LoadingViewModel loadingViewModel)
         {
@@ -28,25 +29,28 @@ namespace ODEliteTracker.ViewModels
         public ODEventHandler<AdditionalWindowViewModel> Disposing = new();
 
         public MainViewModel MainVM => mainViewModel;
-        public ODViewModel? ViewModel => model;
-        public ODViewModel? Model { get; private set; }
+        public ISharedInstance? ViewModel => model;
+        public ISharedInstance? Model { get; private set; }
         public string Title { get; private set; } = string.Empty;
         public string? ModelName => model?.ToString();
         public double UiScale => mainViewModel.UiScale;
-        public ODWindowPosition WindowPosition => model == null ? new() : settings.GetAdditionWindowPostion(model.ToString());
+        public ODWindowPosition WindowPosition => model == null ? new() : settings.GetAdditionWindowPostion(model?.ToString());
 
         public ICommand ResetWindowPositionCommand { get; }
         public ICommand CloseWindowCommand { get; }
-        public void SetModel(ODViewModel model)
+        public void SetModel(ISharedInstance model)
         {            
             this.model = model;
-            this.model.ModelLive.Subscribe(OnModelLive);
+  
             if (WindowPosition.IsZero)
                 ResetWindowPos();
 
             Title = $"Elite Tracker v{App.AppVersion} - {model}";
             loadingViewModel.StartLoading(this);
-            if (this.model.IsLive)
+
+            model.SharedInstanceLive.Subscribe(OnModelLive);
+
+            if (model.SharedIsLive)
                 OnModelLive(this, true);
         }
 
@@ -83,7 +87,7 @@ namespace ODEliteTracker.ViewModels
 
         public void Dispose()
         {
-            Model?.ModelLive.Unsubscribe(OnModelLive);
+            model?.SharedInstanceLive.Unsubscribe(OnModelLive);
             Disposing.Invoke(this, this);
         }
     }

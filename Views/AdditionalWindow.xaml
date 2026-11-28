@@ -31,7 +31,7 @@
         <KeyBinding Gesture="CTRL+R"
                     Command="{Binding ResetWindowPositionCommand}" />
     </Window.InputBindings>
-    <Border BorderThickness="2">
+    <Border BorderThickness="{Binding RelativeSource={RelativeSource AncestorType=views:ODWindowBase}, Path=MainWindowBorderThickness}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="30" />

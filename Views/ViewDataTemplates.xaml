@@ -2,6 +2,9 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
                     xmlns:views="clr-namespace:ODEliteTracker.Views"
+                    xmlns:colonisation="clr-namespace:ODEliteTracker.Controls.Colonisation"
+                    xmlns:exploration="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Exploration"
+                    xmlns:explorationControls="clr-namespace:ODEliteTracker.Controls.Exploration"
                     xmlns:popouts="clr-namespace:ODEliteTracker.Views.PopOuts"
                     xmlns:popoutsVMs="clr-namespace:ODEliteTracker.ViewModels.PopOuts">
     <DataTemplate DataType="{x:Type viewmodels:ButtonAdderViewModel}">
@@ -45,6 +48,13 @@
     </DataTemplate>
     <DataTemplate DataType="{x:Type viewmodels:ExplorationViewModel}">
         <views:ExplorationView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type viewmodels:ColonisationRoutePlannerViewModel}">
+        <colonisation:ColoniationRoutePlannerControl />
+    </DataTemplate>
+    
+    <DataTemplate DataType="{x:Type exploration:ExoBioCheckListContainer}">
+        <explorationControls:OrganicCheckListControl />
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type popoutsVMs:ColonisationPopOut}">

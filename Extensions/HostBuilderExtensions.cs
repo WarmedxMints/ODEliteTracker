@@ -73,22 +73,22 @@ namespace ODEliteTracker.Extensions
             services.AddScoped<ColonisationViewModel>();
             services.AddScoped<MassacreMissionsViewModel>();
             services.AddScoped<TradeMissionViewModel>();
-            services.AddScoped<SettingsViewModel>();
             services.AddScoped<BGSViewModel>();
             services.AddScoped<PowerPlayViewModel>();
-            services.AddScoped<LoaderViewModel>();
-            services.AddScoped<NotificationSettingsViewModel>();
             services.AddScoped<FleetCarrierViewModel>();
-            services.AddScoped<PopOutControlViewModel>();
             services.AddScoped<SpanshViewModel>();
             services.AddScoped<MiningViewModel>();
             services.AddScoped<ColonisationRoutePlannerViewModel>();
             services.AddScoped<ExplorationViewModel>();
 
+            services.AddSingleton<PopOutControlViewModel>();
+            services.AddSingleton<NotificationSettingsViewModel>();
+            services.AddSingleton<SettingsViewModel>();
             services.AddSingleton<LoadingViewModel>();
             services.AddSingleton<TrayViewModel>();
 
             services.AddTransient<AdditionalWindowViewModel>();
+            services.AddTransient<LoaderViewModel>();
         }
 
         public static void AddServices(this IServiceCollection services, string basePath)

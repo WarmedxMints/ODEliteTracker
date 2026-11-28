@@ -14,6 +14,7 @@ using ODJournalDatabase.JournalManagement;
 using ODMVVM.Commands;
 using ODMVVM.Events;
 using ODMVVM.Extensions;
+using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -31,7 +32,7 @@ namespace ODEliteTracker.ViewModels
         AfterSelected,
         AtEnd
     }
-    public sealed class ColonisationRoutePlannerViewModel : ODObservableObject, IDisposable
+    public sealed class ColonisationRoutePlannerViewModel : ODObservableObject, IDisposable, ISharedInstance
     {
         private readonly ColonisationStore store;
         private readonly SharedDataStore sharedData;
@@ -41,7 +42,8 @@ namespace ODEliteTracker.ViewModels
         private readonly SpanshClient spanshClient;
         private readonly JournalManager journalManager;
         private bool isBusy = true;
-        public bool IsBusy { get => isBusy; set { isBusy = value; OnPropertyChanged(); } }
+        public bool IsBusy { get => isBusy; set { isBusy = value; SharedInstanceLive.Invoke(this, value); OnPropertyChanged(nameof(IsBusy)); OnPropertyChanged(nameof(IsLoaded)); } }
+        public bool IsLoaded => !IsBusy;
         public ColonisationRoutePlannerViewModel(ColonisationStore store,
                                                  SharedDataStore sharedData,
                                                  NotificationService notification,
@@ -217,6 +219,7 @@ namespace ODEliteTracker.ViewModels
 
             SetClipboard(systemToCopy.SystemName);
         }
+
         #region Route Planner
         public ICommand RemoveAfterSelectedCommand { get; }
         public ICommand ToggleSelectedHubCommand { get; }
@@ -846,6 +849,8 @@ namespace ODEliteTracker.ViewModels
         public ICommand SetEndAsSelectedCommand { get; }
         public ICommand SetEndAsCurrentCommand { get; }
         public ICommand SetEndAsTargetCommand { get; }
+        public bool SharedIsLive => store.IsLive;
+        public ODEventHandler<bool> SharedInstanceLive { get; } = new();
 
         private void SetStartAsSelected(object? obj)
         {
@@ -919,5 +924,10 @@ namespace ODEliteTracker.ViewModels
             return "---";
         }
         #endregion
+
+        public override string ToString()
+        {
+            return "Colonistaion Route Planner";
+        }
     }
 }

@@ -55,7 +55,7 @@ namespace ODEliteTracker.Services
 
             var model = getWindowViewModel.Invoke();
             model.Disposing.Subscribe(OnModelClose);
-            model.SetModel((ODViewModel)lease.Instance);
+            model.SetModel((ISharedInstance)lease.Instance);
 
             var window = new AdditionalWindow
             {

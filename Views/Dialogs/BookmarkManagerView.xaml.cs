@@ -1,4 +1,7 @@
-﻿using ODMVVM.Views;
+﻿using ODEliteTracker.ViewModels;
+using ODMVVM.Services.MessageBox;
+using ODMVVM.Views;
+using System.Windows;
 
 namespace ODEliteTracker.Views.Dialogs
 {
@@ -11,6 +14,37 @@ namespace ODEliteTracker.Views.Dialogs
         {
             SetAsToolWindow();
             InitializeComponent();
+            Loaded += BookmarkManagerView_Loaded;
+            Closing += BookmarkManagerView_Closing;
+        }
+
+        private void BookmarkManagerView_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is BookmarkManagerViewModel model)
+            {
+                model.OnDataChanged.Subscribe(OnBookMarkDataChanged);
+            }
+        }
+
+        private void BookmarkManagerView_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (DataContext is BookmarkManagerViewModel model)
+            {
+                model.OnDataChanged.Unsubscribe(OnBookMarkDataChanged);
+            }
+        }
+
+        private async void OnBookMarkDataChanged(object? sender, EventArgs e)
+        {
+            if (sender is not BookmarkManagerViewModel vm)
+                return;
+
+            var result = ODDialogService.ShowWithOwner(null, "Unsaved Bookmarks", $"You have unsaved bookmarks changes\nWould you like to save?", MessageBoxButton.YesNo);
+
+            if (result == MessageBoxResult.Yes)
+            {
+                await vm.SaveBookmarksCommand.ExecuteAsync();
+            }
         }
     }
 }

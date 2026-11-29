@@ -82,6 +82,7 @@ namespace ODEliteTracker
             PresentationTraceSources.DataBindingSource.Listeners.Add(new BindingErrorTraceListener());
 #endif
             await _host.StartAsync();
+  
             //Disable shutdown when the dialog closes
             ShutdownMode = ShutdownMode.OnExplicitShutdown; 
             var updateWindow = Services.GetRequiredService<LoaderWindow>();
@@ -89,15 +90,14 @@ namespace ODEliteTracker
             {
                 Shutdown(1);
                 return;
-            }
-           
-            var settings = Services.GetRequiredService<SettingsStore>();
-            settings.LoadSettings();
+            }  
 
             ShutdownMode = ShutdownMode.OnMainWindowClose;
+            var settings = Services.GetRequiredService<SettingsStore>();
+            settings.LoadSettings();
             var mainWindow = Services.GetRequiredService<MainWindow>();
-            mainWindow.Left = settings.MainWindowPosition.Left;
-            mainWindow.Top = settings.MainWindowPosition.Top;
+            Current.MainWindow = mainWindow;
+
             mainWindow.Show();
 
             trayIcon = TryFindResource("TrayIcon") as TaskbarIcon;
@@ -120,7 +120,6 @@ namespace ODEliteTracker
             {
                 if (message != null)
                 {
-                    //Debugger.Break();
                 }
             }
 
@@ -128,7 +127,7 @@ namespace ODEliteTracker
             {
                 if (message != null)
                 {
-                    //Debugger.Break(); 
+                    Debugger.Break();
                 }
             }
         }
@@ -168,9 +167,7 @@ namespace ODEliteTracker
             if (v is null) return new Version(1, 0);
 
             if (v.Revision > 0) return v;
-            if (v.Build > 0) return new Version(v.Major, v.Minor, v.Build);
-
-            return new Version(v.Major, v.Minor);
+            return new Version(v.Major, v.Minor, v.Build);
         }
     }
 }

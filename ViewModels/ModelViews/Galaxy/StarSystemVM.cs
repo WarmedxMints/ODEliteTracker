@@ -16,21 +16,21 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
     {
         private readonly SettingsStore settings;
         //The compass bookmarks use this
-        private readonly bool JustLandable;
+        private readonly bool justPlanets;
         internal StarSystem StarSystem { get; private set; }
 
-        public StarSystemVM(StarSystem system, SettingsStore settings, bool justLandable = true)
+        public StarSystemVM(StarSystem system, SettingsStore settings, bool justPlanets = true)
         {
             this.StarSystem = system;
             this.settings = settings;
-            JustLandable = justLandable;
-            var bodies = JustLandable ?
-                system.Bodies.Where(body => body.Value is not null && body.Value.Landable).OrderBy(x => x.Value.BodyNameLocal).Select(x => new SystemBodyVM(x.Value, this, settings)) :
+            this.justPlanets = justPlanets;
+            var bodies = this.justPlanets ?
+                system.Bodies.Where(body => body.Value is not null && body.Value.IsPlanet).OrderBy(x => x.Value.BodyNameLocal).Select(x => new SystemBodyVM(x.Value, this, settings)) :
                 system.Bodies.Where(body => body.Value is not null).Select(x => new SystemBodyVM(x.Value, this, settings, true));
 
             Bodies = [.. bodies];
 
-            if (justLandable)
+            if (justPlanets)
                 return;
 
             BuildTreeView();
@@ -243,8 +243,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
         internal SystemBodyVM? UpdateBodies()
         {
             SystemBodyVM? ret = null;
-            var bodies = JustLandable ?
-                StarSystem.Bodies.Where(body => body.Value.Landable) :
+            var bodies = justPlanets ?
+                StarSystem.Bodies.Where(body => body.Value.IsPlanet) :
                 StarSystem.Bodies;
 
             var bodiesUpdated = true;
@@ -310,7 +310,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
                     //Raise a collection changed so the icon updates
                     TreeViewBodies.RaiseCollectionChanged();
                 }
-                if (!JustLandable)
+                if (!justPlanets)
                     CheckForOrphans();
                 OnPropertyChanged(nameof(PercentageScanned));
                 OnPropertyChanged(nameof(EsimatedValueString));
@@ -318,7 +318,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
             }
             var ret = new SystemBodyVM(body, this, settings, true);
             Bodies.AddItem(ret);
-            if (!JustLandable)
+            if (!justPlanets)
                 AddToTreeView(ret);
             OnPropertyChanged(nameof(PercentageScanned));
             OnPropertyChanged(nameof(EsimatedValueString));

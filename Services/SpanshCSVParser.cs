@@ -278,7 +278,7 @@ namespace ODEliteTracker.Services
 
         private static CsvParserReturn ProcessGalaxyPlotterRoute(TextFieldParser parser)
         {
-            //"StarSystem Name", "Distance", "Distance Remaining", "Fuel Left", "Fuel Used", "Refuel", "Neutron Star"
+            //"StarSystem LocalName", "Distance", "Distance Remaining", "Fuel Left", "Fuel Used", "Refuel", "Neutron Star"
 
             CsvParserReturn ret = new()
             {
@@ -311,7 +311,7 @@ namespace ODEliteTracker.Services
 
         private static CsvParserReturn ProcessNeutronRoute(TextFieldParser parser)
         {
-            //"StarSystem Name","Distance To Arrival","Distance Remaining","Neutron Star","Jumps"
+            //"StarSystem LocalName","Distance To Arrival","Distance Remaining","Neutron Star","Jumps"
 
             CsvParserReturn ret = new()
             {
@@ -345,7 +345,7 @@ namespace ODEliteTracker.Services
         private static CsvParserReturn ProcessFleetCarrierRoute(TextFieldParser parser)
         {
             //    0            1             2                  3                    4                 5         6         7             8
-            //"StarSystem Name","Distance","Distance Remaining","Tritium in tank","Tritium in market","Fuel Used","Icy Ring","Pristine","Restock Tritium"
+            //"StarSystem LocalName","Distance","Distance Remaining","Tritium in tank","Tritium in market","Fuel Used","Icy Ring","Pristine","Restock Tritium"
 
             CsvParserReturn ret = new()
             {

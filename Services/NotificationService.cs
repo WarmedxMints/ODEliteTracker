@@ -21,33 +21,29 @@ using ToastNotifications.Position;
 
 namespace ODEliteTracker.Services
 {
-    public sealed class NotificationService
+    public sealed class NotificationService(SettingsStore settingsStore)
     {
-        private readonly SettingsStore settingsStore;
-        private Notifier notifier;
-        private MessageOptions messageOptions;
+        private readonly SettingsStore settingsStore = settingsStore;
+        private Notifier? notifier;
+        private MessageOptions? messageOptions;
 
         private readonly ConcurrentDictionary<string, ShipScannedNotification> shipScanNotifications = [];
         private DockingNotification? dockingNotification;
 
         private bool NotificationsEnabled => settingsStore.NotificationSettings.NotificationsEnabled;
 
-#pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
-        public NotificationService(SettingsStore settingsStore)
-#pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
+        internal void Initialise(Window window)
         {
-            this.settingsStore = settingsStore;
-            UpdateNotificationSettings(settingsStore.NotificationSettings);
+            UpdateNotificationSettings(settingsStore.NotificationSettings, window);
         }
 
-
-        public void UpdateNotificationSettings(NotificationSettings settings)
+        public void UpdateNotificationSettings(NotificationSettings settings, Window window)
         {
             notifier?.Dispose();
 
             IPositionProvider provider = settings.Placement == NotificationPlacement.Monitor ?
                 new PrimaryScreenPositionProvider(settings.DisplayRegion, settings.XOffset, settings.YOffset) :
-                new WindowPositionProvider(Application.Current.MainWindow, settings.DisplayRegion, settings.XOffset, settings.YOffset);
+                new WindowPositionProvider(window, settings.DisplayRegion, settings.XOffset, settings.YOffset);
 
             notifier = new Notifier(cfg =>
             {
@@ -95,6 +91,8 @@ namespace ODEliteTracker.Services
 
         internal void ShowTestNotification(NotificationSettings notificationSettings)
         {
+            if (notifier == null || messageOptions == null)
+                return;
             Notify(() => new TestNotification(string.Empty, messageOptions, notificationSettings));
         }
 
@@ -113,6 +111,8 @@ namespace ODEliteTracker.Services
 
         internal void ShowBasicNotification(NotificationArgs args)
         {
+            if (notifier == null || messageOptions == null)
+                return;
             if (NotificationsEnabled == false || settingsStore.NotificationSettings.Options.HasFlag(args.Type) == false)
                 return;
 
@@ -121,6 +121,8 @@ namespace ODEliteTracker.Services
 
         internal void ShowShipTargetedNotification(string name, string type, TargetType targetType, int bounty, string faction, string? power)
         {
+            if (notifier == null || messageOptions == null)
+                return;
             if (NotificationsEnabled == false || settingsStore.NotificationSettings.Options.HasFlag(NotificationOptions.ShipScanned) == false)
                 return;
 
@@ -140,6 +142,8 @@ namespace ODEliteTracker.Services
 
         internal void ShowDockingNotification(string header, DockingDeniedReason reason)
         {
+            if (notifier == null || messageOptions == null)
+                return;
             if (NotificationsEnabled == false || settingsStore.NotificationSettings.Options.HasFlag(NotificationOptions.Docking) == false)
                 return;
 
@@ -158,6 +162,8 @@ namespace ODEliteTracker.Services
 
         internal void ShowCrimeNotification(CommitCrimeEvent.CommitCrimeEventArgs args)
         {
+            if (notifier == null || messageOptions == null)
+                return;
             if (NotificationsEnabled == false || settingsStore.NotificationSettings.Options.HasFlag(NotificationOptions.Crime) == false)
                 return;
 
@@ -270,6 +276,8 @@ namespace ODEliteTracker.Services
 
         internal void NewExoNotifications(SystemBody body, Dictionary<string, bool> newCodexEntries, Dictionary<string, bool> newSpeciesEntries)
         {
+            if (notifier == null || messageOptions == null)
+                return;
             if (!settingsStore.NotificationSettings.NotificationsEnabled)
                 return;
 
@@ -301,6 +309,8 @@ namespace ODEliteTracker.Services
 
         internal void ShowExoBioNotification(OrganicScanItem knownBio, string header = "")
         {
+            if (notifier == null || messageOptions == null)
+                return;
             if (!settingsStore.NotificationSettings.NotificationsEnabled
                 || !settingsStore.ExoViewSettings.NotificationOptions.HasFlag(ExoNotificationOptions.BioScanned))
                 return;
@@ -310,6 +320,8 @@ namespace ODEliteTracker.Services
 
         internal void CheckForNotableNotifications(SystemBody body)
         {
+            if (notifier == null || messageOptions == null)
+                return;
             if (settingsStore.NotificationSettings.NotificationsEnabled == false)
                 return;
 
@@ -564,6 +576,8 @@ namespace ODEliteTracker.Services
 
         private void Notify<T>(Func<T> createNotificationFunc) where T : INotification
         {
+            if (notifier == null || messageOptions == null)
+                return;
             Application.Current.Dispatcher.InvokeAsync(() =>
             {
                 notifier.Notify(createNotificationFunc);

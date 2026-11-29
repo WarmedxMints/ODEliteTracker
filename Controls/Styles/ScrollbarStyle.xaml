@@ -155,6 +155,7 @@
                             <ScrollContentPresenter x:Name="ScrollContentPresenter"
                                                     Cursor="{TemplateBinding Cursor}"
                                                     Margin="{TemplateBinding Padding}"
+                                                    CanContentScroll="{TemplateBinding CanContentScroll}"
                                                     ContentTemplate="{TemplateBinding ContentTemplate}" />
                             <Rectangle Grid.Column="1"
                                        Grid.Row="1"

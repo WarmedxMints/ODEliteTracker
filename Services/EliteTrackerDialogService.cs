@@ -8,21 +8,12 @@ namespace ODEliteTracker.Services
     public static class EliteTrackerDialogService
     {
         public static void ShowBookmarkManager(Window? owner,
-                                               SharedDataStore sharedDataStore,
-                                               BookmarkDataStore bookmarkData,
-                                               EdsmApiService esdmApi,
-                                               SettingsStore settings,
-                                               ulong systemAddress,
-                                               int bodyID,
-                                               double lat,
-                                               double lon)
-        {
-            using var manager = new BookmarkManagerViewModel(sharedDataStore, bookmarkData, esdmApi, settings, systemAddress, bodyID, lat, lon);
-
+                                               BookmarkManagerViewModel vm)
+        {           
             var view = new BookmarkManagerView()
             {
                 Owner = owner,
-                DataContext = manager,
+                DataContext = vm,
             };
 
             view.ShowDialog();

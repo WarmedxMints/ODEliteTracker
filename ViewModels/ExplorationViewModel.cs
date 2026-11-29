@@ -29,9 +29,11 @@ namespace ODEliteTracker.ViewModels
         private readonly ExplorationViewContainer explorationViewContainer;
         private readonly InstanceLease<ExoBioCheckListContainer> exoCheckListLease;
         private readonly ExoBioCheckListContainer exoCheckList;
-
+        private readonly InstanceLease<BookmarkManagerViewModel> bookmarkManagerLease;
+        private readonly BookmarkManagerViewModel bookmarkManagerViewModel;
         public override bool IsLive => sharedData.IsLive;
         public ExplorationViewContainer ExplorationViewContainer => explorationViewContainer;
+        public BookmarkManagerViewModel BookmarkManagerViewModel => bookmarkManagerViewModel;
         public ICommand SetBodyFilterOptionsCommand { get; }
         public ICommand SetBodyNotificationsCommand { get; }
         public ICommand SetExoNotificationsCommand { get; }
@@ -51,6 +53,8 @@ namespace ODEliteTracker.ViewModels
             exoCheckListLease = pool.Acquire<ExoBioCheckListContainer>();
             exoCheckList = exoCheckListLease.Instance;
 
+            bookmarkManagerLease = pool.Acquire<BookmarkManagerViewModel>();
+            bookmarkManagerViewModel = bookmarkManagerLease.Instance;
             this.sharedData.StoreLive.Subscribe(OnStoreLive);
             this.sharedData.OnBioDataSold.Subscribe(OnBioSold);
             this.sharedData.CartoDataSold.Subscribe(OnCartoDataSold);
@@ -75,6 +79,7 @@ namespace ODEliteTracker.ViewModels
             sharedData.CartoDataSold.Unsubscribe(OnCartoDataSold);
             explorationViewContainerLease.Dispose();
             exoCheckListLease.Dispose();
+            bookmarkManagerLease.Dispose();
         }
 
         private void OnCartoDataSold(object? sender, EventArgs e)

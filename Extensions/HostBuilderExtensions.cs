@@ -81,6 +81,8 @@ namespace ODEliteTracker.Extensions
             services.AddScoped<ColonisationRoutePlannerViewModel>();
             services.AddScoped<ExplorationViewModel>();
 
+            services.AddScoped<BookmarkManagerViewModel>();
+
             services.AddSingleton<PopOutControlViewModel>();
             services.AddSingleton<NotificationSettingsViewModel>();
             services.AddSingleton<SettingsViewModel>();

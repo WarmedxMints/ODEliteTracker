@@ -13,6 +13,7 @@ using ODJournalDatabase.JournalManagement;
 using ODMVVM.Commands;
 using ODMVVM.Extensions;
 using ODMVVM.Helpers;
+using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -23,12 +24,12 @@ namespace ODEliteTracker.ViewModels.PopOuts
 {
     public class CompassPopOutViewModel : PopOutViewModel, IWatchStatus
     {
-        public CompassPopOutViewModel(IManageJournalEvents journalManager, SharedDataStore sharedData, BookmarkDataStore bookmarkData, EdsmApiService edsmApi, SettingsStore settings)
+        public CompassPopOutViewModel(IManageJournalEvents journalManager, SharedDataStore sharedData, BookmarkDataStore bookmarkData, ISharedInstancePool pool, SettingsStore settings)
         {
             this.journalManager = journalManager;
             this.sharedData = sharedData;
             this.bookmarkData = bookmarkData;
-            this.edsmApi = edsmApi;
+            this.pool = pool;
             this.settings = settings;
             ((JournalManager)this.journalManager).OnStatusFileUpdate += JournalManager_OnStatusFileUpdate;
             this.journalManager.StartStatusWatcher(this);
@@ -67,7 +68,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
         private readonly IManageJournalEvents journalManager;
         private readonly SharedDataStore sharedData;
         private readonly BookmarkDataStore bookmarkData;
-        private readonly EdsmApiService edsmApi;
+        private readonly ISharedInstancePool pool;
         private readonly SettingsStore settings;
 
         public override string Name => $"Compass";
@@ -109,8 +110,8 @@ namespace ODEliteTracker.ViewModels.PopOuts
             }
         }
 
-        private double? targetHeading;
-        public double? TargetHeading
+        private double targetHeading;
+        public double TargetHeading
         {
             get => targetHeading;
             set
@@ -249,7 +250,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             CurrentTarget.Reset();
             TargetLat = string.Empty;
             TargetLon = string.Empty;
-            TargetHeading = null;
+            TargetHeading = 0;
             TargetText = string.Empty;
         }
 
@@ -261,11 +262,10 @@ namespace ODEliteTracker.ViewModels.PopOuts
             }
 
             PauseWindowListener = true;
-
+            var manager = pool.Acquire<BookmarkManagerViewModel>();
             EliteTrackerDialogService.ShowBookmarkManager(
-                owner, sharedData, bookmarkData, edsmApi, settings, sharedData.CurrentSystem.Address, sharedData.CurrentBody?.BodyId ?? 0,
-                currentLat, currentLon);
-         
+                owner, manager.Instance);
+            manager.Dispose();
             PauseWindowListener = false;
         }
         #endregion
@@ -364,7 +364,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
                 currentLat = 0;
                 currentLon = 0;
                 Heading = 0;
-                TargetHeading = null;
+                TargetHeading = 0;
                 return;
             }
 

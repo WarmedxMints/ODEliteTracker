@@ -1,81 +1,87 @@
-﻿using ODEliteTracker.Models.Galaxy;
+﻿using ODEliteTracker.Models.EventArgs;
+using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Bookmarks;
-using ODEliteTracker.ViewModels.ModelViews.Galaxy;
 using ODMVVM.Commands;
+using ODMVVM.Events;
 using ODMVVM.Extensions;
 using ODMVVM.Services.MessageBox;
+using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Input;
 
 namespace ODEliteTracker.ViewModels
 {
-    public sealed class BookmarkManagerViewModel : ODObservableObject, IDisposable
+    public sealed class BookmarkManagerViewModel : ODObservableObject, IDisposable, ISharedInstance
     {
+        private readonly SharedDataStore dataStore;
+        private readonly BookmarkDataStore bookmarkData;
+        private readonly EdsmApiService edsmApiService;
+        private readonly SettingsStore settings;
+
         public BookmarkManagerViewModel(SharedDataStore dataStore,
                                         BookmarkDataStore bookmarkData,
                                         EdsmApiService edsmApiService,
-                                        SettingsStore settings,
-                                        ulong currentSystemAddress,
-                                        long currentBodyId,
-                                        double currentLatitude,
-                                        double currentLongitude) 
+                                        SettingsStore settings)
         {
             this.dataStore = dataStore;
             this.bookmarkData = bookmarkData;
             this.edsmApiService = edsmApiService;
             this.settings = settings;
-            this.currentSystemAddress = currentSystemAddress;
-            this.currentBodyId = currentBodyId;
-            this.currentLatitude = currentLatitude;
-            this.currentLongitude = currentLongitude;
-            this.dataStore.CurrentSystemChanged += OnCurrentSystemChanged;
 
-            this.bookmarkData.StoreLive += BookmarkData_StoreLive;
-            this.bookmarkData.BookmarksUpdated += BookmarkData_BookmarksUpdated;
+            this.bookmarkData.StoreLive.Subscribe(BookmarkData_StoreLive);
+            this.bookmarkData.BookmarksUpdated.Subscribe(BookmarkData_BookmarksUpdated);
 
-            if (this.dataStore.IsLive && this.dataStore.CurrentSystem != null)
-            {
-                CurrentSystem = new(this.dataStore.CurrentSystem, this.settings);               
-                SelectedBody = CurrentSystem.Bodies.FirstOrDefault(x => x.BodyID == currentBodyId);
+            this.dataStore.BodyAdded.Subscribe(OnBodyAdded);
+            this.dataStore.SystemBodiesUpdated.Subscribe(OnBodiesUpdated);
 
-                if(SelectedBody != null)
-                {
-                    SelectedBookmark = new(SelectedBody, currentLongitude, currentLatitude);
-                }
-            }
-
-            SaveBookmarkCommand = new ODAsyncRelayCommand(OnSaveBookmark);
-            SaveBookmarkAllCommand = new ODAsyncRelayCommand(OnSaveAllBookmark);
-            OpenWebsiteCommand = new ODAsyncRelayCommand<Website>(OnOpenWebsite);
-            AddBookmarkCommand = new ODAsyncRelayCommand<BookmarkVM>(OnAddBookmark);
-            DeleteBookmarkCommand = new ODAsyncRelayCommand(OnDeleteBookmark);
-            DeleteBookmarkAllCommand = new ODAsyncRelayCommand(OnDeleteAllBookmark);
-            SelectBookmarkCommand = new ODRelayCommand<BookmarkVM>(OnSetSelectedBookmark);
-            SelectBookmarkAllCommand = new ODRelayCommand<BookmarkVM>(OnSetSelectedAllBookmark);
-            SelectSystemCommand = new ODRelayCommand<SystemBookmarkVM>(OnSelectSystem);
+            SelectSystemCommand = new ODRelayCommand<SystemBookmarkVM>(SelectSystem);
+            OpenWebsiteCommand = new ODAsyncRelayCommand<Website>(OnOpenWebsite, (_) => SelectedSystem != null);
             ImportBookmarks = new ODAsyncRelayCommand(OnImportBookmarks);
             ExportBookmarks = new ODRelayCommand(OnExportBookmarks, (_) => Bookmarks.Count > 0);
+            SaveBookmarksCommand = new ODAsyncRelayCommand(SaveBookmarks, () => DataChanged);
+            AddCurrentSystemCommand = new ODRelayCommand(AddCurrentSystem, (_) => this.dataStore.CurrentSystem != null
+                            && Bookmarks.FirstOrDefault(x => x.Address == dataStore.CurrentSystem?.Address) == null);
+            AddBookmarkCommand = new ODRelayCommand<BookmarkVM>(OnAddBookmark, (vm) => SelectedSystem != null && !SelectedSystem.Bookmarks.Contains(vm));
+            UpdateBookmarkCommand = new ODRelayCommand<BookmarkVM>(OnUpdateBookmark, (bookmark) => bookmark != null && bookmark.CloneOf != null);
+            DeleteBookmarkCommand = new ODRelayCommand<BookmarkVM>(OnDeleteBookmark, (bookmark) => bookmark != null && bookmark.CloneOf != null);
+            SelectBookmarkCommand = new ODRelayCommand<BookmarkVM>(OnSetSelectedBookmark);
+            DeleteSystemBookmarkCommand = new ODRelayCommand<SystemBookmarkVM>(DeleteSystemBookmark);
 
             if (this.bookmarkData.IsLive)
                 BookmarkData_StoreLive(null, true);
+
+            SortedBookmarks = new CollectionViewSource()
+            {
+                Source = Bookmarks,
+            };
+
+            SortedBookmarks.SortDescriptions.Add(new(nameof(SystemBookmarkVM.Name), System.ComponentModel.ListSortDirection.Ascending));
+            SortedBookmarks.IsLiveSortingRequested = true;
         }
 
-        private readonly SharedDataStore dataStore;
-        private readonly BookmarkDataStore bookmarkData;
-        private readonly EdsmApiService edsmApiService;
-        private readonly SettingsStore settings;
-        private readonly ulong currentSystemAddress;
-        private readonly long currentBodyId;
-        private readonly double currentLatitude;
-        private readonly double currentLongitude;
+        public void Dispose()
+        {
+            if (dataChanged)
+                OnDataChanged.Invoke(this, EventArgs.Empty);
+            bookmarkData.StoreLive.Unsubscribe(BookmarkData_StoreLive);
+            bookmarkData.BookmarksUpdated.Unsubscribe(BookmarkData_BookmarksUpdated);
+            dataStore.BodyAdded.Unsubscribe(OnBodyAdded);
+            dataStore.SystemBodiesUpdated.Unsubscribe(OnBodiesUpdated);
+        }
 
-        public bool IsBusy => bookmarkData.IsLive;
-
+        public ODEventHandler OnDataChanged = new();
         #region Properties
+        public bool IsBusy => bookmarkData.IsLive;
+        public bool SharedIsLive => bookmarkData.IsLive;
+
+        public ODEventHandler<bool> SharedInstanceLive { get; } = new();
+
         public double UiScale
         {
             get => settings.UiScale;
@@ -99,9 +105,7 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        public IEnumerable<SystemBookmarkVM> FilteredBookmarks => Bookmarks
-            .OrderBy(x => x.Name)
-            .Where(x => x.Bookmarks.Count > 0 || string.IsNullOrEmpty(x.Notes) == false);
+        public CollectionViewSource SortedBookmarks { get; }
 
         private SystemBookmarkVM? selectedSystem;
         public SystemBookmarkVM? SelectedSystem
@@ -111,55 +115,36 @@ namespace ODEliteTracker.ViewModels
             {
                 if (selectedSystem == value)
                     return;
-                SelectedBookmarkAll = null;
                 selectedSystem = value;
+                SelectedBookmark = null;
                 OnPropertyChanged(nameof(SelectedSystem));
+                OnPropertyChanged(nameof(CurrentSystemNotes));
             }
         }
+        public string? CurrentSystemNotes { get => selectedSystem?.Notes; set { if (selectedSystem != null && value != null) { selectedSystem.Notes = value; DataChanged = true; } } }
+        private string? bookmarkName;
+        public string? BookmarkName { get => bookmarkName; set { bookmarkName = value; OnPropertyChanged(nameof(BookmarkName)); } }
 
-        private BookmarkVM? selectedBookmarkAll;
-        public BookmarkVM? SelectedBookmarkAll
-        {
-            get => selectedBookmarkAll;
-            set
-            {
-                selectedBookmarkAll = value;
-                OnPropertyChanged(nameof(SelectedBookmarkAll));
-            }
+        private string? description;
+        public string? Description { get => description; set { description = value; OnPropertyChanged(nameof(Description)); } }
 
+        private double latitude;
+        public double Latitude { get => latitude; set { latitude = value; OnPropertyChanged(nameof(Latitude)); } }
 
-        }
-        public ObservableCollection<BookmarkVM>? CurrentSystemBookmarks
-        {
-            get
-            {
-                if(CurrentSystem == null)
-                    return null;
+        private bool validLat = true;
+        public bool ValidLat { get => validLat; set { validLat = value; OnPropertyChanged(nameof(ValidLat)); } }
 
-                var known = Bookmarks.FirstOrDefault(x => x.Address == CurrentSystem.Address);
+        private string latString = string.Empty;
+        public string LatString { get => latString; set { latString = value; if (double.TryParse(value, CultureInfo.InvariantCulture, out var lat)) { ValidLat = lat >= -90 && lat <= 90; latitude = lat; } OnPropertyChanged(nameof(LatString)); } }
 
-                if (known == null)
-                {
-                    known = new SystemBookmarkVM(CurrentSystem);
-                    Bookmarks.Add(known);
-                }
-                
-                CurrentBookmark = known;
-                return known.Bookmarks;
-            } 
-        }
+        private double longitude;
+        public double Longitude { get => longitude; set { longitude = value; OnPropertyChanged(nameof(Longitude)); } }
 
-        private SystemBookmarkVM? currentBookmark;
-        public SystemBookmarkVM? CurrentBookmark
-        {
-            get => currentBookmark;
-            set
-            {
-                currentBookmark = value;
-                OnPropertyChanged(nameof(CurrentBookmark));
-            }
-        }
+        private bool validLon = true;
+        public bool ValidLon { get => validLon; set { validLon = value; OnPropertyChanged(nameof(ValidLon)); }  }
 
+        private string lonString = string.Empty;
+        public string LonString { get => lonString; set { lonString = value; if (double.TryParse(value, CultureInfo.InvariantCulture, out var lon)) { ValidLon = lon <= 180 && lon >= -180; longitude = lon; } OnPropertyChanged(nameof(LonString)); } }
         private BookmarkVM? selectedBookmark;
         public BookmarkVM? SelectedBookmark
         {
@@ -167,269 +152,241 @@ namespace ODEliteTracker.ViewModels
             set
             {
                 selectedBookmark = value;
+                var body = SelectedSystem?.Bodies.FirstOrDefault(x => x.ID == selectedBookmark?.BodyId);
+                selectedBody = body;
                 OnPropertyChanged(nameof(SelectedBookmark));
+                OnPropertyChanged(nameof(SelectedBody));
             }
         }
-
-        private StarSystemVM? currentSystem;
-        public StarSystemVM? CurrentSystem
-        {
-            get => currentSystem;
-            set
-            {
-                currentSystem = value;
-                OnPropertyChanged(nameof(CurrentSystem));
-            }
-        }
-
-        private SystemBodyVM? selectedBody;
-        public SystemBodyVM? SelectedBody
+        private BookmarkBody? selectedBody;
+        public BookmarkBody? SelectedBody
         {
             get => selectedBody;
             set
             {
                 selectedBody = value;
-
-                if (value!= null)
-                {
-                    SelectedBookmark ??= new BookmarkVM(value, currentLongitude, currentLatitude);
-                    SelectedBookmark.BodyId = value.BodyID;
-                    SelectedBookmark.BodyName = value.BodyName;
-                    SelectedBookmark.BodyNameLocal = value.BodyNameLocal;
-                }
+                selectedBookmark = selectedBody == null ? null : new BookmarkVM(selectedBody);
                 OnPropertyChanged(nameof(SelectedBody));
+                OnPropertyChanged(nameof(SelectedBookmark));
             }
+        }
+        private bool dataChanged;
+        public bool DataChanged 
+        {
+            get => dataChanged; 
+            set 
+            { 
+                dataChanged = value; 
+                OnPropertyChanged(nameof(DataChanged));
+                SaveBookmarksCommand.RaiseCanExecuteChanged();
+            } 
         }
         #endregion
 
         #region Commands
-        public ICommand SaveBookmarkCommand { get; }
-        public ICommand SaveBookmarkAllCommand { get; }
-        public ICommand OpenWebsiteCommand { get; }
-        public ICommand AddBookmarkCommand { get; }
-        public ICommand DeleteBookmarkCommand { get; }
-        public ICommand DeleteBookmarkAllCommand { get; }
-        public ICommand SelectBookmarkCommand { get; }
-        public ICommand SelectBookmarkAllCommand { get; }
         public ICommand SelectSystemCommand { get; }
+        public ICommand OpenWebsiteCommand { get; }
         public ICommand ImportBookmarks { get; }
         public ICommand ExportBookmarks { get; }
+        public ODAsyncRelayCommand SaveBookmarksCommand { get; }
+        public ICommand AddCurrentSystemCommand { get; }
+        public ODRelayCommand<BookmarkVM> AddBookmarkCommand { get; }
+        public ODRelayCommand<BookmarkVM> UpdateBookmarkCommand { get; }
+        public ODRelayCommand<BookmarkVM> DeleteBookmarkCommand { get; }
+        public ICommand SelectBookmarkCommand { get; }
+        public ICommand DeleteSystemBookmarkCommand { get; }
+        #endregion
 
-        private void OnSetSelectedBookmark(BookmarkVM bookmark)
+        #region Command Methods
+        private void SelectSystem(SystemBookmarkVM vM)
         {
-            if (bookmark != null)
-            {
-                SelectedBookmark = bookmark;
-                SelectedBody = CurrentSystem?.Bodies.FirstOrDefault(x => x.BodyID == bookmark.BodyId);
-            }
+            SelectedSystem = vM;
         }
-
-        private void OnSetSelectedAllBookmark(BookmarkVM vM)
-        {
-            if (vM != null)
-            {
-                SelectedBookmarkAll = vM;
-            }
-        }
-        private void OnSelectSystem(SystemBookmarkVM vM)
-        {
-            if(vM != null)
-            {
-                SelectedSystem = vM;
-            }
-        }
-
-        private async Task OnSaveBookmark()
-        {
-            if (selectedBookmark == null || CurrentSystem == null)
-                return;
-
-            var bookmarkSystem = Bookmarks.FirstOrDefault(x => x.Address == CurrentSystem.Address);
-
-            bookmarkSystem ??= new(CurrentSystem);
-
-            await SaveBookmark(bookmarkSystem, selectedBookmark);
-        }
-
-        private async Task OnSaveAllBookmark()
-        {
-            if (selectedBookmarkAll == null || selectedSystem == null)
-                return;
-
-            await SaveBookmark(selectedSystem, selectedBookmarkAll);
-        }
-
-        private async Task SaveBookmark(SystemBookmarkVM system, BookmarkVM bookmark)
-        {
-            var ret = await bookmarkData.SaveBookMark(system, bookmark);
-
-            bookmark.Id = ret;
-        }
-
         private async Task OnOpenWebsite(Website website)
         {
-            if (CurrentSystem == null)
+            if (SelectedSystem == null)
                 return;
 
             switch (website)
             {
                 case Website.Inara:
-                    WebsiteService.OpenInara(CurrentSystem.Name);
+                    WebsiteService.OpenInara(SelectedSystem.Name);
                     break;
                 case Website.Spansh:
-                    WebsiteService.OpenSpansh(CurrentSystem.Address);
+                    WebsiteService.OpenSpansh(SelectedSystem.Address);
                     break;
                 case Website.Edsm:
-                    if (string.IsNullOrEmpty(CurrentSystem.EdsmUrl))
+                    if (string.IsNullOrEmpty(SelectedSystem.EdsmUrl))
                     {
-                        var ret = await edsmApiService.GetSystemUrlAsync(CurrentSystem.Address);
+                        var ret = await edsmApiService.GetSystemUrlAsync(SelectedSystem.Address);
 
                         if (ret != null)
                         {
-                            CurrentSystem.EdsmUrl = ret;
+                            SelectedSystem.EdsmUrl = ret;
                             WebsiteService.OpenEdsm(ret);
                             return;
                         }
                         return;
                     }
-                    WebsiteService.OpenEdsm(CurrentSystem.EdsmUrl);
+                    WebsiteService.OpenEdsm(SelectedSystem.EdsmUrl);
                     break;
-            }
-        }
-
-        private async Task OnAddBookmark(BookmarkVM vM)
-        {
-            if (SelectedSystem == null || SelectedBookmark == null)
-                return;
-
-            vM.Id = -1;
-
-            var ret = await bookmarkData.SaveBookMark(SelectedSystem, vM);
-
-            vM.Id = ret;
-        }
-
-        private async Task OnDeleteAllBookmark()
-        {
-            if (selectedBookmarkAll == null || selectedSystem == null)
-                return;
-
-            await DeleteBookmark(selectedSystem, selectedBookmarkAll);
-        }
-
-        private async Task OnDeleteBookmark()
-        {
-            if (CurrentSystem == null || SelectedBookmark == null)
-                return;
-
-            var known = Bookmarks.FirstOrDefault(x => x.Address == CurrentSystem.Address);
-
-            if (known == null)
-                return;
-
-            await DeleteBookmark(known, SelectedBookmark);
-        }
-
-        private async Task DeleteBookmark(SystemBookmarkVM system, BookmarkVM bookmark)
-        {
-            if (bookmark.Id < 0)
-            {
-                bookmark.Latitude = currentLatitude;
-                bookmark.Longitude = currentLongitude;
-                bookmark.BookmarkName = string.Empty;
-                bookmark.Description = string.Empty;
-                return;
-            }
-
-            var result = ODDialogService.ShowWithOwner(null, "Delete?", $"Delete Bookmark {bookmark.BookmarkName}?", MessageBoxButton.YesNo);
-
-            if (result == MessageBoxResult.Yes)
-            {
-                await bookmarkData.DeleteBookmark(system.Address, bookmark.Id);
             }
         }
         private async Task OnImportBookmarks()
         {
             await bookmarkData.ImportBookmarks();
         }
-
         private void OnExportBookmarks(object? obj)
         {
-            _= bookmarkData.ExportBookmarks();
+            _ = bookmarkData.ExportBookmarks(Bookmarks);
         }
+        private async Task SaveBookmarks()
+        {
+            await bookmarkData.SaveBookMarks(Bookmarks);
+            DataChanged = false;
+        }
+        private void AddCurrentSystem(object? obj)
+        {
+            if (dataStore.CurrentSystem == null)
+                return;
 
-  
+            var newBookmark = new SystemBookmarkVM(dataStore.CurrentSystem);
+            Bookmarks.AddItem(newBookmark);
+            SelectedSystem = newBookmark;
+            SelectedBody = newBookmark.Bodies.FirstOrDefault();
+            DataChanged = true;
+        }
+        private void OnAddBookmark(BookmarkVM vM)
+        {
+            if (SelectedSystem == null)
+                return;
+            vM.CloneOf = null;
+            SelectedSystem.Bookmarks.AddItem(vM);
+            if (selectedBody != null)
+                selectedBookmark = new BookmarkVM(selectedBody);
+            DataChanged = true;
+            OnPropertyChanged(nameof(SelectedBookmark));
+        }
+        private void OnUpdateBookmark(BookmarkVM bookmark)
+        {
+            bookmark.UpdateClone();
+            SelectedBookmark = selectedBody == null ? null : new BookmarkVM(selectedBody);
+            DataChanged = true;
+        }
+        private void OnDeleteBookmark(BookmarkVM bookmark)
+        {
+            if (SelectedSystem == null || bookmark.CloneOf == null)
+                return;
+            var result = ODDialogService.ShowWithOwner(null, "Delete?", $"Delete Bookmark {bookmark.CloneOf.BookmarkName}?", MessageBoxButton.YesNo);
+
+            if (result == MessageBoxResult.Yes)
+            {
+                var removed = SelectedSystem.Bookmarks.RemoveItem(bookmark.CloneOf);
+                DataChanged = removed;
+                SelectedBookmark = selectedBody == null ? null : new BookmarkVM(selectedBody);
+            }
+        }
+        private void OnSetSelectedBookmark(BookmarkVM bookmark)
+        {
+            if (bookmark != null)
+            {
+                SelectedBookmark = bookmark.Clone();
+            }
+        }
+        private void DeleteSystemBookmark(SystemBookmarkVM systemBookmark)
+        {
+            var result = ODDialogService.ShowWithOwner(null, "Delete?", $"Delete Bookmark {systemBookmark.Name}?", MessageBoxButton.YesNo);
+
+            if (result == MessageBoxResult.Yes)
+            {
+                var removed = Bookmarks.RemoveItem(systemBookmark);
+                DataChanged = removed;
+                if (removed)
+                {
+                    SelectedSystem = null;
+                    SelectedBookmark = null;
+                }
+            }
+        }
         #endregion
 
         #region Event Methods
-        private void OnCurrentSystemChanged(object? sender, StarSystem? e)
-        {
-            if(e == null)
-            {
-                CurrentSystem = null;
-                return;
-            }
-
-            CurrentSystem = new StarSystemVM(e, settings);
-            OnPropertyChanged(nameof(CurrentSystemBookmarks));
-        }
-
         private void BookmarkData_StoreLive(object? sender, bool e)
         {
-            if(e)
+            if (e)
             {
                 BookmarkData_BookmarksUpdated(null, EventArgs.Empty);
             }
 
             OnPropertyChanged(nameof(IsBusy));
-            OnPropertyChanged(nameof(CurrentSystemBookmarks));
+            SharedInstanceLive.Invoke(this, true);
         }
 
         private void BookmarkData_BookmarksUpdated(object? sender, EventArgs e)
         {
             Bookmarks.ClearCollection();
-            Bookmarks.AddRange(bookmarkData.Bookmarks.Select(x => new SystemBookmarkVM(x)));
 
-            var system = Bookmarks.FirstOrDefault(system => system.Address == CurrentSystem?.Address);
-            SelectedSystem = Bookmarks.FirstOrDefault(x => x.Address == SelectedSystem?.Address);
-
+            List<SystemBookmarkVM> bookmarks = [];
+            foreach(var mark in bookmarkData.Bookmarks)
+            {
+                dataStore.Systems.TryGetValue(mark.Address, out var starySystem);
+                var systemBookmark = new SystemBookmarkVM(mark, starySystem);
+                bookmarks.Add(systemBookmark);
+            }
+            Bookmarks.AddRange(bookmarks);
+            var system = Bookmarks.FirstOrDefault(system => system.Address == (selectedSystem?.Address ?? dataStore.CurrentSystem?.Address));
+            SelectedSystem = system;
             SelectedSystem ??= Bookmarks.FirstOrDefault();
+            SelectedBody = SelectedSystem?.Bodies?.FirstOrDefault(x => x.ID == selectedBody?.ID);
+            SelectedBody ??= SelectedSystem?.Bodies?.FirstOrDefault();
+            SortedBookmarks?.View?.Refresh();
+        }
 
-            var bookmark = system?.Bookmarks.FirstOrDefault(x => x.Id == SelectedBookmark?.Id);
+        private void OnBodiesUpdated(object? sender, StarSystem e)
+        {
+            var knownSystem = Bookmarks.FirstOrDefault(x => x.Address == e.Address);
 
-            if (bookmark != null)
-            {
-                SelectedBookmark = bookmark;
-                OnPropertyChanged(nameof(CurrentSystemBookmarks));
+            if (knownSystem == null)
                 return;
+
+            foreach (var body in e.Bodies)
+            {
+                var knownBody = knownSystem.Bodies.FirstOrDefault(x => x.ID == body.Key);
+
+                if (knownBody != null)
+                    continue;
+
+                knownSystem.Bodies.AddItem(new(body.Key, body.Value.BodyName, body.Value.BodyNameLocal));
             }
 
-            if (system == null || CurrentSystem == null || CurrentSystem.Address != currentSystemAddress)
-            {
-                OnPropertyChanged(nameof(CurrentSystemBookmarks));
+            knownSystem.Bodies.Sort((x, y) => string.Compare(x.Name, y.Name));
+
+            SelectedBody ??= knownSystem.Bodies.FirstOrDefault();
+        }
+
+        private void OnBodyAdded(object? sender, BodyAddedEventArgs e)
+        {
+            var knownSystem = Bookmarks.FirstOrDefault(x => x.Address == e.System.Address);
+
+            if (knownSystem == null)
                 return;
-            }
 
-            var body = CurrentSystem.Bodies.FirstOrDefault(x => x.BodyID == currentBodyId);
+            var knownBody = knownSystem.Bodies.FirstOrDefault(x => x.ID == e.Body.BodyId);
 
-            if (body == null)
-            {
-                OnPropertyChanged(nameof(CurrentSystemBookmarks));
+            if (knownBody != null)
                 return;
-            }
 
-            bookmark = new BookmarkVM(body, currentLongitude, currentLatitude);
+            knownSystem.Bodies.AddItem(new(e.Body.BodyId, e.Body.BodyName, e.Body.BodyNameLocal));
 
-            SelectedBookmark = bookmark;
-            OnPropertyChanged(nameof(CurrentSystemBookmarks));
+            knownSystem.Bodies.Sort((x, y) => string.Compare(x.Name, y.Name));
+
+            SelectedBody ??= knownSystem.Bodies.FirstOrDefault();
         }
         #endregion
 
-        public void Dispose()
+        public override string ToString()
         {
-            this.dataStore.CurrentSystemChanged -= OnCurrentSystemChanged;
-            this.bookmarkData.StoreLive -= BookmarkData_StoreLive;
-            this.bookmarkData.BookmarksUpdated -= BookmarkData_BookmarksUpdated;
+            return "Bookmark Manager";
         }
     }
 }

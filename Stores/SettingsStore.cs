@@ -242,14 +242,16 @@ namespace ODEliteTracker.Stores
 
         internal ODWindowPosition GetAdditionWindowPostion(string? v)
         {
-            if (!string.IsNullOrEmpty(v) && AdditionalWindowPositions.TryGetValue(v, out var position))
+            if (string.IsNullOrEmpty(v))
+                return new();
+            if (AdditionalWindowPositions.TryGetValue(v, out var position))
             {
                 return position;
             };
 
             var pos = new ODWindowPosition();
             ODWindowPosition.ResetWindowPosition(pos);
-            AdditionalWindowPositions[v] = pos;
+            AdditionalWindowPositions.TryAdd(v, pos);
             return pos;
         }
     }

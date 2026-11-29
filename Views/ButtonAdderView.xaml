@@ -140,6 +140,12 @@
                                           CommandParameter="{x:Type exploration:ExoBioCheckListContainer}"
                                           Margin="5" />
                     
+                    <btns:ViewAdderButton Text="Bookmark&#x0a;Manager"
+                                          ImageSource="/Assets/Icons/bookmark.png"
+                                          SideBarButtnVisibilty="Hidden"
+                                          CommandParameter="{x:Type viewmodels:BookmarkManagerViewModel}"
+                                          Margin="5" />
+                    
                 </WrapPanel>               
             </Grid>
         </Border>

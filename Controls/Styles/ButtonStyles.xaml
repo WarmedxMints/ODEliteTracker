@@ -175,7 +175,7 @@
                         <Trigger Property="IsEnabled"
                                  Value="False">
                             <Setter Property="Foreground"
-                                    Value="{DynamicResource PrimaryControlForeground}" />
+                                    Value="{DynamicResource PrimaryControlPressed}" />
                             <Setter Property="BorderThickness"
                                     Value="0" />
                         </Trigger>
@@ -199,8 +199,7 @@
                                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
                                     <Rectangle.OpacityMask>
-                                        <VisualBrush Stretch="None"
-                                                     Visual="{Binding Source={x:Reference MyContentPresenter}}" />
+                                        <VisualBrush Visual="{Binding Source={x:Reference MyContentPresenter}}" />
                                     </Rectangle.OpacityMask>
                                 </Rectangle>
                             </Border>

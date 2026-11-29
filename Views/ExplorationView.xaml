@@ -9,6 +9,7 @@
              xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
              xmlns:exploration="clr-namespace:ODEliteTracker.Controls.Exploration"
              xmlns:controls="clr-namespace:ODEliteTracker.Controls.Buttons"
+             xmlns:bmContols="clr-namespace:ODEliteTracker.Controls.Bookmarks"
              xmlns:odmvvm="clr-namespace:ODMVVM.Helpers;assembly=ODMVVM"
              xmlns:system="clr-namespace:System;assembly=System.Runtime"
              xmlns:systemCm="clr-namespace:System.ComponentModel;assembly=System.ComponentModel.TypeConverter"
@@ -2296,6 +2297,11 @@
                         </Border>
                     </Grid>
                 </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Bookmarks"
+                     Tag="{x:Static models:ExplorationSelectedTab.BookmarkManager}"
+                     Style="{DynamicResource HeaderStyleTabItem}">
+                <bmContols:BookmarkControl DataContext="{Binding BookmarkManagerViewModel}" />
             </TabItem>
         </TabControl>
     </Grid>

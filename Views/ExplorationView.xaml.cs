@@ -1,5 +1,9 @@
 ﻿using ODEliteTracker.Extensions;
+using ODEliteTracker.Models.Bookmarks;
+using ODEliteTracker.ViewModels;
+using ODEliteTracker.ViewModels.ModelViews.Bookmarks;
 using ODEliteTracker.ViewModels.ModelViews.Galaxy;
+using ODMVVM.Services.MessageBox;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -14,6 +18,37 @@ namespace ODEliteTracker.Views
         public ExplorationView()
         {
             InitializeComponent();
+            Loaded += ExplorationView_Loaded;
+            Unloaded += ExplorationView_Unloaded;
+        }
+
+        private void ExplorationView_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is ExplorationViewModel model)
+            {
+                model.BookmarkManagerViewModel.OnDataChanged.Subscribe(OnBookMarkDataChanged);
+            }
+        }       
+
+        private void ExplorationView_Unloaded(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is ExplorationViewModel model)
+            {
+                model.BookmarkManagerViewModel.OnDataChanged.Unsubscribe(OnBookMarkDataChanged);
+            }
+        }
+
+        private async void OnBookMarkDataChanged(object? sender, EventArgs e)
+        {
+            if (sender is not BookmarkManagerViewModel vm)
+                return;
+
+            var result = ODDialogService.ShowWithOwner(null, "Unsaved Bookmarks", $"You have unsaved bookmarks changes\nWould you like to save?", MessageBoxButton.YesNo);
+
+            if (result == MessageBoxResult.Yes)
+            {
+                await vm.SaveBookmarksCommand.ExecuteAsync();
+            }
         }
 
         public Predicate<object> UnsoldExoFilter => obj =>

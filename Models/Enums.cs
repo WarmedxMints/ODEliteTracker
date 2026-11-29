@@ -374,7 +374,8 @@ namespace ODEliteTracker.Models
         CartoData,
         CartoSettings,
         ExoData,
-        ExoOptions
+        ExoOptions,
+        BookmarkManager
     }
 
     public enum OrganicScanState

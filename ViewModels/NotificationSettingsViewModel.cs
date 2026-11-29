@@ -4,6 +4,7 @@ using ODEliteTracker.Notifications.Themes;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Notifications;
+using ODEliteTracker.Views;
 using ODMVVM.Commands;
 using ODMVVM.ViewModels;
 using System.Windows.Input;
@@ -20,11 +21,12 @@ namespace ODEliteTracker.ViewModels
 
         public override bool IsLive => true;
 
-        public NotificationSettingsViewModel(SettingsStore settings, NotificationService notificationService, NotificationThemeManager themeManager)
+        public NotificationSettingsViewModel(SettingsStore settings, NotificationService notificationService, NotificationThemeManager themeManager, MainWindow window)
         {
             this.settings = settings;
             this.notificationService = notificationService;
             this.themeManager = themeManager;
+            this.window = window;
             NotificationSettings = new(settings.NotificationSettings);
 
             ChangeNotificationSize = new ODRelayCommand<NotificationSize>(OnChangeSize, (size) => size != NotificationSettings.Size);
@@ -42,6 +44,7 @@ namespace ODEliteTracker.ViewModels
         private readonly SettingsStore settings;
         private readonly NotificationService notificationService;
         private readonly NotificationThemeManager themeManager;
+        private readonly MainWindow window;
 
         public NotificationSettingsVM NotificationSettings { get; set; }
 
@@ -117,7 +120,7 @@ namespace ODEliteTracker.ViewModels
         {
             NotificationSettings.UpdateSaveSettings();
             var notificationSettings = NotificationSettings.ToSettings();
-            notificationService.UpdateNotificationSettings(notificationSettings);
+            notificationService.UpdateNotificationSettings(notificationSettings, window);
             settings.SaveSettings();
         }
 
@@ -163,7 +166,7 @@ namespace ODEliteTracker.ViewModels
             // If settings haven't been saved, reset back to the original settings
             if(NotificationSettings.Modified)
             {
-                notificationService.UpdateNotificationSettings(settings.NotificationSettings);
+                notificationService.UpdateNotificationSettings(settings.NotificationSettings, window);
                 themeManager.SetTheme(settings.NotificationSettings.CurrentTheme);
             }
         }

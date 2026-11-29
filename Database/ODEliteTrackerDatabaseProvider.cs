@@ -529,7 +529,7 @@ namespace ODEliteTracker.Database
             //{
             //    foreach (var market in markets)
             //    {
-            //        context.WatchedMarkets.Add(new WatchedMarketDTO(market.Name, market.MarketID, Json.SerialiseJsonToString(market.ItemsForPurchase), commanderId));
+            //        context.WatchedMarkets.Add(new WatchedMarketDTO(market.LocalName, market.MarketID, Json.SerialiseJsonToString(market.ItemsForPurchase), commanderId));
             //    }
             //}
             //context.SaveChanges();
@@ -710,85 +710,7 @@ namespace ODEliteTracker.Database
         #endregion
 
         #region Compass Bookmarks
-        public List<SystemBookmarkDTO> GetBookmarkDTOs()
-        {
-            using var context = _contextFactory.CreateDbContext();
-
-            return [.. context.SystemBookmarks.Include(x => x.Bookmarks)
-                                              .Where(x => string.IsNullOrEmpty(x.Notes) == false || x.Bookmarks.Count > 0)];
-        }
-
-        public async Task<int> AddBookmark(SystemBookmarkVM system, BookmarkVM bookmark)
-        {
-            using var context = _contextFactory.CreateDbContext();
-
-            var known = context.SystemBookmarks.Include(x => x.Bookmarks).FirstOrDefault(x => x.Address == system.Address);
-
-            var newBookmark = new BookMarkDTO()
-            {
-                BodyId = bookmark.BodyId,
-                BodyName = bookmark.BodyName,
-                BodyNameLocal = bookmark.BodyNameLocal,
-                BookmarkName = bookmark.BookmarkName,
-                Description = bookmark.Description,
-                Latitude = bookmark.Latitude,
-                Longitude = bookmark.Longitude,
-            };
-
-            if (known == null)
-            {
-
-                context.SystemBookmarks.Add(new SystemBookmarkDTO()
-                {
-                    Address = system.Address,
-                    Name = system.Name,
-                    Notes = system.Notes,
-                    X = system.X,
-                    Y = system.Y,
-                    Z = system.Z,
-                    Bookmarks = [newBookmark]
-                });
-                await context.SaveChangesAsync(true);
-
-                return newBookmark.Id;
-            }
-
-            var knownBookmark = known.Bookmarks.FirstOrDefault(x => x.Id == bookmark.Id);
-
-            if (knownBookmark != null)
-            {
-                knownBookmark.BodyId = bookmark.BodyId;
-                knownBookmark.BodyName = bookmark.BodyName;
-                knownBookmark.BodyNameLocal = bookmark.BodyNameLocal;
-                knownBookmark.BookmarkName = bookmark.BookmarkName;
-                knownBookmark.Description = bookmark.Description;
-                knownBookmark.Latitude = bookmark.Latitude;
-                knownBookmark.Longitude = bookmark.Longitude;
-
-                await context.SaveChangesAsync(true);
-
-                return knownBookmark.Id;
-            }
-
-            var newBkmark = new BookMarkDTO()
-            {
-                BodyId = bookmark.BodyId,
-                BodyName = bookmark.BodyName,
-                BodyNameLocal = bookmark.BodyNameLocal,
-                BookmarkName = bookmark.BookmarkName,
-                Description = bookmark.Description,
-                Latitude = bookmark.Latitude,
-                Longitude = bookmark.Longitude,
-            };
-
-            known.Notes = system.Notes;
-            known.Bookmarks.Add(newBkmark);
-
-            await context.SaveChangesAsync(true);
-            return newBkmark.Id;
-        }
-
-        public async Task AddImportedBookmarks(List<SystemBookmarkDTO> systemBookmarks)
+        public async Task SaveBookmarks(IEnumerable<SystemBookmarkVM> systemBookmarks)
         {
             using var context = _contextFactory.CreateDbContext();
 
@@ -802,7 +724,6 @@ namespace ODEliteTracker.Database
                     {
                         Address = system.Address,
                         Name = system.Name,
-                        Notes = system.Notes,
                         X = system.X,
                         Y = system.Y,
                         Z = system.Z,
@@ -811,18 +732,12 @@ namespace ODEliteTracker.Database
                     context.SystemBookmarks.Add(knownSystem);
                 }
 
+                knownSystem.Notes = system.Notes;
+                //Clear the bookmarks in the database and create new ones in case some have been deleted in the ui
+                knownSystem.Bookmarks.Clear();
                 foreach (var bookmark in system.Bookmarks)
                 {
-                    var knownBookMark = knownSystem.Bookmarks.FirstOrDefault(x => x.BodyId == bookmark.BodyId
-                                                                            && x.Latitude == bookmark.Latitude
-                                                                            && x.Longitude == bookmark.Longitude);
-
-                    if (knownBookMark != null)
-                    {
-                        continue;
-                    }
-
-                    knownBookMark = new BookMarkDTO()
+                    var mark = new BookMarkDTO()
                     {
                         BodyId = bookmark.BodyId,
                         BodyName = bookmark.BodyName,
@@ -833,7 +748,7 @@ namespace ODEliteTracker.Database
                         Longitude = bookmark.Longitude,
                     };
 
-                    knownSystem.Bookmarks.Add(knownBookMark);
+                    knownSystem.Bookmarks.Add(mark);
                 }
             }
 
@@ -850,29 +765,6 @@ namespace ODEliteTracker.Database
                 .ToListAsync();
 
             return ret;
-        }
-
-        public async Task DeleteBookmark(ulong systemAddress, int bookmarkId)
-        {
-            using var context = _contextFactory.CreateDbContext();
-
-            var known = context.SystemBookmarks.Include(x => x.Bookmarks).FirstOrDefault(x => x.Address == systemAddress);
-
-            if (known == null)
-            {
-                return;
-            }
-
-            var knownBookmark = known.Bookmarks.FirstOrDefault(x => x.Id == bookmarkId);
-
-            if (knownBookmark == null)
-            {
-                return;
-            }
-
-            known.Bookmarks.Remove(knownBookmark);
-
-            await context.SaveChangesAsync(true);
         }
         #endregion
 

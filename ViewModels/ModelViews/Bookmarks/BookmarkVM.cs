@@ -33,6 +33,29 @@ namespace ODEliteTracker.ViewModels.ModelViews.Bookmarks
             lonString = lat.ToString();
         }
 
+        public BookmarkVM(BookmarkBody selectedBody)
+        {
+            Id = -1;
+            bodyID = selectedBody.ID;
+            bodyNameLocal = selectedBody.LocalName;
+            bodyName = selectedBody.Name;
+        }
+
+        public BookmarkVM(BookmarkVM bookmark)
+        {
+            Id = bookmark.Id;
+            BodyId = bookmark.BodyId;
+            bodyName = bookmark.BodyName;
+            bodyNameLocal = bookmark.BodyNameLocal;
+            BookmarkName = bookmark.BookmarkName;
+            Description = bookmark.Description;
+            Latitude = bookmark.Latitude;
+            latString = bookmark.Latitude.ToString();
+            Longitude = bookmark.Longitude;
+            lonString = bookmark.Longitude.ToString();
+            CloneOf = bookmark;
+        }
+
         public int Id { get; set; }
 
         private int bodyID;
@@ -102,7 +125,18 @@ namespace ODEliteTracker.ViewModels.ModelViews.Bookmarks
             }
         }
 
-        private string latString;
+        private bool validLat = true;
+        public bool ValidLat
+        {
+            get => validLat;
+            set
+            {
+                validLat = value;
+                OnPropertyChanged(nameof(ValidLat));
+            }
+        }
+
+        private string latString = string.Empty;
         public string LatString
         {
             get => latString;
@@ -111,6 +145,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Bookmarks
                 latString = value;
                 if(double.TryParse(value, CultureInfo.InvariantCulture, out var lat))
                 {
+                    ValidLat = lat >= -90 && lat <= 90;
                     latitude = lat;
                 }
                 OnPropertyChanged(nameof(LatString));
@@ -128,19 +163,55 @@ namespace ODEliteTracker.ViewModels.ModelViews.Bookmarks
             }
         }
 
-        private string lonString;
+        private bool validLon = true;
+        public bool ValidLon
+        {
+            get => validLon;
+            set
+            {
+                validLon = value;
+                OnPropertyChanged(nameof(ValidLon));
+            }
+
+        }
+
+        private string lonString = string.Empty;
         public string LonString
         {
             get => lonString;
             set
             {
-                lonString = value;
-                if(double.TryParse(value, CultureInfo.InvariantCulture, out var lon))
+                lonString = value;               
+                if (double.TryParse(value, CultureInfo.InvariantCulture, out var lon))
                 {
+                    ValidLon = lon <= 180 && lon >= -180;
                     longitude = lon;
                 }
                 OnPropertyChanged(nameof(LonString));
             }
+        }
+
+        public BookmarkVM? CloneOf { get; set; }
+        internal BookmarkVM? Clone()
+        {
+            return new BookmarkVM(this);
+        }
+
+        internal void UpdateClone()
+        {
+            if (CloneOf == null)
+                return;
+
+            CloneOf.Id = Id;
+            CloneOf.BodyId = BodyId;
+            CloneOf.bodyName = BodyName;
+            CloneOf.bodyNameLocal = BodyNameLocal;
+            CloneOf.BookmarkName = BookmarkName;
+            CloneOf.Description = Description;
+            CloneOf.Latitude = Latitude;
+            CloneOf.latString = Latitude.ToString();
+            CloneOf.Longitude = Longitude;
+            CloneOf.lonString = Longitude.ToString();
         }
     }
 }

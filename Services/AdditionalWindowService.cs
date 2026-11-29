@@ -29,7 +29,7 @@ namespace ODEliteTracker.Services
             return OpenWindows.FirstOrDefault(x => type == x.ViewModel?.GetType()) == null;
         }
 
-        public void OpenWindow<TViewModel>() where TViewModel : ODViewModel
+        public void OpenWindow<TViewModel>() where TViewModel : class, ISharedInstance
         {
             var lease = _pool.Acquire<TViewModel>();
 

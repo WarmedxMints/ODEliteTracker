@@ -324,9 +324,10 @@ namespace ODEliteTracker.ViewModels
                 settings.MenuButtons.Add(e.TargetView);
             }
         }
-        public async Task Initialise()
+        public async Task Initialise(Window window)
         {
             UiEnabled = false;
+            notificationService.Initialise(window);
             navigationService.AddButtons(settings.MenuButtons);
             navigationService.SwitchToLoadingAndReleaseInstance();
             await tickDataStore.Initialise().ConfigureAwait(true);

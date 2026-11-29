@@ -27,6 +27,20 @@ namespace ODEliteTracker.Views
             Closing += MainWindow_Closing;
             this.settings = settings;
             this.taskbarNofitication = taskbarNofitication;
+
+            OnWindowPositionReset(null, EventArgs.Empty);
+
+            SourceInitialized += OnSourceInitialized;
+        }
+
+        private void OnSourceInitialized(object? sender, EventArgs e)
+        {
+            SourceInitialized -= OnSourceInitialized;
+
+            if (settings.MainWindowPosition.State == WindowState.Maximized)
+            {
+                WindowState = WindowState.Maximized;
+            }
         }
 
         private async void MainWindow_Loaded(object sender, System.Windows.RoutedEventArgs e)
@@ -37,7 +51,7 @@ namespace ODEliteTracker.Views
                 WindowState = viewModel.WindowPosition.State;
                 base.WindowBase_Loaded(sender, e);
                 viewModel.WindowPositionReset += OnWindowPositionReset;
-                await viewModel.Initialise();
+                await viewModel.Initialise(this);
 
                 if (!IsOnScreen())
                 {
@@ -63,13 +77,29 @@ namespace ODEliteTracker.Views
 
         private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
         {
+            Rect bounds = WindowState == WindowState.Maximized ? RestoreBounds : new Rect(Left, Top, Width, Height);
+
+            settings.MainWindowPosition.Left = bounds.Left;
+            settings.MainWindowPosition.Top =  bounds.Top;
+            settings.MainWindowPosition.Width = bounds.Width;
+            settings.MainWindowPosition.Height = bounds.Height;
+            settings.MainWindowPosition.State = WindowState;
             if (DataContext is MainViewModel viewModel)
             {
                 viewModel.OnClose();
             }
         }
 
-        private void OnWindowPositionReset(object? sender, EventArgs e) => WindowState = WindowState.Normal;
+        private void OnWindowPositionReset(object? sender, EventArgs e)
+        {
+            var positon = settings.MainWindowPosition;
+
+            Left = positon.Left;
+            Top = positon.Top;
+            Width = positon.Width;
+            Height = positon.Height;
+            WindowState = WindowState.Normal;
+        }
 
         protected override void StateChangeRaised(object? sender, EventArgs e)
         {

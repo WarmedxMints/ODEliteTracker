@@ -60,11 +60,9 @@ namespace ODEliteTracker.Stores
             IsLive = true;
         }
 
-        internal bool ExportBookmarks()
+        internal bool ExportBookmarks(IEnumerable<SystemBookmarkVM> bookmarksToSave)
         {
-            var bookmarksToSave = databaseProvider.GetBookmarkDTOs();
-
-            if (bookmarksToSave.Count == 0) 
+            if (bookmarksToSave.Any() == false) 
                 return false;
 
             var filename = ODDialogService.SaveFileDialog("Export Bookmarks", "Json File|*.json");
@@ -77,21 +75,19 @@ namespace ODEliteTracker.Stores
             return saved;
         }
 
-        internal async Task ImportBookmarks()
+        internal async Task<List<SystemBookmarkDTO>?> ImportBookmarks()
         {
             var filename = ODDialogService.OpenFileDialog("Import Bookmarks", "json", "Json File|*.json", 1);
 
             if (string.IsNullOrEmpty(filename)) 
-                return;
+                return null;
 
             var bookmarks = ODMVVM.Helpers.IO.Json.LoadJson<List<SystemBookmarkDTO>>(filename);
 
             if (bookmarks == null || bookmarks.Count == 0)
-                return;
+                return null;
 
-            await databaseProvider.AddImportedBookmarks(bookmarks);
-
-            await UpdateBookmarks();
+            return bookmarks;
         }
 
         private async Task UpdateBookmarks()
@@ -109,30 +105,12 @@ namespace ODEliteTracker.Stores
                 BookmarksUpdated?.Invoke(this, EventArgs.Empty);
             }
         }
-
-        public async Task<int> SaveBookMark(SystemBookmarkVM system, BookmarkVM bookmark)
+        public async Task SaveBookMarks(IEnumerable<SystemBookmarkVM> systems)
         {
-            var ret = await databaseProvider.AddBookmark(system, bookmark);
+            await databaseProvider.SaveBookmarks(systems);
 
             await UpdateBookmarks();
-
-            if (IsLive)
-            {
-                BookmarksUpdated?.Invoke(this, EventArgs.Empty);
-            }
-            return ret;
-        }
-
-        public async Task DeleteBookmark(ulong systemAddress, int bookmarkId)
-        {
-            await databaseProvider.DeleteBookmark(systemAddress, bookmarkId);
-
-            await UpdateBookmarks();
-
-            if (IsLive)
-            {
-                BookmarksUpdated?.Invoke(this, EventArgs.Empty);
-            }
+            return;
         }
     }
 }

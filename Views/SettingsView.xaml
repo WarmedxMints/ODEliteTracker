@@ -597,7 +597,7 @@
                             VerticalAlignment="Center"
                             Cursor="Hand"
                             Command="{Binding OpenUrlCommand}"
-                            CommandParameter="https://www.paypal.com/donate/?business=UPEJS3PN7H4XJ&amp;no_recurring=0&amp;item_name=Creator+of+OD+Software.+Thank+you+for+your+donation.&amp;currency_code=GBP">
+                            CommandParameter="https://paypal.me/WarmedxMints">
                         <Button.Template>
                             <ControlTemplate TargetType="{x:Type Button}">
                                 <Image Stretch="Uniform"

@@ -150,10 +150,6 @@
                 Value="True" />
         <Setter Property="BorderThickness"
                 Value="0" />
-        <Setter Property="VerticalContentAlignment"
-                Value="Center" />
-        <Setter Property="HorizontalContentAlignment"
-                Value="Center" />
         <Setter Property="Foreground"
                 Value="{DynamicResource PrimaryForeground}" />
         <Setter Property="Background"
@@ -161,6 +157,23 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}">
+                        <Grid Margin="{Binding Content.Margin, RelativeSource={RelativeSource TemplatedParent}}">
+                            <!-- Hidden image to force the button to resize to the recoloured version -->
+                            <Image Source="{Binding Content.Source, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Stretch="{Binding Content.Stretch, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Visibility="Hidden" />
+                            <Rectangle Fill="{TemplateBinding Foreground}">
+                                <Rectangle.OpacityMask>
+                                    <ImageBrush ImageSource="{Binding Content.Source, RelativeSource={RelativeSource TemplatedParent}}"
+                                                Stretch="Uniform" />
+                                </Rectangle.OpacityMask>
+                            </Rectangle>
+                        </Grid>
+                    </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver"
                                  Value="True">
@@ -175,36 +188,9 @@
                         <Trigger Property="IsEnabled"
                                  Value="False">
                             <Setter Property="Foreground"
-                                    Value="{DynamicResource PrimaryControlPressed}" />
-                            <Setter Property="BorderThickness"
-                                    Value="0" />
+                                    Value="{DynamicResource PrimaryControlForegroundDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
-                    <Border Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            MinWidth="{TemplateBinding MinWidth}">
-                        <Grid>
-                            <ContentPresenter x:Name="MyContentPresenter"
-                                              Content="{TemplateBinding Content}"
-                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                              Margin="{TemplateBinding Padding}" />
-                            <Border Background="{TemplateBinding Background}"
-                                    x:Name="ContentBackground">
-                                <Rectangle Fill="{TemplateBinding Foreground}"
-                                           Margin="{TemplateBinding Padding}"
-                                           Width="{Binding ElementName=MyContentPresenter, Path=ActualWidth}"
-                                           Height="{Binding ElementName=MyContentPresenter, Path=ActualHeight}"
-                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
-                                    <Rectangle.OpacityMask>
-                                        <VisualBrush Visual="{Binding Source={x:Reference MyContentPresenter}}" />
-                                    </Rectangle.OpacityMask>
-                                </Rectangle>
-                            </Border>
-                        </Grid>
-                    </Border>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

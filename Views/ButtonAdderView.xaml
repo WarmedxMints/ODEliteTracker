@@ -43,7 +43,7 @@
 
                 <TextBlock Text="Add View"
                            Foreground="{DynamicResource Header}"
-                           FontSize="20" />
+                           FontSize="{DynamicResource AppFontLarge}" />
 
                 <WrapPanel x:Name="Panels"
                            Grid.Row="1"
@@ -118,7 +118,7 @@
 
                 <TextBlock Text="Open Window"
                            Foreground="{DynamicResource Header}"
-                           FontSize="20" />
+                           FontSize="{DynamicResource AppFontLarge}" />
 
                 <WrapPanel Grid.Row="1"
                            HorizontalAlignment="Left"
@@ -165,7 +165,7 @@
 
 
                 <TextBlock Text="Buttons"
-                           FontSize="22"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Margin="5"
                            Foreground="{DynamicResource Header}" />
 
@@ -174,7 +174,7 @@
                     <Button Style="{DynamicResource EliteStyleButton}"
                             FontFamily="Segoe MDL2 Assets"
                             Content="&#xEB11;"
-                            FontSize="20"
+                            FontSize="{DynamicResource AppFontLarge}"
                             Margin="10 5 0 5"
                             Command="{Binding MoveButtonUpCommand}"
                             CommandParameter="{Binding SelectedButton}"
@@ -185,14 +185,14 @@
                             Width="35">
                         <Button.ToolTip>
                             <TextBlock Text="Move Button Up"
-                                       FontFamily="{StaticResource Eurostile}" />
+                                       FontFamily="{StaticResource AppFont}" />
                         </Button.ToolTip>
                     </Button>
 
                     <Button Style="{DynamicResource EliteStyleButton}"
                             FontFamily="Segoe MDL2 Assets"
                             Content="&#xEB0F;"
-                            FontSize="20"
+                            FontSize="{DynamicResource AppFontLarge}"
                             Margin="10 5 0 5"
                             Command="{Binding MoveButtonDownCommand}"
                             CommandParameter="{Binding SelectedButton}"
@@ -203,7 +203,7 @@
                             Width="35">
                         <Button.ToolTip>
                             <TextBlock Text="Move Button Down"
-                                       FontFamily="{StaticResource Eurostile}" />
+                                       FontFamily="{StaticResource AppFont}" />
                         </Button.ToolTip>
                     </Button>
                 </StackPanel>
@@ -227,14 +227,14 @@
                                     <TextBlock Text="{Binding Label}"
                                                Margin="10"
                                                Foreground="{DynamicResource EliteBtnFG}"
-                                               FontSize="24" />
+                                               FontSize="{DynamicResource AppFontExLarge}" />
                                 </Border>
 
                                 <Button Style="{DynamicResource EliteStyleButton}"
                                         Grid.Column="1"
                                         FontFamily="Segoe MDL2 Assets"
                                         Content="&#xE8BB;"
-                                        FontSize="20"
+                                        FontSize="{DynamicResource AppFontLarge}"
                                         Command="{Binding Data.NavigationService.RemoveButtonCommand, Source={StaticResource proxy}}"
                                         CommandParameter="{Binding }"
                                         VerticalAlignment="Stretch"
@@ -244,7 +244,7 @@
                                         Width="35">
                                     <Button.ToolTip>
                                         <TextBlock Text="Remove Button"
-                                                   FontFamily="{StaticResource Eurostile}" />
+                                                   FontFamily="{StaticResource AppFont}" />
                                     </Button.ToolTip>
                                 </Button>
                             </Grid>
@@ -310,7 +310,7 @@
 
 
                     <TextBlock Text="Windows"
-                               FontSize="22"
+                               FontSize="{DynamicResource AppFontLarge}"
                                Margin="5"
                                Foreground="{DynamicResource Header}" />
 
@@ -335,7 +335,7 @@
                                         <TextBlock Text="{Binding ModelName}"
                                                    Margin="10"
                                                    Foreground="{DynamicResource EliteBtnFG}"
-                                                   FontSize="24" />
+                                                   FontSize="{DynamicResource AppFontExLarge}" />
                                     </Border>
 
                                     <Button Style="{DynamicResource EliteStyleImageButton}"
@@ -351,7 +351,7 @@
                                             Grid.Column="2"
                                             FontFamily="Segoe MDL2 Assets"
                                             Content="&#xE8BB;"
-                                            FontSize="20"
+                                            FontSize="{DynamicResource AppFontLarge}"
                                             Command="{Binding CloseWindowCommand}"
                                             VerticalAlignment="Stretch"
                                             RenderOptions.ClearTypeHint="Auto"
@@ -360,7 +360,7 @@
                                             Width="35">
                                         <Button.ToolTip>
                                             <TextBlock Text="Remove Button"
-                                                       FontFamily="{StaticResource Eurostile}" />
+                                                       FontFamily="{StaticResource AppFont}" />
                                         </Button.ToolTip>
                                     </Button>
                                 </Grid>

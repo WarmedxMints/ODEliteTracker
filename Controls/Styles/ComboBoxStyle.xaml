@@ -58,7 +58,7 @@
         <Setter Property="OverridesDefaultStyle"
                 Value="true" />
         <Setter Property="FontFamily"
-                Value="{DynamicResource Eurostile}" />
+                Value="{DynamicResource AppFont}" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility"
                 Value="Auto" />
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility"
@@ -179,7 +179,7 @@
         <Setter Property="OverridesDefaultStyle"
                 Value="true" />
         <Setter Property="FontFamily"
-                Value="{DynamicResource Eurostile}" />
+                Value="{DynamicResource AppFont}" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility"
                 Value="Auto" />
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility"
@@ -210,7 +210,7 @@
                                           Content="{TemplateBinding SelectionBoxItem}"
                                           ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
                                           ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
-                                          Margin="3,3,30,3"
+                                          Margin="5 0 20 0"                                         
                                           VerticalAlignment="Center"
                                           HorizontalAlignment="Stretch" />
                         <TextBox x:Name="PART_EditableTextBox"
@@ -230,7 +230,6 @@
                                AllowsTransparency="True"
                                Focusable="False"
                                PopupAnimation="Slide">
-
                             <Grid Name="DropDown"
                                   SnapsToDevicePixels="True"
                                   MinWidth="{TemplateBinding ActualWidth}"
@@ -300,7 +299,7 @@
         <Setter Property="OverridesDefaultStyle"
                 Value="true" />
         <Setter Property="FontFamily"
-                Value="{DynamicResource Eurostile}" />
+                Value="{DynamicResource AppFont}" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility"
                 Value="Auto" />
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility"

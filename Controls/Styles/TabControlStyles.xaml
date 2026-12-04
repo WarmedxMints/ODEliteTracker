@@ -62,7 +62,8 @@
                         <ContentPresenter x:Name="ContentSite"
                                           VerticalAlignment="Center"
                                           HorizontalAlignment="Center"
-                                          ContentSource="Header"   
+                                          ContentSource="Header" 
+                                          TextBlock.FontSize="{DynamicResource AppFontLarge}"
                                           Margin="10,2" />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -108,7 +109,7 @@
                     <!--The four values of CornerRadius represent the four corners of the TabItem.-->
                     <Border Name="Border"
                             BorderThickness="0"
-                            TextBlock.FontSize="22"
+                            TextBlock.FontSize="{DynamicResource AppFontLarge}"
                             CornerRadius="2,2,0,0"
                             Margin="0,0,5,0">
                         <ContentPresenter x:Name="ContentSite"

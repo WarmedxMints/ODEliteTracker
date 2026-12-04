@@ -121,6 +121,7 @@ namespace ODEliteTracker.Services
 
         internal void SwitchToLoadingAndReleaseInstance()
         {
+            _currentView?.ModelLive.Unsubscribe(OnCurrentViewLive);
             _currentLease?.Dispose();
             _currentView = loadingViewModel;
             InvokeCurrentViewLive(this, false);

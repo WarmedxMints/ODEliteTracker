@@ -14,8 +14,8 @@
                      Title="Migrate Commander"
                      Width="550"
                      Height="300"
-                     FontFamily="{DynamicResource Eurostile}"
-                     FontSize="18">
+                     FontFamily="{DynamicResource AppFont}"
+                    >
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="25"
                       GlassFrameThickness="1"
@@ -57,7 +57,7 @@
                           DisplayMemberPath="Name"
                           MinWidth="230"
                           Tag="Down"
-                          FontSize="18"
+                         
                           IsReadOnly="True"
                           IsSynchronizedWithCurrentItem="False" />
 

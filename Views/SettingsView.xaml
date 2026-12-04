@@ -12,7 +12,6 @@
              mc:Ignorable="d"
              x:Name="Root"
              Foreground="{DynamicResource PrimaryForeground}"
-             FontSize="18"
              d:DataContext="{d:DesignInstance Type=viewmodels:SettingsViewModel}"
              d:DesignHeight="450"
              d:DesignWidth="800">
@@ -83,13 +82,13 @@
                 </Grid.RowDefinitions>
 
                 <TextBlock Text="COMMANDERS"
-                         Foreground="{DynamicResource Header}"
-                         Background="Transparent" />
+                           Foreground="{DynamicResource Header}"
+                           Background="Transparent" />
 
                 <DataGrid ItemsSource="{Binding JournalCommanderViews}"
                           SelectedValue="{Binding SelectedCommander}"
                           Grid.Row="1"
-                          SelectionMode="Single"                         
+                          SelectionMode="Single"
                           IsHitTestVisible="True"
                           GridLinesVisibility="All"
                           Width="{Binding ElementName=grid, Path=ActualWidth}"
@@ -182,7 +181,7 @@
                     </Grid.ColumnDefinitions>
 
                     <TextBlock Text="{Binding SelectedCommander.Name}"
-                               FontSize="24" />
+                               FontSize="{DynamicResource AppFontExLarge}" />
 
                     <TextBox Text="{Binding SelectedCommander.JournalPath}"
                              VerticalAlignment="Center"
@@ -194,26 +193,23 @@
                              TextAlignment="Justify"
                              BorderThickness="1"
                              IsReadOnly="True"
-                             FontSize="16"
                              Height="40"
                              Grid.Row="1" />
 
                     <Button Content="Delete Commander"
                             HorizontalAlignment="Center"
                             Height="40"
-                            FontSize="18"
                             Width="180"
                             VerticalAlignment="Center"
                             Grid.Row="0"
                             Grid.Column="2"
                             Style="{DynamicResource EliteStyleButton}"
                             Command="{Binding DeleteCommander}"
-                            CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Window}}"/>
+                            CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Window}}" />
 
                     <Button Content="Change Logs Folder"
                             HorizontalAlignment="Center"
-                            Height="40"
-                            FontSize="18"
+                            Height="40"                           
                             Width="180"
                             Style="{DynamicResource EliteStyleButton}"
                             Command="{Binding ChangeJourneyDirectoryCommand}"
@@ -223,8 +219,7 @@
 
                     <Button Content="Migrate Commander"
                             HorizontalAlignment="Center"
-                            Height="40"
-                            FontSize="18"
+                            Height="40"                           
                             Width="180"
                             VerticalAlignment="Center"
                             Grid.Row="2"
@@ -236,8 +231,7 @@
                             x:Name="ScanDirectoryBtn"
                             ToolTip="Scans the selected Directory for Commander Data"
                             HorizontalAlignment="Left"
-                            Height="40"
-                            FontSize="18"
+                            Height="40"                           
                             Width="180"
                             Style="{DynamicResource EliteStyleButton}"
                             Command="{Binding ReadNewDirectoryCommand}"
@@ -247,8 +241,7 @@
 
                     <Button Content="Save Changes"
                             HorizontalAlignment="Center"
-                            Height="40"
-                            FontSize="18"
+                            Height="40"                           
                             Width="180"
                             VerticalAlignment="Center"
                             Grid.Row="3"
@@ -260,50 +253,48 @@
         </Border>
 
         <Border Background="{DynamicResource CardBackground}"
-                VerticalAlignment="Top"
+                VerticalAlignment="Stretch"
                 HorizontalAlignment="Left"
                 Margin="5"
                 Padding="5"
                 Grid.Row="1"
                 CornerRadius="5">
-            <StackPanel Width="200">
+            <Grid Width="200">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
                 <TextBlock Text="THEME"
-                         Foreground="{DynamicResource Header}"
-                         Background="Transparent" />
+                           Margin="0 0 0 5"
+                           Foreground="{DynamicResource Header}"
+                           Background="Transparent" />
 
-                <RadioButton GroupName="ThemeButtons"
-                             Command="{Binding SetTheme}"
-                             CommandParameter="{x:Static themes:Theme.OD}"
-                             Content="OD"
-                             Margin="10"
-                             Style="{StaticResource EliteStyleRadioButton}"
-                             HorizontalAlignment="Left"
-                             FontSize="24"
-                             Foreground="{DynamicResource PrimaryForeground}"
-                             IsChecked="{Binding CurrentTheme, Converter={StaticResource ThemeToBool}, ConverterParameter=OD, Mode=OneWay}" />
-                <RadioButton GroupName="ThemeButtons"
-                             Command="{Binding SetTheme}"
-                             CommandParameter="{x:Static themes:Theme.Dark}"
-                             Content="DARK"
-                             HorizontalAlignment="Left"
-                             Margin="10"
-                             FontSize="24"
-                             Style="{StaticResource EliteStyleRadioButton}"
-                             Foreground="{DynamicResource PrimaryForeground}"
-                             IsChecked="{Binding CurrentTheme, Converter={StaticResource ThemeToBool}, ConverterParameter=Dark, Mode=OneWay}" />
-                <RadioButton GroupName="ThemeButtons"
-                             Command="{Binding SetTheme}"
-                             CommandParameter="{x:Static themes:Theme.Light}"
-                             Content="LIGHT"
-                             HorizontalAlignment="Left"
-                             Margin="10"
-                             FontSize="24"
-                             Style="{StaticResource EliteStyleRadioButton}"
-                             Foreground="{DynamicResource PrimaryForeground}"
-                             IsChecked="{Binding CurrentTheme, Converter={StaticResource ThemeToBool}, ConverterParameter=Light, Mode=OneWay}" />
+                <TextBlock Text="Palette"
+                           Grid.Row="1"
+                           Margin="10 0 0 0"
+                           Background="Transparent" />
 
+                <ComboBox ItemsSource="{Binding Source={StaticResource ThemeEnum}}"
+                          SelectedItem="{Binding CurrentTheme}"
+                          Style="{DynamicResource TopPlacementComboBox}"
+                          Margin="20 5"
+                          Grid.Row="2" />
 
-            </StackPanel>
+                <TextBlock Text="Font"
+                           Grid.Row="3"
+                           Margin="10 0 0 0"
+                           Background="Transparent" />
+
+                <ComboBox ItemsSource="{Binding Source={StaticResource FontEnum}}"
+                          SelectedItem="{Binding CurrentFont}"
+                          Style="{DynamicResource TopPlacementComboBox}"
+                          Margin="20 5"
+                          Grid.Row="4" />
+            </Grid>
         </Border>
 
         <Border Background="{DynamicResource CardBackground}"
@@ -315,8 +306,8 @@
                 CornerRadius="5">
             <StackPanel Orientation="Vertical">
                 <TextBlock Text="DATABASE"
-                         Foreground="{DynamicResource Header}"
-                         Background="Transparent"/>
+                           Foreground="{DynamicResource Header}"
+                           Background="Transparent" />
                 <Button Content="Reset DataBase"
                         Style="{DynamicResource EliteStyleButton}"
                         Command="{Binding ResetDataBaseCommand}"
@@ -366,16 +357,16 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
-                    <RowDefinition  />
+                    <RowDefinition />
                 </Grid.RowDefinitions>
                 <TextBlock Text="CAPI"
-                         HorizontalAlignment="Left"
-                         Foreground="{DynamicResource Header}"
-                         Background="Transparent" />        
+                           HorizontalAlignment="Left"
+                           Foreground="{DynamicResource Header}"
+                           Background="Transparent" />
 
                 <TextBlock Text="{Binding CAPIStatus}"
                            Margin="5,20,5,10"
-                          Grid.Row="1"
+                           Grid.Row="1"
                            TextWrapping="Wrap"
                            TextAlignment="Center"
                            VerticalAlignment="Center"
@@ -442,7 +433,7 @@
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-                
+
                 <TextBlock Text="Station/Body"
                            Margin="5"
                            Grid.Row="2"
@@ -468,7 +459,7 @@
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-                
+
                 <TextBlock Text="Shipyard"
                            Margin="5"
                            Grid.Row="3"
@@ -496,7 +487,7 @@
                 </ComboBox>
             </Grid>
         </Border>
-        
+
         <Border Background="{DynamicResource CardBackground}"
                 HorizontalAlignment="Left"
                 Margin="5"
@@ -525,7 +516,7 @@
                           IsThreeState="False" />
             </Grid>
         </Border>
-        
+
         <Border Background="{DynamicResource CardBackground}"
                 VerticalAlignment="Stretch"
                 HorizontalAlignment="Right"
@@ -540,9 +531,9 @@
                     <RowDefinition />
                 </Grid.RowDefinitions>
                 <TextBlock Text="LINKS"
-                         Grid.Row="0"
-                         Foreground="{DynamicResource Header}"
-                         Background="Transparent" />
+                           Grid.Row="0"
+                           Foreground="{DynamicResource Header}"
+                           Background="Transparent" />
                 <DockPanel VerticalAlignment="Center"
                            Margin="5"
                            Grid.Row="1">

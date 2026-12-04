@@ -58,7 +58,7 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Text="Notification Settings"
-                           FontSize="22"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Grid.ColumnSpan="2"
                            Foreground="{DynamicResource Header}" />
 
@@ -314,29 +314,30 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Text="Notification Theme"
-                           FontSize="22"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Grid.ColumnSpan="2"
                            Foreground="{DynamicResource Header}" />
 
-                <StackPanel Grid.Row="1">
+                <StackPanel Grid.Row="1"
+                            Margin="5 10">
                     <RadioButton GroupName="ThemeButtons"
                                  Command="{Binding SetTheme}"
                                  CommandParameter="{x:Static themes:NotificationTheme.Elite}"
                                  Content="ELITE"
-                                 Margin="10"
+                                 Margin="10 5"
                                  Style="{StaticResource EliteStyleRadioButton}"
                                  HorizontalAlignment="Left"
-                                 FontSize="24"
+                                 FontSize="{DynamicResource AppFontLarge}"
                                  Foreground="{DynamicResource PrimaryForeground}"
                                  IsChecked="{Binding NotificationSettings.CurrentTheme, Converter={StaticResource NotificationThemeToBool}, ConverterParameter={x:Static themes:NotificationTheme.Elite}, Mode=Oneway}" />
                     <RadioButton GroupName="ThemeButtons"
                                  Command="{Binding SetTheme}"
                                  CommandParameter="{x:Static themes:NotificationTheme.OD}"
                                  Content="OD"
-                                 Margin="10"
+                                 Margin="10 5"
                                  Style="{StaticResource EliteStyleRadioButton}"
                                  HorizontalAlignment="Left"
-                                 FontSize="24"
+                                 FontSize="{DynamicResource AppFontLarge}"
                                  Foreground="{DynamicResource PrimaryForeground}"
                                  IsChecked="{Binding NotificationSettings.CurrentTheme, Converter={StaticResource NotificationThemeToBool}, ConverterParameter={x:Static themes:NotificationTheme.OD}, Mode=Oneway}" />
                     <RadioButton GroupName="ThemeButtons"
@@ -344,8 +345,8 @@
                                  CommandParameter="{x:Static themes:NotificationTheme.Dark}"
                                  Content="DARK"
                                  HorizontalAlignment="Left"
-                                 Margin="10"
-                                 FontSize="24"
+                                 Margin="10 5"
+                                 FontSize="{DynamicResource AppFontLarge}"
                                  Style="{StaticResource EliteStyleRadioButton}"
                                  Foreground="{DynamicResource PrimaryForeground}"
                                  IsChecked="{Binding NotificationSettings.CurrentTheme, Converter={StaticResource NotificationThemeToBool}, ConverterParameter={x:Static themes:NotificationTheme.Dark}, Mode=Oneway}" />
@@ -354,8 +355,8 @@
                                  CommandParameter="{x:Static themes:NotificationTheme.Light}"
                                  Content="LIGHT"
                                  HorizontalAlignment="Left"
-                                 Margin="10"
-                                 FontSize="24"
+                                 Margin="10 5"
+                                 FontSize="{DynamicResource AppFontLarge}"
                                  Style="{StaticResource EliteStyleRadioButton}"
                                  Foreground="{DynamicResource PrimaryForeground}"
                                  IsChecked="{Binding NotificationSettings.CurrentTheme, Converter={StaticResource NotificationThemeToBool}, ConverterParameter={x:Static themes:NotificationTheme.Light}, Mode=Oneway}" />
@@ -393,7 +394,7 @@
                         <TextBlock Text="Notification Header"
                                    Grid.Column="1"
                                    Grid.ColumnSpan="2"
-                                   FontSize="26"
+                                   FontSize="{DynamicResource AppFontExLarge}"
                                    FontWeight="SemiBold"
                                    VerticalAlignment="Center"
                                    Grid.Row="0"
@@ -470,7 +471,7 @@
                                        Margin="10"
                                        VerticalAlignment="Center"
                                        TextWrapping="Wrap"
-                                       FontSize="16"
+                                      
                                        Grid.Column="1" />
 
                             <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
@@ -486,7 +487,7 @@
                                        Margin="10"
                                        VerticalAlignment="Center"
                                        TextWrapping="Wrap"
-                                       FontSize="16"
+                                      
                                        Grid.Row="1"
                                        Grid.Column="1" />
 
@@ -502,7 +503,7 @@
                             <TextBlock Margin="10"
                                        VerticalAlignment="Center"
                                        TextWrapping="Wrap"
-                                       FontSize="16"
+                                      
                                        Grid.Row="2"
                                        Grid.Column="1">
                             Notification with target details when you scan a
@@ -527,7 +528,7 @@
                                        Margin="10"
                                        VerticalAlignment="Center"
                                        TextWrapping="Wrap"
-                                       FontSize="16"
+                                      
                                        Grid.Row="3"
                                        Grid.Column="1" />
 
@@ -544,7 +545,7 @@
                                        Margin="10"
                                        VerticalAlignment="Center"
                                        TextWrapping="Wrap"
-                                       FontSize="16"
+                                      
                                        Grid.Row="4"
                                        Grid.Column="1" />
 
@@ -561,7 +562,7 @@
                                        Margin="10"
                                        VerticalAlignment="Center"
                                        TextWrapping="Wrap"
-                                       FontSize="16"
+                                      
                                        Grid.Row="5"
                                        Grid.Column="1" />
 
@@ -578,7 +579,7 @@
                                        Margin="10"
                                        VerticalAlignment="Center"
                                        TextWrapping="Wrap"
-                                       FontSize="16"
+                                      
                                        Grid.Row="6"
                                        Grid.Column="1" />
 
@@ -595,7 +596,7 @@
                                        Margin="10"
                                        VerticalAlignment="Center"
                                        TextWrapping="Wrap"
-                                       FontSize="16"
+                                      
                                        Grid.Row="7"
                                        Grid.Column="1" />
 
@@ -612,7 +613,7 @@
                                        Margin="10"
                                        VerticalAlignment="Center"
                                        TextWrapping="Wrap"
-                                       FontSize="16"
+                                      
                                        Grid.Row="8"
                                        Grid.Column="1" />
                         </Grid>
@@ -620,7 +621,7 @@
 
                     <TabItem Header="Exploration"
                              Style="{DynamicResource LargerHeaderStyleTabItem}">
-                        <StackPanel Margin="10"
+                        <StackPanel Margin="5"
                                     Orientation="Vertical"
                                     VerticalAlignment="Top">
 
@@ -993,7 +994,7 @@
                         <Button Content="Test"
                                 Style="{DynamicResource EliteStyleButton}"
                                 Margin="10"
-                                FontSize="18"
+                               
                                 Height="40"
                                 Width="120"
                                 Command="{Binding TestNotificationCommand}" />
@@ -1001,7 +1002,7 @@
                         <Button Content="Set Defaults"
                                 Style="{DynamicResource EliteStyleButton}"
                                 Margin="10"
-                                FontSize="18"
+                               
                                 Height="40"
                                 Width="120"
                                 Command="{Binding SetNotificationDefaults}" />
@@ -1009,7 +1010,7 @@
                         <Button Content="Save Settings"
                                 Style="{DynamicResource EliteStyleButton}"
                                 Margin="10"
-                                FontSize="18"
+                               
                                 Height="40"
                                 Width="120"
                                 Command="{Binding SaveSettings}" />

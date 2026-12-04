@@ -57,7 +57,7 @@
                  ItemContainerStyle="{DynamicResource SelectedContainerStyle}">
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <Button FontSize="20"
+                    <Button FontSize="{DynamicResource AppFontLarge}"
                             Tag="1"
                             Style="{DynamicResource EliteStyleButton}"
                             HorizontalContentAlignment="Stretch"
@@ -73,13 +73,12 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="{Binding SystemName}"
-                                       FontWeight="SemiBold"
+                                       FontWeight="Bold"
                                        Margin="10,2,0,0" />
                             <TextBlock Text="{Binding StationNameSplit}"
                                        Grid.Row="1"
-                                       FontSize="16"
+                                       FontSize="{DynamicResource AppFontRegular}"
                                        Margin="10,2,0,2" />
-
                             <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType={x:Type Button}}, Path=Foreground}"
                                        Grid.Column="1"
                                        Grid.RowSpan="2"
@@ -111,7 +110,7 @@
                         </Grid>
                         <Button.ContextMenu>
                             <ContextMenu BorderBrush="{DynamicResource EliteBtnBorder}"
-                                         FontSize="18"
+                                        
                                          Width="280"
                                          Background="{DynamicResource ViewBackground}">
                                 <ContextMenu.Resources>

@@ -22,8 +22,10 @@
                 <x:Type TypeName="models:CarrierCommoditySorting" />
             </ObjectDataProvider.MethodParameters>
         </ObjectDataProvider>
+
+        <Thickness x:Key="ServicesMargin">5 4</Thickness>
     </UserControl.Resources>
-    <Grid TextBlock.FontSize="18">
+    <Grid >
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="400" />
             <ColumnDefinition />
@@ -31,9 +33,9 @@
         </Grid.ColumnDefinitions>
 
         <Grid.RowDefinitions>
-            <RowDefinition Height="200" />
-            <RowDefinition Height="140" />
-            <RowDefinition Height="350" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition MinHeight="260" />
         </Grid.RowDefinitions>
 
@@ -51,12 +53,12 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <TextBlock Text="Carrier Info"
-                           FontSize="22"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Foreground="{DynamicResource Header}" />
 
                 <TextBlock Text="{Binding Name}"
                            VerticalAlignment="Center"
-                           Margin="5 10 5 5"
+                           Margin="5"
                            Grid.Row="1" />
 
                 <TextBlock Text="{Binding Callsign}"
@@ -117,15 +119,16 @@
                     <ColumnDefinition />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Destination"
-                           FontSize="22"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Grid.ColumnSpan="2"
                            Foreground="{DynamicResource Header}" />
 
                 <TextBlock Text="System"
-                           Margin="5 10 5 5"
+                           Margin="5"
                            Grid.Column="0"
                            Grid.Row="1" />
                 <TextBlock Text="{Binding Destination}"
+                           VerticalAlignment="Center"
                            Margin="5"
                            Grid.Column="1"
                            Grid.Row="1" />
@@ -153,7 +156,7 @@
                 Margin="5"
                 DataContext="{Binding PersonalCarrierData}"
                 Padding="5">
-            <Grid Margin="5">
+            <Grid Margin="5">                
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition />
@@ -172,54 +175,55 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <TextBlock Text="Services"
-                           FontSize="22"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Foreground="{DynamicResource Header}" />
 
                 <TextBlock Text="Rearm"
-                           Margin="5 10 5 5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Row="1" />
                 <TextBlock Text="{Binding Rearm}"
-                           Margin="5"
+                           VerticalAlignment="Center"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Column="1"
                            Grid.Row="1" />
 
                 <TextBlock Text="Refuel"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Row="2" />
                 <TextBlock Text="{Binding Refuel}"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Column="1"
                            Grid.Row="2" />
 
                 <TextBlock Text="Repair"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Row="3" />
                 <TextBlock Text="{Binding Repair}"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Column="1"
                            Grid.Row="3" />
 
                 <TextBlock Text="Shipyard"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Row="4" />
                 <TextBlock Text="{Binding Shipyard}"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Column="1"
                            Grid.Row="4" />
 
                 <TextBlock Text="Outfitting"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Row="5" />
                 <TextBlock Text="{Binding Outfitting}"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Column="1"
                            Grid.Row="5" />
 
                 <TextBlock Text="Black Market"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Row="6" />
                 <TextBlock Text="{Binding BlackMarket}"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Column="1"
                            Grid.Row="6" />
 
@@ -227,32 +231,32 @@
                            Margin="5"
                            Grid.Row="7" />
                 <TextBlock Text="{Binding VoucherRedemption}"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Column="1"
                            Grid.Row="7" />
 
                 <TextBlock Text="Pioneer Supplies"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Row="8" />
                 <TextBlock Text="{Binding PioneerSupplies}"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Column="1"
                            Grid.Row="8" />
 
                 <TextBlock Text="Bartender"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Row="9" />
                 <TextBlock Text="{Binding Bartender}"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Column="1"
                            Grid.Row="9" />
 
                 <TextBlock Text="Vista Genomics"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Row="10" />
                 <TextBlock Text="{Binding Vista}"
-                           Margin="5"
                            Grid.Column="1"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Row="10" />
             </Grid>
         </Border>
@@ -270,7 +274,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <TextBlock Text="CAPI"
-                           FontSize="22"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Foreground="{DynamicResource Header}" />
 
                 <Button Content="Refresh Stock From CAPI"
@@ -285,9 +289,9 @@
                 <TextBlock Text="Note that CAPI data can be outdated.&#x0a;It is not recommend to update if your carrier cargo has changed in the last 15 minutes&#x0a;&#x0a;Using this option will replace all carrier stock data with that from Frontiers servers&#x0a;&#x0a;This option is only available once every 10 minutes"
                            TextWrapping="Wrap"
                            TextAlignment="Center"
+                           FontSize="{DynamicResource AppFontSmall}"
                            Foreground="{DynamicResource Header}"
-                           FontSize="16"
-                           Margin="10"
+                           Margin="10 5"
                            Grid.Row="3" />
             </Grid>
         </Border>
@@ -318,14 +322,14 @@
                     <buttons:SwitchToggleButton HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
                                                 Grid.ColumnSpan="2"
-                                                FontSize="21"
+                                                FontSize="{DynamicResource AppFontLarge}"
                                                 IsChecked="{Binding CarrierSelect}"
                                                 ToolTip="Selects the carrier in use for Colonisation and Trade Views"
                                                 Content="Carrier Select"
                                                 OffText="Personal Carrier"
                                                 OnText="Squadron Carrier" />
                     <TextBlock Text="Commodities"
-                               FontSize="22"
+                               FontSize="{DynamicResource AppFontLarge}"
                                Grid.Row="1"
                                Foreground="{DynamicResource Header}" />
 
@@ -338,7 +342,6 @@
                                   SelectedItem="{Binding CommoditySorting}"
                                   Margin="5,0,10,0"
                                   MinWidth="180"
-                                  FontSize="18"
                                   HorizontalAlignment="Right"
                                   VerticalAlignment="Center"
                                   IsReadOnly="True"
@@ -352,7 +355,7 @@
                               RowStyle="{DynamicResource NoSelectRowStyle}"
                               CellStyle="{DynamicResource NoSelectCellNoMargin}"
                               Foreground="{DynamicResource PrimaryForeground}"
-                              FontSize="20"
+                              
                               ScrollViewer.HorizontalScrollBarVisibility="Visible"
                               ScrollViewer.VerticalScrollBarVisibility="Visible"
                               AlternatingRowBackground="{DynamicResource RowAlternationColour}"
@@ -402,7 +405,7 @@
                         <RowDefinition />
                     </Grid.RowDefinitions>
                     <TextBlock Text="Sell Orders"
-                               FontSize="22"
+                               FontSize="{DynamicResource AppFontLarge}"
                                Foreground="{DynamicResource Header}" />
 
                     <DataGrid ItemsSource="{Binding SellOrders}"
@@ -412,7 +415,7 @@
                               RowStyle="{DynamicResource NoSelectRowStyle}"
                               CellStyle="{DynamicResource NoSelectCellNoMargin}"
                               Foreground="{DynamicResource PrimaryForeground}"
-                              FontSize="20"
+                              
                               ScrollViewer.HorizontalScrollBarVisibility="Visible"
                               ScrollViewer.VerticalScrollBarVisibility="Visible"
                               AlternatingRowBackground="{DynamicResource RowAlternationColour}"
@@ -463,12 +466,12 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <TextBlock Text="Squadron Carrier Info"
-                           FontSize="22"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Foreground="{DynamicResource Header}" />
 
                 <TextBlock Text="{Binding Name}"
                            VerticalAlignment="Center"
-                           Margin="5 10 5 5"
+                           Margin="5"
                            Grid.Row="1" />
 
                 <TextBlock Text="{Binding Callsign}"
@@ -530,15 +533,16 @@
                     <ColumnDefinition />
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Destination"
-                           FontSize="22"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Grid.ColumnSpan="2"
                            Foreground="{DynamicResource Header}" />
 
                 <TextBlock Text="System"
-                           Margin="5 10 5 5"
+                           Margin="5"
                            Grid.Column="0"
                            Grid.Row="1" />
                 <TextBlock Text="{Binding Destination}"
+                           VerticalAlignment="Center"
                            Margin="5"
                            Grid.Column="1"
                            Grid.Row="1" />
@@ -584,70 +588,71 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <TextBlock Text="Services"
-                           FontSize="22"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Foreground="{DynamicResource Header}" />
 
                 <TextBlock Text="Rearm"
-                           Margin="5 10 5 5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Row="1" />
                 <TextBlock Text="{Binding Rearm}"
-                           Margin="5"
+                           VerticalAlignment="Center"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Column="1"
                            Grid.Row="1" />
 
                 <TextBlock Text="Refuel"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Row="2" />
                 <TextBlock Text="{Binding Refuel}"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Column="1"
                            Grid.Row="2" />
 
                 <TextBlock Text="Repair"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Row="3" />
                 <TextBlock Text="{Binding Repair}"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Column="1"
                            Grid.Row="3" />
 
                 <TextBlock Text="Shipyard"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Row="4" />
                 <TextBlock Text="{Binding Shipyard}"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Column="1"
                            Grid.Row="4" />
 
                 <TextBlock Text="Outfitting"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Row="5" />
                 <TextBlock Text="{Binding Outfitting}"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Column="1"
                            Grid.Row="5" />
 
                 <TextBlock Text="Pioneer Supplies"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Row="6" />
                 <TextBlock Text="{Binding PioneerSupplies}"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Column="1"
                            Grid.Row="6" />
 
                 <TextBlock Text="Bartender"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Row="7" />
                 <TextBlock Text="{Binding Bartender}"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Column="1"
                            Grid.Row="7" />
 
                 <TextBlock Text="Vista Genomics"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Row="8" />
                 <TextBlock Text="{Binding Vista}"
-                           Margin="5"
+                           Margin="{StaticResource ServicesMargin}"
                            Grid.Column="1"
                            Grid.Row="8" />
             </Grid>
@@ -666,7 +671,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <TextBlock Text="Carrier Cooldown Audio Notification"
-                           FontSize="22"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Foreground="{DynamicResource Header}" />
 
                 <Grid Grid.Row="2">
@@ -707,7 +712,7 @@
                              HorizontalAlignment="Stretch"
                              Padding="5"
                              Foreground="{DynamicResource Header}"
-                             FontSize="16"
+                             FontSize="{DynamicResource AppFontSmall}"
                              Margin="5"
                              Grid.Row="2"
                              Grid.Column="1" />

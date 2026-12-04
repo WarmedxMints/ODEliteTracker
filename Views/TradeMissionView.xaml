@@ -27,11 +27,12 @@
         </Style>
     </UserControl.Resources>
     <TabControl BorderThickness="0"
-                FontSize="18"
+               
                 Background="{DynamicResource ViewBackground}"
                 IsSynchronizedWithCurrentItem="False">
-        <TabItem Header="Active Missions">
-            <Grid TextBlock.FontSize="18">
+        <TabItem Header="Active Missions"
+                 Style="{DynamicResource HeaderStyleTabItem}">
+            <Grid >
                 <Grid.RowDefinitions>
                     <RowDefinition Height="{Binding ActiveMissionsGridSize[0], Mode=TwoWay}" />
                     <RowDefinition Height="{Binding ActiveMissionsGridSize[1], Mode=TwoWay}" />
@@ -235,15 +236,15 @@
                                        Foreground="{DynamicResource Header}" />
 
                             <TextBlock Text="{Binding CurrentShip.Ident}"
-                                       FontSize="20"
+                                       FontSize="{DynamicResource AppFontLarge}"
                                        Grid.Row="1" />
 
                             <TextBlock Text="{Binding CurrentShip.CargoText}"
-                                       FontSize="20"
+                                       FontSize="{DynamicResource AppFontLarge}"
                                        Grid.Row="2" />
                             <TextBlock Text="{Binding CurrentShip.CargoRemaining}"
                                        HorizontalAlignment="Right"
-                                       FontSize="20"
+                                       FontSize="{DynamicResource AppFontLarge}"
                                        Margin="0,0,10,0"
                                        Grid.Row="2" />
 
@@ -253,7 +254,7 @@
                                       RowStyle="{DynamicResource ConstructionResourcesStyle}"
                                       CellStyle="{DynamicResource RouteCells}"
                                       Foreground="{DynamicResource PrimaryForeground}"
-                                      FontSize="18"
+                                     
                                       ScrollViewer.HorizontalScrollBarVisibility="Visible"
                                       ScrollViewer.VerticalScrollBarVisibility="Visible"
                                       AlternatingRowBackground="{DynamicResource RowAlternationColour}"
@@ -503,7 +504,8 @@
                 </Grid>
             </Grid>
         </TabItem>
-        <TabItem Header="Completed Missions">
+        <TabItem Header="Completed Missions"
+                 Style="{DynamicResource HeaderStyleTabItem}">
             <Border Background="{DynamicResource CardBackground}"
                     CornerRadius="5"
                     Margin="5,5,5,5"

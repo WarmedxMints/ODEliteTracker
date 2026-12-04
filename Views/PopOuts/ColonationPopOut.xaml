@@ -5,29 +5,25 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views.PopOuts"
              xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
-             xmlns:busyIndicator="https://github.com/moh3ngolshani/BusyIndicator"
              xmlns:settings="clr-namespace:ODEliteTracker.Models.Settings"
+             xmlns:spinner="clr-namespace:ODEliteTracker.Controls.Spinners"
              d:DataContext="{d:DesignInstance popouts:ColonisationPopOut}"
              mc:Ignorable="d"
              x:Name="Root"
              d:DesignHeight="450"
              d:DesignWidth="800">
-    <busyIndicator:BusyMask x:Name="BusyIndicator"
-                            IsBusy="{Binding IsBusy}"
-                            Background="{DynamicResource Overlay_CardBackground}"
-                            Foreground="{DynamicResource Overlay_ForegroundBrush}"
-                            FontSize="30"
-                            BusyContent="Parsing Colonisation Logs"
-                            IndicatorType="Cupertino"
-                            BusyContentMargin="0,20,0,0">
+    <spinner:EDLoaderControl IsBusy="{Binding IsBusy}"
+                             OverlayBackground="{DynamicResource Overlay_CardBackground}"
+                             AccentBrush="{DynamicResource Overlay_ForegroundBrush}"
+                             StatusText="Parsing Colonisation Logs"
+                             StatusFontSize="{DynamicResource AppFontExLarge}">
         <Border CornerRadius="5"
-                Grid.Row="2"
                 Padding="5">
             <Border.Background>
                 <SolidColorBrush Color="{DynamicResource Overlay_CardBackGrounColour}"
                                  Opacity="{Binding Opacity, Mode=OneWay}" />
             </Border.Background>
-            <Grid TextBlock.FontSize="18">
+            <Grid TextBlock.FontSize="{DynamicResource AppFontRegular}">
                 <Grid.RowDefinitions>
                     <RowDefinition />
                     <RowDefinition Height="Auto" />
@@ -41,7 +37,6 @@
                           RowStyle="{DynamicResource NoSelectRowStyle}"
                           CellStyle="{DynamicResource OverlayCell}"
                           Foreground="{DynamicResource Overlay_ForegroundBrush}"
-                          FontSize="18"
                           IsReadOnly="True"
                           GridLinesVisibility="None"
                           ScrollViewer.HorizontalScrollBarVisibility="{Binding IsMouseOver, Converter={StaticResource BoolToVis}}"
@@ -109,7 +104,6 @@
                                                Margin="10,2,0,0" />
                                     <TextBlock Text="{Binding StationNameSplit}"
                                                Grid.Row="1"
-                                               FontSize="16"
                                                Margin="10,2,0,2" />
 
                                     <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType={x:Type ComboBoxItem}}, Path=Foreground}"
@@ -166,8 +160,7 @@
                             AllowsTransparency="True"
                             HorizontalAlignment="Center"
                             Placement="Top">
-                        <Grid  Margin="10"
-                               TextBlock.FontSize="12">
+                        <Grid  Margin="10">
                             <Border Background="{DynamicResource Overlay_CardBackground}"
                                     BorderBrush="{DynamicResource Overlay_BorderBrush}"
                                     BorderThickness="1"
@@ -178,8 +171,7 @@
                                 <StackPanel>
                                     <TextBlock Text="Header Visibilty"
                                                Margin="5"
-                                               Foreground="{DynamicResource Header}"
-                                               FontSize="16" />
+                                               Foreground="{DynamicResource Header}" />
 
                                     <CheckBox IsChecked="{Binding Settings.HeaderVisBool, Mode=OneWay}"
                                               Style="{DynamicResource EliteStyleCheckBox}"
@@ -189,8 +181,7 @@
 
                                     <TextBlock Text="Columns Visibilty"
                                                Margin="5"
-                                               Foreground="{DynamicResource Header}"
-                                               FontSize="16" />
+                                               Foreground="{DynamicResource Header}" />
 
                                     <CheckBox IsChecked="{Binding Settings.NameVis, Converter={StaticResource VisToBoolConverter}, Mode=OneWay}"
                                               Style="{DynamicResource EliteStyleCheckBox}"
@@ -233,7 +224,6 @@
                               Margin="5,0,10,0"
                               Grid.Column="2"
                               MinWidth="180"
-                              FontSize="18"
                               HorizontalAlignment="Right"
                               VerticalAlignment="Center"
                               IsReadOnly="True"
@@ -241,5 +231,5 @@
                 </Grid>
             </Grid>
         </Border>
-    </busyIndicator:BusyMask>
+    </spinner:EDLoaderControl>
 </UserControl>

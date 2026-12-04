@@ -8,8 +8,7 @@
                      xmlns:models="clr-namespace:ODEliteTracker.Models.Spansh"
                      mc:Ignorable="d"
                      Title="Select CSV Type"
-                     FontFamily="{StaticResource Eurostile}"
-                     FontSize="18"
+                     FontFamily="{StaticResource AppFont}"                    
                      WindowStartupLocation="CenterOwner"
                      x:Name="Root"
                      Foreground="{DynamicResource PrimaryControlForeground}"
@@ -34,13 +33,13 @@
 
             <TextBlock Text="Error identifying CSV"
                        Grid.Row="1"
-                       FontSize="28"
+                       FontSize="{DynamicResource AppFontExLarge}"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center" />
 
             <TextBlock Text="Select type"
                        Grid.Row="2"
-                       FontSize="22"
+                       FontSize="{DynamicResource AppFontLarge}"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center" />
 
@@ -74,7 +73,7 @@
 
                 <TextBlock HorizontalAlignment="Center"
                            VerticalAlignment="Center"
-                           FontSize="14"
+                           FontSize="{DynamicResource AppFontSmall}"
                            Grid.Row="2">
             <Hyperlink NavigateUri="https://www.spansh.co.uk/plotter">
                 Visit Spansh</Hyperlink>

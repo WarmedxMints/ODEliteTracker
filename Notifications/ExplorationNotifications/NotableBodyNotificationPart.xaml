@@ -7,7 +7,7 @@
                               xmlns:core="clr-namespace:ToastNotifications.Core;assembly=ToastNotifications"
                               Focusable="False"
                               Foreground="{DynamicResource NotificationForeground}"
-                              FontFamily="{StaticResource Eurostile}"
+                              FontFamily="{StaticResource AppFont}"
                               FontSize="{Binding Options.FontSize}"
                               mc:Ignorable="d"
                               d:DesignWidth="350"

@@ -11,8 +11,8 @@
                     xmlns:odvms="clr-namespace:ODMVVM.ViewModels;assembly=ODMVVM"
                     mc:Ignorable="d"
                     Background="Black"
-                    FontFamily="{DynamicResource Eurostile}"
-                    FontSize="18"
+                    FontFamily="{DynamicResource AppFont}"
+                   
                     ShowActivated="False"
                     WindowStartupLocation="CenterScreen"
                     Top="{Binding WindowPosition.Top, Mode=TwoWay}"

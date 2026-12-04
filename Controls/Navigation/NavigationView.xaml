@@ -43,7 +43,7 @@
                             Margin="4"
                             VerticalContentAlignment="Center"
                             HorizontalContentAlignment="Center"
-                            FontSize="18"
+                           
                             FontFamily="Segoe MDL2 Assets"
                             Content="&#xE71D;" />
                     <Button Style="{DynamicResource NavigationImageBtn}"
@@ -54,7 +54,7 @@
                             HorizontalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             HorizontalContentAlignment="Center">
-                        <TextBlock FontSize="16"
+                        <TextBlock
                                    FontFamily="Segoe MDL2 Assets"
                                    Text="&#xE710;" />
                     </Button>

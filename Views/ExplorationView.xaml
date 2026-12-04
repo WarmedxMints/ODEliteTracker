@@ -63,8 +63,8 @@
             </ObjectDataProvider.MethodParameters>
 
         </ObjectDataProvider>
-        <Thickness x:Key="CheckBoxMargin">4</Thickness>
-        <Thickness x:Key="NotificationsMargin">0 4</Thickness>
+        <Thickness x:Key="CheckBoxMargin">1</Thickness>
+        <Thickness x:Key="NotificationsMargin">0 3</Thickness>
         <system:Double x:Key="BodyIconPanelWidth">190</system:Double>
 
         <!--#region Example collections-->
@@ -483,7 +483,7 @@
                             </Grid.RowDefinitions>
                             <TextBlock Text="Systems listed here will be ignored from carto value calcuations and not shown in the unsold list"
                                        Foreground="{DynamicResource Header}"
-                                       FontSize="15"
+                                       FontSize="{DynamicResource AppFontSmall}"
                                        Margin="5" />
 
                             <DataGrid ItemsSource="{Binding IgnoredSystems}"
@@ -592,7 +592,7 @@
                                 </Grid.RowDefinitions>
                                 <TextBlock Text="Exploration Layout"
                                            HorizontalAlignment="Left"
-                                           FontSize="20"
+                                           FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
                                            Background="Transparent" />
                                 <UniformGrid Grid.Row="1"
@@ -675,7 +675,7 @@
                                 </Grid.RowDefinitions>
                                 <TextBlock Text="Body Sorting"
                                            HorizontalAlignment="Left"
-                                           FontSize="20"
+                                           FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
                                            Background="Transparent" />
 
@@ -697,7 +697,7 @@
                                     <TextBlock Grid.Row="0"
                                                Grid.Column="0"
                                                Text="Body Sorting Category"
-                                               FontSize="16"
+                                              
                                                Foreground="{DynamicResource PrimaryForeground}"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center" />
@@ -706,7 +706,7 @@
                                               ItemsSource="{Binding Source={StaticResource BodiesSortingCategory}}"
                                               SelectedItem="{Binding BodySortCategory, Mode=TwoWay}"
                                               Margin="0"
-                                              FontSize="15"
+                                              FontSize="{DynamicResource AppFontSmall}"
                                               HorizontalAlignment="Stretch"
                                               VerticalContentAlignment="Center"
                                               Style="{DynamicResource BottomPlacementComboBox}">
@@ -720,7 +720,7 @@
                                     <TextBlock Grid.Row="0"
                                                Grid.Column="2"
                                                Text="Sorting Direction"
-                                               FontSize="16"
+                                              
                                                HorizontalAlignment="Center"
                                                Foreground="{DynamicResource PrimaryForeground}" />
 
@@ -728,7 +728,7 @@
                                               Grid.Column="2"
                                               ItemsSource="{Binding Source={StaticResource BodiesSortDirection}}"
                                               SelectedItem="{Binding SortDirection, Mode=TwoWay}"
-                                              FontSize="15"
+                                              FontSize="{DynamicResource AppFontSmall}"
                                               HorizontalAlignment="Stretch"
                                               VerticalContentAlignment="Center">
                                         <ComboBox.ItemTemplate>
@@ -740,7 +740,7 @@
 
                                     <CheckBox Grid.Row="3"
                                               Grid.Column="0"
-                                              FontSize="16"
+                                             
                                               HorizontalAlignment="Left"
                                               Margin="5,0"
                                               VerticalAlignment="Center"
@@ -751,7 +751,6 @@
                                                     Grid.Column="2"
                                                     Foreground="{DynamicResource PrimaryForeground}"
                                                     VerticalAlignment="Center"
-                                                    FontSize="14"
                                                     Text="Exclude Stars"
                                                     TextWrapping="WrapWithOverflow" />
                                     </CheckBox>
@@ -759,14 +758,13 @@
                                     <TextBlock  Grid.Row="3"
                                                 Grid.Column="2"
                                                 Foreground="{DynamicResource PrimaryForeground}"
-                                                FontSize="12"
+                                                FontSize="{DynamicResource AppFontSmall}"
                                                 VerticalAlignment="Center"
                                                 Text="When enabled stars will be sorted to the bottom of the list"
                                                 TextWrapping="WrapWithOverflow" />
 
                                     <CheckBox Grid.Row="5"
-                                              Grid.Column="0"
-                                              FontSize="16"
+                                              Grid.Column="0"                                             
                                               HorizontalAlignment="Left"
                                               Margin="5,0"
                                               VerticalAlignment="Center"
@@ -777,7 +775,6 @@
                                                     Grid.Column="2"
                                                     Foreground="{DynamicResource PrimaryForeground}"
                                                     VerticalAlignment="Center"
-                                                    FontSize="14"
                                                     Text="Exclude Non-bodies"
                                                     TextWrapping="WrapWithOverflow" />
                                     </CheckBox>
@@ -785,7 +782,7 @@
                                     <TextBlock  Grid.Row="53"
                                                 Grid.Column="2"
                                                 Foreground="{DynamicResource PrimaryForeground}"
-                                                FontSize="12"
+                                               FontSize="{DynamicResource AppFontSmall}"
                                                 VerticalAlignment="Center"
                                                 Text="When enabled Non-bodies will be sorted to the bottom of the list"
                                                 TextWrapping="WrapWithOverflow" />
@@ -809,7 +806,7 @@
                                 </Grid.RowDefinitions>
                                 <TextBlock Text="Body Grid Columns"
                                            HorizontalAlignment="Left"
-                                           FontSize="20"
+                                           FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
                                            Background="Transparent" />
 
@@ -822,7 +819,7 @@
                                                 Margin="{StaticResource CheckBoxMargin}"
                                                 Width="{StaticResource BodyIconPanelWidth}">
                                         <TextBlock Text="1"
-                                                   FontSize="14"
+                                                   FontSize="{DynamicResource AppFontSmall}"
                                                    HorizontalAlignment="Center"
                                                    Width="50"
                                                    TextAlignment="Center"
@@ -866,7 +863,7 @@
                                                 Margin="{StaticResource CheckBoxMargin}"
                                                 Width="{StaticResource BodyIconPanelWidth}">
                                         <TextBlock Text="Earthkike Body"
-                                                   FontSize="14"
+                                                   FontSize="{DynamicResource AppFontSmall}"
                                                    HorizontalAlignment="Center"
                                                    Width="100"
                                                    TextAlignment="Center"
@@ -885,7 +882,7 @@
                                                 Margin="{StaticResource CheckBoxMargin}"
                                                 Width="{StaticResource BodyIconPanelWidth}">
                                         <TextBlock Text="N₂O₂"
-                                                   FontSize="14"
+                                                   FontSize="{DynamicResource AppFontSmall}"
                                                    HorizontalAlignment="Center"
                                                    Width="50"
                                                    TextAlignment="Center"
@@ -904,7 +901,7 @@
                                                 Margin="{StaticResource CheckBoxMargin}"
                                                 Width="{StaticResource BodyIconPanelWidth}">
                                         <TextBlock Text="30 k"
-                                                   FontSize="14"
+                                                   FontSize="{DynamicResource AppFontSmall}"
                                                    HorizontalAlignment="Center"
                                                    Width="50"
                                                    TextAlignment="Center"
@@ -923,7 +920,7 @@
                                                 Margin="{StaticResource CheckBoxMargin}"
                                                 Width="{StaticResource BodyIconPanelWidth}">
                                         <TextBlock Text="400 pa"
-                                                   FontSize="14"
+                                                   FontSize="{DynamicResource AppFontSmall}"
                                                    HorizontalAlignment="Center"
                                                    Width="50"
                                                    TextAlignment="Center"
@@ -1156,7 +1153,7 @@
                                                 Width="{StaticResource BodyIconPanelWidth}">
                                         <TextBlock Text="0.25"
                                                    FontWeight="Bold"
-                                                   FontSize="16"
+                                                  
                                                    HorizontalAlignment="Center"
                                                    Width="50"
                                                    TextAlignment="Center"
@@ -1175,7 +1172,7 @@
                                                 Margin="{StaticResource CheckBoxMargin}"
                                                 Width="{StaticResource BodyIconPanelWidth}">
                                         <TextBlock Text="481 ls"
-                                                   FontSize="14"
+                                                   FontSize="{DynamicResource AppFontSmall}"
                                                    HorizontalAlignment="Center"
                                                    Width="50"
                                                    TextAlignment="Center"
@@ -1194,7 +1191,7 @@
                                                 Margin="{StaticResource CheckBoxMargin}"
                                                 Width="{StaticResource BodyIconPanelWidth}">
                                         <TextBlock Text="1,480,000"
-                                                   FontSize="14"
+                                                   FontSize="{DynamicResource AppFontSmall}"
                                                    HorizontalAlignment="Center"
                                                    Width="80"
                                                    TextAlignment="Center"
@@ -1215,7 +1212,7 @@
                                         <Border BorderThickness="0 0 0 2"
                                                 BorderBrush="{DynamicResource ScrollBarLine}">
                                             <TextBlock Text="Name        Type           Info"
-                                                       FontSize="14"
+                                                       FontSize="{DynamicResource AppFontSmall}"
                                                        HorizontalAlignment="Left"
                                                        TextAlignment="Center"
                                                        Foreground="{DynamicResource PrimaryForeground}"
@@ -1245,7 +1242,7 @@
                                 </Grid.RowDefinitions>
                                 <TextBlock Text="Unit Settings"
                                            HorizontalAlignment="Left"
-                                           FontSize="20"
+                                           FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
                                            Background="Transparent" />
 
@@ -1348,7 +1345,7 @@
                                 </Grid.RowDefinitions>
                                 <TextBlock Text="Body Filters"
                                            HorizontalAlignment="Left"
-                                           FontSize="20"
+                                           FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
                                            Background="Transparent" />
 
@@ -1356,6 +1353,7 @@
                                            HorizontalAlignment="Left"
                                            TextWrapping="WrapWithOverflow"
                                            Margin="10"
+                                           FontSize="{DynamicResource AppFontSmall}"
                                            Foreground="{DynamicResource PrimaryForeground}"
                                            Grid.Row="1" />
 
@@ -1367,7 +1365,7 @@
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
-                                              FontSize="16"
+                                             
                                               Style="{DynamicResource CheckBoxStyle}"
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.NonBodies}"
@@ -1376,7 +1374,7 @@
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
-                                              FontSize="16"
+                                             
                                               Style="{DynamicResource CheckBoxStyle}"
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.ApiBodies}"
@@ -1385,7 +1383,7 @@
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
-                                              FontSize="16"
+                                             
                                               Style="{DynamicResource CheckBoxStyle}"
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.Stars}"
@@ -1394,7 +1392,7 @@
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
-                                              FontSize="16"
+                                             
                                               Style="{DynamicResource CheckBoxStyle}"
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.MetalRichBody}"
@@ -1403,7 +1401,7 @@
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
-                                              FontSize="16"
+                                             
                                               Style="{DynamicResource CheckBoxStyle}"
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.HighMetalContentBody}"
@@ -1412,7 +1410,7 @@
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
-                                              FontSize="16"
+                                             
                                               Style="{DynamicResource CheckBoxStyle}"
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.RockyBody}"
@@ -1421,7 +1419,7 @@
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
-                                              FontSize="16"
+                                             
                                               Style="{DynamicResource CheckBoxStyle}"
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.IcyBody}"
@@ -1430,7 +1428,7 @@
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
-                                              FontSize="16"
+                                             
                                               Style="{DynamicResource CheckBoxStyle}"
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.RockyIceBody}"
@@ -1439,7 +1437,7 @@
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
-                                              FontSize="16"
+                                             
                                               Style="{DynamicResource CheckBoxStyle}"
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.EarthlikeBody}"
@@ -1448,7 +1446,7 @@
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
-                                              FontSize="16"
+                                             
                                               Style="{DynamicResource CheckBoxStyle}"
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.WaterWorld}"
@@ -1457,7 +1455,7 @@
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
-                                              FontSize="16"
+                                             
                                               Style="{DynamicResource CheckBoxStyle}"
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.WaterGiant}"
@@ -1466,7 +1464,7 @@
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
-                                              FontSize="16"
+                                             
                                               Style="{DynamicResource CheckBoxStyle}"
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.GasGiants}"
@@ -1493,17 +1491,17 @@
                                 </Grid.RowDefinitions>
                                 <TextBlock Text="System Display Guides"
                                            HorizontalAlignment="Left"
-                                           FontSize="20"
+                                           FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
                                            Background="Transparent" />
                                 <TextBlock Text="Current System Bodies List Guide"
                                            HorizontalAlignment="Left"
                                            Grid.Row="1"
-                                           Margin="5 10 0 5"
+                                           Margin="5 5 0 5"
                                            Background="Transparent" />
                                 <Border Grid.Row="2"
                                         Background="{DynamicResource ViewBackground}"
-                                        Margin="10"
+                                        Margin="5"
                                         CornerRadius="5"
                                         Padding="10 5">
                                     <Grid x:Name="DataGridHolder">
@@ -1562,12 +1560,12 @@
                                 <TextBlock Text="Current Route Guide"
                                            HorizontalAlignment="Left"
                                            Grid.Row="3"
-                                           Margin="5 10 0 5"
+                                           Margin="5 5 0 5"
                                            Background="Transparent" />
 
                                 <Border Grid.Row="4"
                                         Background="{DynamicResource ViewBackground}"
-                                        Margin="10"
+                                        Margin="5"
                                         CornerRadius="5"
                                         Padding="10 5">
                                     <Grid x:Name="DataGridHolder2">
@@ -1714,7 +1712,7 @@
                                 </Grid.RowDefinitions>
                                 <TextBlock Text="Worth Mapping Values"
                                            HorizontalAlignment="Left"
-                                           FontSize="20"
+                                           FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
                                            Background="Transparent" />
 
@@ -1726,7 +1724,7 @@
                                     </Grid.RowDefinitions>
 
                                     <TextBlock Text="Bodies with a mapping value equal to or greater than this and within the specified distance from arrival will be highlighted in the current bodies list"
-                                               FontSize="16"
+                                               FontSize="{DynamicResource AppFontSmall}"
                                                Margin="5"
                                                TextWrapping="Wrap"
                                                HorizontalAlignment="Left"
@@ -1780,7 +1778,7 @@
                                 </Grid.RowDefinitions>
                                 <TextBlock Text="Notification Options"
                                            HorizontalAlignment="Left"
-                                           FontSize="20"
+                                           FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
                                            Background="Transparent" />
 
@@ -2098,7 +2096,7 @@
                                 </Grid.RowDefinitions>
                                 <TextBlock Text="Filter Settings"
                                            HorizontalAlignment="Left"
-                                           FontSize="20"
+                                           FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
                                            Background="Transparent" />
 
@@ -2121,7 +2119,7 @@
                                               Content="Hide Unconfirmed Predictions" />
 
                                     <TextBlock Text="Bodies with a base value greater than this will be highlighted"
-                                               FontSize="14"
+                                               FontSize="{DynamicResource AppFontSmall}"
                                                Margin="0 5 0 0"
                                                Grid.Row="1" />
                                     <sliders:SliderWithTextBox Minimum="0"
@@ -2140,7 +2138,7 @@
 
 
                                     <TextBlock Text="Bios with a base value lower than this will be hidden"
-                                               FontSize="14"
+                                               FontSize="{DynamicResource AppFontSmall}"
                                                Margin="0 5 0 0"
                                                Grid.Row="3" />
                                     <sliders:SliderWithTextBox Minimum="0"
@@ -2173,7 +2171,7 @@
                                 </Grid.RowDefinitions>
                                 <TextBlock Text="Notification Options"
                                            HorizontalAlignment="Left"
-                                           FontSize="20"
+                                           FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
                                            Background="Transparent" />
 
@@ -2260,7 +2258,7 @@
                                 </Grid.RowDefinitions>
                                 <TextBlock Text="Unit Settings"
                                            HorizontalAlignment="Left"
-                                           FontSize="20"
+                                           FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
                                            Background="Transparent" />
 

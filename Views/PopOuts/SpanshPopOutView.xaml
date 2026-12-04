@@ -8,18 +8,15 @@
              xmlns:spansh="clr-namespace:ODEliteTracker.Controls.Spansh"
              xmlns:models="clr-namespace:ODEliteTracker.Models"
              xmlns:System="clr-namespace:System;assembly=netstandard"
-             xmlns:busyIndicator="https://github.com/moh3ngolshani/BusyIndicator"
+             xmlns:spinner="clr-namespace:ODEliteTracker.Controls.Spinners"
              d:DataContext="{d:DesignInstance popouts:SpanshPopOutViewModel}"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <busyIndicator:BusyMask x:Name="BusyIndicator"
-                            IsBusy="{Binding IsBusy}"
-                            Background="{DynamicResource Overlay_CardBackground}"
-                            Foreground="{DynamicResource Overlay_ForegroundBrush}"
-                            FontSize="30"
-                            BusyContent="Parsing Spansh CSV Logs"
-                            IndicatorType="Cupertino"
-                            BusyContentMargin="0,20,0,0">
+    <spinner:EDLoaderControl IsBusy="{Binding IsBusy}"
+                             OverlayBackground="{DynamicResource Overlay_CardBackground}"
+                             AccentBrush="{DynamicResource Overlay_ForegroundBrush}"
+                             StatusText="Parsing Spansh Route Store Logs"
+                             StatusFontSize="{DynamicResource AppFontExLarge}">
         <Border CornerRadius="5"
                 Grid.Row="2"
                 Padding="5">
@@ -27,7 +24,7 @@
                 <SolidColorBrush Color="{DynamicResource Overlay_CardBackGrounColour}"
                                  Opacity="{Binding Opacity, Mode=OneWay}" />
             </Border.Background>
-            <Grid TextBlock.FontSize="16">
+            <Grid TextBlock.FontSize="{DynamicResource AppFontRegular}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition />
@@ -68,5 +65,5 @@
                                                 DataGridStyle="{StaticResource SpanshPopOutDataGrid}" />
             </Grid>
         </Border>
-    </busyIndicator:BusyMask>
+    </spinner:EDLoaderControl>
 </UserControl>

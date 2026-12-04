@@ -29,9 +29,9 @@
                                   VerticalAlignment="Center"
                                   Grid.Row="0"
                                   Margin="10"
-                                  FontFamily="{StaticResource Eurostile}"
+                                  FontFamily="{StaticResource AppFont}"
                                   Height="200"
-                                  FontSize="22"
+                                  FontSize="{DynamicResource AppFontLarge}"
                                   Visibility="{Binding CompassSettings.CompassVis, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
                                   Heading="{Binding Heading}"
                                   TargetHeading="{Binding TargetHeading, FallbackValue=0}"
@@ -62,7 +62,7 @@
                            Margin="5,0" />
 
                 <TextBlock Text="Latitude"
-                           FontSize="14"
+                           FontSize="{DynamicResource AppFontSmall}"
                            Visibility="{Binding TargetInfoVis}"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"
@@ -80,7 +80,7 @@
                                          TextBlock.TextAlignment="Right" />
 
                 <TextBlock Text="Longitude"
-                           FontSize="14"
+                           FontSize="{DynamicResource AppFontSmall}"
                            Visibility="{Binding TargetInfoVis}"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"
@@ -101,7 +101,7 @@
                         Content="&#xE711;"
                         Grid.Row="1"
                         Grid.Column="3"
-                        FontSize="22"
+                        FontSize="{DynamicResource AppFontLarge}"
                         FontWeight="Bold"
                         Command="{Binding ClearTargetCommand}"
                         FontFamily="Segoe MDL2 Assets"
@@ -112,7 +112,7 @@
                         VerticalAlignment="Center">
                     <Button.ToolTip>
                         <TextBlock Text="Clear Target"
-                                   FontFamily="{StaticResource Eurostile}" />
+                                   FontFamily="{StaticResource AppFont}" />
                     </Button.ToolTip>
                 </Button>
 
@@ -163,14 +163,14 @@
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <TextBlock Text="Settings"
-                                       FontSize="16"
+                                      
                                        Foreground="{DynamicResource Header}"
                                        HorizontalAlignment="Left"
                                        VerticalAlignment="Center" />
 
                             <WrapPanel Grid.Row="1"
                                        HorizontalAlignment="Center"
-                                       TextBlock.FontSize="14">
+                                       TextBlock.FontSize="{DynamicResource AppFontSmall}">
                                 <CheckBox Content="Hide When No Lat/long"
                                           Margin="5"
                                           Width="170"
@@ -195,7 +195,7 @@
                                             HorizontalAlignment="Center">
                                     <TextBlock Text="Compass Speed In Ship"
                                                Margin="5"
-                                               FontSize="12"
+                                               FontSize="{DynamicResource AppFontSmall}"
                                                Foreground="{DynamicResource Header}" />
                                     <Slider Minimum="0.01"
                                             Maximum="0.1"
@@ -205,7 +205,7 @@
                                             Value="{Binding CompassSettings.SpeedInShip}" />
                                     <TextBlock Text="Compass Speed On Foot/SRV"
                                                Margin="5"
-                                               FontSize="12"
+                                               FontSize="{DynamicResource AppFontSmall}"
                                                Foreground="{DynamicResource Header}" />
                                     <Slider Minimum="0.01"
                                             Maximum="0.1"
@@ -242,7 +242,7 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="{Binding BookmarkName}"
                                            Foreground="{DynamicResource Header}"
-                                           FontSize="20"/>
+                                           FontSize="{DynamicResource AppFontLarge}"/>
                                 <TextBlock Text="{Binding BodyName}"
                                            Grid.Row="1"/>
 

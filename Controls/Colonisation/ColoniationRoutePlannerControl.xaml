@@ -7,12 +7,12 @@
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
              xmlns:galaxy="clr-namespace:ODEliteTracker.Controls.Galaxy"
              xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
-             xmlns:busyIndicator="https://github.com/moh3ngolshani/BusyIndicator"
              xmlns:controls="clr-namespace:ODEliteTracker.Controls.Buttons"
              xmlns:setting="clr-namespace:ODEliteTracker.Models.Settings"
              xmlns:sys="clr-namespace:System;assembly=mscorlib"
              xmlns:odmvvm="clr-namespace:ODMVVM.Helpers;assembly=ODMVVM"
              xmlns:models="clr-namespace:ODEliteTracker.Models"
+             xmlns:spinner="clr-namespace:ODEliteTracker.Controls.Spinners"
              mc:Ignorable="d"
              x:Name="Root"
              IsEnabled="{Binding IsLoaded}"
@@ -28,7 +28,7 @@
             </ObjectDataProvider.MethodParameters>
         </ObjectDataProvider>      
     </UserControl.Resources>
-    <Grid TextBlock.FontSize="18">
+    <Grid >
         <Grid.RowDefinitions>
             <RowDefinition Height="40" />
             <RowDefinition />
@@ -49,7 +49,7 @@
                                            Margin="5,0">
                 <controls:ToggleButonWithPopup.PopupContent>
                     <Menu Width="200"
-                          FontSize="16"
+                          FontSize="{DynamicResource AppFontRegular}"
                           Background="{DynamicResource ViewBackground}"
                           HorizontalAlignment="Left">
                         <MenuItem Header="Elite Game NavRoute"
@@ -283,12 +283,13 @@
                 </controls:ToggleButonWithPopup.ToggleButtonContent>
                 <controls:ToggleButonWithPopup.PopupContent>
 
-                    <Grid Width="570">
+                    <Grid Width="600">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="240" />
                             <ColumnDefinition />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="50" />
                             <RowDefinition Height="50" />
                             <RowDefinition Height="50" />
                             <RowDefinition Height="50" />
@@ -303,11 +304,12 @@
                                   VerticalAlignment="Center"
                                   Grid.Row="0" />
                         <TextBlock Text="Select System In Route When Arriving"
+                                   FontSize="{DynamicResource AppFontSmall}"
                                    TextWrapping="Wrap"
                                    VerticalAlignment="Center"
                                    Grid.Column="1"
                                    Grid.Row="0"
-                                   FontSize="16" />
+                                   />
 
                         <Button Content="Recheck Systems"
                                 Click="CheckBodyCounts"
@@ -319,11 +321,12 @@
                                 VerticalAlignment="Center"
                                 Style="{DynamicResource EliteStyleButton}" />
                         <TextBlock Text="Rechecks system body counts and built status from your logs (will also check spansh if enabled)"
+                                   FontSize="{DynamicResource AppFontSmall}"
                                    TextWrapping="Wrap"
                                    VerticalAlignment="Center"
                                    Grid.Column="1"
                                    Grid.Row="1"
-                                   FontSize="16" />
+                                   />
 
                         <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
                                   Margin="10,0"
@@ -334,10 +337,11 @@
                                   Grid.Row="2" />
                         <TextBlock Text="Set if Spansh will be used to check system body counts and built status if they aren't found in your logs"
                                    TextWrapping="Wrap"
+                                   FontSize="{DynamicResource AppFontSmall}"
                                    VerticalAlignment="Center"
                                    Grid.Column="1"
                                    Grid.Row="2"
-                                   FontSize="16" />
+                                   />
 
                         <ComboBox ItemsSource="{Binding Source={StaticResource ColonisationRouteClipboardBehavior}}"
                                   SelectedItem="{Binding RouteClipboardBehavior}"
@@ -355,44 +359,58 @@
                         </ComboBox>
                         <TextBlock Text="{Binding ClipboardBehaviourText}"
                                    TextWrapping="Wrap"
+                                   FontSize="{DynamicResource AppFontSmall}"
                                    VerticalAlignment="Center"
                                    Grid.Column="1"
                                    Grid.Row="3"
-                                   FontSize="16" />
+                                   />
+
+                        <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
+                                  Margin="10,0"
+                                  IsChecked="{Binding FilterBeforeLastCompletedHub}"
+                                  Content="Filter Before Current Hub"
+                                  HorizontalAlignment="Left"
+                                  VerticalAlignment="Center"
+                                  Grid.Row="4" />
+                        <TextBlock Text="If enabled all systems before the last completed hub will be hidden"
+                                   TextWrapping="Wrap"
+                                   FontSize="{DynamicResource AppFontSmall}"
+                                   VerticalAlignment="Center"
+                                   Grid.Column="1"
+                                   Grid.Row="4"
+                                   />
                         
                         <Button Content="Clear Route"
                                 Height="35"
                                 Width="150"
                                 Margin="10,0"
                                 Click="ClearRoute"
-                                Grid.Row="4"
+                                Grid.Row="5"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
                                 Style="{DynamicResource EliteStyleButton}" />
                         <TextBlock Text="Clears the route list"
+                                   FontSize="{DynamicResource AppFontSmall}"
                                    VerticalAlignment="Center"
                                    Grid.Column="1"
-                                   Grid.Row="4"
-                                   FontSize="16" />                       
+                                   Grid.Row="5"
+                                   />                       
                     </Grid>
                 </controls:ToggleButonWithPopup.PopupContent>
             </controls:ToggleButonWithPopup>
         </StackPanel>
-        <busyIndicator:BusyMask x:Name="BusyIndicator"
-                                IsBusy="{Binding IsBusy}"
-                                Background="{DynamicResource CardBackground}"
-                                FontSize="30"
-                                Height="Auto"
-                                Grid.Row="1"
-                                BusyContent="Loading Systems From Database"
-                                IndicatorType="Cupertino"
-                                BusyContentMargin="0,20,0,0">
+        <spinner:EDLoaderControl IsBusy="{Binding IsBusy}"
+                                 OverlayBackground="{DynamicResource CardBackground}"
+                                 AccentBrush="{DynamicResource Overlay_ForegroundBrush}"
+                                 StatusText="Loading Systems From Database"
+                                 Grid.Row="1"
+                                 StatusFontSize="{DynamicResource AppFontExLarge}">
             <DataGrid x:Name="RouteListGrid"
-                      ItemsSource="{Binding RouteSystems}"
+                      ItemsSource="{Binding RouteSystems, IsAsync=True}"
                       AutoGenerateColumns="False"
                       SelectedItem="{Binding SelectedSystem}"
                       Style="{DynamicResource BaseDataGridStyle}"
-                      FontSize="18"
+                      FontSize="{DynamicResource AppFontRegular}"
                       SelectionMode="Single"
                       CanUserAddRows="False"
                       CanUserDeleteRows="False"
@@ -407,7 +425,6 @@
 
                     <ContextMenu  x:Key="RowMenu"
                                   HasDropShadow="False"
-                                  TextBlock.FontSize="16"
                                   DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
                         <MenuItem Header="Copy to Clipboard"
                                   Command="{Binding Data.SetClipboardCommand, Source={StaticResource proxy}}"
@@ -422,27 +439,27 @@
                         <MenuItem Header="Set As Target"
                                   Command="{Binding Data.SetSelctedAsTargetCommand, Source={StaticResource proxy}}"
                                   Style="{DynamicResource EliteContextMenuItemStyle}" />
-                        <Separator Style="{DynamicResource EliteSeparatorStyle}"/>
+                        <Separator Style="{DynamicResource EliteSeparatorStyle}" />
                         <MenuItem Header="Open on Inara"
-                                HorizontalAlignment="Stretch"
-                                Margin="0,2"
-                                HorizontalContentAlignment="Left"
+                                  HorizontalAlignment="Stretch"
+                                  Margin="0,2"
+                                  HorizontalContentAlignment="Left"
                                   Command="{Binding Data.OpenSystemWebPageCommand, Source={StaticResource proxy}}"
-                                CommandParameter="{x:Static models:SystemWebSite.Inara}"
+                                  CommandParameter="{x:Static models:SystemWebSite.Inara}"
                                   Style="{DynamicResource EliteContextMenuItemStyle}" />
                         <MenuItem Header="Open on Spansh"
-                                HorizontalAlignment="Stretch"
-                                Margin="0,2"
-                                HorizontalContentAlignment="Left"
+                                  HorizontalAlignment="Stretch"
+                                  Margin="0,2"
+                                  HorizontalContentAlignment="Left"
                                   Command="{Binding Data.OpenSystemWebPageCommand, Source={StaticResource proxy}}"
-                                CommandParameter="{x:Static models:SystemWebSite.Spansh}"
+                                  CommandParameter="{x:Static models:SystemWebSite.Spansh}"
                                   Style="{DynamicResource EliteContextMenuItemStyle}" />
                         <MenuItem Header="Open on Raven Colonial"
-                                HorizontalAlignment="Stretch"
-                                Margin="0,2"
-                                HorizontalContentAlignment="Left"
+                                  HorizontalAlignment="Stretch"
+                                  Margin="0,2"
+                                  HorizontalContentAlignment="Left"
                                   Command="{Binding Data.OpenSystemWebPageCommand, Source={StaticResource proxy}}"
-                                CommandParameter="{x:Static models:SystemWebSite.RavenColonial}"
+                                  CommandParameter="{x:Static models:SystemWebSite.RavenColonial}"
                                   Style="{DynamicResource EliteContextMenuItemStyle}" />
                         <Separator Style="{DynamicResource EliteSeparatorStyle}" />
                         <MenuItem Header="Delete System"
@@ -583,7 +600,7 @@
                                         Binding="{Binding TotalDistanceFromStart, StringFormat={}{0:N2} ly}" />
                 </DataGrid.Columns>
             </DataGrid>
-        </busyIndicator:BusyMask>
+        </spinner:EDLoaderControl>
         <TextBlock Text="{Binding TargetSystemText}"
                    Foreground="{DynamicResource Header}"
                    VerticalAlignment="Center"
@@ -623,7 +640,7 @@
                                            Margin="3" />
                                 </Button>
                                 <TextBlock Text="{Binding SelectedSystem.SystemName}"
-                                           FontSize="24"
+                                           FontSize="{DynamicResource AppFontLarge}"
                                            Margin="0 10"
                                            Foreground="{DynamicResource Header}" />
                             </StackPanel>
@@ -641,7 +658,7 @@
 
                             <TextBlock Text="Notes"
                                        Grid.Row="2"
-                                       FontSize="18"
+                                      
                                        Margin="10 5 10 0"
                                        VerticalAlignment="Center"
                                        TextAlignment="Left"
@@ -662,7 +679,6 @@
 
                             <TextBlock Text="{Binding SelectedSystem.DistanceFromLineText}"
                                        Grid.Row="4"
-                                       FontSize="17"
                                        TextWrapping="Wrap"
                                        Margin="10 5 10 0"
                                        VerticalAlignment="Center"
@@ -810,7 +826,7 @@
                                                 Grid.Row="3" />
 
                         <Grid Grid.Row="5"
-                              TextBlock.FontSize="20"
+                              TextBlock.FontSize="{DynamicResource AppFontLarge}"
                               Margin="5">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition />

@@ -150,7 +150,7 @@
                 <DataGrid.RowHeaderTemplate>
                     <DataTemplate>
                         <Grid>
-                            <TextBlock FontSize="18"
+                            <TextBlock
                                        FontFamily="Segoe MDL2 Assets"
                                        Text="&#xEDDA;"
                                        Visibility="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsSelected, Converter={StaticResource BoolToVis}}"

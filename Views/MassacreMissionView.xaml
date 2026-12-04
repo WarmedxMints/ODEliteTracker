@@ -10,7 +10,6 @@
              d:DataContext="{d:DesignInstance viewmodels:MassacreMissionsViewModel}"
              Foreground="{DynamicResource PrimaryControlForeground}"
              mc:Ignorable="d"
-             FontSize="20"
              d:DesignHeight="450"
              d:DesignWidth="800">
     <UserControl.Resources>
@@ -31,10 +30,11 @@
         </ObjectDataProvider>
     </UserControl.Resources>
     <TabControl BorderThickness="0"
-                FontSize="18"
+               
                 Background="{DynamicResource ViewBackground}"
                 IsSynchronizedWithCurrentItem="False">
-        <TabItem Header="Active Missions">
+        <TabItem Header="Active Missions"
+                 Style="{DynamicResource HeaderStyleTabItem}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="{Binding ActiveMissionsGridSize[0], Mode=TwoWay}" />
@@ -488,7 +488,8 @@
                                           Margin="5">
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}" />
+                                            <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}"
+                                                       FontSize="{DynamicResource AppFontRegular}" />
                                         </DataTemplate>
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
@@ -514,7 +515,8 @@
                                           Margin="5">
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}" />
+                                            <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}" 
+                                                       FontSize="{DynamicResource AppFontRegular}"/>
                                         </DataTemplate>
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
@@ -592,7 +594,8 @@
                 </Grid>
             </Grid>
         </TabItem>
-        <TabItem Header="Completed Missions">
+        <TabItem Header="Completed Missions"
+                 Style="{DynamicResource HeaderStyleTabItem}">
             <Border Background="{DynamicResource CardBackground}"
                     Grid.Row="0"
                     MinHeight="180"

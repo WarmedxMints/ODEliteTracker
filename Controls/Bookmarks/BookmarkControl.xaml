@@ -37,7 +37,7 @@
 
                 <TextBlock Text="Systems"
                            Foreground="{DynamicResource Header}"
-                           FontSize="20" />
+                           FontSize="{DynamicResource AppFontLarge}" />
                 <ListBox ItemsSource="{Binding SortedBookmarks.View}"
                          SelectedItem="{Binding SelectedSystem}"
                          Grid.Row="1"
@@ -55,7 +55,7 @@
                                 </Grid.ColumnDefinitions>
                                 <Button Style="{DynamicResource EliteStyleButton}"
                                         Content="{Binding Name}"
-                                        FontSize="20"
+                                        FontSize="{DynamicResource AppFontLarge}"
                                         Height="40"
                                         Command="{Binding RelativeSource={RelativeSource AncestorType=ListBox}, Path=DataContext.SelectSystemCommand}"
                                         CommandParameter="{Binding }"
@@ -116,7 +116,7 @@
                     Command="{Binding ImportBookmarks}">
                 <Button.ToolTip>
                     <ToolTip Placement="Top"
-                             FontFamily="{StaticResource Eurostile}"
+                             FontFamily="{StaticResource AppFont}"
                              Content="Import Bookmarks" />
                 </Button.ToolTip>
             </Button>
@@ -129,7 +129,7 @@
                     Command="{Binding ExportBookmarks}">
                 <Button.ToolTip>
                     <ToolTip Placement="Top"
-                             FontFamily="{StaticResource Eurostile}"
+                             FontFamily="{StaticResource AppFont}"
                              Content="Export Bookmarks" />
                 </Button.ToolTip>
             </Button>
@@ -170,7 +170,7 @@
                         <TextBlock Text="Selected System"
                                    Grid.ColumnSpan="4"
                                    Foreground="{DynamicResource Header}"
-                                   FontSize="20" />
+                                   FontSize="{DynamicResource AppFontLarge}" />
                         <TextBlock Text="{Binding SelectedSystem.Name}"
                                    Grid.Row="1"
                                    TextAlignment="Left"
@@ -222,7 +222,7 @@
                         <TextBlock Text="Links"
                                    Grid.ColumnSpan="4"
                                    Foreground="{DynamicResource Header}"
-                                   FontSize="20" />
+                                   FontSize="{DynamicResource AppFontLarge}" />
 
                         <WrapPanel Orientation="Horizontal"
                                    Grid.Row="1"
@@ -284,7 +284,7 @@
                     <TextBlock Text="System Notes"
                                Grid.ColumnSpan="4"
                                Foreground="{DynamicResource Header}"
-                               FontSize="20" />
+                               FontSize="{DynamicResource AppFontLarge}" />
 
                     <TextBox Grid.Row="1"
                              Margin="5"
@@ -324,7 +324,7 @@
                     <TextBlock Text="Selected Bookmark"
                                Grid.ColumnSpan="4"
                                Foreground="{DynamicResource Header}"
-                               FontSize="20" />
+                               FontSize="{DynamicResource AppFontLarge}" />
 
                     <TextBlock Text="Body"
                                Grid.Row="1"
@@ -430,7 +430,7 @@
                     <TextBlock Text="Bookmarks"
                                Grid.ColumnSpan="4"
                                Foreground="{DynamicResource Header}"
-                               FontSize="20" />
+                               FontSize="{DynamicResource AppFontLarge}" />
                     <DataGrid ItemsSource="{Binding SelectedSystem.Bookmarks}"
                               HeadersVisibility="Column"
                               Grid.Row="1"
@@ -478,7 +478,7 @@
                                     <DataTemplate>
                                         <Button Style="{DynamicResource EliteStyleButton}"
                                                 FontFamily="Segoe MDL2 Assets"
-                                                FontSize="16"
+                                               
                                                 Command="{Binding Source={StaticResource proxy}, Path=Data.SelectBookmarkCommand}"
                                                 CommandParameter="{Binding }"
                                                 Content="&#xE70F;" />

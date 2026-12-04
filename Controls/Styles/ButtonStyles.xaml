@@ -254,6 +254,7 @@
                         <Grid>
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Margin="{TemplateBinding Padding}"
                                               Name="content" />
                         </Grid>
                     </Border>
@@ -436,7 +437,7 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 CornerRadius="1"
                                 Background="{TemplateBinding Background}">
-                            <TextBlock FontSize="18"
+                            <TextBlock
                                        x:Name="buttonText"
                                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}"

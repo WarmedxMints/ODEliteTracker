@@ -22,14 +22,14 @@
         <StackPanel Orientation="Horizontal">
             <TextBlock Text="Region :"
                        VerticalAlignment="Center"
-                       FontSize="20"
+                       FontSize="{DynamicResource AppFontLarge}"
                        Margin="5,0" />
             <ComboBox Grid.Row="0"
                       Height="25"
                       Width="280"
                       Margin="5"
                       HorizontalAlignment="Left"
-                      FontSize="18"
+                     
                       Style="{DynamicResource BottomPlacementComboBox}"
                       ItemsSource="{Binding GalacticRegionsList}"
                       SelectedItem="{Binding SelectedRegion}">
@@ -44,13 +44,13 @@
                        VerticalAlignment="Center" />
             <TextBlock Text="{Binding SelectedRegionSpeciesCount}"
                        VerticalAlignment="Center"
-                       FontSize="16" />
+                       />
             <TextBlock Text="Variants : "
                        Margin="20,0,5,2"
                        VerticalAlignment="Center" />
             <TextBlock Text="{Binding SelectedRegionVariantCount}"
                        VerticalAlignment="Center"
-                       FontSize="16" />
+                       />
         </StackPanel>
         <ScrollViewer x:Name="MainScrollBar"
                       HorizontalScrollBarVisibility="Disabled"
@@ -129,7 +129,7 @@
 
             <TextBlock Text="Variants"
                        FontWeight="Bold"
-                       FontSize="22" />
+                       FontSize="{DynamicResource AppFontLarge}" />
             <DataGrid ItemsSource="{Binding SelectedItem.Variants}"
                       Style="{DynamicResource BaseDataGridStyle}"
                       Grid.Row="1"
@@ -152,7 +152,7 @@
             </DataGrid>
 
             <TextBlock Text="{Binding SelectedRegionText}"
-                       FontSize="18"
+                      
                        HorizontalAlignment="Center"
                        VerticalAlignment="Bottom"
                        Grid.Row="2" />
@@ -164,7 +164,7 @@
 
             <TextBlock Text="Some data may be missing as variant information was ommited from the scan logs until an update in 2023"
                        TextWrapping="Wrap"
-                       FontSize="14"
+                       FontSize="{DynamicResource AppFontSmall}"
                        VerticalAlignment="Bottom"
                        Grid.Row="4" />
         </Grid>

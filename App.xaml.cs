@@ -2,11 +2,14 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NLog;
+using ODCapi.Services;
 using ODEliteTracker.Extensions;
+using ODEliteTracker.Helpers;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels;
 using ODEliteTracker.Views;
+using ODJournalDatabase.Database.Interfaces;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
@@ -22,19 +25,26 @@ namespace ODEliteTracker
     public partial class App
     {
         public static Version AppVersion { get; } = GetCleanVersion();
-        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+        private readonly Logger Logger = LogManager.GetCurrentClassLogger();
 #if INSTALL || DEBUG
-        public readonly static string BaseDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ODEliteTracker");
+        private static readonly string BaseDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ODEliteTracker");
 #else
-        public readonly static string BaseDirectory = AppDomain.CurrentDomain.BaseDirectory;
+        public static readonly string BaseDirectory = AppDomain.CurrentDomain.BaseDirectory;
 #endif
         private const string database = "ODEliteTracker.db";
-        private static readonly string connectionString = $"DataSource={Path.Combine(BaseDirectory, database)};";
+        private static readonly string connectionString = $"DataSource={Path.Combine(BaseDirectory, database)};Default Timeout=5;";
         
         private static readonly string CAPIAppName = $"OD Elite Tracker v{AppVersion}";
 
         private TaskbarIcon? trayIcon;
-        private static readonly IHost _host = Host
+        private IHost? _host;        
+
+        /// <summary>
+        /// Occurs when the application is loading.
+        /// </summary>
+        private async void OnStartup(object sender, StartupEventArgs e)
+        {
+            _host = Host
             .CreateDefaultBuilder()
             .ConfigureServices((context, services) =>
             {
@@ -60,42 +70,31 @@ namespace ODEliteTracker
                 services.AddContainers();
             }).Build();
 
-        /// <summary>
-        /// Gets services.
-        /// </summary>
-        public static IServiceProvider Services
-        {
-            get { return _host.Services; }
-        }
-
-        /// <summary>
-        /// Occurs when the application is loading.
-        /// </summary>
-        private async void OnStartup(object sender, StartupEventArgs e)
-        {            
-            LogManager.Setup().LoadConfiguration(builder => {
+            LogManager.Setup().LoadConfiguration(builder =>
+            {
                 builder.ForLogger().FilterMinLevel(LogLevel.Debug).WriteToFile(fileName: Path.Combine(BaseDirectory, "Logs", "Error.txt"));
             });
 #if DEBUG
             PresentationTraceSources.Refresh();
             PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
             PresentationTraceSources.DataBindingSource.Listeners.Add(new BindingErrorTraceListener());
+
+            //TestCapiCallback();
 #endif
             await _host.StartAsync();
-  
             //Disable shutdown when the dialog closes
-            ShutdownMode = ShutdownMode.OnExplicitShutdown; 
-            var updateWindow = Services.GetRequiredService<LoaderWindow>();
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            var updateWindow = _host.Services.GetRequiredService<LoaderWindow>();
             if (updateWindow.ShowDialog() is bool v && !v)
             {
                 Shutdown(1);
                 return;
-            }  
+            }
 
             ShutdownMode = ShutdownMode.OnMainWindowClose;
-            var settings = Services.GetRequiredService<SettingsStore>();
+            var settings = _host.Services.GetRequiredService<SettingsStore>();
             settings.LoadSettings();
-            var mainWindow = Services.GetRequiredService<MainWindow>();
+            var mainWindow = _host.Services.GetRequiredService<MainWindow>();
             Current.MainWindow = mainWindow;
 
             mainWindow.Show();
@@ -103,15 +102,37 @@ namespace ODEliteTracker
             trayIcon = TryFindResource("TrayIcon") as TaskbarIcon;
             if (trayIcon != null)
             {
-                var vm = Services.GetRequiredService<TrayViewModel>();
+                var vm = _host.Services.GetRequiredService<TrayViewModel>();
                 trayIcon.DataContext = vm;
                 trayIcon.DoubleClickCommand = vm.ShowWindowCommand;
                 trayIcon.ToolTip = vm.TaskBarToolTip;
                 trayIcon.ContextMenu = TryFindResource("TrayContextMenu") as ContextMenu;
             }
 
-            var tbNotifiaction = Services.GetRequiredService<TaskbarNofiticationService>();
+            var tbNotifiaction = _host.Services.GetRequiredService<TaskbarNofiticationService>();
             tbNotifiaction.Initilise(trayIcon);
+        }
+
+        private static void TestCapiCallback()
+        {
+            var baseLogoBase64 = WpfHelpers.LoadWpfResourceAsBase64("Assets/Images/elite-dangerous-clean.png");
+            var overlayLogoBase64 = WpfHelpers.LoadWpfResourceAsBase64("Assets/Images/OD.png");
+            var customFont = WpfHelpers.LoadWpfResourceAsBase64("Assets/Fonts/Exo2-VariableFont_wght.TTF");
+            string previewHtml = OAuthService.BuildCallbackHtml(
+                success: true,
+                commanderName: "WarmedxMints",
+                appName: $"OD Elite Tracker v{AppVersion}",
+                baseLogoBase64: baseLogoBase64,
+                overlayLogoBase64: overlayLogoBase64,
+                fontBase64: customFont);
+
+            string previewPath = Path.Combine(Path.GetTempPath(), "capi_callback_preview.html");
+            File.WriteAllText(previewPath, previewHtml);
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = previewPath,
+                UseShellExecute = true
+            });
         }
 #if DEBUG
         public class BindingErrorTraceListener : TraceListener
@@ -127,7 +148,7 @@ namespace ODEliteTracker
             {
                 if (message != null)
                 {
-                    Debugger.Break();
+                    //Debugger.Break();
                 }
             }
         }
@@ -137,14 +158,12 @@ namespace ODEliteTracker
         /// </summary>
         private async void OnExit(object sender, ExitEventArgs e)
         {
-            if (e.ApplicationExitCode == 0)
-            {
-                var settings = Services.GetRequiredService<SettingsStore>();
-                settings.SaveSettings();
-            }
             trayIcon?.Dispose();
-            await _host.StopAsync();
-            _host.Dispose();
+            if (_host != null)
+            {
+                await _host.StopAsync(TimeSpan.FromSeconds(3));
+                _host.Dispose();
+            }
         }
 
 

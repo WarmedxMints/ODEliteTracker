@@ -1,10 +1,12 @@
 ﻿using ODMVVM.ViewModels;
 using System.Windows;
+using System.Windows.Media;
 
 namespace ODEliteTracker.Themes
 {
     public sealed class ThemeManager : ODObservableObject
     {
+        private readonly Uri FontBaseUri = new("pack://application:,,,/Assets/Fonts/");
         private Theme currentTheme;
         public Theme CurrentTheme
         {
@@ -24,6 +26,51 @@ namespace ODEliteTracker.Themes
             {
                 CurrentTheme = theme;
                 themeDict.UpdateSource(theme);
+            }
+        }
+
+        public void ApplyFont(AppFont font)
+        {
+            var resources = Application.Current.Resources;
+
+            switch (font)
+            {
+                case AppFont.Exo2:
+                    resources["AppFont"] = new FontFamily(FontBaseUri, "./#Exo 2");
+                    resources["AppFontExLarge"] = 22d;
+                    resources["AppFontLarge"] = 20d;
+                    resources["AppFontRegular"] = 16d;
+                    resources["AppFontSmall"] = 12d;
+                    break;             
+                case AppFont.Dosis:
+                    resources["AppFont"] = new FontFamily(FontBaseUri, "./#Dosis");
+                    resources["AppFontExLarge"] = 20d;
+                    resources["AppFontLarge"] = 18d;
+                    resources["AppFontRegular"] = 16d;
+                    resources["AppFontSmall"] = 14d;
+                    break;
+                case AppFont.Jura:
+                    resources["AppFont"] = new FontFamily(FontBaseUri, "./#Jura");
+                    resources["AppFontExLarge"] = 22d;
+                    resources["AppFontLarge"] = 20d;
+                    resources["AppFontRegular"] = 16d;
+                    resources["AppFontSmall"] = 12d;
+                    break;
+                case AppFont.EuroStile:
+                    resources["AppFont"] = new FontFamily(FontBaseUri, "./#Eurostile");
+                    resources["AppFontExLarge"] = 24d;
+                    resources["AppFontLarge"] = 22d;
+                    resources["AppFontRegular"] = 18d;
+                    resources["AppFontSmall"] = 14d;
+                    break;
+                default:
+                case AppFont.Sintonty:
+                    resources["AppFont"] = new FontFamily(FontBaseUri, "./#Sintony");
+                    resources["AppFontExLarge"] = 20d;
+                    resources["AppFontLarge"] = 18d;
+                    resources["AppFontRegular"] = 16d;
+                    resources["AppFontSmall"] = 12d;
+                    break;
             }
         }
     }

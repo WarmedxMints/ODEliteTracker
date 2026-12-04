@@ -30,7 +30,7 @@
                 VerticalOffset="5"
                 Placement="Bottom">
 
-            <Menu FontSize="18"
+            <Menu FontSize="{DynamicResource AppFontRegular}"
                   Width="200"
                   Background="{DynamicResource ViewBackground}"
                   HorizontalAlignment="Left">

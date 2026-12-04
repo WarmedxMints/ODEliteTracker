@@ -8,7 +8,7 @@
                     mc:Ignorable="d"
                     WindowStyle="None"
                     ShowActivated="False"
-                    FontFamily="{StaticResource Eurostile}"
+                    FontFamily="{StaticResource AppFont}"
                     AllowsTransparency="True"
                     Background="Transparent"
                     Height="550"
@@ -91,7 +91,7 @@
                    HorizontalAlignment="Center"
                    Grid.Row="2" />
         <TextBlock Text="{Binding StatusText}"
-                   FontSize="20"
+                   FontSize="{DynamicResource AppFontLarge}"
                    Effect="{DynamicResource shadow}"
                    Foreground="{DynamicResource PrimaryForeground}"
                    HorizontalAlignment="Center"

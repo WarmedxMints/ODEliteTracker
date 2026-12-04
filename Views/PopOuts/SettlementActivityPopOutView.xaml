@@ -5,18 +5,17 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views.PopOuts"
              xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
-             xmlns:busyIndicator="https://github.com/moh3ngolshani/BusyIndicator"
+             xmlns:spinner="clr-namespace:ODEliteTracker.Controls.Spinners"
              d:DataContext="{d:DesignInstance popouts:SettlementActivityPopOutVM}"
              mc:Ignorable="d" 
              d:DesignHeight="220" d:DesignWidth="400">
-    <busyIndicator:BusyMask x:Name="BusyIndicator"
-                            IsBusy="{Binding IsBusy}"
-                            Background="{DynamicResource Overlay_CardBackground}"
-                            Foreground="{DynamicResource Overlay_ForegroundBrush}"
-                            FontSize="30"
-                            BusyContent="Parsing BGS Logs"
-                            IndicatorType="Cupertino"
-                            BusyContentMargin="0,20,0,0">
+    <spinner:EDLoaderControl IsBusy="{Binding IsBusy}"
+                             OverlayBackground="{DynamicResource Overlay_CardBackground}"
+                             AccentBrush="{DynamicResource Overlay_ForegroundBrush}"
+                             StatusText="Parsing BGS Logs"
+                             StatusFontSize="{DynamicResource AppFontExLarge}"
+                             Grid.RowSpan="2"
+                             Grid.Row="1">
         <Border CornerRadius="5"
                 Grid.Row="2"
                 Padding="5">
@@ -24,7 +23,7 @@
                 <SolidColorBrush Color="{DynamicResource Overlay_CardBackGrounColour}"
                                  Opacity="{Binding Opacity, Mode=OneWay}" />
             </Border.Background>
-            <Grid TextBlock.FontSize="18">
+            <Grid TextBlock.FontSize="{DynamicResource AppFontRegular}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="150" />
                     <ColumnDefinition />
@@ -97,5 +96,5 @@
                            Grid.Row="5" />
             </Grid>
         </Border>
-    </busyIndicator:BusyMask>
+    </spinner:EDLoaderControl>
 </UserControl>

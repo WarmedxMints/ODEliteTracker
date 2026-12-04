@@ -31,8 +31,7 @@
                         Value="Collapsed" />
                 <Setter Property="ContextMenu">
                     <Setter.Value>
-                        <ContextMenu TextBlock.FontSize="16"
-                                     Placement="Top">
+                        <ContextMenu Placement="Top">
                             <MenuItem Header="Open On Spansh"
                                       Command="{Binding Data.OpenSpanshCommand, Source={StaticResource proxy}}"
                                       CommandParameter="{Binding }"

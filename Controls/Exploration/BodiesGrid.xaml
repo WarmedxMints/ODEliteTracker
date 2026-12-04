@@ -62,7 +62,7 @@
         <DataGrid.RowHeaderTemplate>
             <DataTemplate>
                 <Grid>
-                    <TextBlock FontSize="18"
+                    <TextBlock
                                FontFamily="Segoe MDL2 Assets"
                                Text="&#xEDDA;"
                                Visibility="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsSelected, Converter={StaticResource BoolToVis}}"
@@ -119,7 +119,7 @@
                                 IsReadOnly="True" />
             <DataGridTextColumn Binding="{Binding AtmosphereFormula}"
                                 Width="{StaticResource AtmosphereForumulaWidth}"
-                                FontSize="14"
+                                FontSize="{DynamicResource AppFontSmall}"
                                 CanUserResize="False"
                                 HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                 Visibility="{Binding Data.BodyDisplayOptions, 
@@ -129,7 +129,7 @@
                                 CellStyle="{StaticResource ExplorationCellLeftContentRightBorder}" />
             <DataGridTextColumn Binding="{Binding SurfaceTemp}"
                                 Width="{StaticResource SurfaceTempWidth}"
-                                FontSize="14"
+                                FontSize="{DynamicResource AppFontSmall}"
                                 CanUserResize="False"
                                 HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                 Visibility="{Binding Data.BodyDisplayOptions, 
@@ -138,7 +138,7 @@
                                 CellStyle="{StaticResource ExplorationCellRightContentRightBorder}" />
             <DataGridTextColumn Binding="{Binding SurfacePressure}"
                                 Width="{StaticResource SurfacePressureWidth}"
-                                FontSize="14"
+                                FontSize="{DynamicResource AppFontSmall}"
                                 CanUserResize="False"
                                 HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                 Visibility="{Binding Data.BodyDisplayOptions, 
@@ -274,7 +274,7 @@
                                         </Rectangle.OpacityMask>
                                     </Rectangle>
                                     <TextBlock Text="{Binding GeoSignals}"
-                                               FontSize="18"
+                                              
                                                Grid.Column="1"
                                                HorizontalAlignment="Right"
                                                Margin="2" />
@@ -302,7 +302,7 @@
                                         </Rectangle.OpacityMask>
                                     </Rectangle>
                                     <TextBlock Text="{Binding BiologicalSignals}"
-                                               FontSize="18"
+                                              
                                                Grid.Column="1"
                                                HorizontalAlignment="Right"
                                                Margin="2" />
@@ -330,7 +330,7 @@
                                         </Rectangle.OpacityMask>
                                     </Rectangle>
                                     <TextBlock Text="{Binding PlanetaryMiningSignals}"
-                                               FontSize="18"
+                                              
                                                Grid.Column="1"
                                                HorizontalAlignment="Right" />
                                 </Grid>
@@ -350,7 +350,7 @@
                                                VerticalAlignment="Center"
                                                HorizontalAlignment="Center"
                                                TextAlignment="Center"
-                                               FontSize="18"
+                                              
                                                Style="{StaticResource GravityTextBox}" />
                                 </Border>
                             </Border>

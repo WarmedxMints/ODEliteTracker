@@ -39,6 +39,7 @@ namespace ODEliteTracker.Stores
         public int SelectedCommanderID { get; set; } = 0;
         public Type CurrentViewModel { get; set; } = typeof(ButtonAdderViewModel);
         public Theme CurrentTheme { get; set; } = Theme.OD;
+        public AppFont CurrentFont { get; set; } = AppFont.Exo2;
         public JournalLogAge JournalAge { get; set; } = JournalLogAge.OneHundredEightyDays;
         public ODWindowPosition MainWindowPosition { get; set; } = new();
         public NotificationSettings NotificationSettings { get; set; } = NotificationSettings.GetDefault();
@@ -84,6 +85,7 @@ namespace ODEliteTracker.Stores
             {
                 SelectedCommanderID = SettingsDTOHelpers.SettingsDtoToInt(settings.GetSettingDTO(nameof(SelectedCommanderID)));
                 CurrentTheme = SettingsDTOHelpers.SettingDtoToEnum(settings.GetSettingDTO(nameof(CurrentTheme)), Theme.OD);
+                CurrentFont = SettingsDTOHelpers.SettingDtoToEnum(settings.GetSettingDTO(nameof(CurrentFont)), AppFont.Exo2);
                 UiScale = SettingsDTOHelpers.SettingsDtoToDouble(settings.GetSettingDTO(nameof(UiScale)), 1);
                 ColonisationSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ColonisationSettings)), ColonisationSettings);
                 CurrentViewModel = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(CurrentViewModel)), typeof(ButtonAdderViewModel));
@@ -109,6 +111,7 @@ namespace ODEliteTracker.Stores
 
             //Apply Themes
             themeManager.SetTheme(CurrentTheme);
+            themeManager.ApplyFont(CurrentFont);
             notificationTheme.SetTheme(NotificationSettings.CurrentTheme);
             overlayThemeManager.SetTheme(OverlaySettings.CurrentTheme);
 
@@ -125,6 +128,7 @@ namespace ODEliteTracker.Stores
                 //Just in case someone closes the app while scanning a new directory
                 SettingsDTOHelpers.IntToSettingsDTO(nameof(SelectedCommanderID), SelectedCommanderID > 0 ? SelectedCommanderID : 0),
                 SettingsDTOHelpers.EnumToSettingsDto(nameof(CurrentTheme), CurrentTheme),
+                SettingsDTOHelpers.EnumToSettingsDto(nameof(CurrentFont), CurrentFont),
                 SettingsDTOHelpers.DoubleToSettingsDTO(nameof(UiScale), UiScale),
                 SettingsDTOHelpers.EnumToSettingsDto(nameof(JournalAge), JournalAge),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(CurrentViewModel), CurrentViewModel),

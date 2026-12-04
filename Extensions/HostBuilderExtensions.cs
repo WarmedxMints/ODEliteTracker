@@ -1,6 +1,8 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http.Resilience;
 using ODCapi.Services;
 using ODEliteTracker.Database;
+using ODEliteTracker.Helpers;
 using ODEliteTracker.Models.Colonisation.Builds;
 using ODEliteTracker.Notifications.Themes;
 using ODEliteTracker.Services;
@@ -16,6 +18,8 @@ using ODEliteTracker.Views;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.SharedInstance;
+using Polly;
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 
@@ -147,7 +151,7 @@ namespace ODEliteTracker.Extensions
                 {
                     return new SocketsHttpHandler
                     {
-                        PooledConnectionLifetime = TimeSpan.FromSeconds(5),
+                        PooledConnectionLifetime = TimeSpan.FromMinutes(5),
                         ConnectTimeout = TimeSpan.FromSeconds(10),
                     };
                 });
@@ -167,7 +171,7 @@ namespace ODEliteTracker.Extensions
             {
                 return new SocketsHttpHandler
                 {
-                    PooledConnectionLifetime = TimeSpan.FromSeconds(5),
+                    PooledConnectionLifetime = TimeSpan.FromMinutes(5),
                     ConnectTimeout = TimeSpan.FromSeconds(10),
                 };
             });
@@ -184,16 +188,52 @@ namespace ODEliteTracker.Extensions
             {
                 return new SocketsHttpHandler
                 {
-                    PooledConnectionLifetime = TimeSpan.FromSeconds(5),
+                    PooledConnectionLifetime = TimeSpan.FromMinutes(5),
                     ConnectTimeout = TimeSpan.FromSeconds(30),
                 };
+            })
+            .AddResilienceHandler("RateLimitPipeline", builder =>
+            {
+                builder.AddRetry(new HttpRetryStrategyOptions
+                {
+                    MaxRetryAttempts = 4,
+                    BackoffType = DelayBackoffType.Exponential,
+                    UseJitter = true, // Prevents synchronized retry spikes
+                    Delay = TimeSpan.FromSeconds(5),
+
+                    // Trigger on 429 (Too Many Requests) and 503 (Service Unavailable)
+                    ShouldHandle = new PredicateBuilder<HttpResponseMessage>()
+                                .Handle<HttpRequestException>()
+                                .HandleResult(r => r.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable),
+
+                    // Automatically honor the server's Retry-After header if present
+                    DelayGenerator = static args =>
+                    {
+                        if (args.Outcome.Result?.Headers.RetryAfter is { } retryAfter)
+                        {
+                            if (retryAfter.Delta.HasValue)
+                                return new ValueTask<TimeSpan?>(retryAfter.Delta.Value);
+
+                            if (retryAfter.Date.HasValue)
+                            {
+                                var wait = retryAfter.Date.Value - DateTimeOffset.UtcNow;
+                                return new ValueTask<TimeSpan?>(wait > TimeSpan.Zero ? wait : TimeSpan.Zero);
+                            }
+                        }
+                        return new ValueTask<TimeSpan?>((TimeSpan?)null); // Fall back to exponential backoff
+                    }
+                });
             });
 
+            var baseLogoBase64 = WpfHelpers.LoadWpfResourceAsBase64("Assets/Images/elite-dangerous-clean.png");
+            var overlayLogoBase64 = WpfHelpers.LoadWpfResourceAsBase64("Assets/Images/OD.png");
+            var customFont = WpfHelpers.LoadWpfResourceAsBase64("Assets/Fonts/Exo2-VariableFont_wght.TTF");
             services.AddSingleton(client =>
             {
                 var clientFactory = client.GetRequiredService<IHttpClientFactory>();
                 var httpClient = clientFactory.CreateClient("OAuthService");
-                return new OAuthService(httpClient, appName);
+         
+                return new OAuthService(httpClient, appName, baseLogoBase64, overlayLogoBase64, customFont);
             });
 
             services.AddHttpClient<TickInformacerApiService>((httpClient) =>
@@ -209,7 +249,7 @@ namespace ODEliteTracker.Extensions
             {
                 return new SocketsHttpHandler
                 {
-                    PooledConnectionLifetime = TimeSpan.FromSeconds(5),
+                    PooledConnectionLifetime = TimeSpan.FromMinutes(5),
                     ConnectTimeout = TimeSpan.FromSeconds(10),
                 };
             });
@@ -228,10 +268,10 @@ namespace ODEliteTracker.Extensions
             {
                 return new SocketsHttpHandler
                 {
-                    PooledConnectionLifetime = TimeSpan.FromSeconds(60),
+                    PooledConnectionLifetime = TimeSpan.FromMinutes(5),
                     ConnectTimeout = TimeSpan.FromSeconds(30),
                 };
             });
-        }
+        }        
     }
 }

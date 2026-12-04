@@ -15,7 +15,7 @@ namespace ODEliteTracker.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "9.0.20");
+            modelBuilder.HasAnnotation("ProductVersion", "9.0.23");
 
             modelBuilder.Entity("CommanderIgnoredSystems", b =>
                 {
@@ -371,13 +371,14 @@ namespace ODEliteTracker.Migrations
 
                     b.HasIndex("EventTypeId");
 
-                    b.HasIndex("Offset");
-
-                    b.HasIndex("TimeStamp");
-
                     b.HasIndex("CommanderID", "TimeStamp");
 
                     b.HasIndex("TimeStamp", "Offset");
+
+                    b.HasIndex("CommanderID", "EventTypeId", "TimeStamp");
+
+                    b.HasIndex("EventTypeId", "TimeStamp", "Filename")
+                        .HasFilter("[EventTypeId] IN (98, 225)");
 
                     b.ToTable("JournalEntries");
                 });

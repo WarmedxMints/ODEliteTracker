@@ -1,5 +1,6 @@
 ﻿using EFCore.BulkExtensions;
 using EliteJournalReader;
+using EliteJournalReader.Events;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using ODEliteTracker.Database.DTOs;
@@ -168,45 +169,89 @@ namespace ODEliteTracker.Database
         #endregion
 
         #region Journal Methods
-        private ODEliteTrackerDbContext? journalContext;
-        public bool HasJournalEntry(string filename, long offset, bool newContext = false)
+        private static readonly HashSet<int> IgnoredEventTypes =
+        [
+            (int)JournalTypeEnum.ReceiveText,  // 183
+            (int)JournalTypeEnum.ShipTargeted, // Transient HUD target ticks
+            (int)JournalTypeEnum.FuelScoop     // 5-second fuel scoop ticks
+        ];
+
+        private static readonly HashSet<int> SnapshotEventTypes =
+        [
+            (int)JournalTypeEnum.ShipLocker,    // 224
+            (int)JournalTypeEnum.StoredModules, // 229
+            (int)JournalTypeEnum.Materials,     // 136
+            (int)JournalTypeEnum.StoredShips,   // 230
+            (int)JournalTypeEnum.Statistics     // 228
+        ];
+
+        public bool HasJournalEntry(string filename, long offset)
         {
-            journalContext ??= _contextFactory.CreateDbContext();
-
-            var context = newContext ? _contextFactory.CreateDbContext() : journalContext;
-
-            return context.JournalEntries.Any(x => x.Filename == filename && x.Offset == offset);
+            using var context = _contextFactory.CreateDbContext();
+            return context.JournalEntries
+                .AsNoTracking()
+                .Any(x => x.Filename == filename && x.Offset == offset);
         }
-        public void AddJournalEntries(List<JournalEntry> journalEntries)
+
+        public void AddJournalEntries(List<JournalEntry> rawEntries)
         {
-            var entriesToAdd = journalEntries
+            if (rawEntries.Count == 0)
+                return;
+
+            // Filter out IgnoredEvents, and sort chronologically by file/offset
+            var ordered = rawEntries
+                .Where(x => !IgnoredEventTypes.Contains((int)x.EventType))
                 .OrderBy(x => x.Filename)
                 .ThenBy(x => x.Offset)
-                .Select(x => new JournalEntryDTO(x.Filename,
-                                                 x.Offset,
-                                                 x.TimeStamp,
-                                                 x.CommanderID,
-                                                 (int)x.EventType,
-                                                 x.OriginalEvent?.ToString(Formatting.None) ?? string.Empty)
+                .ToList();
 
-                ).ToArray();
+            if (ordered.Count == 0)
+                return;
 
+            // Deduplicate snapshot events in-memory so we only keep the newest per (CommanderID, EventType)
+            var latestSnapshots = ordered
+                .Where(x => SnapshotEventTypes.Contains((int)x.EventType))
+                .GroupBy(x => (x.CommanderID, EventTypeId: (int)x.EventType))
+                .Select(g => g.Last())
+                .ToList();
+
+            var entriesToAdd = ordered
+                .Where(x => !SnapshotEventTypes.Contains((int)x.EventType))
+                .Concat(latestSnapshots)
+                .OrderBy(x => x.Filename)
+                .ThenBy(x => x.Offset)
+                .Select(x => new JournalEntryDTO(
+                    x.Filename,
+                    x.Offset,
+                    x.TimeStamp,
+                    x.CommanderID,
+                    (int)x.EventType,
+                    x.OriginalEvent?.ToString(Formatting.None) ?? string.Empty))
+                .ToArray();
 
             using var context = _contextFactory.CreateDbContext();
 
-            context.BulkInsertOrUpdate(entriesToAdd, new BulkConfig() { PropertiesToIncludeOnCompare = ["TimeStamp", "Offset"] });
-
-            var connection = context.Database.GetDbConnection();
-            connection.Open();
-            using (var command = connection.CreateCommand())
+            // Remove older snapshots in SQLite for the (CommanderID, EventTypeId) pairs being updated
+            if (latestSnapshots.Count > 0)
             {
-                command.CommandText = "pragma optimize;";
-                command.ExecuteNonQuery();
+                var snapshotTypeIds = latestSnapshots.Select(s => (int)s.EventType).Distinct().ToList();
+                var commanderIds = latestSnapshots.Select(s => s.CommanderID).Distinct().ToList();
+
+                // Deletes all old snapshots for those commanders/types in a single SQL statement
+                // (BulkInsertOrUpdate right below will immediately re-insert the latest ones)
+                context.JournalEntries
+                    .Where(x => commanderIds.Contains(x.CommanderID) && snapshotTypeIds.Contains(x.EventTypeId))
+                    .ExecuteDelete();
             }
 
-            //refresh our context
-            journalContext = _contextFactory.CreateDbContext();
-        }
+            context.BulkInsertOrUpdate(entriesToAdd, new BulkConfig
+            {
+                BatchSize = 10000,               // Larger batches = far fewer SQLite round-trips during initial imports
+                SetOutputIdentity = false,       // You already supply the PK (Filename, Offset)
+                PreserveInsertOrder = false,     // Allows SQLite to insert faster without sorting overhead
+                PropertiesToIncludeOnCompare = ["TimeStamp", "Offset"]
+            });
+        }       
 
         public async Task<List<JournalEntry>> GetAllJournalEntries(int cmdrId)
         {
@@ -235,21 +280,44 @@ namespace ODEliteTracker.Database
 
         public async Task GetJournalsStream(int cmdrId, IEnumerable<JournalTypeEnum> types, DateTime age, Func<JournalEntry, Task> callBack, IProgress<int> progress)
         {
-            using var context = _contextFactory.CreateDbContext();
-            var journals = context.JournalEntries.Where(x => x.CommanderID == cmdrId && x.TimeStamp.Date >= age.Date)
-                                                 .Where(x => types.Contains((JournalTypeEnum)x.EventTypeId))
-                                                 .OrderBy(x => x.TimeStamp)
-                                                 .ThenBy(x => x.Offset)
-                                                 .AsNoTrackingWithIdentityResolution();
-            await StreamJournals(journals, callBack, progress);
-        }
+            var typeIds = types.Select(t => (int)t).Distinct().ToList();
+            if (typeIds.Count == 0)
+                return;
 
-        private static async Task StreamJournals(IQueryable<JournalEntryDTO> journals, Func<JournalEntry, Task> callBack, IProgress<int> progress)
-        {
-            int total = await journals.CountAsync();
-            double processedCount = 0;
+            var minDate = new DateTime(age.Year, age.Month, age.Day, 0, 0, 0, DateTimeKind.Utc);
+
+            await using var context = _contextFactory.CreateDbContext();
+
+            //Base filtered query (hits Index #2: CommanderID, EventTypeId, TimeStamp)
+            var baseQuery = context.JournalEntries
+                .AsNoTracking()
+                .Where(x => x.CommanderID == cmdrId
+                         && typeIds.Contains(x.EventTypeId)
+                         && x.TimeStamp >= minDate);
+
+            //Index-only count (skips ORDER BY and skips reading EventData blobs)
+            int total = await baseQuery.CountAsync();
+            if (total == 0)
+                return;
+
+            //Project only the 5 columns needed (skips parsing TimeStamp column on every row)
+            var orderedQuery = baseQuery
+                .OrderBy(x => x.TimeStamp)
+                .ThenBy(x => x.Offset)
+                .Select(x => new
+                {
+                    x.Filename,
+                    x.Offset,
+                    x.CommanderID,
+                    x.EventTypeId,
+                    x.EventData
+                });
+
+            int processedCount = 0;
             int lastReportedPercent = -1;
-            await foreach (var x in journals.AsAsyncEnumerable())
+            double invTotal = 100.0 / total;
+
+            await foreach (var x in orderedQuery.AsAsyncEnumerable())
             {
                 var entry = new JournalEntry(
                     x.Filename,
@@ -259,17 +327,20 @@ namespace ODEliteTracker.Database
                     JournalWatcher.GetEventData(x.EventData),
                     null);
 
-                await callBack(entry);
+                var task = callBack(entry);
+                if (!task.IsCompletedSuccessfully)
+                    await task;
+
                 processedCount++;
-                int currentPercent = (int)((processedCount / total) * 100);
+                int currentPercent = (int)(processedCount * invTotal);
 
                 if (currentPercent > lastReportedPercent)
                 {
                     lastReportedPercent = currentPercent;
                     progress?.Report(currentPercent);
-                }                  
+                }
             }
-        }
+        }        
 
         public async Task<List<JournalEntry>> GetJournalEntriesOfType(int cmdrId, List<JournalTypeEnum> types, DateTime age)
         {
@@ -335,14 +406,13 @@ namespace ODEliteTracker.Database
             var fourWeeks = DateTime.UtcNow.AddDays(-28);
             using var context = _contextFactory.CreateDbContext();
 
-            var entries = context.JournalEntries
-                .Where(x => x.EventTypeId == (int)JournalTypeEnum.Shutdown && x.TimeStamp >= fourWeeks
-                || x.EventTypeId == (int)JournalTypeEnum.Fileheader && x.TimeStamp < fourWeeks)
+            return context.JournalEntries
+                .AsNoTracking()
+                .Where(x => (x.EventTypeId == (int)JournalTypeEnum.Shutdown && x.TimeStamp >= fourWeeks)
+                         || (x.EventTypeId == (int)JournalTypeEnum.Fileheader && x.TimeStamp < fourWeeks))
                 .Select(x => x.Filename)
                 .Distinct()
                 .ToHashSet();
-
-            return entries;
         }
         #endregion
 
@@ -929,6 +999,258 @@ namespace ODEliteTracker.Database
                     .ToList();
 
             return ret;
+        }
+        #endregion
+
+        #region Database Optimisation
+        public async Task OnAppShutdownOptimiseAsync(IProgress<ShutdownProgress>? progress = null, CancellationToken ct = default)
+        {
+            await using var context = _contextFactory.CreateDbContext();
+            context.Database.SetCommandTimeout(0);
+
+            // Delete noisy events (100% parameterized via EF Core)
+            progress?.Report(new ShutdownProgress(35, "Cleaning up noisy journal events..."));
+            if (IgnoredEventTypes.Count > 0)
+            {
+                await context.JournalEntries
+                    .Where(x => IgnoredEventTypes.Contains(x.EventTypeId))
+                    .ExecuteDeleteAsync(ct);
+            }
+
+            // Deduplicate snapshot events (keeps latest per Commander + EventType)
+            progress?.Report(new ShutdownProgress(42, "Deduplicating journal snapshots..."));
+            if (SnapshotEventTypes.Count > 0)
+            {
+                var snapshotList = SnapshotEventTypes.ToList();
+                var paramNames = string.Join(", ", snapshotList.Select((_, i) => $"@p{i}"));
+                var parameters = snapshotList
+                    .Select((id, i) => new Microsoft.Data.Sqlite.SqliteParameter($"@p{i}", id))
+                    .Cast<object>()
+                    .ToArray();
+
+                string snapshotSql = $"""
+                    DELETE FROM "JournalEntries"
+                    WHERE rowid IN (
+                        SELECT rowid
+                        FROM (
+                            SELECT rowid,
+                                   ROW_NUMBER() OVER (
+                                       PARTITION BY CommanderID, EventTypeId 
+                                       ORDER BY TimeStamp DESC, Filename DESC, Offset DESC
+                                   ) AS rn
+                            FROM "JournalEntries"
+                            WHERE EventTypeId IN ({paramNames})
+                        )
+                        WHERE rn > 1
+                    );
+                    """;
+
+                await context.Database.ExecuteSqlRawAsync(snapshotSql, parameters, ct);
+            }
+
+            // Deduplicate keyed snapshot events (keeps latest per Commander + JSON key)
+            progress?.Report(new ShutdownProgress(48, "Consolidating friends & depot snapshots..."));
+            await DeduplicateByJsonKeyAsync(context, (int)JournalTypeEnum.Friends, "$.Name", ct);
+            await DeduplicateByJsonKeyAsync(context, (int)JournalTypeEnum.ColonisationConstructionDepot, "$.MarketID", ct);
+
+            // Merge any unmerged historical FSSSignalDiscovered rows (exits in < 1 ms once done)
+            await MergeHistoricalFssSignalsAsync(context, progress, ct);
+
+            // Update SQLite query planner index statistics
+            progress?.Report(new ShutdownProgress(65, "Optimising database indexes..."));
+            await context.Database.ExecuteSqlRawAsync("PRAGMA optimize;", ct);
+
+            // Check auto_vacuum mode & reclaim freed pages
+            var connection = context.Database.GetDbConnection();
+            if (connection.State != System.Data.ConnectionState.Open)
+                await connection.OpenAsync(ct);
+
+            await using var cmd = connection.CreateCommand();
+            cmd.CommandText = """
+                SELECT 
+                    (SELECT auto_vacuum FROM pragma_auto_vacuum()),
+                    (SELECT page_count FROM pragma_page_count()),
+                    (SELECT freelist_count FROM pragma_freelist_count()),
+                    (SELECT page_size FROM pragma_page_size());
+                """;
+
+            await using var reader = await cmd.ExecuteReaderAsync(ct);
+            if (await reader.ReadAsync(ct))
+            {
+                long autoVacuumMode = reader.GetInt64(0); // 0 = NONE, 1 = FULL, 2 = INCREMENTAL
+                long totalPages = reader.GetInt64(1);
+                long freePages = reader.GetInt64(2);
+                long pageSize = reader.GetInt64(3);
+                await reader.CloseAsync();
+
+                double freeRatio = totalPages > 0 ? (double)freePages / totalPages : 0;
+                long freeBytes = freePages * pageSize;
+
+                if (autoVacuumMode != 2 || (freeRatio > 0.20 && freeBytes > 50L * 1024 * 1024))
+                {
+                    string sizeText = freeBytes >= 1024L * 1024 * 1024
+                        ? $"{freeBytes / (1024.0 * 1024 * 1024):F1} GB"
+                        : $"{freeBytes / (1024.0 * 1024):F0} MB";
+
+                    string message = autoVacuumMode != 2
+                        ? $"One-time database optimisation ({sizeText} to reclaim)..."
+                        : $"Compacting {sizeText} of unused database space...";
+
+                    progress?.Report(new ShutdownProgress(
+                        Percentage: 75,
+                        Message: message,
+                        IsIndeterminate: true));
+
+                    if (autoVacuumMode != 2)
+                    {
+                        await context.Database.ExecuteSqlRawAsync("PRAGMA auto_vacuum = INCREMENTAL;", ct);
+                    }
+
+                    await using var vacuumCmd = connection.CreateCommand();
+                    vacuumCmd.CommandText = "VACUUM;";
+                    vacuumCmd.CommandTimeout = 0;
+
+                    using var reg = ct.Register(() =>
+                    {
+                        try { vacuumCmd.Cancel(); } catch { /* ignore if already finished */ }
+                    });
+
+                    await vacuumCmd.ExecuteNonQueryAsync(ct);
+                }
+                else if (freePages > 0)
+                {
+                    progress?.Report(new ShutdownProgress(78, "Reclaiming unused database pages...", IsIndeterminate: false));
+                    await context.Database.ExecuteSqlRawAsync("PRAGMA incremental_vacuum(25000);", ct);
+                }
+            }
+
+            // Checkpoint & truncate the WAL file cleanly
+            progress?.Report(new ShutdownProgress(88, "Finalizing database checkpoint...", IsIndeterminate: false));
+            await context.Database.ExecuteSqlRawAsync("PRAGMA wal_checkpoint(TRUNCATE);", ct);
+        }
+
+        private static async Task DeduplicateByJsonKeyAsync(ODEliteTrackerDbContext context, int eventTypeId, string jsonPath, CancellationToken ct)
+        {
+            await context.Database.ExecuteSqlAsync($"""
+                DELETE FROM "JournalEntries"
+                WHERE rowid IN (
+                    SELECT rowid
+                    FROM (
+                        SELECT rowid,
+                               ROW_NUMBER() OVER (
+                                   PARTITION BY CommanderID, json_extract(EventData, {jsonPath})
+                                   ORDER BY TimeStamp DESC, Filename DESC, Offset DESC
+                               ) AS rn
+                        FROM "JournalEntries"
+                        WHERE EventTypeId = {eventTypeId}
+                    )
+                    WHERE rn > 1
+                );
+                """, ct);
+        }
+
+
+        private async Task MergeHistoricalFssSignalsAsync(ODEliteTrackerDbContext context, IProgress<ShutdownProgress>? progress, CancellationToken ct)
+        {
+            int singularEventId = (int)JournalTypeEnum.FSSSignalDiscovered;
+            int pluralEventId = (int)JournalTypeEnum.FSSSignalsDiscoveredEvent;
+
+            // Fast index check — exits in < 1 ms on every shutdown once historical rows are merged
+            bool hasUnmerged = await context.JournalEntries
+                .AsNoTracking()
+                .AnyAsync(x => x.EventTypeId == singularEventId, ct);
+
+            if (!hasUnmerged)
+                return;
+
+            progress?.Report(new ShutdownProgress(55, "Merging historical events..."));
+
+            var commanderIds = await context.JournalEntries
+                .AsNoTracking()
+                .Where(x => x.EventTypeId == singularEventId)
+                .Select(x => x.CommanderID)
+                .Distinct()
+                .ToListAsync(ct);
+
+            foreach (int commanderId in commanderIds)
+            {
+                ct.ThrowIfCancellationRequested();
+
+                var rawRows = await context.JournalEntries
+                    .AsNoTracking()
+                    .Where(x => x.CommanderID == commanderId && x.EventTypeId == singularEventId)
+                    .OrderBy(x => x.Filename)
+                    .ThenBy(x => x.Offset)
+                    .ToListAsync(ct);
+
+                if (rawRows.Count == 0)
+                    continue;
+
+                var mergedEntries = new List<JournalEntryDTO>();
+                JournalEntryDTO? firstRowInGroup = null;
+                FSSSignalsDiscoveredEvent.FSSSignalsDiscoveredEventArgs? currentMerged = null;
+
+                void FlushCurrentGroup()
+                {
+                    if (firstRowInGroup is null || currentMerged is null)
+                        return;
+
+                    // Matches your live serialization byte-for-byte
+                    string serializedJson = currentMerged.ToJObject().ToString(Formatting.None);
+
+                    mergedEntries.Add(new JournalEntryDTO(
+                        firstRowInGroup.Filename,
+                        firstRowInGroup.Offset,
+                        firstRowInGroup.TimeStamp,
+                        firstRowInGroup.CommanderID,
+                        pluralEventId,
+                        serializedJson));
+
+                    firstRowInGroup = null;
+                    currentMerged = null;
+                }
+
+                foreach (var row in rawRows)
+                {
+                    var parsedArgs = JsonConvert.DeserializeObject<FSSSignalDiscoveredEvent.FSSSignalDiscoveredEventArgs>(row.EventData);
+                    if (parsedArgs is null)
+                        continue;
+
+                    // Group consecutive signals in the same system, matching your live MergeFSSSignals logic
+                    if (currentMerged is not null && currentMerged.SystemAddress == parsedArgs.SystemAddress)
+                    {
+                        currentMerged.AddSignal(parsedArgs);
+                    }
+                    else
+                    {
+                        FlushCurrentGroup();
+                        firstRowInGroup = row;
+                        currentMerged = FSSSignalsDiscoveredEvent.FSSSignalsDiscoveredEventArgs
+                            .CreateFromFSSSignalDiscoveredEventArgs(parsedArgs);
+                    }
+                }
+
+                FlushCurrentGroup();
+
+                // Atomically replace the old singular rows with the merged plural rows
+                await using var tx = await context.Database.BeginTransactionAsync(ct);
+
+                await context.JournalEntries
+                    .Where(x => x.CommanderID == commanderId && x.EventTypeId == singularEventId)
+                    .ExecuteDeleteAsync(ct);
+
+                if (mergedEntries.Count > 0)
+                {
+                    await context.BulkInsertAsync(mergedEntries, new BulkConfig
+                    {
+                        BatchSize = 5000,
+                        SetOutputIdentity = false,
+                        PreserveInsertOrder = false
+                    }, cancellationToken: ct);
+                }
+
+                await tx.CommitAsync(ct);
+            }
         }
         #endregion
     }

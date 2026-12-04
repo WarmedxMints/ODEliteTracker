@@ -71,7 +71,7 @@
         <DataGrid ItemsSource="{Binding Bounties}"
                   HeadersVisibility="Column"
                   Grid.Row="1"
-                  FontSize="22"
+                  FontSize="{DynamicResource AppFontLarge}"
                   CanUserResizeColumns="True"
                   CanUserReorderColumns="False"
                   SelectionMode="Single"

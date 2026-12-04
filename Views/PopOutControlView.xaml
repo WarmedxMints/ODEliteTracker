@@ -579,7 +579,7 @@
 
 
                     <TextBlock Text="Active Overlays"
-                               FontSize="22"
+                               FontSize="{DynamicResource AppFontLarge}"
                                Margin="5"
                                Foreground="{DynamicResource Header}" />
 
@@ -599,7 +599,7 @@
                                         <TextBlock Text="{Binding Title}"
                                                    Margin="10"
                                                    Foreground="{DynamicResource EliteBtnFG}"
-                                                   FontSize="24" />
+                                                   FontSize="{DynamicResource AppFontLarge}" />
                                     </Border>
 
                                     <Button Style="{DynamicResource EliteStyleImageButton}"
@@ -615,7 +615,7 @@
                                             Grid.Column="2"
                                             FontFamily="Segoe MDL2 Assets"
                                             Content="&#xE8BB;"
-                                            FontSize="20"
+                                            FontSize="{DynamicResource AppFontLarge}"
                                             Command="{Binding CloseWindowCommand}"
                                             VerticalAlignment="Stretch"
                                             RenderOptions.ClearTypeHint="Auto"
@@ -624,7 +624,7 @@
                                             Width="35">
                                         <Button.ToolTip>
                                             <TextBlock Text="Close Overlay"
-                                                       FontFamily="{StaticResource Eurostile}" />
+                                                       FontFamily="{StaticResource AppFont}" />
                                         </Button.ToolTip>
                                     </Button>
                                 </Grid>
@@ -655,7 +655,7 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Text="Overlay Theme"
-                           FontSize="22"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Grid.ColumnSpan="2"
                            Foreground="{DynamicResource Header}" />
 
@@ -667,7 +667,7 @@
                                  Margin="10"
                                  Style="{StaticResource EliteStyleRadioButton}"
                                  HorizontalAlignment="Left"
-                                 FontSize="24"
+                                 FontSize="{DynamicResource AppFontLarge}"
                                  Foreground="{DynamicResource PrimaryForeground}"
                                  IsChecked="{Binding Settings.CurrentTheme, Converter={StaticResource OverlayThemeToBool}, ConverterParameter={x:Static overlay:OverlayTheme.ODBright}, Mode=Oneway}" />
                     <RadioButton GroupName="ThemeButtons"
@@ -677,7 +677,7 @@
                                  Margin="10"
                                  Style="{StaticResource EliteStyleRadioButton}"
                                  HorizontalAlignment="Left"
-                                 FontSize="24"
+                                 FontSize="{DynamicResource AppFontLarge}"
                                  Foreground="{DynamicResource PrimaryForeground}"
                                  IsChecked="{Binding Settings.CurrentTheme, Converter={StaticResource OverlayThemeToBool}, ConverterParameter={x:Static overlay:OverlayTheme.OD}, Mode=Oneway}" />
                     <RadioButton GroupName="ThemeButtons"
@@ -686,7 +686,7 @@
                                  Content="DARK"
                                  HorizontalAlignment="Left"
                                  Margin="10"
-                                 FontSize="24"
+                                 FontSize="{DynamicResource AppFontLarge}"
                                  Style="{StaticResource EliteStyleRadioButton}"
                                  Foreground="{DynamicResource PrimaryForeground}"
                                  IsChecked="{Binding Settings.CurrentTheme, Converter={StaticResource OverlayThemeToBool}, ConverterParameter={x:Static overlay:OverlayTheme.Dark}, Mode=Oneway}" />
@@ -696,7 +696,7 @@
                                  Content="LIGHT"
                                  HorizontalAlignment="Left"
                                  Margin="10"
-                                 FontSize="24"
+                                 FontSize="{DynamicResource AppFontLarge}"
                                  Style="{StaticResource EliteStyleRadioButton}"
                                  Foreground="{DynamicResource PrimaryForeground}"
                                  IsChecked="{Binding Settings.CurrentTheme, Converter={StaticResource OverlayThemeToBool}, ConverterParameter={x:Static overlay:OverlayTheme.Light}, Mode=Oneway}" />
@@ -738,7 +738,7 @@
                                 <TextBlock Text="Overlay"
                                            Margin="5,0"
                                            VerticalAlignment="Center"
-                                           FontSize="16"
+                                          
                                            Foreground="{DynamicResource Overlay_ForegroundBrush}" />
                             </StackPanel>
 
@@ -753,7 +753,7 @@
                                    Grid.ColumnSpan="2"
                                    Grid.Column="1"
                                    Grid.RowSpan="3"
-                                   FontSize="22"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Grid.Row="1"
                                    Margin="5"
                                    Foreground="{DynamicResource Overlay_ForegroundBrush}"
@@ -778,7 +778,7 @@
                 </Grid.RowDefinitions>
 
                 <TextBlock Text="Toolbar Icon Reference"
-                           FontSize="22"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Margin="5"
                            Foreground="{DynamicResource Header}" />
                 <ScrollViewer HorizontalScrollBarVisibility="Disabled"
@@ -806,7 +806,7 @@
                             <TextBlock Text="Show In Task Bar"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
-                                       FontSize="22"
+                                       FontSize="{DynamicResource AppFontLarge}"
                                        Margin="10,5" />
                         </StackPanel>
 
@@ -831,7 +831,7 @@
                             <TextBlock Text="Always On Top"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
-                                       FontSize="22"
+                                       FontSize="{DynamicResource AppFontLarge}"
                                        Margin="10,5" />
                         </StackPanel>
 
@@ -856,7 +856,7 @@
                             <TextBlock Text="Background Transparency"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
-                                       FontSize="22"
+                                       FontSize="{DynamicResource AppFontLarge}"
                                        Margin="10,5" />
                         </StackPanel>
 
@@ -881,7 +881,7 @@
                             <TextBlock Text="UI Scale"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
-                                       FontSize="22"
+                                       FontSize="{DynamicResource AppFontLarge}"
                                        Margin="10,5" />
                         </StackPanel>
 
@@ -906,7 +906,7 @@
                             <TextBlock Text="Click Through&#x0a;When activate the window is made transparent to the mouse cursor.&#x0a;Hold Left Shift when the cursor is over the window to re-activate"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
-                                       FontSize="22"
+                                       FontSize="{DynamicResource AppFontLarge}"
                                        Margin="10,5" />
                         </StackPanel>
 

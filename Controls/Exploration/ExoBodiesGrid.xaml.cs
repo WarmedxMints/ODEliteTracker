@@ -107,7 +107,7 @@ namespace ODEliteTracker.Controls.Exploration
                     source.LiveFilteringProperties.Add(nameof(SystemBodyVM.BiologicalSignals));
                     source.IsLiveFilteringRequested = true;
                     source.IsLiveSortingRequested = true;
-                    source.View.Refresh();
+                    source?.View?.Refresh();
                     if (SelectedBody != null)
                         BodiesGrid.ScrollIntoView(SelectedBody);
 

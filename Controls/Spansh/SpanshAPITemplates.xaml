@@ -22,7 +22,7 @@
     <DataTemplate x:Key="APINotImplement">
         <TextBlock Text="Coming Soon™"
                    Foreground="{DynamicResource Header}"
-                   FontSize="24"
+                   FontSize="{DynamicResource AppFontExLarge}"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center" />
     </DataTemplate>
@@ -58,7 +58,7 @@
                        Grid.Row="0"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
                                        Style="{DynamicResource ApiSystemNameTextBox}"
@@ -72,7 +72,7 @@
                        Grid.Row="2"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
             <Grid  Grid.Row="3"
                    DataContext="{Binding CurrentApiArgs.TargetSystem}">
                 <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
@@ -97,7 +97,7 @@
                            Margin="0 2"
                            HorizontalAlignment="Center"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
 
                 <textbox:NumberInputTextBox Grid.Row="1"
                                             Margin="10"
@@ -116,7 +116,7 @@
                            Margin="0 2"
                            HorizontalAlignment="Center"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
 
                 <textbox:NumberInputTextBox Grid.Row="1"
                                             Grid.Column="1"
@@ -137,7 +137,7 @@
                            Margin="0 2"
                            HorizontalAlignment="Center"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
 
                 <textbox:NumberInputTextBox Grid.Row="1"
                                             Grid.Column="2"
@@ -159,7 +159,7 @@
                           Style="{DynamicResource EliteStyleCheckBox}"
                           Content="Use Mapping Value"
                           Margin="10"
-                          FontSize="16"
+                         
                           Foreground="{DynamicResource Header}"
                           Grid.Row="5" />
 
@@ -168,7 +168,7 @@
                           Style="{DynamicResource EliteStyleCheckBox}"
                           Content="Avoid Thargoids"
                           Margin="10"
-                          FontSize="16"
+                         
                           Foreground="{DynamicResource Header}"
                           Grid.Row="6" />
             </DockPanel>
@@ -179,7 +179,7 @@
                       Style="{DynamicResource EliteStyleCheckBox}"
                       Content="Loop"
                       Margin="10"
-                      FontSize="16"
+                     
                       Foreground="{DynamicResource Header}"
                       Grid.Row="6" />
 
@@ -187,7 +187,7 @@
                        Grid.Row="7"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
             <sliders:ExponetialSliderWithTextBox Grid.Row="8"
                                                  TextBoxWidth="130"
                                                  Minimum="1"
@@ -202,7 +202,7 @@
                        Grid.Row="9"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
             <sliders:ExponetialSliderWithTextBox Grid.Row="10"
                                                  TextBoxWidth="130"
                                                  Margin="0 5"
@@ -266,7 +266,7 @@
                        Grid.Row="0"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
                                        DataContext="{Binding CurrentApiArgs.SourceSystem}"
@@ -280,7 +280,7 @@
                        Grid.Row="2"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
                                        DataContext="{Binding CurrentApiArgs.TargetSystem}"
@@ -294,7 +294,7 @@
                        Grid.Row="4"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:AutoSelectTextBox Grid.Row="5"
                                        x:Name="ViaSystemToAdd"
@@ -318,7 +318,7 @@
                            Grid.Row="0"
                            Margin="0 2"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
 
                 <textbox:NumberInputTextBox Grid.Row="1"
                                             Margin="10"
@@ -336,7 +336,7 @@
                            Grid.Column="1"
                            Margin="0 2"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
 
                 <buttons:SwitchToggleButton HorizontalAlignment="Left"
                                             Margin="15 0"
@@ -352,7 +352,7 @@
                        Grid.Row="7"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <sliders:SliderWithValue Grid.Row="8"
                                      Minimum="1"
@@ -397,7 +397,7 @@
                        Grid.Column="3"
                        VerticalAlignment="Top"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <DataGrid Grid.Column="3"
                       Grid.Row="6"
@@ -412,7 +412,7 @@
                       HeadersVisibility="None"
                       ScrollViewer.HorizontalScrollBarVisibility="Visible"
                       RowStyle="{DynamicResource SpanshApiRowStyle}"
-                      FontSize="16"
+                     
                       BorderBrush="{DynamicResource PrimaryControlBorder}"
                       BorderThickness="1"
                       PreviewMouseDown="DataGridMouseDown"
@@ -464,7 +464,7 @@
                        Grid.Row="0"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
                                        DataContext="{Binding CurrentApiArgs.SourceSystem}"
@@ -478,7 +478,7 @@
                        Grid.Row="2"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
                                        DataContext="{Binding CurrentApiArgs.TargetSystem}"
@@ -539,7 +539,7 @@
                        Grid.Row="0"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
                                        DataContext="{Binding CurrentApiArgs.SourceSystem}"
@@ -553,7 +553,7 @@
                        Grid.Row="2"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:AutoSelectTextBox Grid.Row="3"
                                        Margin="10"
@@ -578,7 +578,7 @@
                            Margin="0 2"
                            HorizontalAlignment="Center"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
 
                 <textbox:NumberInputTextBox Grid.Row="1"
                                             Margin="10"
@@ -598,7 +598,7 @@
                            Margin="0 2"
                            HorizontalAlignment="Center"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
 
                 <buttons:SwitchToggleButton HorizontalAlignment="Center"
                                             Margin="15 0"
@@ -626,7 +626,7 @@
                        DataContext="{Binding CurrentApiArgs}"
                        Visibility="{Binding DetermineTritRequirements, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:NumberInputTextBox Grid.Row="7"
                                         Height="30"
@@ -647,7 +647,7 @@
                        DataContext="{Binding CurrentApiArgs}"
                        Visibility="{Binding DetermineTritRequirements, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:NumberInputTextBox Grid.Row="9"
                                         Height="30"
@@ -689,7 +689,7 @@
                        Grid.Column="3"
                        VerticalAlignment="Top"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <DataGrid Grid.Column="3"
                       Grid.Row="4"
@@ -704,7 +704,7 @@
                       HeadersVisibility="None"
                       ScrollViewer.HorizontalScrollBarVisibility="Visible"
                       RowStyle="{DynamicResource SpanshApiRowStyle}"
-                      FontSize="16"
+                     
                       BorderBrush="{DynamicResource PrimaryControlBorder}"
                       BorderThickness="1"
                       PreviewMouseDown="DataGridMouseDown"
@@ -763,7 +763,7 @@
                        Grid.Row="0"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
                                        DataContext="{Binding CurrentApiArgs.SourceSystem}"
@@ -777,7 +777,7 @@
                        Grid.Row="2"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
                                        DataContext="{Binding CurrentApiArgs.TargetSystem}"
@@ -801,7 +801,7 @@
                            Margin="0 2"
                            HorizontalAlignment="Center"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
 
                 <textbox:NumberInputTextBox Grid.Row="1"
                                             Margin="10"
@@ -821,7 +821,7 @@
                            Margin="0 2"
                            HorizontalAlignment="Center"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
 
                 <textbox:NumberInputTextBox Grid.Row="1"
                                             Grid.Column="1"
@@ -848,7 +848,7 @@
                           Style="{DynamicResource EliteStyleCheckBox}"
                           Content="Already Supercharged"
                           Margin="4"
-                          FontSize="14"
+                          FontSize="{DynamicResource AppFontSmall}"
                           Width="{StaticResource CheckBoxWidth}"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
@@ -859,7 +859,7 @@
                           Style="{DynamicResource EliteStyleCheckBox}"
                           Content="Use Supercharge"
                           Margin="4"
-                          FontSize="14"
+                          FontSize="{DynamicResource AppFontSmall}"
                           Width="{StaticResource CheckBoxWidth}"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
@@ -869,7 +869,7 @@
                           Style="{DynamicResource EliteStyleCheckBox}"
                           Content="Use FSD Injections Always"
                           Margin="4"
-                          FontSize="14"
+                          FontSize="{DynamicResource AppFontSmall}"
                           Width="{StaticResource CheckBoxWidth}"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
@@ -880,7 +880,7 @@
                           Content="Use FSD Injections When Required"
                           Width="{StaticResource CheckBoxWidth}"
                           Margin="4"
-                          FontSize="14"
+                          FontSize="{DynamicResource AppFontSmall}"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
                           Grid.Row="5" />
@@ -891,7 +891,7 @@
                           Content="Exclude Secondary Stars"
                           Margin="4"
                           Width="{StaticResource CheckBoxWidth}"
-                          FontSize="14"
+                          FontSize="{DynamicResource AppFontSmall}"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
                           Grid.Row="6" />
@@ -901,7 +901,7 @@
                           Content="Refuel Every Scoopable"
                           Margin="4"
                           Width="{StaticResource CheckBoxWidth}"
-                          FontSize="14"
+                          FontSize="{DynamicResource AppFontSmall}"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
                           Grid.Row="6" />
@@ -911,7 +911,7 @@
                        Grid.Row="7"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <StackPanel Orientation="Horizontal"
                         Grid.Row="9">
@@ -942,11 +942,11 @@
                            Margin="5 0"
                            VerticalAlignment="Center"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
                 <ComboBox Style="{DynamicResource TopPlacementComboBox}"
                           Tag="Up"
                           Grid.Row="10"
-                          FontSize="18"
+                         
                           Height="30"
                           Width="150"
                           Margin="5 0"
@@ -1012,7 +1012,7 @@
                        Grid.Row="0"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
                                        DataContext="{Binding CurrentApiArgs.SourceSystem}"
@@ -1026,7 +1026,7 @@
                        Grid.Row="2"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
                                        DataContext="{Binding CurrentApiArgs.TargetSystem}"
@@ -1051,7 +1051,7 @@
                            Margin="0 2"
                            HorizontalAlignment="Center"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
 
                 <textbox:NumberInputTextBox Grid.Row="1"
                                             Margin="10"
@@ -1071,7 +1071,7 @@
                            Margin="0 2"
                            HorizontalAlignment="Center"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
 
                 <textbox:NumberInputTextBox Grid.Row="1"
                                             Grid.Column="1"
@@ -1092,7 +1092,7 @@
                            Margin="0 2"
                            HorizontalAlignment="Center"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
 
                 <textbox:NumberInputTextBox Grid.Row="1"
                                             Grid.Column="2"
@@ -1113,7 +1113,7 @@
                        Margin="0 4"
                        HorizontalAlignment="Left"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <WrapPanel  Grid.Row="6"
                         FlowDirection="LeftToRight"
@@ -1124,7 +1124,7 @@
                           Style="{DynamicResource EliteStyleCheckBox}"
                           Content="Earth-like world"
                           Margin="4"
-                          FontSize="14"
+                          FontSize="{DynamicResource AppFontSmall}"
                           Width="220"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
@@ -1135,7 +1135,7 @@
                           Style="{DynamicResource EliteStyleCheckBox}"
                           Content="Ammonia world"
                           Margin="4"
-                          FontSize="14"
+                          FontSize="{DynamicResource AppFontSmall}"
                           Width="220"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
@@ -1145,7 +1145,7 @@
                           Style="{DynamicResource EliteStyleCheckBox}"
                           Content="Rocky body"
                           Margin="4"
-                          FontSize="14"
+                          FontSize="{DynamicResource AppFontSmall}"
                           Width="220"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
@@ -1156,7 +1156,7 @@
                           Content="High metal content world"
                           Width="220"
                           Margin="4"
-                          FontSize="14"
+                          FontSize="{DynamicResource AppFontSmall}"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
                           Grid.Row="5" />
@@ -1167,7 +1167,7 @@
                        Margin="0 4"
                        HorizontalAlignment="Left"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <WrapPanel  Grid.Row="8"
                         FlowDirection="LeftToRight"
@@ -1178,7 +1178,7 @@
                           Content="Avoid Thargoids"
                           Margin="4"
                           Width="220"
-                          FontSize="14"
+                          FontSize="{DynamicResource AppFontSmall}"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
                           Grid.Row="6" />
@@ -1188,7 +1188,7 @@
                           Content="Loop"
                           Margin="4"
                           Width="220"
-                          FontSize="14"
+                          FontSize="{DynamicResource AppFontSmall}"
                           VerticalAlignment="Center"
                           Foreground="{DynamicResource Header}"
                           Grid.Row="6" />
@@ -1198,7 +1198,7 @@
                        Grid.Row="9"
                        Margin="0 4"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <sliders:ExponetialSliderWithTextBox Grid.Row="10"
                                                  TextBoxWidth="130"
@@ -1260,7 +1260,7 @@
                        Grid.Row="0"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
                                        DataContext="{Binding CurrentApiArgs.SourceSystem}"
@@ -1274,7 +1274,7 @@
                        Grid.Row="2"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
                                        DataContext="{Binding CurrentApiArgs.TargetSystem}"
@@ -1299,7 +1299,7 @@
                            Margin="0 2"
                            HorizontalAlignment="Center"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
 
                 <textbox:NumberInputTextBox Grid.Row="1"
                                             Margin="10"
@@ -1318,7 +1318,7 @@
                            Margin="0 2"
                            HorizontalAlignment="Center"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
 
                 <textbox:NumberInputTextBox Grid.Row="1"
                                             Grid.Column="1"
@@ -1339,7 +1339,7 @@
                            Margin="0 2"
                            HorizontalAlignment="Center"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
 
                 <textbox:NumberInputTextBox Grid.Row="1"
                                             Grid.Column="2"
@@ -1361,7 +1361,7 @@
                       Style="{DynamicResource EliteStyleCheckBox}"
                       Content="Avoid Thrgoids"
                       Margin="10"
-                      FontSize="16"
+                     
                       Foreground="{DynamicResource Header}"
                       Grid.Row="5" />
 
@@ -1370,7 +1370,7 @@
                       Style="{DynamicResource EliteStyleCheckBox}"
                       Content="Loop"
                       Margin="10"
-                      FontSize="16"
+                     
                       Foreground="{DynamicResource Header}"
                       Grid.Row="6" />
 
@@ -1379,7 +1379,7 @@
                        Margin="0 0 0 5"
                        HorizontalAlignment="Left"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <sliders:ExponetialSliderWithTextBox Grid.Row="8"
                                                  TextBoxWidth="130"
@@ -1396,7 +1396,7 @@
                        Margin="0 5"
                        HorizontalAlignment="Left"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <sliders:ExponetialSliderWithTextBox Grid.Row="10"
                                                  TextBoxWidth="130"
@@ -1458,7 +1458,7 @@
                        Grid.Row="0"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
                                        DataContext="{Binding CurrentApiArgs.SourceSystem}"
@@ -1472,7 +1472,7 @@
                        Grid.Row="2"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
                                        DataContext="{Binding CurrentApiArgs.TargetSystem}"
@@ -1487,7 +1487,7 @@
                        Grid.Row="4"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:AutoSelectTextBox x:Name="TouristAdditonalTextBox"
                                        Loaded="TextBoxLoaded"
@@ -1504,7 +1504,7 @@
                        Margin="0 2"
                        HorizontalAlignment="Left"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:NumberInputTextBox Grid.Row="7"
                                         Margin="10"
@@ -1556,7 +1556,7 @@
                        Grid.Column="3"
                        VerticalAlignment="Top"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <DataGrid Grid.Column="3"
                       Grid.Row="2"
@@ -1572,7 +1572,7 @@
                       HeadersVisibility="None"
                       ScrollViewer.HorizontalScrollBarVisibility="Visible"
                       RowStyle="{DynamicResource SpanshApiRowStyle}"
-                      FontSize="16"
+                     
                       BorderBrush="{DynamicResource PrimaryControlBorder}"
                       BorderThickness="1"
                       PreviewMouseDown="DataGridMouseDown"
@@ -1631,7 +1631,7 @@
                        Grid.Row="0"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <textbox:AutoSelectTextBox Text="{Binding SystemName, UpdateSourceTrigger=PropertyChanged}"
                                        DataContext="{Binding CurrentApiArgs.SourceSystem}"
@@ -1645,12 +1645,12 @@
                        Grid.Row="2"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <ComboBox ItemsSource="{Binding FilteredStations}"
                       DataContext="{Binding CurrentApiArgs}"
                       SelectedItem="{Binding SelectedStation}"
-                      FontSize="20"
+                      FontSize="{DynamicResource AppFontLarge}"
                       Width="450"
                       Grid.IsSharedSizeScope="True"
                       Style="{DynamicResource BottomPlacementComboBox}"
@@ -1701,7 +1701,7 @@
                            Margin="0 2"
                            HorizontalAlignment="Center"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
 
                 <textbox:NumberInputTextBox Grid.Row="1"
                                             Margin="10"
@@ -1721,7 +1721,7 @@
                            Margin="0 2"
                            HorizontalAlignment="Center"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
 
                 <textbox:NumberInputTextBox Grid.Row="1"
                                             Grid.Column="1"
@@ -1742,7 +1742,7 @@
                            Margin="0 2"
                            HorizontalAlignment="Center"
                            Foreground="{DynamicResource Header}"
-                           FontSize="14" />
+                           FontSize="{DynamicResource AppFontSmall}" />
 
                 <textbox:NumberInputTextBox Grid.Row="1"
                                             Grid.Column="2"
@@ -1763,7 +1763,7 @@
                        Margin="0 2"
                        HorizontalAlignment="Left"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <sliders:ExponetialSliderWithTextBox Grid.Row="6"
                                                  Margin="0 5"
@@ -1780,7 +1780,7 @@
                        Margin="0 2"
                        HorizontalAlignment="Left"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <StackPanel Orientation="Horizontal"
                         Margin="0 5"
@@ -1814,7 +1814,7 @@
                        Margin="0 2"
                        HorizontalAlignment="Left"
                        Foreground="{DynamicResource Header}"
-                       FontSize="14" />
+                       FontSize="{DynamicResource AppFontSmall}" />
 
             <sliders:ExponetialSliderWithTextBox Grid.Row="10"
                                                  Margin="0 5"
@@ -1860,7 +1860,7 @@
                           Style="{DynamicResource EliteStyleCheckBox}"
                           Content="Hide Settlements"
                           Margin="5 0 0 20"
-                          FontSize="16"
+                         
                           Height="20"
                           Width="210"
                           Grid.Row="4"

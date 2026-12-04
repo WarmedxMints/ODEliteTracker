@@ -2,6 +2,7 @@
 using ODMVVM.Commands;
 using ODMVVM.Events;
 using ODMVVM.ViewModels;
+using System.Windows;
 using System.Windows.Input;
 
 namespace ODEliteTracker.ViewModels
@@ -17,7 +18,7 @@ namespace ODEliteTracker.ViewModels
         {
             this.eventParser = eventParser;
 
-            this.eventParser.OnReadingNewFile += EventParser_OnReadingNewFile;
+            this.eventParser.LoadingStatusUpdate += EventParser_LoadingStatusUpdate;
 
             OpenUrlCommand = new ODRelayCommand<string>(OpenUrl);
         }
@@ -70,15 +71,18 @@ namespace ODEliteTracker.ViewModels
             Percentage = 0;
         }
 
-        private void EventParser_OnReadingNewFile(object? sender, (string text, int percentage) e)
+        private void EventParser_LoadingStatusUpdate(object? sender, (string text, int percentage) e)
         {
-            StatusText = e.text;
-            Percentage = e.percentage;
+            Application.Current?.Dispatcher.BeginInvoke(() =>
+            {
+                StatusText = e.text;
+                Percentage = e.percentage;
+            });
         }
 
         public override void Dispose()
         {
-            this.eventParser.OnReadingNewFile -= EventParser_OnReadingNewFile;
+            this.eventParser.LoadingStatusUpdate -= EventParser_LoadingStatusUpdate;
         }
     }
 }

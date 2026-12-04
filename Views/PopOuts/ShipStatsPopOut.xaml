@@ -5,8 +5,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views.PopOuts"
              xmlns:text="clr-namespace:ODEliteTracker.Controls.Text"
-             xmlns:busyIndicator="https://github.com/moh3ngolshani/BusyIndicator"
              xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
+             xmlns:spinner="clr-namespace:ODEliteTracker.Controls.Spinners"
              d:DataContext="{d:DesignInstance popouts:ShipStatsPopOutVM}"
              mc:Ignorable="d"
              d:DesignHeight="300"
@@ -35,14 +35,13 @@
                     Value="5" />
         </Style>
     </UserControl.Resources>
-    <busyIndicator:BusyMask x:Name="BusyIndicator"
-                            IsBusy="{Binding IsBusy}"
-                            Background="{DynamicResource Overlay_CardBackground}"
-                            Foreground="{DynamicResource Overlay_ForegroundBrush}"
-                            FontSize="30"
-                            BusyContent="Parsing Mining Logs"
-                            IndicatorType="Cupertino"
-                            BusyContentMargin="0,20,0,0">
+    <spinner:EDLoaderControl IsBusy="{Binding IsBusy}"
+                             OverlayBackground="{DynamicResource Overlay_CardBackground}"
+                             AccentBrush="{DynamicResource Overlay_ForegroundBrush}"
+                             StatusText="Parsing Mining Logs"
+                             StatusFontSize="{DynamicResource AppFontExLarge}"
+                             Grid.RowSpan="2"
+                             Grid.Row="1">
         <Border CornerRadius="5"
                 Grid.Row="2"
                 Padding="5">
@@ -50,7 +49,7 @@
                 <SolidColorBrush Color="{DynamicResource Overlay_CardBackGrounColour}"
                                  Opacity="{Binding Opacity, Mode=OneWay}" />
             </Border.Background>
-            <Grid TextBlock.FontSize="18">
+            <Grid TextBlock.FontSize="{DynamicResource AppFontRegular}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition />
@@ -95,27 +94,25 @@
                             <RowDefinition />
                         </Grid.RowDefinitions>
                         <TextBlock Text="Cargo"
-                                   FontSize="16"
                                    VerticalAlignment="Center"
                                    HorizontalAlignment="Center" />
                         <TextBlock Text="|"
-                                   FontSize="14"
+                                   FontSize="{DynamicResource AppFontSmall}"
                                    VerticalAlignment="Center"
                                    HorizontalAlignment="Center"
                                    Grid.Column="1" />
                         <TextBlock Text="Capacity"
-                                   FontSize="16"
                                    Grid.Column="2"
                                    VerticalAlignment="Center"
                                    HorizontalAlignment="Center" />
                         <TextBlock Text="{Binding CurrentShip.CurrentCargo, StringFormat={}{0:N0}}"
                                    Grid.Row="1"
-                                   FontSize="14"
+                                   FontSize="{DynamicResource AppFontSmall}"
                                    VerticalAlignment="Center"
                                    HorizontalAlignment="Right" />
                         <TextBlock Text="|"
                                    Grid.Row="1"
-                                   FontSize="14"
+                                   FontSize="{DynamicResource AppFontSmall}"
                                    VerticalAlignment="Center"
                                    HorizontalAlignment="Center"
                                    Grid.Column="1" />
@@ -123,7 +120,7 @@
                                    HorizontalAlignment="Right"
                                    VerticalAlignment="Center"
                                    Grid.Column="2"
-                                   FontSize="14"
+                                   FontSize="{DynamicResource AppFontSmall}"
                                    Grid.Row="1" />
                     </Grid>
                     <text:TextWithHeader HeaderText="Jump Range Laden"
@@ -148,8 +145,7 @@
                                    Grid.Column="0"
                                    Grid.Row="0"
                                    HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   FontSize="16" />
+                                   VerticalAlignment="Center" />
                         <TextBlock Text="{Binding CurrentShip.HasScoopYesNo}"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"
@@ -161,8 +157,7 @@
                                    Grid.Column="1"
                                    Grid.Row="0"
                                    HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   FontSize="16" />
+                                   VerticalAlignment="Center" />
                         <TextBlock Text="{Binding CurrentShip.HasDSS}"
                                    Grid.Column="1"
                                    Grid.Row="1"
@@ -173,8 +168,7 @@
                                    Grid.Column="2"
                                    Grid.Row="0"
                                    HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   FontSize="16" />
+                                   VerticalAlignment="Center" />
                         <TextBlock Text="{Binding CurrentShip.HasAFMU}"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"
@@ -245,5 +239,5 @@
                 </WrapPanel>
             </Grid>
         </Border>
-    </busyIndicator:BusyMask>
+    </spinner:EDLoaderControl>
 </UserControl>

@@ -6,6 +6,7 @@ using ODEliteTracker.Stores;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Events;
+using System.Windows;
 
 namespace ODEliteTracker.Services
 {
@@ -127,12 +128,15 @@ namespace ODEliteTracker.Services
 
         private async Task EventParser_LiveStatusChange(object? sender, bool e)
         {
-            if (e)
+            if (!e)
+                return;
+
+            Processing = true;
+            try
             {
-                Processing = true;
                 if (settingsStore.SelectedCommanderID <= 0)
                 {
-                    Commanders = await oDDatabase.GetAllJournalCommanders();
+                    Commanders = await Task.Run(() => oDDatabase.GetAllJournalCommanders());
                     SelectedCommander = Commanders.FirstOrDefault(x => x.Id == eventParser.JournalCMDR?.Id) ?? Commanders.FirstOrDefault();
                     if (SelectedCommander == null)
                         return;
@@ -140,7 +144,7 @@ namespace ODEliteTracker.Services
                     settingsStore.SelectedCommanderID = SelectedCommander.Id;
                 }
 
-                //Make a copy as when switching views during load it will add to this list
+                // Make a copy as when switching views during load it will add to this list
                 var currentParsers = journalLogParserList.ToArray();
 
                 foreach (var parser in currentParsers)
@@ -150,17 +154,29 @@ namespace ODEliteTracker.Services
                 }
 
                 var history = journalLogParserList.Where(x => x.EventsToParse.Count != 0).ToList();
-                if (SelectedCommander?.UseCAPI == true && string.IsNullOrEmpty(SelectedCommander.Name) == false)
-                    _ = Task.Run(() => capiService.Login(SelectedCommander.Name, SelectedCommander.IsLegacy).ConfigureAwait(true));
 
-                await eventParser.StreamJournalHistoryOfTypeAsync(settingsStore.SelectedCommanderID, history, settingsStore.JournalAgeDateTime).ConfigureAwait(true);
+                if (SelectedCommander?.UseCAPI == true && !string.IsNullOrEmpty(SelectedCommander.Name))
+                    _ = Task.Run(() => capiService.Login(SelectedCommander.Name, SelectedCommander.IsLegacy));
+
+                // Yield briefly so WPF paints Processing = true before heavy background work starts
+                await Task.Yield();
+
+                // Run SQLite history streaming & JSON parsing on a background thread
+                int commanderId = settingsStore.SelectedCommanderID;
+                var journalAge = settingsStore.JournalAgeDateTime;
+
+                await Task.Run(() => eventParser.StreamJournalHistoryOfTypeAsync(commanderId, history, journalAge));
+
                 IsLive = true;
-                Processing = false;
 
                 foreach (var parser in currentParsers)
                 {
                     parser.SetStoreLiveStatus(true);
                 }
+            }
+            finally
+            {
+                Processing = false;
             }
         }
         #endregion

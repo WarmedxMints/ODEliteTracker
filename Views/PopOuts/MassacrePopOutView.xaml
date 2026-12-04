@@ -4,20 +4,17 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views.PopOuts"
-             xmlns:busyIndicator="https://github.com/moh3ngolshani/BusyIndicator"
              xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
+             xmlns:spinner="clr-namespace:ODEliteTracker.Controls.Spinners"
              d:DataContext="{d:DesignInstance popouts:MassacrePopOutViewModel}"
              mc:Ignorable="d"
              d:DesignHeight="450"
              d:DesignWidth="800">
-    <busyIndicator:BusyMask x:Name="BusyIndicator"
-                            IsBusy="{Binding IsBusy}"
-                            Background="{DynamicResource Overlay_CardBackground}"
-                            Foreground="{DynamicResource Overlay_ForegroundBrush}"
-                            FontSize="30"
-                            BusyContent="Parsing Massacre Mission Logs"
-                            IndicatorType="Cupertino"
-                            BusyContentMargin="0,20,0,0">
+    <spinner:EDLoaderControl IsBusy="{Binding IsBusy}"
+                             OverlayBackground="{DynamicResource Overlay_CardBackground}"
+                             AccentBrush="{DynamicResource Overlay_ForegroundBrush}"
+                             StatusText="Parsing Massacre Mission Logs"
+                             StatusFontSize="{DynamicResource AppFontExLarge}">
         <Border CornerRadius="5"
                 Grid.Row="2"
                 Padding="5">
@@ -25,7 +22,7 @@
                 <SolidColorBrush Color="{DynamicResource Overlay_CardBackGrounColour}"
                                  Opacity="{Binding Opacity, Mode=OneWay}" />
             </Border.Background>
-            <Grid TextBlock.FontSize="18">
+            <Grid TextBlock.FontSize="{DynamicResource AppFontRegular}">
                 <DataGrid ItemsSource="{Binding FactionStacks}"
                           Margin="5"
                           Grid.Row="0"
@@ -33,7 +30,6 @@
                           RowStyle="{DynamicResource NoSelectRowStyle}"
                           CellStyle="{DynamicResource OverlayCell}"
                           Foreground="{DynamicResource Overlay_ForegroundBrush}"
-                          FontSize="18"
                           IsReadOnly="True"
                           ScrollViewer.HorizontalScrollBarVisibility="{Binding IsMouseOver, Converter={StaticResource BoolToVis}}"
                           ScrollViewer.VerticalScrollBarVisibility="{Binding IsMouseOver, Converter={StaticResource BoolToVis}}"
@@ -70,5 +66,5 @@
                 </DataGrid>
             </Grid>
         </Border>
-    </busyIndicator:BusyMask>
+    </spinner:EDLoaderControl>
 </UserControl>

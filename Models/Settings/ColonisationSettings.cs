@@ -81,6 +81,7 @@ namespace ODEliteTracker.Models.Settings
         public bool CheckSpansh { get; set; }
         public bool AutoSelect { get; set; }
         public ColonisationRouteClipboardBehavior RouteClipboardBehavior { get; set; } = ColonisationRouteClipboardBehavior.DoNothing;
+        public bool FilterBeforeLastCompletedHub { get; set; } = true;
         #endregion
     }
 }

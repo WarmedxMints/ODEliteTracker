@@ -41,6 +41,7 @@ namespace ODEliteTracker.Stores
         private readonly IManageJournalEvents journalManager;
         private readonly ODEliteTrackerDatabaseProvider databaseProvider;
         private List<SpanshRouteContainer> containers = [];
+        private string? currentSystemName;
         public ODEventHandler<SpanshTargetSystem?> OnCurrentTargetChanged = new();
         public ODEventHandler<SpanshRouteContainer?> OnCurrentContainerChanged = new();
 
@@ -103,11 +104,6 @@ namespace ODEliteTracker.Stores
                 CurrentContainer.CurrentIndex = Math.Clamp(value, 0, targets.Count - 1);
 
                 CurrentTarget = targets[CurrentContainer.CurrentIndex];
-
-                if (settingsStore.SpanshRouteSettings.AutoCopyMode == Models.AutoCopyMode.GalaxyMap)
-                {
-                    SetClipboard(CurrentTarget.SystemName);
-                }
             }
         }
 
@@ -159,10 +155,10 @@ namespace ODEliteTracker.Stores
             get => new()
             {
                 { JournalTypeEnum.Fileheader, true },
-                { JournalTypeEnum.Location, false },
-                { JournalTypeEnum.CarrierLocation, false },
-                { JournalTypeEnum.FSDJump, false},
-                { JournalTypeEnum.CarrierJump, false},
+                { JournalTypeEnum.Location, true },
+                { JournalTypeEnum.CarrierLocation, true },
+                { JournalTypeEnum.FSDJump, true},
+                { JournalTypeEnum.CarrierJump, true},
             };
         }
 
@@ -235,11 +231,12 @@ namespace ODEliteTracker.Stores
 
         private void OnCurrentSystemChanged(string? system)
         {
+            currentSystemName = system;
             if (parserStore.IsLive == false || string.IsNullOrEmpty(system) || CurrentContainer is null || CurrentContainer.Targets.Count < 1)
             {
                 return;
             }
-
+           
             if (NextTarget is not null && NextTarget.SystemName.Equals(system, StringComparison.OrdinalIgnoreCase))
             {
                 int index = CurrentContainer.Targets.IndexOf(NextTarget);
@@ -490,10 +487,11 @@ namespace ODEliteTracker.Stores
 
         public void JournalManager_OnStatusFileUpdate(object? sender, StatusFileEvent e)
         {
-            if (string.IsNullOrEmpty(pendingAutoCopy))
+            if (string.IsNullOrEmpty(pendingAutoCopy) || currentTarget == null)
                 return;
 
-            if (e.GuiFocus == StatusGuiFocus.GalaxyMap)
+            if (e.GuiFocus == StatusGuiFocus.GalaxyMap 
+                && string.Equals(currentTarget.SystemName, currentSystemName, StringComparison.InvariantCultureIgnoreCase))
             {
                 notificationService.SetClipboard(pendingAutoCopy);
                 pendingAutoCopy = null;

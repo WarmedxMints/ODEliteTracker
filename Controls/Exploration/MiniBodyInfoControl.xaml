@@ -21,7 +21,7 @@
                                 <TextBox Text="No Data"
                                          Background="Transparent"
                                          Foreground="{DynamicResource PrimaryForeground}"
-                                         FontSize="20"
+                                         FontSize="{DynamicResource AppFontLarge}"
                                          BorderThickness="0"
                                          HorizontalAlignment="Center"
                                          VerticalAlignment="Center" />
@@ -50,7 +50,7 @@
                                             <TextBlock Text="{Binding BodyName}"
                                                        Grid.ColumnSpan="3"
                                                        Margin="0,0,0,5"
-                                                       FontSize="18" />
+                                                       />
                                             <TextBlock Text="{Binding PlanetClassDescription}"
                                                        Grid.ColumnSpan="3"
                                                        Grid.Row="1" />
@@ -61,7 +61,7 @@
                                                      Foreground="{DynamicResource PrimaryForeground}"
                                                      Background="Transparent"
                                                      BorderThickness="0"
-                                                     FontSize="20"
+                                                     FontSize="{DynamicResource AppFontLarge}"
                                                      HorizontalAlignment="Left"
                                                      VerticalAlignment="Center" />
                                         </Grid>
@@ -221,7 +221,7 @@
                                             <TextBlock Text="{Binding BodyName}"
                                                        Grid.ColumnSpan="3"
                                                        Margin="0,0,0,5"
-                                                       FontSize="18" />
+                                                       />
 
                                             <ScrollViewer Grid.Row="2"
                                                           VerticalScrollBarVisibility="Auto"

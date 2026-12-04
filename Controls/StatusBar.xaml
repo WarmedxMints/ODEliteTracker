@@ -7,7 +7,6 @@
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
              xmlns:models="clr-namespace:ODEliteTracker.Models"
              mc:Ignorable="d"
-             FontSize="19"
              Foreground="{DynamicResource PrimaryForeground}"
              d:DataContext="{d:DesignInstance viewmodels:MainViewModel}"
              d:DesignHeight="450"
@@ -33,7 +32,6 @@
                 VerticalAlignment="Center">
             <Button.ContextMenu>
                 <ContextMenu HasDropShadow="False"
-                             TextBlock.FontSize="16"
                              Placement="Top">
                     <MenuItem Header="Open On Inara"
                               Command="{Binding OpenSystemFromEnumCommand}"
@@ -64,7 +62,6 @@
                 VerticalAlignment="Center">
             <Button.ContextMenu>
                 <ContextMenu HasDropShadow="False"
-                             TextBlock.FontSize="16"
                              Placement="Top">
                     <MenuItem Header="Open On Inara"
                               Command="{Binding OpenStationFromEnumCommand}"
@@ -83,12 +80,26 @@
         </Button>
 
         <TextBlock Text="{Binding CurrentRegion}"
-                   Foreground="{DynamicResource PrimaryForeground}"
+                   IsEnabled="{Binding UiEnabled, Mode=OneWay}"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"
                    Grid.Column="2"
-                   Margin="5,0" />
-        
+                   Margin="5,0">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground"
+                            Value="{DynamicResource PrimaryForeground}" />
+                    <Style.Triggers>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource PrimaryForegroundDisabled}" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
         <Button Content="{Binding CurrentShipName}"
                 Style="{DynamicResource StatusBarBtn}"
                 IsEnabled="{Binding UiEnabled, Mode=OneWay}"
@@ -99,7 +110,6 @@
                 VerticalAlignment="Center">
             <Button.ContextMenu>
                 <ContextMenu HasDropShadow="False"
-                             TextBlock.FontSize="16"
                              Placement="Top">
                     <MenuItem Header="Open On EDSY"
                               Command="{Binding OpenShipyardFromEnumCommand}"
@@ -119,6 +129,7 @@
 
         <StackPanel  Margin="5,5"
                      Grid.Column="4"
+                     Height="30"
                      Orientation="Horizontal"
                      HorizontalAlignment="Right"
                      VerticalAlignment="Center">
@@ -128,20 +139,18 @@
                       DisplayMemberPath="Name"
                       MinWidth="230"
                       Tag="Up"
-                      FontSize="18"
                       IsEnabled="{Binding UiEnabled, Mode=OneWay}"
                       IsReadOnly="True"
                       IsSynchronizedWithCurrentItem="False" />
             <Button Style="{DynamicResource EliteStyleButton}"
                     Command="{Binding RefreshCommanderCommand}"
                     IsEnabled="{Binding UiEnabled, Mode=OneWay}"
-                    FontFamily="Segoe MDL2 Assets"
-                    FontSize="18"
+                    FontFamily="Segoe MDL2 Assets"                   
                     Content="&#xE72C;"
                     Margin="5,0">
                 <Button.ToolTip>
                     <TextBlock Text="Reload Commander"
-                               FontFamily="{StaticResource Eurostile}" />
+                               FontFamily="{StaticResource AppFont}" />
                 </Button.ToolTip>
             </Button>
         </StackPanel>

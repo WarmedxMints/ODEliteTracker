@@ -9,7 +9,7 @@
                                d:DataContext="{d:DesignInstance local:TestNotification}"
                                Foreground="{DynamicResource NotificationForeground}"
                                FontSize="{Binding Options.FontSize}"
-                               FontFamily="{StaticResource Eurostile}"
+                               FontFamily="{StaticResource AppFont}"
                                d:DesignHeight="150"
                                d:DesignWidth="350">
     <Border Style="{Binding BorderStyle}"

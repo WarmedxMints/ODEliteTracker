@@ -7,17 +7,14 @@
              mc:Ignorable="d"
              xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
              xmlns:galaxy="clr-namespace:ODEliteTracker.Controls.Galaxy"
-             xmlns:busyIndicator="https://github.com/moh3ngolshani/BusyIndicator"
+             xmlns:spinner="clr-namespace:ODEliteTracker.Controls.Spinners"
              d:DataContext="{d:DesignInstance popouts:StraightLineToolPopOut}"
              d:DesignHeight="450" d:DesignWidth="800">
-    <busyIndicator:BusyMask x:Name="BusyIndicator"
-                            IsBusy="{Binding IsBusy}"
-                            Background="{DynamicResource Overlay_CardBackground}"
-                            Foreground="{DynamicResource Overlay_ForegroundBrush}"
-                            FontSize="30"
-                            BusyContent="Parsing Colonisation Logs"
-                            IndicatorType="Cupertino"
-                            BusyContentMargin="0,20,0,0">
+    <spinner:EDLoaderControl IsBusy="{Binding IsBusy}"
+                             OverlayBackground="{DynamicResource Overlay_CardBackground}"
+                             AccentBrush="{DynamicResource Overlay_ForegroundBrush}"
+                             StatusText="Parsing Colonisation Logs"
+                             StatusFontSize="{DynamicResource AppFontExLarge}">
         <Border CornerRadius="5"
                 Grid.Row="2"
                 Padding="5">
@@ -25,7 +22,7 @@
                 <SolidColorBrush Color="{DynamicResource Overlay_CardBackGrounColour}"
                                  Opacity="{Binding Opacity, Mode=OneWay}" />
             </Border.Background>
-            <Grid TextBlock.FontSize="18">
+            <Grid TextBlock.FontSize="{DynamicResource AppFontRegular}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -79,8 +76,8 @@
 
                 <galaxy:PositionControl Position="{Binding Planner.StartPos}"
                                         Visibility="{Binding TitleBarVisibility}"
-                                        Grid.Row="1" 
-                                        InOverlay="True"/>
+                                        Grid.Row="1"
+                                        InOverlay="True" />
 
                 <TextBlock Text="End Position"
                            Margin="5 10"
@@ -139,7 +136,7 @@
                                         InOverlay="True" />
 
                 <Grid Grid.Row="5"
-                      TextBlock.FontSize="20"
+                      TextBlock.FontSize="{DynamicResource AppFontLarge}"
                       Margin="5">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition />
@@ -205,5 +202,5 @@
                 </Grid>
             </Grid>
         </Border>
-    </busyIndicator:BusyMask>
+    </spinner:EDLoaderControl>
 </UserControl>

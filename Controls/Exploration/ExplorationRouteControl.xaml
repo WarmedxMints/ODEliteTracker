@@ -40,8 +40,7 @@
                    BasedOn="{StaticResource ExplorationSystemRows}">
                 <Setter Property="ContextMenu">
                     <Setter.Value>
-                        <ContextMenu TextBlock.FontSize="16"
-                                     Placement="Top">
+                        <ContextMenu Placement="Top">
                             <MenuItem Header="Open On Spansh"
                                       Command="{Binding Data.OpenSpanshCommand, Source={StaticResource proxy}}"
                                       CommandParameter="{Binding }"
@@ -108,17 +107,17 @@
             </DataGridTemplateColumn>
 
             <DataGridTextColumn Width="50"
-                                FontSize="15"
+                                FontSize="{DynamicResource AppFontSmall}"
                                 CellStyle="{StaticResource ExplorationCellRightContentNoBorder}"
                                 Binding="{Binding Path=ApiPercentageKnown, Mode=OneWay}" />
             
             <DataGridTextColumn Width="90"
-                                FontSize="15"
+                                FontSize="{DynamicResource AppFontSmall}"
                                 CellStyle="{StaticResource ExplorationCellRightContentNoBorder}"
                                 Binding="{Binding Path=JumpDistanceToSystemString, Mode=OneWay}" />
 
             <DataGridTextColumn Width="90"
-                                FontSize="15"
+                                FontSize="{DynamicResource AppFontSmall}"
                                 CellStyle="{StaticResource ExplorationCellRightContentNoBorder}"
                                 Binding="{Binding Path=JumpDistanceRemainingString, Mode=OneWay}" />
 

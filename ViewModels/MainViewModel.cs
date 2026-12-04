@@ -1,10 +1,12 @@
-﻿using ODEliteTracker.Helpers;
+﻿using Microsoft.EntityFrameworkCore.Storage;
+using ODEliteTracker.Helpers;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Ship;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews;
+using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Commands;
 using ODMVVM.Events;
@@ -30,6 +32,7 @@ namespace ODEliteTracker.ViewModels
                                       NotificationService notificationService,
                                       FleetCarrierDataStore carrierDataStore,
                                       SpanshRouteStore spanshCsv,
+                                      IODDatabaseProvider databaseProvider,
                                       ExplorationCodexStore explorationCodexStore,
                                       SettingsStore settings,
                                       TickDataStore tickDataStore,
@@ -45,6 +48,7 @@ namespace ODEliteTracker.ViewModels
             this.sharedData = sharedDataStore;
             this.notificationService = notificationService;
             this.spanshCsv = spanshCsv;
+            this.databaseProvider = databaseProvider;
             this.explorationCodexStore = explorationCodexStore;
             this.settings = settings;
             this.tickDataStore = tickDataStore;
@@ -76,6 +80,7 @@ namespace ODEliteTracker.ViewModels
         private readonly SharedDataStore sharedData;
         private readonly NotificationService notificationService;       
         private readonly SpanshRouteStore spanshCsv;
+        private readonly IODDatabaseProvider databaseProvider;
         private readonly ExplorationCodexStore explorationCodexStore;
         private readonly SettingsStore settings;
         private readonly TickDataStore tickDataStore;
@@ -131,12 +136,12 @@ namespace ODEliteTracker.ViewModels
                 OnPropertyChanged(nameof(UiEnabled));
             }
         }
-
+        private string statusNotice = "Reading Logs...";
         public string CurrentSystemName
         {
             get
             {
-                return UiEnabled ? sharedData.CurrentSystem?.Name ?? string.Empty : "Reading Logs...";
+                return UiEnabled ? sharedData.CurrentSystem?.Name ?? string.Empty : statusNotice;
             }
         }
 
@@ -407,14 +412,70 @@ namespace ODEliteTracker.ViewModels
             OnPropertyChanged(nameof(CurrentShipName));
         }
 
-        internal void OnClose()
+        internal async Task OnCloseAsync()
         {
-            journalManager.Shutdown();
-            sharedData.SaveData();
+            UiEnabled = false;
+
+            statusNotice = "Closing...";
+            OnPropertyChanged(nameof(CurrentSystemName));
+            OnPropertyChanged(nameof(CurrentBody_Station));
+            OnPropertyChanged(nameof(CurrentRegion));
+            OnPropertyChanged(nameof(CurrentShipName));
+            //Close pop-outs, notifications, and dispose the active view (must stay on UI thread)
             popOutService.CloseViews(settings.SelectedCommanderID);
             notificationService.Dispose();
             navigationService.CurrentView?.Dispose();
+
+            //Switch to ClosingViewModel
+            var closingVm = new ClosingViewModel();
+            navigationService.SwitchToClosingView(closingVm);
+            await Task.Delay(700);           
+
+            var progress = new Progress<ShutdownProgress>(p =>
+            {
+                closingVm.Percentage = p.Percentage;
+                closingVm.StatusMessage = p.Message;
+                closingVm.IsIndeterminate = p.IsIndeterminate;
+            });
+
+            IProgress<ShutdownProgress> reporter = progress;
+            await Task.Delay(500);
+            //Stop journal watcher/ manager
+            reporter.Report(new ShutdownProgress(15, "Stopping journal manager..."));
+            await Task.Run(journalManager.Shutdown);
+            await Task.Delay(500);
+
+            //Save stores & settings
+            reporter.Report(new ShutdownProgress(30, "Saving commander data & settings..."));
+            await Task.Run(() =>
+            {
+                sharedData.SaveData();
+                settings.SaveSettings();
+            });
+            await Task.Delay(500);
+
+            //Optimize SQLite database (35% -> 90%)
+            try
+            {
+                await Task.Run(() => databaseProvider.OnAppShutdownOptimiseAsync(progress, closingVm.Token));
+            }
+            catch (OperationCanceledException)
+            {
+                // User clicked "Skip Optimization"
+            }
+            catch (Exception)
+            {
+                // Log if desired, never block shutdown
+            }
+
+            // Release SQLite file handles (-wal / -shm)
+            reporter.Report(new ShutdownProgress(95, "Closing database..."));
+            await Task.Run(Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools);
+            await Task.Delay(500);
+            reporter.Report(new ShutdownProgress(100, "o7"));
+            await Task.Delay(1000);
         }
+
 
         public override void Dispose()
         {

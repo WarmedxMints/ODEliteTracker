@@ -598,9 +598,9 @@ namespace ODEliteTracker.Services
         {
             return size switch
             {
-                NotificationSize.Medium => 20,
-                NotificationSize.Large => 28,
-                _ => 14
+                NotificationSize.Medium => (double)Application.Current.Resources["AppFontLarge"],
+                NotificationSize.Large => (double)Application.Current.Resources["AppFontExLarge"],
+                _ => (double)Application.Current.Resources["AppFontRegular"]
             };
         }
 

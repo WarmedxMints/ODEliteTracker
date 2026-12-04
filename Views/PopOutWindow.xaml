@@ -14,8 +14,8 @@
                      Topmost="{Binding AlwaysOnTop, Mode=OneWay}"
                      d:DataContext="{d:DesignInstance Type=viewmodels:PopOutViewModel}"
                      Foreground="{DynamicResource Overlay_ForegroundBrush}"
-                     FontFamily="{DynamicResource Eurostile}"
-                     FontSize="18"
+                     FontFamily="{DynamicResource AppFont}"
+                    
                      Title="{Binding Title}"
                      SizeChanged="PopOut_SizeChanged"
                      ResizeMode="CanResize"
@@ -197,14 +197,14 @@
                                         <TextBlock Text="UI Scale"
                                                    Margin="5"
                                                    Foreground="{DynamicResource Header}"
-                                                   FontSize="14" />
+                                                   FontSize="{DynamicResource AppFontSmall}" />
 
                                         <Button Style="{DynamicResource EliteStyleButton}"
                                                 HorizontalAlignment="Right"
                                                 Margin="5"
                                                 Content="Reset"
                                                 Width="45"
-                                                FontSize="14"
+                                                FontSize="{DynamicResource AppFontSmall}"
                                                 Command="{Binding ResetUIScaleCommand}" />
                                         <Slider Value="{Binding UiScale, Mode=TwoWay}"
                                                 Margin="5"
@@ -259,7 +259,7 @@
                                         <TextBlock Text="Background Opacity"
                                                    Margin="5"
                                                    Foreground="{DynamicResource Header}"
-                                                   FontSize="14" />
+                                                   FontSize="{DynamicResource AppFontSmall}" />
                                         <Slider Value="{Binding Opacity, Mode=TwoWay}"
                                                 Margin="5"
                                                 Grid.Row="1"

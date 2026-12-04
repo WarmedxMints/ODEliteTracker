@@ -41,7 +41,6 @@ namespace ODEliteTracker.ViewModels
             this.capiService = capiService;
             this.mainViewModel = mainViewModel;
 
-            SetTheme = new ODRelayCommand<Theme>(OnChangeTheme);
             OpenUrlCommand = new ODRelayCommand<string>(OpenUrl);
 
             MigrateComannder = new ODRelayCommand(OnMigrate);
@@ -87,7 +86,27 @@ namespace ODEliteTracker.ViewModels
             _ => "Log In",
         };
 
-        public Theme CurrentTheme => setting.CurrentTheme;
+        public Theme CurrentTheme
+        {
+            get => setting.CurrentTheme;
+            set
+            {
+                setting.CurrentTheme = value;
+                themeManager.SetTheme(value);
+                OnPropertyChanged(nameof(CurrentTheme));
+            }
+        }
+        
+        public AppFont CurrentFont
+        {
+            get => setting.CurrentFont;
+            set
+            {
+                setting.CurrentFont = value;
+                themeManager.ApplyFont(value);
+                OnPropertyChanged(nameof(CurrentFont));
+            }
+        }
         public JournalLogAge LogAge
         {
             get
@@ -157,7 +176,6 @@ namespace ODEliteTracker.ViewModels
         }
 
         #region Commands
-        public ICommand SetTheme { get; }
         public ICommand OpenUrlCommand { get; }
         public ICommand MigrateComannder { get; }
         public ICommand ChangeJourneyDirectoryCommand { get; }
@@ -197,13 +215,6 @@ namespace ODEliteTracker.ViewModels
             OnPropertyChanged(nameof(CAPIButtonText));
             OnPropertyChanged(nameof(CAPISate));
             OnPropertyChanged(nameof(CAPIButtonCommand));
-        }
-
-        private void OnChangeTheme(Theme theme)
-        {
-            setting.CurrentTheme = theme;
-            themeManager.SetTheme(theme);
-            OnPropertyChanged(nameof(CurrentTheme));
         }
 
         private void OpenUrl(string? url)

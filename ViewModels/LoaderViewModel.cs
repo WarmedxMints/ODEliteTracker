@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using NLog;
 using ODEliteTracker.Database;
 using ODMVVM.Events;
@@ -86,9 +87,40 @@ namespace ODEliteTracker.ViewModels
             await Task.Delay(500);
             try
             {
-                using var dbContext = contextFactory.CreateDbContext();
-                await dbContext.Database.MigrateAsync();
-                await Task.Delay(1000);
+                var progress = new Progress<string>(status => StatusText = status);
+
+                await Task.Run(async () =>
+                {
+                    using var dbContext = contextFactory.CreateDbContext();
+                    dbContext.Database.SetCommandTimeout(0); // Prevent 30s timeout on large index builds
+
+                    //Check if any migrations are actually pending (instant on normal startups)
+                    var pendingMigrations = (await dbContext.Database.GetPendingMigrationsAsync()).ToList();
+                    if (pendingMigrations.Count == 0)
+                        return;
+
+                    IProgress<string> reporter = progress;
+                    reporter.Report($"Migrating Database (0 of {pendingMigrations.Count})...");
+                    await Task.Delay(500);
+                    //Get EF Core's internal IMigrator service so we can apply them one at a time
+                    var migrator = dbContext.GetService<Microsoft.EntityFrameworkCore.Migrations.IMigrator>();
+
+                    for (int i = 0; i < pendingMigrations.Count; i++)
+                    {
+                        string migrationName = pendingMigrations[i];
+
+                        //Strip the timestamp prefix (e.g., "20261202170000_AddJournalIndexes" -> "AddJournalIndexes")
+                        string friendlyName = migrationName.Contains('_')
+                            ? migrationName[(migrationName.IndexOf('_') + 1)..]
+                            : migrationName;
+
+                        reporter.Report($"Migrating Database ({i + 1} of {pendingMigrations.Count}): {friendlyName}...");
+                        //Yield briefly so WPF actually renders the progress
+                        await Task.Yield();
+                        //Apply up to this specific migration
+                        await migrator.MigrateAsync(migrationName);
+                    }
+                });
             }
             catch (Microsoft.Data.Sqlite.SqliteException ex)
             {

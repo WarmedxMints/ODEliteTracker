@@ -5,23 +5,20 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views.PopOuts"
              xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
-             xmlns:busyIndicator="https://github.com/moh3ngolshani/BusyIndicator"
              xmlns:settings="clr-namespace:ODEliteTracker.Models.Settings"
              xmlns:colonisation="clr-namespace:ODEliteTracker.Controls.Colonisation"
              xmlns:odmvvm="clr-namespace:ODMVVM.Helpers;assembly=ODMVVM"
+             xmlns:spinner="clr-namespace:ODEliteTracker.Controls.Spinners"
              d:DataContext="{d:DesignInstance popouts:MarketWatchListPopOutViewModel}"
              mc:Ignorable="d"
              x:Name="Root"
              d:DesignHeight="450"
              d:DesignWidth="800">
-    <busyIndicator:BusyMask x:Name="BusyIndicator"
-                            IsBusy="{Binding IsBusy}"
-                            Background="{DynamicResource Overlay_CardBackground}"
-                            Foreground="{DynamicResource Overlay_ForegroundBrush}"
-                            FontSize="30"
-                            BusyContent="Parsing Colonisation Logs"
-                            IndicatorType="Cupertino"
-                            BusyContentMargin="0,20,0,0">
+    <spinner:EDLoaderControl IsBusy="{Binding IsBusy}"
+                             OverlayBackground="{DynamicResource Overlay_CardBackground}"
+                             AccentBrush="{DynamicResource Overlay_ForegroundBrush}"
+                             StatusText="Parsing Colonisation Logs"
+                             StatusFontSize="{DynamicResource AppFontExLarge}">
         <Border CornerRadius="5"
                 Grid.Row="2"
                 Padding="5">
@@ -29,7 +26,7 @@
                 <SolidColorBrush Color="{DynamicResource Overlay_CardBackGrounColour}"
                                  Opacity="{Binding Opacity, Mode=OneWay}" />
             </Border.Background>
-            <Grid TextBlock.FontSize="18">
+            <Grid TextBlock.FontSize="{DynamicResource AppFontRegular}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -44,7 +41,7 @@
                     </Grid.ColumnDefinitions>
 
                     <TextBlock Text="{Binding HeaderText}"
-                               FontSize="22"
+                               FontSize="{DynamicResource AppFontLarge}"
                                Margin="5"
                                Foreground="{DynamicResource Overlay_ForegroundBrush}" />
 
@@ -58,7 +55,6 @@
                                   Margin="5,0,10,0"
                                   Grid.Column="2"
                                   MinWidth="180"
-                                  FontSize="18"
                                   HorizontalAlignment="Right"
                                   VerticalAlignment="Center"
                                   IsReadOnly="True"
@@ -70,7 +66,7 @@
                     <ComboBox ItemsSource="{Binding WatchListController.WatchedMarkets}"
                               DisplayMemberPath="Name"
                               SelectedItem="{Binding WatchListController.SelectedWatchedMarket}"
-                              FontSize="20"
+                              FontSize="{DynamicResource AppFontLarge}"
                               Height="30"
                               Visibility="{Binding IsMouseOver, Converter={StaticResource BoolToVis}}"
                               HorizontalAlignment="Left"
@@ -86,8 +82,7 @@
                             Grid.Column="1"
                             Visibility="{Binding IsMouseOver, Converter={StaticResource BoolToVis}}"
                             HorizontalAlignment="Right"
-                            ToolTip="Remove From Watched List"
-                            FontSize="16" />
+                            ToolTip="Remove From Watched List" />
                 </Grid>
 
                 <DataGrid ItemsSource="{Binding WatchListController.SelectedWatchedMarketCommodities}"
@@ -97,7 +92,7 @@
                           RowStyle="{DynamicResource NoSelectRowStyle}"
                           CellStyle="{DynamicResource NoSelectCellNoMargin}"
                           Foreground="{DynamicResource Overlay_ForegroundBrush}"
-                          FontSize="20"
+                          FontSize="{DynamicResource AppFontLarge}"
                           IsReadOnly="True"
                           SelectionMode="Single"
                           GridLinesVisibility="None"
@@ -107,7 +102,7 @@
                           AutoGenerateColumns="False">
                     <DataGrid.Resources>
                         <odmvvm:WpfBindingProxy x:Key="proxy"
-                                            Data="{Binding }" />
+                                                Data="{Binding }" />
                     </DataGrid.Resources>
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Commodity"
@@ -148,7 +143,7 @@
 
 
                         <TextBlock Text="{Binding CurrentMarket.StationName}"
-                                   FontSize="22"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Visibility="{Binding StationMarketVisibilty}"
                                    Foreground="{DynamicResource Overlay_ForegroundBrush}"
                                    Grid.ColumnSpan="2" />
@@ -158,7 +153,6 @@
                                     Grid.Column="3">
                             <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
                                       Grid.Column="3"
-                                      
                                       Margin="0,0,10,0"
                                       Visibility="{Binding IsMouseOver, Converter={StaticResource BoolToVis}}"
                                       Content="Category Column"
@@ -186,7 +180,7 @@
                                   RowStyle="{DynamicResource NoSelectRowStyle}"
                                   CellStyle="{DynamicResource NoSelectCellNoMargin}"
                                   Foreground="{DynamicResource Overlay_ForegroundBrush}"
-                                  FontSize="20"
+                                  FontSize="{DynamicResource AppFontLarge}"
                                   IsReadOnly="True"
                                   SelectionMode="Single"
                                   GridLinesVisibility="None"
@@ -230,5 +224,5 @@
                 </Grid>
             </Grid>
         </Border>
-    </busyIndicator:BusyMask>
+    </spinner:EDLoaderControl>
 </UserControl>

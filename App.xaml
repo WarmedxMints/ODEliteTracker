@@ -8,18 +8,21 @@
              xmlns:notification="clr-namespace:ODEliteTracker.Notifications.Themes"
              xmlns:overlay="clr-namespace:ODEliteTracker.Themes.Overlay"
              xmlns:tb="http://www.hardcodet.net/taskbar"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
              DispatcherUnhandledException="OnDispatcherUnhandledException"
              Exit="OnExit"
              Startup="OnStartup">
     <Application.Resources>
         <ResourceDictionary>
-           
-            <!--<FontFamily x:Key="Eurostile">Verdana</FontFamily>-->
+            <FontFamily x:Key="AppFont">pack://application:,,,/Assets/Fonts/#Sintony</FontFamily>
+            <sys:Double x:Key="AppFontExLarge">20</sys:Double>
+            <sys:Double x:Key="AppFontLarge">16</sys:Double>
+            <sys:Double x:Key="AppFontRegular">14</sys:Double>
+            <sys:Double x:Key="AppFontSmall">12</sys:Double>
             <ResourceDictionary.MergedDictionaries>                
                 <ResourceDictionary Source="/Controls/Converters.xaml" />
                 <ResourceDictionary Source="/Themes/ExplorationColours.xaml" />
                 <ResourceDictionary Source="/Views/ViewDataTemplates.xaml" />
-                <ResourceDictionary Source="pack://application:,,,/BusyIndicator;component/Theme/Default.xaml" />
                 <ResourceDictionary Source="/Controls/ControlsResources.xaml" />             
                 <themes:ThemeDictionary DefaultSource="pack://application:,,,/ODEliteTracker;component/Themes/DefaultTheme.xaml" 
                                         Source="/Themes/DefaultTheme.xaml"/>

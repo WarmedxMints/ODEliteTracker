@@ -41,7 +41,7 @@
     </UserControl.Resources>
     <StackPanel Orientation="Horizontal" >
         <TextBlock Text="X"
-                   FontSize="18"
+                  
                    Margin="5, 0"
                    VerticalAlignment="Center"
                    TextAlignment="Center"/>
@@ -55,7 +55,7 @@
         </Border>
 
         <TextBlock Text="Y"
-                   FontSize="18"
+                  
                    Margin="5, 0"
                    VerticalAlignment="Center"
                    TextAlignment="Center" />
@@ -69,7 +69,7 @@
         </Border>
 
         <TextBlock Text="Z"
-                   FontSize="18"
+                  
                    Margin="5, 0"
                    VerticalAlignment="Center"
                    TextAlignment="Center" />

@@ -14,7 +14,7 @@
     <UserControl.Resources>
         <wpfconverters:PowerToImageConverter x:Key="PowerToImage" />
     </UserControl.Resources>
-    <Grid TextBlock.FontSize="18">
+    <Grid >
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition />
@@ -38,7 +38,7 @@
 
                 <TextBlock Text="Pledge"
                            Grid.Row="0"
-                           FontSize="20"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Foreground="{DynamicResource Header}"
                            Background="Transparent" />
 
@@ -136,7 +136,7 @@
             </Grid.RowDefinitions>
 
             <TabControl BorderThickness="0"
-                        FontSize="18"
+                       
                         Margin="5"
                         Width="400"
                         SelectedIndex="{Binding TabIndex, Mode=TwoWay}"
@@ -156,7 +156,7 @@
                              SelectionChanged="ThisCycleList_SelectionChanged">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Button FontSize="20"
+                                <Button FontSize="{DynamicResource AppFontLarge}"
                                         Tag="1"
                                         Grid.Column="1"
                                         HorizontalAlignment="Stretch"
@@ -211,7 +211,7 @@
                              Foreground="{DynamicResource PrimaryForeground}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Button FontSize="20"
+                                <Button FontSize="{DynamicResource AppFontLarge}"
                                         Tag="1"
                                         Grid.Column="1"
                                         Command="{Binding ElementName=Root, Path=DataContext.SetSelectedSystemCommand}"
@@ -264,17 +264,16 @@
                     <CheckBox Grid.Column="0"
                               Content="Hide Systems Without Merits"
                               HorizontalAlignment="Left"
-                              Margin="10"
-                              FontSize="16"
+                              Margin="4"                             
                               Style="{StaticResource EliteStyleCheckBox}"
                               IsChecked="{Binding HideSystemsWithoutMerits, Mode=TwoWay}" />
 
                     <Button BorderThickness="2"
                             Height="30"
-                            Margin="5,0"
+                            Margin="0 0 5 0"
                             Grid.Column="1"
-                            Width="120"
-                            FontSize="12"
+                            Width="110"
+                           FontSize="{DynamicResource AppFontSmall}"
                             Command="{Binding CreateDiscordPostCommand}"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Center"
@@ -329,7 +328,7 @@
                     Margin="5"
                     Padding="5">
                 <Grid Grid.Column="1"
-                      TextBlock.FontSize="20"
+                      TextBlock.FontSize="{DynamicResource AppFontLarge}"
                       Grid.RowSpan="2">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition />
@@ -478,7 +477,7 @@
                         </Grid.RowDefinitions>
                         <TextBlock Text="Merits Breakdown"
                                    Foreground="{DynamicResource Header}"
-                                   FontSize="24"
+                                   FontSize="{DynamicResource AppFontExLarge}"
                                    Margin="5,5" />
                         <DataGrid ItemsSource="{Binding SelectedSystemData.Merits}"
                                   Style="{DynamicResource BaseDataGridStyle}"
@@ -528,7 +527,7 @@
                             </Grid.RowDefinitions>
                             <TextBlock Text="Items Collected"
                                        Foreground="{DynamicResource Header}"
-                                       FontSize="24"
+                                       FontSize="{DynamicResource AppFontExLarge}"
                                        Margin="5,5"
                                        Grid.Column="1" />
                             <DataGrid ItemsSource="{Binding GoodsCollected}"
@@ -569,7 +568,7 @@
                             </Grid.RowDefinitions>
                             <TextBlock Text="Items Delivered"
                                        Foreground="{DynamicResource Header}"
-                                       FontSize="24"
+                                       FontSize="{DynamicResource AppFontExLarge}"
                                        Margin="5,5"
                                        Grid.Column="1" />
                             <DataGrid ItemsSource="{Binding GoodsDelivered}"

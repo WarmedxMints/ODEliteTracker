@@ -32,7 +32,7 @@
                                         CloseOnClick="True">
             <controls:ToggleButonWithPopup.PopupContent>
                 <Menu Width="200"
-                      FontSize="16"
+                     
                       Background="{DynamicResource ViewBackground}"
                       HorizontalAlignment="Left">
                     <MenuItem Header="Current System"
@@ -97,7 +97,7 @@
                         <Setter.Value>
                             <DataTemplate>
                                 <TextBlock Text="No View Selected"
-                                           FontSize="20"
+                                           FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center" />

@@ -16,8 +16,8 @@
                      Title="Bookmarks"
                      Width="1200"
                      Height="800"
-                     FontFamily="{DynamicResource Eurostile}"
-                     FontSize="18"
+                     FontFamily="{DynamicResource AppFont}"
+                    
                      x:Name="Root"
                      WindowStartupLocation="CenterScreen">
     <WindowChrome.WindowChrome>

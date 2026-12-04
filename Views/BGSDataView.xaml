@@ -17,7 +17,7 @@
     <UserControl.Resources>
         <wpfconverters:AllegianceToImage x:Key="AllegianceToImage" />
     </UserControl.Resources>
-    <Grid TextBlock.FontSize="18">
+    <Grid >
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="400" />
             <ColumnDefinition />
@@ -46,7 +46,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="Tick"
-                               FontSize="20"
+                               FontSize="{DynamicResource AppFontLarge}"
                                Margin="0,0,0,10"
                                Foreground="{DynamicResource Header}" />
 
@@ -112,8 +112,7 @@
                          Foreground="{DynamicResource PrimaryForeground}">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <Button FontSize="17"
-                                    Tag="1"
+                            <Button Tag="1"
                                     Grid.Column="1"
                                     HorizontalAlignment="Stretch"
                                     HorizontalContentAlignment="Stretch"
@@ -142,7 +141,7 @@
                                                VerticalAlignment="Center"
                                                TextWrapping="NoWrap"
                                                Grid.Row="1"
-                                               FontSize="14"
+                                               FontSize="{DynamicResource AppFontSmall}"
                                                Margin="5,1" />
                                     <CheckBox Style="{DynamicResource DiscordCheckBoxStyle}"
                                               IsChecked="{Binding IncludeInPost, Mode=OneWay}"
@@ -180,17 +179,16 @@
                     <CheckBox Grid.Column="0"
                               Content="Hide Systems Without Data"
                               HorizontalAlignment="Left"
-                              Margin="10"
-                              FontSize="16"
+                              Margin="5"
                               Style="{StaticResource EliteStyleCheckBox}"
                               IsChecked="{Binding HideSystemsWithoutBGSData, Mode=TwoWay}" />
 
                     <Button BorderThickness="2"
                             Height="30"
-                            Margin="5,0"
+                            Margin="5 0"
                             Grid.Column="1"
-                            Width="120"
-                            FontSize="12"
+                            Width="110"
+                            FontSize="{DynamicResource AppFontSmall}"
                             Command="{Binding CreateDiscordPostCommand}"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Center"
@@ -239,12 +237,12 @@
                 <RowDefinition Height="320" />
             </Grid.RowDefinitions>
 
-            <TabControl BorderThickness="0"
-                        FontSize="18"
+            <TabControl BorderThickness="0"                       
                         Margin="5"
                         SelectedIndex="{Binding SelectedTab}"
                         Background="{DynamicResource CardBackground}">
-                <TabItem Header="System Information">
+                <TabItem Header="System Information"
+                         Style="{DynamicResource HeaderStyleTabItem}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -265,11 +263,13 @@
                                     Grid.ColumnSpan="3"
                                     Orientation="Horizontal">
                             <TextBlock Text="{Binding SelectedSystem.NonUpperName}"
-                                       FontSize="35"
+                                       FontSize="{DynamicResource AppFontExLarge}"
+                                       VerticalAlignment="Center"
                                        Foreground="{StaticResource Header}" />
                             <Button Style="{DynamicResource ClipboardBtn}"
                                     Command="{Binding SetClipboardCommand}"
                                     CommandParameter="{Binding SelectedSystem.NonUpperName}"
+                                    VerticalAlignment="Center"
                                     Visibility="{Binding SelectedSystem, Converter={StaticResource NullToVis}, ConverterParameter=Hidden}"
                                     Margin="5,0"
                                     Height="25"
@@ -281,6 +281,7 @@
                                     Height="30"
                                     Margin="10,0"
                                     Cursor="Hand"
+                                    VerticalAlignment="Center"
                                     Visibility="{Binding SelectedSystem, Converter={StaticResource NullToVis}, ConverterParameter=Hidden}"
                                     Grid.Column="1">
                                 <Button.Template>
@@ -295,45 +296,55 @@
                         <TextBlock Text="Controlling Faction"
                                    Grid.Row="1"
                                    Grid.Column="0"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Margin="3" />
                         <TextBlock Text="{Binding SelectedSystem.ControllingFaction}"
                                    Grid.Row="1"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Grid.Column="1"
                                    Margin="3" />
 
                         <TextBlock Text="Faction State"
                                    Grid.Row="2"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Grid.Column="0"
                                    Margin="3" />
                         <TextBlock Text="{Binding SelectedSystem.ControllingFactionState}"
                                    Grid.Row="2"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Grid.Column="1"
                                    Margin="3" />
 
                         <TextBlock Text="Population"
                                    Grid.Row="3"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Grid.Column="0"
                                    Margin="3" />
                         <TextBlock Text="{Binding SelectedSystem.Population}"
                                    Grid.Row="3"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Grid.Column="1"
                                    Margin="3" />
 
                         <TextBlock Text="System Allegiance"
                                    Grid.Row="4"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Grid.Column="0"
                                    Margin="3" />
                         <TextBlock Text="{Binding SelectedSystem.SystemAllegiance}"
                                    Grid.Row="4"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Grid.Column="1"
                                    Margin="3" />
 
                         <TextBlock Text="System Security"
                                    Grid.Row="5"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Grid.Column="0"
                                    Margin="3" />
                         <TextBlock Text="{Binding SelectedSystem.Security}"
                                    Grid.Row="5"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Grid.Column="1"
                                    Margin="3" />
 
@@ -348,10 +359,11 @@
                         <TextBlock Grid.Row="6"
                                    Text="Conflicts"
                                    Margin="3"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Visibility="{Binding SelectedSystem.HasConflict, Converter={StaticResource BoolToVis}}"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource Header}"
-                                   FontSize="18" />
+                                   />
                         <ListBox ItemsSource="{Binding SelectedSystem.Conflicts}"
                                  Visibility="{Binding SelectedSystem.HasConflict, Converter={StaticResource BoolToVis}}"
                                  HorizontalAlignment="Stretch"
@@ -363,8 +375,7 @@
                                  Grid.Row="7">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid TextBlock.FontSize="16"
-                                          MinHeight="80">
+                                    <Grid MinHeight="80">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition />
                                             <ColumnDefinition Width="Auto" />
@@ -390,7 +401,7 @@
                                                 <TextBlock Text="Stake"
                                                            Margin="5,0"
                                                            Grid.Row="1"
-                                                           FontSize="14"
+                                                           FontSize="{DynamicResource AppFontSmall}"
                                                            FontWeight="ExtraLight"
                                                            Foreground="{DynamicResource Header}" />
 
@@ -404,7 +415,6 @@
                                         <Border Background="{DynamicResource ViewBackground}"
                                                 CornerRadius="20"
                                                 Grid.Column="1"
-                                                TextBlock.FontSize="16"
                                                 Margin="5"
                                                 Width="120"
                                                 Padding="10">
@@ -416,20 +426,20 @@
                                                 </Grid.RowDefinitions>
                                                 <TextBlock HorizontalAlignment="Center"
                                                            VerticalAlignment="Center"
-                                                           FontSize="14"
+                                                           FontSize="{DynamicResource AppFontSmall}"
                                                            FontWeight="ExtraLight"
                                                            Text="{Binding Status}" />
 
                                                 <TextBlock HorizontalAlignment="Center"
                                                            VerticalAlignment="Center"
-                                                           FontSize="18"
+                                                          
                                                            Grid.Row="1"
                                                            Foreground="{DynamicResource Header}"
                                                            Text="{Binding WarType}" />
 
                                                 <TextBlock HorizontalAlignment="Center"
                                                            VerticalAlignment="Center"
-                                                           FontSize="16"
+                                                          
                                                            Grid.Row="2"
                                                            FontWeight="ExtraLight"
                                                            Foreground="{DynamicResource Header}"
@@ -440,7 +450,6 @@
                                         <Border Style="{DynamicResource ConflictBorder}"
                                                 DataContext="{Binding Faction2}"
                                                 CornerRadius="30,5,5,30"
-                                                TextBlock.FontSize="16"
                                                 Margin="5"
                                                 Grid.Column="2"
                                                 Padding="5">
@@ -459,7 +468,7 @@
                                                 <TextBlock Text="Stake"
                                                            Margin="5,0"
                                                            Grid.Row="1"
-                                                           FontSize="14"
+                                                           FontSize="{DynamicResource AppFontSmall}"
                                                            HorizontalAlignment="Right"
                                                            Foreground="{DynamicResource Header}" />
 
@@ -476,7 +485,8 @@
                         </ListBox>
                     </Grid>
                 </TabItem>
-                <TabItem Header="Missions">
+                <TabItem Header="Missions"
+                         Style="{DynamicResource HeaderStyleTabItem}">
                     <DataGrid ItemsSource="{Binding Missions}"
                               HeadersVisibility="Column"
                               Grid.Row="1"
@@ -524,7 +534,8 @@
                         </DataGrid.Columns>
                     </DataGrid>
                 </TabItem>
-                <TabItem Header="Megaship Scans">
+                <TabItem Header="Megaship Scans"
+                         Style="{DynamicResource HeaderStyleTabItem}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="40" />
@@ -562,10 +573,12 @@
                     </Grid>
                 </TabItem>
                 <TabItem Header="Bounties"
+                         Style="{DynamicResource HeaderStyleTabItem}"
                          DataContext="{Binding BountyManager}">
                     <bounties:BountyViewControl />
                 </TabItem>
-                <TabItem Header="Settlement Activity">
+                <TabItem Header="Settlement Activity"
+                         Style="{DynamicResource HeaderStyleTabItem}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="150" />
@@ -654,15 +667,17 @@
                         </Button>
                     </Grid>
                 </TabItem>
-                <TabItem Header="Material Traders">
+                <TabItem Header="Material Traders"
+                         Style="{DynamicResource HeaderStyleTabItem}">
                     <materialtraders:MaterialTradersControl DataContext="{Binding MaterialTraders}" />
                 </TabItem>
-                <TabItem Header="Conflict Zones">
+                <TabItem Header="Conflict Zones"
+                         Style="{DynamicResource HeaderStyleTabItem}">
                     <DataGrid  Style="{DynamicResource BaseDataGridStyle}"
                                RowStyle="{DynamicResource NoSelectRowStyle}"
                                CellStyle="{DynamicResource NoSelectCellNoMargin}"
                                Foreground="{DynamicResource PrimaryForeground}"
-                               FontSize="18"
+                              
                                ScrollViewer.HorizontalScrollBarVisibility="Visible"
                                ScrollViewer.VerticalScrollBarVisibility="Visible"
                                RowHeight="35"
@@ -714,7 +729,7 @@
                                            RowStyle="{DynamicResource NoSelectRowStyle}"
                                            CellStyle="{DynamicResource NoSelectCellNoMargin}"
                                            Foreground="{DynamicResource PrimaryForeground}"
-                                           FontSize="18"
+                                          
                                            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                            ScrollViewer.VerticalScrollBarVisibility="Disabled"
                                            RowHeight="30"
@@ -753,7 +768,7 @@
                     </Grid.RowDefinitions>
 
                     <TextBlock Text="Powerplay"
-                               FontSize="20"
+                               FontSize="{DynamicResource AppFontLarge}"
                                Margin="5"
                                Foreground="{DynamicResource Header}" />
                     <Control Grid.Row="1"
@@ -773,7 +788,7 @@
                            RowStyle="{DynamicResource NoSelectRowStyle}"
                            CellStyle="{DynamicResource NoSelectCellNoMargin}"
                            Foreground="{DynamicResource PrimaryForeground}"
-                           FontSize="18"
+                          
                            ScrollViewer.HorizontalScrollBarVisibility="Visible"
                            ScrollViewer.VerticalScrollBarVisibility="Visible"
                            RowHeight="35"

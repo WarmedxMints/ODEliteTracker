@@ -11,7 +11,7 @@
     <Grid>
         <ToggleButton Name="button"
                       Width="120"
-                      FontSize="12"
+                      FontSize="{DynamicResource AppFontSmall}"
                       BorderBrush="#FF707BF3"
                       Content="{Binding ElementName=Root, Path=Text}"
                       Style="{StaticResource DiscordToggleBtn}"

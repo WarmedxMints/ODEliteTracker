@@ -17,9 +17,11 @@ using ODMVVM.Extensions;
 using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.Text;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Input;
 using Position = ODEliteTracker.Models.Galaxy.Position;
 
@@ -258,7 +260,26 @@ namespace ODEliteTracker.ViewModels
         }
         public ObservableCollection<JournalCommanderVM> LiveCommanders { get; } = [];
         public bool HaveCommders => LiveCommanders.Count > 0;
-        public bool DataChanged { get; private set; }
+        private bool dataChanged;
+        public bool DataChanged
+        {
+            get => dataChanged;
+            private set
+            {
+                dataChanged = value;
+                ApplyRouteFilter();
+            }
+        }
+        public bool FilterBeforeLastCompletedHub 
+        { 
+            get => settings.ColonisationSettings.FilterBeforeLastCompletedHub; 
+            set 
+            { 
+                settings.ColonisationSettings.FilterBeforeLastCompletedHub = value;
+                ApplyRouteFilter();
+                OnPropertyChanged(nameof(FilterBeforeLastCompletedHub)); 
+            } 
+        }
         public bool UseSpansh { get => settings.ColonisationSettings.CheckSpansh; set { settings.ColonisationSettings.CheckSpansh = value; OnPropertyChanged(); } }
         public bool AutoSelect { get => settings.ColonisationSettings.AutoSelect; set { settings.ColonisationSettings.AutoSelect = value; OnPropertyChanged(); } }
         public ColonisationRouteClipboardBehavior RouteClipboardBehavior { get => settings.ColonisationSettings.RouteClipboardBehavior; set { settings.ColonisationSettings.RouteClipboardBehavior = value; OnPropertyChanged(); OnPropertyChanged(nameof(ClipboardBehaviourText)); } }
@@ -303,7 +324,7 @@ namespace ODEliteTracker.ViewModels
 
                     CalcLineValues();
                     IsBusy = false;
-
+                    ApplyRouteFilter();
                     OnViewModelLive?.Invoke(this, EventArgs.Empty);
                 });
                 return;
@@ -924,6 +945,37 @@ namespace ODEliteTracker.ViewModels
             return "---";
         }
         #endregion
+
+        private void ApplyRouteFilter()
+        {
+            var currentSelction = selectedSystem;
+            ICollectionView view = CollectionViewSource.GetDefaultView(RouteSystems);
+
+            var lastCompleteHub = RouteSystems.LastOrDefault(x => x.Hub && x.Built);
+
+            var index = FilterBeforeLastCompletedHub ? 
+                lastCompleteHub != null ? RouteSystems.IndexOf(lastCompleteHub) : 0
+                : 0;
+
+            view.Filter = routeSystem =>
+            {
+                if (routeSystem is not ColonisationRouteSystemVM vm)
+                    return false;
+
+                return RouteSystems.IndexOf(vm) >= index;
+            };
+
+            view.Refresh();
+
+            if (currentSelction != null && !view.Cast<ColonisationRouteSystemVM>().Contains(currentSelction))
+            {
+                SelectedSystem = view.Cast<ColonisationRouteSystemVM>().FirstOrDefault();
+                return;
+            }
+
+            if (selectedSystem != null)
+                SelectedSystemChanged.Invoke(this, selectedSystem);
+        }
 
         public override string ToString()
         {

@@ -22,11 +22,10 @@
     <UserControl.Resources>
         <wpfconverters:ColonisationSelectedTabToIntConverter x:Key="ColonisationTabConverter" />
     </UserControl.Resources>
-    <Grid TextBlock.FontSize="18"
-          Height="Auto">
+    <Grid Height="Auto">
         <Grid Height="Auto">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="400" />
+                <ColumnDefinition Width="420" />
                 <ColumnDefinition />
             </Grid.ColumnDefinitions>
 
@@ -40,7 +39,6 @@
                 <TabControl BorderThickness="0"
                             SelectedIndex="{Binding TabIndex, Mode=TwoWay}"
                             Background="{DynamicResource CardBackground}"
-                            FontSize="18"
                             Margin="5"
                             Padding="5">
                     <TabItem Header="Active">
@@ -70,7 +68,7 @@
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <Grid>
-                                            <Button FontSize="20"
+                                            <Button FontSize="{DynamicResource AppFontLarge}"
                                                     Margin="5,0"
                                                     Tag="1"
                                                     Style="{DynamicResource EliteStyleButton}"
@@ -79,7 +77,7 @@
                                                     CommandParameter="{Binding }"
                                                     Grid.Column="0">
                                                 <TextBlock Text="{Binding SystemNameUpper}"
-                                                           FontWeight="SemiBold"
+                                                           FontWeight="Bold"
                                                            Margin="10,5" />
                                             </Button>
                                         </Grid>
@@ -98,9 +96,9 @@
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <Grid>
-                                            <Button FontSize="20"
-                                                    Margin="5,0"
+                                            <Button Margin="5,0"
                                                     Tag="1"
+                                                    FontSize="{DynamicResource AppFontLarge}"
                                                     Style="{DynamicResource EliteStyleButton}"
                                                     HorizontalContentAlignment="Stretch"
                                                     Command="{Binding ElementName=Root, Path=DataContext.SetSelectedDepotCommand}"
@@ -165,22 +163,22 @@
                                 <RowDefinition />
                             </Grid.RowDefinitions>
                             <TextBlock Text="{Binding SelectedResource.LocalName, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
-                                       FontSize="22"
+                                       FontSize="{DynamicResource AppFontExLarge}"
                                        Foreground="{DynamicResource Header}" />
                             <TextBlock Text="{Binding SelectedResource.Category, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
                                        Grid.Row="1"
-                                       FontSize="20"
+                                       FontSize="{DynamicResource AppFontLarge}"
                                        Foreground="{DynamicResource Header}" />
                             <TextBlock Text="Previously Purchased Locations"
                                        Grid.Row="3"
-                                       FontSize="15"
+                                       FontSize="{DynamicResource AppFontSmall}"
                                        Foreground="{DynamicResource Header}" />
                             <DataGrid ItemsSource="{Binding Purchases, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
                                       RowStyle="{DynamicResource NoSelectRowStyle}"
                                       CellStyle="{DynamicResource NoSelectCellNoMargin}"
                                       Foreground="{DynamicResource PrimaryForeground}"
                                       Background="Transparent"
-                                      FontSize="18"
+                                      FontSize="{DynamicResource AppFontRegular}"
                                       IsReadOnly="True"
                                       AutoGenerateColumns="False"
                                       GridLinesVisibility="None"
@@ -249,19 +247,19 @@
                             <RowDefinition />
                         </Grid.RowDefinitions>
                         <TextBlock Text="{Binding CurrentShip.Name}"
-                                   FontSize="30"
+                                   FontSize="{DynamicResource AppFontExLarge}"
                                    Foreground="{DynamicResource Header}" />
 
                         <TextBlock Text="{Binding CurrentShip.Ident}"
-                                   FontSize="20"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Grid.Row="1" />
 
                         <TextBlock Text="{Binding CurrentShip.CargoText}"
-                                   FontSize="20"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Grid.Row="2" />
                         <TextBlock Text="{Binding CurrentShip.CargoRemaining}"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    HorizontalAlignment="Right"
-                                   FontSize="20"
                                    Margin="0,0,10,0"
                                    Grid.Row="2" />
 
@@ -271,7 +269,7 @@
                                   RowStyle="{DynamicResource NoSelectRowStyle}"
                                   CellStyle="{DynamicResource NoSelectCellNoMargin}"
                                   Foreground="{DynamicResource PrimaryForeground}"
-                                  FontSize="18"
+                                  FontSize="{DynamicResource AppFontRegular}"
                                   ScrollViewer.HorizontalScrollBarVisibility="Visible"
                                   ScrollViewer.VerticalScrollBarVisibility="Visible"
                                   AlternatingRowBackground="{DynamicResource RowAlternationColour}"
@@ -307,12 +305,12 @@
                             <RowDefinition />
                         </Grid.RowDefinitions>
                         <TextBlock Text="Carrier Selection"
-                                   FontSize="30"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Foreground="{DynamicResource Header}" />
                         <buttons:SwitchToggleButton HorizontalAlignment="Center"
                                                     VerticalAlignment="Center"
                                                     Grid.Row="1"
-                                                    FontSize="21"
+                                                    FontSize="{DynamicResource AppFontRegular}"
                                                     HorizontalContentAlignment="Left"
                                                     VerticalContentAlignment="Center"
                                                     IsChecked="{Binding CarrierSelect}"
@@ -356,12 +354,15 @@
                                     <StackPanel Grid.Column="0"
                                                 Orientation="Horizontal">
                                         <TextBlock Text="{Binding SelectedDepot.SystemNameText}"
-                                                   FontSize="30"
+                                                   FontSize="{DynamicResource AppFontExLarge}"
                                                    Foreground="{DynamicResource Header}"
+                                                   VerticalAlignment="Center"
                                                    Grid.Column="0" />
                                         <Button Style="{DynamicResource ClipboardBtn}"
                                                 Command="{Binding SetClipboardCommand}"
                                                 CommandParameter="{Binding SelectedDepot.SystemNameText}"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
                                                 Margin="5,0"
                                                 Height="25"
                                                 Width="25">
@@ -385,7 +386,6 @@
                                                   Margin="5,0,10,0"
                                                   Grid.Column="2"
                                                   MinWidth="180"
-                                                  FontSize="18"
                                                   HorizontalAlignment="Right"
                                                   VerticalAlignment="Center"
                                                   IsReadOnly="True"
@@ -414,16 +414,13 @@
                                                 Style="{DynamicResource EliteStyleButton}"
                                                 Width="120"
                                                 Height="35"
-                                                Grid.ColumnSpan="2"
-                                                FontSize="20" />
+                                                Grid.ColumnSpan="2" />
                                     </StackPanel>
                                     <TextBlock Text="{Binding SelectedDepot.StationNameSplit}"
                                                Grid.ColumnSpan="2"
-                                               FontSize="20"
                                                Grid.Row="1" />
                                     <TextBlock Text="{Binding SelectedDepot.BuildType}"
                                                Grid.ColumnSpan="2"
-                                               FontSize="20"
                                                Grid.Row="2" />
                                     <Grid Grid.Row="3"
                                           Grid.ColumnSpan="2">
@@ -436,23 +433,18 @@
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Text="Progress"
                                                    Margin="0,0,10,0"
-                                                   FontSize="20"
                                                    Grid.Column="0" />
                                         <TextBlock Text="{Binding SelectedDepot.Progress}"
-                                                   FontSize="20"
                                                    Grid.Column="1" />
 
                                         <TextBlock Text="{Binding EstimatedTrips}"
-                                                   FontSize="20"
                                                    Margin="0,0,10,0"
                                                    Grid.Column="2" />
 
                                         <TextBlock Text="Total"
                                                    Margin="0,0,10,0"
-                                                   FontSize="20"
                                                    Grid.Column="3" />
                                         <TextBlock Text="{Binding SelectedDepot.TotalRemaining}"
-                                                   FontSize="20"
                                                    Margin="0,0,10,0"
                                                    Grid.Column="4" />
                                     </Grid>
@@ -465,7 +457,6 @@
                                           RowStyle="{DynamicResource NoSelectRowStyle}"
                                           CellStyle="{DynamicResource NoSelectCellNoMargin}"
                                           Foreground="{DynamicResource PrimaryForeground}"
-                                          FontSize="20"
                                           IsReadOnly="True"
                                           SelectionMode="Single"
                                           SelectedItem="{Binding SelectedResource, Mode=TwoWay}"
@@ -537,7 +528,7 @@
                                     </Grid.ColumnDefinitions>
 
                                     <TextBlock Text="Depots"
-                                               FontSize="22"
+                                               FontSize="{DynamicResource AppFontExLarge}"
                                                Margin="5"
                                                Foreground="{DynamicResource Header}" />
 
@@ -553,7 +544,6 @@
                                                   Margin="5,0,10,0"
                                                   Grid.Column="2"
                                                   MinWidth="180"
-                                                  FontSize="18"
                                                   HorizontalAlignment="Right"
                                                   VerticalAlignment="Center"
                                                   IsReadOnly="True"
@@ -577,7 +567,6 @@
                                           RowStyle="{DynamicResource NoSelectRowStyle}"
                                           CellStyle="{DynamicResource NoSelectCellNoMargin}"
                                           Foreground="{DynamicResource PrimaryForeground}"
-                                          FontSize="20"
                                           IsReadOnly="True"
                                           SelectionMode="Single"
                                           ScrollViewer.HorizontalScrollBarVisibility="Visible"
@@ -608,8 +597,7 @@
                                                             Margin="2"
                                                             Width="25"
                                                             Height="25"
-                                                            ToolTip="Remove From Shopping List"
-                                                            FontSize="16" />
+                                                            ToolTip="Remove From Shopping List" />
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
@@ -621,12 +609,12 @@
                                             Grid.Column="2"
                                             HorizontalAlignment="Right">
                                     <TextBlock Text="{Binding EstimatedTrips}"
-                                               FontSize="20"
+                                               FontSize="{DynamicResource AppFontLarge}"
                                                Margin="0,0,10,0" />
 
                                     <TextBlock Text="{Binding ShoppingList.TotalRemaining}"
                                                HorizontalAlignment="Right"
-                                               FontSize="20"
+                                               FontSize="{DynamicResource AppFontLarge}"
                                                Margin="0,0,30,0" />
                                 </StackPanel>
                                 <DataGrid ItemsSource="{Binding ShoppingListResources}"
@@ -637,7 +625,6 @@
                                           CellStyle="{DynamicResource NoSelectCellNoMargin}"
                                           Foreground="{DynamicResource PrimaryForeground}"
                                           SelectedItem="{Binding SelectedResource, Mode=TwoWay}"
-                                          FontSize="20"
                                           IsReadOnly="True"
                                           SelectionMode="Single"
                                           ScrollViewer.HorizontalScrollBarVisibility="Visible"
@@ -696,7 +683,7 @@
                                     </Grid.ColumnDefinitions>
 
                                     <TextBlock Text="Markets"
-                                               FontSize="22"
+                                               FontSize="{DynamicResource AppFontLarge}"
                                                Margin="5"
                                                Foreground="{DynamicResource Header}" />
 
@@ -709,7 +696,6 @@
                                                   Margin="5,0,10,0"
                                                   Grid.Column="2"
                                                   MinWidth="180"
-                                                  FontSize="18"
                                                   HorizontalAlignment="Right"
                                                   VerticalAlignment="Center"
                                                   IsReadOnly="True"
@@ -730,7 +716,6 @@
                                     <ComboBox ItemsSource="{Binding WatchedMarkets}"
                                               DisplayMemberPath="Name"
                                               SelectedItem="{Binding SelectedWatchedMarket}"
-                                              FontSize="20"
                                               Height="30"
                                               Width="450"
                                               HorizontalAlignment="Left"
@@ -741,12 +726,11 @@
                                             Style="{DynamicResource EliteStyleButton}"
                                             Content="Remove From Watchlist"
                                             Margin="2"
-                                            Width="180"
+                                            Width="200"
                                             Height="30"
                                             Grid.Column="1"
                                             HorizontalAlignment="Right"
-                                            ToolTip="Remove From Watched List"
-                                            FontSize="16" />
+                                            ToolTip="Remove From Watched List" />
                                 </Grid>
 
                                 <DataGrid ItemsSource="{Binding SelectedWatchedMarketCommodities}"
@@ -757,7 +741,6 @@
                                           CellStyle="{DynamicResource NoSelectCellNoMargin}"
                                           Foreground="{DynamicResource PrimaryForeground}"
                                           SelectedItem="{Binding ElementName=Root, Path=DataContext.SelectedResource, Mode=TwoWay}"
-                                          FontSize="20"
                                           IsReadOnly="True"
                                           SelectionMode="Single"
                                           ScrollViewer.HorizontalScrollBarVisibility="Visible"
@@ -795,17 +778,14 @@
                                         <ColumnDefinition Width="100" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="Total"
-                                               Margin="1"
-                                               FontSize="20" />
+                                               Margin="1" />
 
                                     <TextBlock Text="{Binding ElementName=Root, Path=DataContext.EstimatedTrips}"
-                                               FontSize="20"
                                                Grid.Column="2"
                                                Margin="1"
                                                HorizontalAlignment="Right" />
 
                                     <TextBlock Text="{Binding Total}"
-                                               FontSize="20"
                                                Grid.Column="3"
                                                Margin="1"
                                                HorizontalAlignment="Right" />
@@ -834,34 +814,33 @@
                                         <Button Style="{DynamicResource EliteStyleButton}"
                                                 Command="{Binding RemoveSelectedFromWishList}"
                                                 FontFamily="Segoe MDL2 Assets"
-                                                FontSize="18"
+                                                FontSize="{DynamicResource AppFontSmall}"
                                                 Width="35"
                                                 Height="35"
                                                 Content="&#xE738;"
                                                 Margin="5,0">
                                             <Button.ToolTip>
                                                 <TextBlock Text="Remove From Wishlist"
-                                                           FontFamily="{StaticResource Eurostile}" />
+                                                           FontFamily="{StaticResource AppFont}" />
                                             </Button.ToolTip>
                                         </Button>
                                         <Button Style="{DynamicResource EliteStyleButton}"
                                                 Command="{Binding AddSelectedToWishList}"
                                                 FontFamily="Segoe MDL2 Assets"
-                                                FontSize="18"
+                                               FontSize="{DynamicResource AppFontSmall}"
                                                 Width="35"
                                                 Height="35"
                                                 Content="&#xE710;"
                                                 Margin="5,0">
                                             <Button.ToolTip>
                                                 <TextBlock Text="Add To Wishlist"
-                                                           FontFamily="{StaticResource Eurostile}" />
+                                                           FontFamily="{StaticResource AppFont}" />
                                             </Button.ToolTip>
                                         </Button>
                                         <TextBlock Text="{Binding ColonisationBuildTotals.BuildName}"
                                                    VerticalAlignment="Center"
                                                    Margin="10,0"
-                                                   Foreground="{DynamicResource Header}"
-                                                   FontSize="20" />
+                                                   Foreground="{DynamicResource Header}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2"
                                                 Orientation="Horizontal">
@@ -875,7 +854,6 @@
                                                   Margin="5,0,10,0"
                                                   Grid.Column="2"
                                                   MinWidth="180"
-                                                  FontSize="18"
                                                   HorizontalAlignment="Right"
                                                   VerticalAlignment="Center"
                                                   IsReadOnly="True"
@@ -942,7 +920,7 @@
                                                                        MaxWidth="270"
                                                                        HorizontalAlignment="Left"
                                                                        TextWrapping="Wrap"
-                                                                       FontSize="15" />
+                                                                       FontSize="{DynamicResource AppFontSmall}" />
                                                         </StackPanel>
 
                                                         <StackPanel Orientation="Vertical"
@@ -952,7 +930,7 @@
                                                                        HorizontalAlignment="Center" />
                                                             <TextBlock Text="{Binding Tier}"
                                                                        HorizontalAlignment="Center"
-                                                                       FontSize="15" />
+                                                                       FontSize="{DynamicResource AppFontSmall}" />
                                                         </StackPanel>
 
                                                         <StackPanel Orientation="Vertical"
@@ -962,7 +940,7 @@
                                                                        HorizontalAlignment="Center" />
                                                             <TextBlock Text="{Binding Pad}"
                                                                        HorizontalAlignment="Center"
-                                                                       FontSize="15" />
+                                                                       FontSize="{DynamicResource AppFontSmall}" />
                                                         </StackPanel>
 
                                                         <StackPanel Orientation="Vertical"
@@ -972,7 +950,7 @@
                                                                        HorizontalAlignment="Center" />
                                                             <TextBlock Text="{Binding PointCost}"
                                                                        HorizontalAlignment="Center"
-                                                                       FontSize="15" />
+                                                                       FontSize="{DynamicResource AppFontSmall}" />
                                                         </StackPanel>
 
                                                         <StackPanel Orientation="Vertical"
@@ -982,7 +960,7 @@
                                                                        HorizontalAlignment="Center" />
                                                             <TextBlock Text="{Binding PointGain}"
                                                                        HorizontalAlignment="Center"
-                                                                       FontSize="15" />
+                                                                       FontSize="{DynamicResource AppFontSmall}" />
                                                         </StackPanel>
 
                                                         <StackPanel Orientation="Vertical"
@@ -992,7 +970,7 @@
                                                                        HorizontalAlignment="Center" />
                                                             <TextBlock Text="{Binding Score}"
                                                                        HorizontalAlignment="Center"
-                                                                       FontSize="15" />
+                                                                       FontSize="{DynamicResource AppFontSmall}" />
                                                         </StackPanel>
                                                     </Grid>
 
@@ -1012,14 +990,14 @@
                                                                     Margin="0,0,10,0">
                                                             <TextBlock Text="Economy"
                                                                        FontWeight="Bold"
-                                                                       FontSize="16" />
+                                                                       FontSize="{DynamicResource AppFontSmall}" />
                                                             <StackPanel Orientation="Horizontal">
                                                                 <Rectangle Width="10"
                                                                            Height="10"
                                                                            Margin="0,0,5,0"
                                                                            Style="{StaticResource AssetEconomyRectange}" />
                                                                 <TextBlock Text="{Binding Economy}"
-                                                                           FontSize="15" />
+                                                                           FontSize="{DynamicResource AppFontSmall}" />
                                                             </StackPanel>
                                                         </StackPanel>
 
@@ -1027,84 +1005,84 @@
                                                                     Grid.Column="1">
                                                             <TextBlock Text="Pop"
                                                                        FontWeight="Bold"
-                                                                       FontSize="16"
+                                                                       FontSize="{DynamicResource AppFontSmall}"
                                                                        HorizontalAlignment="Center" />
                                                             <TextBlock Text="{Binding Population, StringFormat={}{0:+#;-#;#}}"
                                                                        Foreground="{Binding Population, Converter={StaticResource IntToColour}}"
                                                                        HorizontalAlignment="Center"
-                                                                       FontSize="15" />
+                                                                       FontSize="{DynamicResource AppFontSmall}" />
                                                         </StackPanel>
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Grid.Column="2">
                                                             <TextBlock Text="Max Pop"
                                                                        FontWeight="Bold"
-                                                                       FontSize="16"
+                                                                       FontSize="{DynamicResource AppFontSmall}"
                                                                        HorizontalAlignment="Center" />
                                                             <TextBlock Text="{Binding MaxPopulation, StringFormat={}{0:+#;-#;#}}"
                                                                        Foreground="{Binding MaxPopulation, Converter={StaticResource IntToColour}}"
                                                                        HorizontalAlignment="Center"
-                                                                       FontSize="15" />
+                                                                       FontSize="{DynamicResource AppFontSmall}" />
                                                         </StackPanel>
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Grid.Column="3">
                                                             <TextBlock Text="Security"
                                                                        FontWeight="Bold"
-                                                                       FontSize="16"
+                                                                       FontSize="{DynamicResource AppFontSmall}"
                                                                        HorizontalAlignment="Center" />
                                                             <TextBlock Text="{Binding Security, StringFormat={}{0:+#;-#;#}}"
                                                                        Foreground="{Binding Security, Converter={StaticResource IntToColour}}"
                                                                        HorizontalAlignment="Center"
-                                                                       FontSize="15" />
+                                                                       FontSize="{DynamicResource AppFontSmall}"/>
                                                         </StackPanel>
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Grid.Column="4">
                                                             <TextBlock Text="Wealth"
                                                                        FontWeight="Bold"
-                                                                       FontSize="16"
+                                                                       FontSize="{DynamicResource AppFontSmall}"
                                                                        HorizontalAlignment="Center" />
                                                             <TextBlock Text="{Binding Wealth, StringFormat={}{0:+#;-#;#}}"
                                                                        Foreground="{Binding Wealth, Converter={StaticResource IntToColour}}"
                                                                        HorizontalAlignment="Center"
-                                                                       FontSize="15" />
+                                                                       FontSize="{DynamicResource AppFontSmall}"/>
                                                         </StackPanel>
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Grid.Column="5">
                                                             <TextBlock Text="Tech"
                                                                        FontWeight="Bold"
-                                                                       FontSize="16"
+                                                                       FontSize="{DynamicResource AppFontSmall}"
                                                                        HorizontalAlignment="Center" />
                                                             <TextBlock Text="{Binding TechLevel, StringFormat={}{0:+#;-#;#}}"
                                                                        Foreground="{Binding TechLevel, Converter={StaticResource IntToColour}}"
                                                                        HorizontalAlignment="Center"
-                                                                       FontSize="15" />
+                                                                       FontSize="{DynamicResource AppFontSmall}" />
                                                         </StackPanel>
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Grid.Column="6">
                                                             <TextBlock Text="SoL"
                                                                        FontWeight="Bold"
-                                                                       FontSize="16"
+                                                                       FontSize="{DynamicResource AppFontSmall}"
                                                                        HorizontalAlignment="Center" />
                                                             <TextBlock Text="{Binding StandardOfLiving, StringFormat={}{0:+#;-#;#}}"
                                                                        Foreground="{Binding StandardOfLiving, Converter={StaticResource IntToColour}}"
                                                                        HorizontalAlignment="Center"
-                                                                       FontSize="15" />
+                                                                       FontSize="{DynamicResource AppFontSmall}"/>
                                                         </StackPanel>
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Grid.Column="7">
                                                             <TextBlock Text="Dev"
                                                                        FontWeight="Bold"
-                                                                       FontSize="16"
+                                                                       FontSize="{DynamicResource AppFontSmall}"
                                                                        HorizontalAlignment="Center" />
                                                             <TextBlock Text="{Binding Development, StringFormat={}{0:+#;-#;#}}"
                                                                        Foreground="{Binding Development, Converter={StaticResource IntToColour}}"
                                                                        HorizontalAlignment="Center"
-                                                                       FontSize="15" />
+                                                                       FontSize="{DynamicResource AppFontSmall}" />
                                                         </StackPanel>
                                                     </Grid>
                                                 </Grid>
@@ -1118,7 +1096,6 @@
                                               RowStyle="{DynamicResource NoSelectRowStyle}"
                                               CellStyle="{DynamicResource NoSelectCellNoMargin}"
                                               Foreground="{DynamicResource PrimaryForeground}"
-                                              FontSize="20"
                                               IsReadOnly="True"
                                               SelectionMode="Single"
                                               ScrollViewer.HorizontalScrollBarVisibility="Visible"
@@ -1164,10 +1141,8 @@
                                             Grid.Row="3">
                                     <TextBlock Text="Total"
                                                Margin="10,0"
-                                               FontSize="20"
                                                VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding ColonisationBuildTotals.Total}"
-                                               FontSize="20"
                                                VerticalAlignment="Center" />
                                 </StackPanel>
                             </Grid>
@@ -1186,7 +1161,7 @@
                                     </Grid.ColumnDefinitions>
 
                                     <TextBlock Text="Build Wishlist"
-                                               FontSize="22"
+                                               FontSize="{DynamicResource AppFontLarge}"
                                                Margin="5"
                                                Foreground="{DynamicResource Header}" />
 
@@ -1202,7 +1177,6 @@
                                                   Margin="5,0,10,0"
                                                   Grid.Column="2"
                                                   MinWidth="180"
-                                                  FontSize="18"
                                                   HorizontalAlignment="Right"
                                                   VerticalAlignment="Center"
                                                   IsReadOnly="True"
@@ -1236,7 +1210,6 @@
                                                   RowStyle="{DynamicResource NoSelectRowStyle}"
                                                   CellStyle="{DynamicResource NoSelectCellNoMargin}"
                                                   Foreground="{DynamicResource PrimaryForeground}"
-                                                  FontSize="20"
                                                   Grid.Row="1"
                                                   IsReadOnly="True"
                                                   SelectionMode="Single"
@@ -1267,8 +1240,7 @@
                                                                     Content="-"
                                                                     Margin="2"
                                                                     Width="25"
-                                                                    Height="25"
-                                                                    FontSize="16" />
+                                                                    Height="25" />
                                                         </DataTemplate>
                                                     </DataGridTemplateColumn.CellTemplate>
                                                 </DataGridTemplateColumn>
@@ -1281,8 +1253,7 @@
                                                                     Content="+"
                                                                     Margin="2"
                                                                     Width="25"
-                                                                    Height="25"
-                                                                    FontSize="16" />
+                                                                    Height="25" />
                                                         </DataTemplate>
                                                     </DataGridTemplateColumn.CellTemplate>
                                                 </DataGridTemplateColumn>
@@ -1295,7 +1266,6 @@
                                               RowStyle="{DynamicResource NoSelectRowStyle}"
                                               CellStyle="{DynamicResource NoSelectCellNoMargin}"
                                               Foreground="{DynamicResource PrimaryForeground}"
-                                              FontSize="20"
                                               IsReadOnly="True"
                                               SelectionMode="Single"
                                               ScrollViewer.HorizontalScrollBarVisibility="Visible"
@@ -1339,10 +1309,8 @@
                                             Grid.Row="4">
                                     <TextBlock Text="Total"
                                                Margin="10,0"
-                                               FontSize="20"
                                                VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding ColonisationBuildTotals.WishListTotal}"
-                                               FontSize="20"
                                                VerticalAlignment="Center" />
                                 </StackPanel>
                             </Grid>
@@ -1357,7 +1325,6 @@
 
                                 <TextBlock Text="Asset Stats"
                                            Foreground="{DynamicResource Header}"
-                                           FontSize="20"
                                            Margin="0,5" />
 
                                 <Grid Grid.Row="1">
@@ -1367,7 +1334,7 @@
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="Filters"
                                                Foreground="{DynamicResource Header}"
-                                               FontSize="18"
+                                               FontSize="{DynamicResource AppFontSmall}"
                                                Margin="10,10" />
 
                                     <StackPanel Orientation="Horizontal"
@@ -1439,7 +1406,6 @@
                                           Style="{DynamicResource ConstructionResourcesDataGrid}"
                                           CellStyle="{DynamicResource NoSelectCellNoMargin}"
                                           Foreground="{DynamicResource PrimaryForeground}"
-                                          FontSize="20"
                                           IsReadOnly="True"
                                           SelectionMode="Single"
                                           CanUserSortColumns="True"
@@ -1466,7 +1432,6 @@
                                                           RowStyle="{DynamicResource NoSelectRowStyle}"
                                                           CellStyle="{DynamicResource NoSelectCellNoMargin}"
                                                           Foreground="{DynamicResource PrimaryForeground}"
-                                                          FontSize="18"
                                                           IsReadOnly="True"
                                                           SelectionMode="Single"
                                                           CanUserSortColumns="True"
@@ -1525,7 +1490,7 @@
                                                         <TextBlock Text="{Binding SubType, Mode=OneWay}"
                                                                    HorizontalAlignment="Left"
                                                                    TextWrapping="Wrap"
-                                                                   FontSize="15" />
+                                                                   FontSize="{DynamicResource AppFontSmall}" />
                                                     </StackPanel>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
@@ -1643,7 +1608,7 @@
                                                                    Margin="0,0,5,0"
                                                                    HorizontalAlignment="Center"
                                                                    VerticalAlignment="Center"
-                                                                   FontSize="15">
+                                                                   FontSize="{DynamicResource AppFontSmall}">
                                                             <TextBlock.Style>
                                                                 <Style TargetType="{x:Type TextBlock}">
                                                                     <Style.Triggers>
@@ -1669,7 +1634,7 @@
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding Population, StringFormat={}{0:+#;-#;#}}"
                                                                Foreground="{Binding Population, Converter={StaticResource IntToColour}}"
-                                                               FontSize="20"
+                                                               
                                                                HorizontalAlignment="Center"
                                                                VerticalAlignment="Center" />
                                                 </DataTemplate>
@@ -1684,7 +1649,7 @@
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding MaxPopulation, StringFormat={}{0:+#;-#;#}}"
                                                                Foreground="{Binding MaxPopulation, Converter={StaticResource IntToColour}}"
-                                                               FontSize="20"
+                                                               
                                                                HorizontalAlignment="Center"
                                                                VerticalAlignment="Center" />
                                                 </DataTemplate>
@@ -1699,7 +1664,7 @@
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding Security, StringFormat={}{0:+#;-#;#}}"
                                                                Foreground="{Binding Security, Converter={StaticResource IntToColour}}"
-                                                               FontSize="20"
+                                                               
                                                                HorizontalAlignment="Center"
                                                                VerticalAlignment="Center" />
                                                 </DataTemplate>
@@ -1714,7 +1679,7 @@
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding Wealth, StringFormat={}{0:+#;-#;#}}"
                                                                Foreground="{Binding Wealth, Converter={StaticResource IntToColour}}"
-                                                               FontSize="20"
+                                                               
                                                                HorizontalAlignment="Center"
                                                                VerticalAlignment="Center" />
                                                 </DataTemplate>
@@ -1729,7 +1694,7 @@
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding TechLevel, StringFormat={}{0:+#;-#;#}}"
                                                                Foreground="{Binding TechLevel, Converter={StaticResource IntToColour}}"
-                                                               FontSize="20"
+                                                               
                                                                HorizontalAlignment="Center"
                                                                VerticalAlignment="Center" />
                                                 </DataTemplate>
@@ -1744,7 +1709,7 @@
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding StandardOfLiving, StringFormat={}{0:+#;-#;#}}"
                                                                Foreground="{Binding StandardOfLiving, Converter={StaticResource IntToColour}}"
-                                                               FontSize="20"
+                                                               
                                                                HorizontalAlignment="Center"
                                                                VerticalAlignment="Center" />
                                                 </DataTemplate>
@@ -1759,7 +1724,7 @@
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding Development, StringFormat={}{0:+#;-#;#}}"
                                                                Foreground="{Binding Development, Converter={StaticResource IntToColour}}"
-                                                               FontSize="20"
+                                                               
                                                                HorizontalAlignment="Center"
                                                                VerticalAlignment="Center" />
                                                 </DataTemplate>
@@ -1785,14 +1750,13 @@
 
                                 <TextBlock Text="Total volume of goods delivered to depots per system"
                                            Foreground="{DynamicResource Header}"
-                                           FontSize="18"
+                                           FontSize="{DynamicResource AppFontSmall}"
                                            Margin="0,5" />
                                 <DataGrid ItemsSource="{Binding ConstructionTotals}"
                                           Style="{DynamicResource ConstructionResourcesDataGrid}"
                                           RowStyle="{DynamicResource NoSelectRowStyle}"
                                           CellStyle="{DynamicResource NoSelectCellNoMargin}"
                                           Foreground="{DynamicResource PrimaryForeground}"
-                                          FontSize="18"
                                           Grid.Row="1"
                                           ScrollViewer.HorizontalScrollBarVisibility="Visible"
                                           ScrollViewer.VerticalScrollBarVisibility="Visible"
@@ -1857,7 +1821,7 @@
                             </Grid.RowDefinitions>
 
                             <TextBlock Text="Station Market"
-                                       FontSize="20"
+                                       FontSize="{DynamicResource AppFontExLarge}"
                                        Grid.Row="0"
                                        Foreground="{DynamicResource Header}"
                                        Grid.ColumnSpan="2" />
@@ -1872,14 +1836,14 @@
                                     VerticalAlignment="Center" />
 
                             <TextBlock Text="{Binding CurrentMarket.StationName}"
-                                       FontSize="30"
+                                       FontSize="{DynamicResource AppFontExLarge}"
                                        Grid.Row="1"
                                        Foreground="{DynamicResource Header}"
                                        Grid.ColumnSpan="2" />
 
                             <TextBlock Text="{Binding CurrentMarket.StarSystem}"
                                        Grid.ColumnSpan="2"
-                                       FontSize="20"
+                                       FontSize="{DynamicResource AppFontLarge}"
                                        Grid.Row="2" />
                         </Grid>
                         <DataGrid ItemsSource="{Binding CurrentMarketItems}"
@@ -1889,7 +1853,6 @@
                                   RowStyle="{DynamicResource NoSelectRowStyle}"
                                   CellStyle="{DynamicResource NoSelectCellNoMargin}"
                                   Foreground="{DynamicResource PrimaryForeground}"
-                                  FontSize="18"
                                   ScrollViewer.HorizontalScrollBarVisibility="Visible"
                                   ScrollViewer.VerticalScrollBarVisibility="Visible"
                                   AlternatingRowBackground="{DynamicResource RowAlternationColour}"

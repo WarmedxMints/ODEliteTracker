@@ -9,6 +9,14 @@ namespace ODEliteTracker.Themes
         Light
     }
 
+    public enum AppFont
+    {
+        EuroStile,
+        Exo2,
+        Dosis,
+        Jura,
+        Sintonty
+    }
     public sealed class ThemeDictionary : ResourceDictionary
     {
         private Uri? _defaultSource;

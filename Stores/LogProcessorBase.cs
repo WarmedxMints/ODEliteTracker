@@ -29,6 +29,7 @@ namespace ODEliteTracker.Stores
         public virtual void Dispose() { }
 
         public virtual void SaveData() { }
+
         public virtual DateTime GetJournalAge(DateTime defaultAge)
         {
             return defaultAge;
@@ -46,10 +47,7 @@ namespace ODEliteTracker.Stores
 
         public virtual void ParseJournalEvent(JournalEntry evt) { }
 
-        public virtual void RunAfterParsingHistory()
-        {
-            //IsLive = true;
-        }
+        public virtual void RunAfterParsingHistory() { }
 
         public virtual void RunBeforeParsingHistory(int currentCmdrId) { }
 

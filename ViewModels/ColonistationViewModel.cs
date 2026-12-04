@@ -620,7 +620,6 @@ namespace ODEliteTracker.ViewModels
             var inactive = vM.Inactive;
             vM.Inactive = !inactive;
             colonisationStore.SetDepotActiveState(vM);
-
             if (vM.Inactive)
             {
                 var shoppingListItem = ShoppingList.Depots.FirstOrDefault(x => x.MarketID == vM.MarketID);
@@ -633,6 +632,8 @@ namespace ODEliteTracker.ViewModels
             OnPropertyChanged(nameof(ActiveDepots));
             OnPropertyChanged(nameof(InactiveDepots));
             OnPropertyChanged(nameof(ActiveButtonText));
+            SelectedDepot = null;
+            SelectedDepot = tabIndex == 0 ? ActiveDepots.FirstOrDefault() : InactiveDepots.FirstOrDefault();
         }
 
         private void OnNewDepot(object? sender, ConstructionDepot? e)

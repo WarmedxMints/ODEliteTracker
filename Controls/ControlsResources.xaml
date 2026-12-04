@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:System="clr-namespace:System;assembly=netstandard"
                     xmlns:models="clr-namespace:ODEliteTracker.Models"
+                    xmlns:themes="clr-namespace:ODEliteTracker.Themes"
                     xmlns:spanshmodels="clr-namespace:ODEliteTracker.Models.Spansh"
                     xmlns:colonisation="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Colonisation"
                     xmlns:tb="http://www.hardcodet.net/taskbar">
@@ -35,6 +36,22 @@
         </ObjectDataProvider.MethodParameters>
     </ObjectDataProvider>
 
+    <ObjectDataProvider x:Key="ThemeEnum"
+                        MethodName="GetValues"
+                        ObjectType="{x:Type System:Enum}">
+        <ObjectDataProvider.MethodParameters>
+            <x:Type TypeName="themes:Theme" />
+        </ObjectDataProvider.MethodParameters>
+    </ObjectDataProvider>
+
+    <ObjectDataProvider x:Key="FontEnum"
+                        MethodName="GetValues"
+                        ObjectType="{x:Type System:Enum}">
+        <ObjectDataProvider.MethodParameters>
+            <x:Type TypeName="themes:AppFont" />
+        </ObjectDataProvider.MethodParameters>
+    </ObjectDataProvider>
+    
     <ObjectDataProvider x:Key="BuildSortingEnum"
                         MethodName="GetValues"
                         ObjectType="{x:Type System:Enum}">
@@ -89,6 +106,7 @@
         <ResourceDictionary Source="../Controls/Styles/MenuStyles.xaml" />
         <ResourceDictionary Source="../Controls/Styles/ContextMenuStyle.xaml" />
         <ResourceDictionary Source="../Controls/Styles/ExplorationStyles.xaml" />
+        <ResourceDictionary Source="../Controls/Styles/ProgressBarStyles.xaml" />
 
         <ResourceDictionary Source="../Controls/Spansh/SpanshRouteDetailsTemplates.xaml" />
     </ResourceDictionary.MergedDictionaries>

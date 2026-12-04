@@ -8,7 +8,7 @@
              x:Name="Root"
              Margin="4 1"
              Width="330"
-             FontSize="16"
+            
              FontWeight="Medium"
              d:DesignHeight="450" d:DesignWidth="800">
     <Grid x:Name="Grid">
@@ -25,7 +25,7 @@
                    FontWeight="Bold"
                    VerticalAlignment="Center"
                    Text="{Binding ElementName=Root, Path=Title}"
-                   FontSize="22" />
+                   FontSize="{DynamicResource AppFontLarge}" />
 
         <TextBlock FontWeight="Bold"
                    VerticalAlignment="Center"
@@ -33,7 +33,7 @@
                    Text="Variants"
                    Margin="0 0 5 0"
                    ToolTip="Distinct Variant Count"
-                   FontSize="16" />
+                   />
 
         <DataGrid x:Name="OrganicScanGrid"
                   Grid.ColumnSpan="2"

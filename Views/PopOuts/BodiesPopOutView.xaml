@@ -116,7 +116,7 @@
 
                             <DataGridTextColumn Binding="{Binding GeoSignals}"
                                                 Width="25"
-                                                FontSize="18"
+                                               
                                                 CellStyle="{DynamicResource ExplorationCellCenterContent}">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
@@ -143,7 +143,7 @@
                             </DataGridTemplateColumn>
                             <DataGridTextColumn Binding="{Binding BiologicalSignals}"
                                                 Width="25"
-                                                FontSize="18"
+                                               
                                                 CellStyle="{DynamicResource BodyGridInfoCellCenter}">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">

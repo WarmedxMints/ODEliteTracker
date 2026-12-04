@@ -11,7 +11,7 @@
              x:Name="Root"
              d:DesignHeight="450"
              d:DesignWidth="800">
-    <Grid TextBlock.FontSize="18">
+    <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition />
             <ColumnDefinition Width="Auto" />
@@ -43,7 +43,7 @@
 
                     <TextBlock Text="Mining"
                                Foreground="{DynamicResource Header}"
-                               FontSize="20"
+                               FontSize="{DynamicResource AppFontLarge}"
                                Margin="5" />
 
                     <Grid Grid.Row="1"
@@ -170,19 +170,19 @@
                         <RowDefinition />
                     </Grid.RowDefinitions>
                     <TextBlock Text="{Binding CurrentShip.Name}"
-                               FontSize="22"
+                               FontSize="{DynamicResource AppFontLarge}"
                                Foreground="{DynamicResource Header}" />
 
                     <TextBlock Text="{Binding CurrentShip.Ident}"
-                               FontSize="20"
+                               FontSize="{DynamicResource AppFontLarge}"
                                Grid.Row="1" />
 
                     <TextBlock Text="{Binding CurrentShip.CargoText}"
-                               FontSize="20"
+                               FontSize="{DynamicResource AppFontLarge}"
                                Grid.Row="2" />
                     <TextBlock Text="{Binding CurrentShip.CargoRemaining}"
                                HorizontalAlignment="Right"
-                               FontSize="20"
+                               FontSize="{DynamicResource AppFontLarge}"
                                Margin="0,0,10,0"
                                Grid.Row="2" />
 
@@ -191,8 +191,7 @@
                               Style="{DynamicResource BaseDataGridStyle}"
                               RowStyle="{DynamicResource ConstructionResourcesStyle}"
                               CellStyle="{DynamicResource RouteCells}"
-                              Foreground="{DynamicResource PrimaryForeground}"
-                              FontSize="18"
+                              Foreground="{DynamicResource PrimaryForeground}"                             
                               ScrollViewer.HorizontalScrollBarVisibility="Visible"
                               ScrollViewer.VerticalScrollBarVisibility="Visible"
                               AlternatingRowBackground="{DynamicResource RowAlternationColour}"
@@ -236,7 +235,7 @@
 
                         <TextBlock Text="Latest Prospector"
                                    Foreground="{DynamicResource Header}"
-                                   FontSize="20"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Margin="5,5,5,10" />
                         <DataGrid ItemsSource="{Binding ProspectorContainer.LatestProspector.Items}"
                                   Grid.Row="1"
@@ -272,7 +271,7 @@
 
                         <TextBlock Text="Prospector Feed"
                                    Foreground="{DynamicResource Header}"
-                                   FontSize="20"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Margin="5,5,5,10" />
 
 
@@ -343,7 +342,7 @@
 
                         <TextBlock Text="Overlays"
                                    Foreground="{DynamicResource Header}"
-                                   FontSize="20"
+                                   FontSize="{DynamicResource AppFontLarge}"
                                    Margin="5,5,5,10" />
 
                         <WrapPanel x:Name="Panels"
@@ -442,7 +441,7 @@
 
                     <TextBlock Text="Current Session"
                                Foreground="{DynamicResource Header}"
-                               FontSize="20"
+                               FontSize="{DynamicResource AppFontLarge}"
                                Margin="5" />
 
 
@@ -458,8 +457,7 @@
                                    Margin="0,2"
                                    Fill="{DynamicResource NavBtnForeground}" />
 
-                        <Button FontSize="20"
-                                Tag="1"
+                        <Button Tag="1"
                                 Grid.Column="1"
                                 Grid.Row="1"
                                 Margin="5,0"
@@ -474,6 +472,7 @@
                                     <RowDefinition />
                                 </Grid.RowDefinitions>
                                 <TextBlock Text="{Binding CurrentContainer.CurrentSession.Location}"
+                                           FontSize="{DynamicResource AppFontLarge}"
                                            HorizontalAlignment="Left"
                                            VerticalAlignment="Center"
                                            TextWrapping="NoWrap"
@@ -481,7 +480,7 @@
                                            Margin="5,3" />
 
                                 <TextBlock Text="{Binding CurrentContainer.CurrentSession.InfoText}"
-                                           FontSize="16"
+                                           FontSize="{DynamicResource AppFontRegular}"
                                            Margin="5,3"
                                            Grid.Row="1" />
                             </Grid>
@@ -504,7 +503,7 @@
 
                     <TextBlock Text="Previous Sessions"
                                Foreground="{DynamicResource Header}"
-                               FontSize="20"
+                               FontSize="{DynamicResource AppFontLarge}"
                                Margin="5" />
                     <ListBox ItemsSource="{Binding PreviousSessions, Mode=OneWay}"
                              SelectedItem="{Binding SelectedSession, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
@@ -528,8 +527,7 @@
                                                Margin="0,2"
                                                Fill="{DynamicResource NavBtnForeground}" />
 
-                                    <Button FontSize="20"
-                                            Tag="1"
+                                    <Button Tag="1"
                                             Margin="5,0"
                                             Grid.Column="1"
                                             HorizontalAlignment="Stretch"
@@ -542,17 +540,15 @@
                                                 <RowDefinition />
                                                 <RowDefinition />
                                             </Grid.RowDefinitions>
-
-
                                             <TextBlock Text="{Binding Location}"
+                                                       FontSize="{DynamicResource AppFontLarge}"
                                                        HorizontalAlignment="Left"
                                                        VerticalAlignment="Center"
                                                        TextWrapping="NoWrap"
                                                        FontWeight="SemiBold"
                                                        Margin="5,3" />
-
                                             <TextBlock Text="{Binding InfoText}"
-                                                       FontSize="16"
+                                                       FontSize="{DynamicResource AppFontRegular}"
                                                        Margin="5,3"
                                                        Grid.Row="1" />
                                         </Grid>

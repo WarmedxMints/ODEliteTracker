@@ -56,6 +56,9 @@
     <DataTemplate DataType="{x:Type viewmodels:BookmarkManagerViewModel}">
         <bookmarks:BookmarkControl />
     </DataTemplate>
+    <DataTemplate DataType="{x:Type viewmodels:ClosingViewModel}">
+        <views:ClosingView />
+    </DataTemplate>
     
     <DataTemplate DataType="{x:Type exploration:ExoBioCheckListContainer}">
         <explorationControls:OrganicCheckListControl />

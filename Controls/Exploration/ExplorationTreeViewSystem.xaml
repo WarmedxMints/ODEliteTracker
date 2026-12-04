@@ -14,8 +14,7 @@
     </UserControl.Resources>
     <Grid>
         <Grid.ContextMenu>
-            <ContextMenu TextBlock.FontSize="16"
-                         Placement="Top">
+            <ContextMenu  Placement="Top">
                 <MenuItem Header="Open On Spansh"
                           Command="{Binding OpenSpanshCommand}"
                           CommandParameter="{Binding CurrentSystem}"
@@ -213,7 +212,7 @@
             <DataGrid.RowHeaderTemplate>
                 <DataTemplate>
                     <Border VerticalAlignment="Stretch">
-                        <TextBlock FontSize="18"
+                        <TextBlock
                                    FontFamily="Segoe MDL2 Assets"
                                    Text="&#xEDDA;"
                                    Visibility="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=DataContext.IsSelected, Converter={StaticResource BoolToVis}}"                                  
@@ -266,7 +265,7 @@
                                     IsReadOnly="True" />
                 <DataGridTextColumn Binding="{Binding Body.AtmosphereFormula}"
                                     Width="{StaticResource AtmosphereForumulaWidth}"
-                                    FontSize="14"
+                                    FontSize="{DynamicResource AppFontSmall}"
                                     Visibility="{Binding Data.BodyDisplayOptions, 
                             Source={StaticResource proxy},
                             Converter={StaticResource EnumFlagToVisibilty}, 
@@ -274,14 +273,14 @@
                                     CellStyle="{StaticResource ExplorationCellLeftContentRightBorder}" />
                 <DataGridTextColumn Binding="{Binding Body.SurfaceTemp}"
                                     Width="{StaticResource SurfaceTempWidth}"
-                                    FontSize="14"
+                                    FontSize="{DynamicResource AppFontSmall}"
                                     Visibility="{Binding Data.BodyDisplayOptions, 
                             Source={StaticResource proxy}, Converter={StaticResource EnumFlagToVisibilty}, 
                             ConverterParameter={x:Static models:BodyInfoDisplay.SurfaceTemp}, Mode=OneWay}"
                                     CellStyle="{StaticResource ExplorationCellRightContentRightBorder}" />
                 <DataGridTextColumn Binding="{Binding Body.SurfacePressure}"
                                     Width="{StaticResource SurfacePressureWidth}"
-                                    FontSize="14"
+                                    FontSize="{DynamicResource AppFontSmall}"
                                     Visibility="{Binding Data.BodyDisplayOptions, 
                             Source={StaticResource proxy}, Converter={StaticResource EnumFlagToVisibilty}, 
                             ConverterParameter={x:Static models:BodyInfoDisplay.SurfacePressure}, Mode=OneWay}"
@@ -402,7 +401,7 @@
                                         <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/volcano.png" />
                                     </Rectangle.OpacityMask>
                                 </Rectangle>
-                                <TextBlock FontSize="18"
+                                <TextBlock
                                            Margin="2"
                                            Text="{Binding Body.GeoSignals}" />
                             </StackPanel>
@@ -426,7 +425,7 @@
                                         <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/DNA.png" />
                                     </Rectangle.OpacityMask>
                                 </Rectangle>
-                                <TextBlock FontSize="18"
+                                <TextBlock
                                            Margin="2"
                                            Text="{Binding Body.BiologicalSignals}" />
                             </StackPanel>
@@ -453,7 +452,7 @@
                                         <ImageBrush ImageSource="/Assets/Icons/pickaxe.png" />
                                     </Rectangle.OpacityMask>
                                 </Rectangle>
-                                <TextBlock FontSize="18"
+                                <TextBlock
                                            Grid.Column="1"
                                            HorizontalAlignment="Right"
                                            Text="{Binding Body.PlanetaryMiningSignals}" />
@@ -477,7 +476,7 @@
                                            VerticalAlignment="Center"
                                            HorizontalAlignment="Center"
                                            TextAlignment="Center"
-                                           FontSize="18"
+                                          
                                            Style="{StaticResource GravityTextBox}" />
                             </Border>
                         </DataTemplate>

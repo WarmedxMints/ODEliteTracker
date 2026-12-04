@@ -15,6 +15,7 @@ namespace ODEliteTracker.Views
     public partial class MainWindow : ODWindowBase
     {
         private bool loaded;
+        private bool _isClosingComplete = false;
         private readonly SettingsStore settings;
         private readonly TaskbarNofiticationService taskbarNofitication;
 
@@ -75,19 +76,30 @@ namespace ODEliteTracker.Views
             });
         }
 
-        private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
+        private async void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
         {
-            Rect bounds = WindowState == WindowState.Maximized ? RestoreBounds : new Rect(Left, Top, Width, Height);
+            // Second pass after OnCloseAsync finishes: let the window close normally
+            if (_isClosingComplete)
+                return;
 
+            // First pass: cancel immediate close so ClosingView stays visible
+            e.Cancel = true;
+
+            // Capture window bounds immediately before anything changes
+            Rect bounds = WindowState == WindowState.Maximized ? RestoreBounds : new Rect(Left, Top, Width, Height);
             settings.MainWindowPosition.Left = bounds.Left;
-            settings.MainWindowPosition.Top =  bounds.Top;
+            settings.MainWindowPosition.Top = bounds.Top;
             settings.MainWindowPosition.Width = bounds.Width;
             settings.MainWindowPosition.Height = bounds.Height;
             settings.MainWindowPosition.State = WindowState;
+
             if (DataContext is MainViewModel viewModel)
             {
-                viewModel.OnClose();
+                await viewModel.OnCloseAsync();
             }
+
+            _isClosingComplete = true;
+            Close(); // Triggers MainWindow_Closing a second time, which now returns immediately and closes
         }
 
         private void OnWindowPositionReset(object? sender, EventArgs e)

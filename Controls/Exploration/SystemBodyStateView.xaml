@@ -37,7 +37,7 @@
                     <TextBlock Text="Systems"
                                Margin="0 5"
                                Foreground="{DynamicResource Header}"
-                               FontSize="20" />
+                               FontSize="{DynamicResource AppFontLarge}" />
 
                     <DataGrid Style="{StaticResource BaseDataGridStyle}"
                               Visibility="{Binding ElementName=SystemsList,Path=Items.Count, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}"
@@ -92,7 +92,7 @@
                                Margin="0 5"
                                Grid.ColumnSpan="2"
                                Foreground="{DynamicResource Header}"
-                               FontSize="20" />
+                               FontSize="{DynamicResource AppFontLarge}" />
                     
                     <Rectangle Fill="{DynamicResource PrimaryForeground}"
                                Width="30"
@@ -142,7 +142,7 @@
                         <TextBlock Text="Bodies"
                                    Margin="0 5"
                                    Foreground="{DynamicResource Header}"
-                                   FontSize="20" />
+                                   FontSize="{DynamicResource AppFontLarge}" />
                         <StackPanel Orientation="Horizontal"
                                     Grid.Column="1"
                                     HorizontalAlignment="Center"
@@ -230,7 +230,7 @@
                         <TextBlock Text="Selected System"
                                    Margin="0 5"
                                    Foreground="{DynamicResource Header}"
-                                   FontSize="20" />
+                                   FontSize="{DynamicResource AppFontLarge}" />
                         <StackPanel Orientation="Horizontal"
                                     Grid.Row="1">
                             <Button Style="{DynamicResource EliteStyleButton}"
@@ -287,7 +287,7 @@
                         <TextBlock Text="Export"
                                    Margin="0 5"
                                    Foreground="{DynamicResource Header}"
-                                   FontSize="20" />
+                                   FontSize="{DynamicResource AppFontLarge}" />
                         <StackPanel Orientation="Horizontal"
                                     Grid.Row="1">
                             <Button Style="{DynamicResource EliteStyleButton}"
@@ -328,7 +328,7 @@
                         <TextBlock Text="Database"
                                    Margin="0 5"
                                    Foreground="{DynamicResource Header}"
-                                   FontSize="20" />
+                                   FontSize="{DynamicResource AppFontLarge}" />
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Right"
                                     Grid.Row="1">

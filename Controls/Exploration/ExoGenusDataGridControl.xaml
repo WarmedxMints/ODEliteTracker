@@ -23,7 +23,7 @@
               ItemsSource="{Binding Source={StaticResource SortedGenar}}"
               x:Name="OrganicGrid"
               BorderThickness="0"
-              FontSize="18"
+             
               IsHitTestVisible="True"
               IsReadOnly="True"
               GridLinesVisibility="Vertical"

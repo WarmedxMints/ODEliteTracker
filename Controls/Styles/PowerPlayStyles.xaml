@@ -4,8 +4,7 @@
 
     <ControlTemplate x:Key="PPConflict"
                      TargetType="{x:Type Control}">
-        <Grid TextBlock.FontSize="16"
-              MinHeight="80"
+        <Grid MinHeight="80"
               DataContext="{Binding PowerPlayConflictData}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition />
@@ -46,18 +45,16 @@
                     CornerRadius="20"
                     Grid.Column="1"
                     MinWidth="140"
-                    TextBlock.FontSize="16"
                     Margin="5"
                     Padding="10">
                 <TextBlock HorizontalAlignment="Center"
                            VerticalAlignment="Center"
-                           FontSize="18"
+                          
                            Text="{Binding ConflictState}" />
             </Border>
 
             <Border Background="#FF384858"
                     CornerRadius="30,5,5,30"
-                    TextBlock.FontSize="16"
                     Margin="5"
                     Grid.Column="2"
                     Padding="5">
@@ -82,7 +79,7 @@
 
     <ControlTemplate x:Key="PPOther"
                      TargetType="{x:Type Control}">
-        <Grid TextBlock.FontSize="16"
+        <Grid 
               MinHeight="80" >
             <Grid.ColumnDefinitions>
                 <ColumnDefinition />
@@ -102,7 +99,7 @@
 
                     <StackPanel Orientation="Vertical">
                         <TextBlock Text="Undermining"
-                                   FontSize="18"
+                                  
                                    Foreground="#FFEC4126"
                                    FontWeight="Bold"
                                    VerticalAlignment="Center"
@@ -136,25 +133,25 @@
                     CornerRadius="20"
                     Grid.Column="1"
                     MinWidth="140"
-                    TextBlock.FontSize="16"
+                    
                     Margin="5"
                     Padding="10">
                 <StackPanel HorizontalAlignment="Center"
                             VerticalAlignment="Center" >
                     <TextBlock HorizontalAlignment="Center"
                                VerticalAlignment="Center"
-                               FontSize="18"
+                              
                                Margin="5"
                                Text="{Binding ControllingPower}" />
                     <TextBlock HorizontalAlignment="Center"
                            VerticalAlignment="Center"
-                               FontSize="18"
+                              
                                Margin="5"
                                Foreground="{DynamicResource Header}"
                            Text="{Binding PowerStateString}" />
                     <TextBlock HorizontalAlignment="Center"
                                VerticalAlignment="Center"
-                               FontSize="18"
+                              
                                Margin="5"
                                Text="{Binding PowerplayStateControlProgress}" />
                 </StackPanel>
@@ -162,7 +159,7 @@
 
             <Border Background="#FF384858"
                     CornerRadius="30,5,5,30"
-                    TextBlock.FontSize="16"
+                    
                     Margin="5"
                     Grid.Column="2"
                     Padding="5">
@@ -173,7 +170,7 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <TextBlock Text="Reinforcement"
-                               FontSize="18"
+                              
                                Foreground="#FF66ADEE"
                                FontWeight="Bold"
                                Margin="5"

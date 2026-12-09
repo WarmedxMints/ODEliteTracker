@@ -8,7 +8,7 @@
 		<UseWPF>true</UseWPF>
 		<ApplicationIcon>Assets\OD.ico</ApplicationIcon>
 		<Configurations>Debug;Release;Install</Configurations>
-		<AssemblyVersion>1.6.1</AssemblyVersion>
+		<AssemblyVersion>1.6.2</AssemblyVersion>
 	</PropertyGroup>
 
 	<Target Name="BuildInnoInstaller" AfterTargets="Publish">
@@ -50,6 +50,7 @@
 		<None Remove="Assets\Exploration\NotificationIcons\shepherdmoon.png" />
 		<None Remove="Assets\Exploration\NotificationIcons\UCsmall.png" />
 		<None Remove="Assets\Exploration\NotificationIcons\volcano.png" />
+		<None Remove="Assets\Exploration\Radar.png" />
 		<None Remove="Assets\Exploration\RouteBtn.png" />
 		<None Remove="Assets\Exploration\SystemGridIcons\asteroid.png" />
 		<None Remove="Assets\Exploration\SystemGridIcons\binoculars.png" />
@@ -179,19 +180,19 @@
 		<PackageReference Include="EFCore.BulkExtensions.Sqlite" Version="9.0.1" />
 		<PackageReference Include="FlexLabs.EntityFrameworkCore.Upsert" Version="9.103.0" />
 		<PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.20">
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.23">
 		  <PrivateAssets>all</PrivateAssets>
 		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.20" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.20">
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.23" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.23">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
-		<PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.20" />
-		<PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.20" />
-		<PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="9.0.20" />
-		<PackageReference Include="Microsoft.Extensions.Http" Version="9.0.20" />
+		<PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.23" />
+		<PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.23" />
+		<PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="9.0.23" />
+		<PackageReference Include="Microsoft.Extensions.Http" Version="9.0.23" />
 		<PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="9.10.0" />
 		<PackageReference Include="NAudio" Version="3.3.0" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
@@ -229,6 +230,7 @@
 		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
 		</Resource>
 		<Resource Include="Assets\Exploration\NotificationIcons\volcano.png" />
+		<Resource Include="Assets\Exploration\Radar.png" />
 		<Resource Include="Assets\Exploration\RouteBtn.png" />
 		<Resource Include="Assets\Exploration\SystemGridIcons\asteroid.png" />
 		<Resource Include="Assets\Exploration\SystemGridIcons\binoculars.png" />

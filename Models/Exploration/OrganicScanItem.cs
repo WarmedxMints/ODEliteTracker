@@ -1,6 +1,7 @@
 ﻿using EliteJournalReader;
 using EliteJournalReader.Events;
 using ODEliteTracker.Extensions;
+using ODEliteTracker.Helpers;
 using ODEliteTracker.Models.Galaxy;
 using ODExobiology;
 
@@ -22,6 +23,7 @@ namespace ODEliteTracker.Models.Exploration
         public List<OrganicVariant> Variants { get; set; } = [];
         public bool IsNewSpecies { get; set; }
         public bool WasLogged { get; set; }
+        public bool IsDssConfirmed { get; set; }
         public int Value => Info is null ? 0 : Info.Value;
         public int Bonus
         {
@@ -287,8 +289,16 @@ namespace ODEliteTracker.Models.Exploration
             }
         }
 
-        internal void UpdateFromCodex(CodexEntryEvent.CodexEntryEventArgs codexEntry)
+        internal bool UpdateFromCodex(CodexEntryEvent.CodexEntryEventArgs codexEntry)
         {
+            var scanned = ScanLocations.Where(x => x.ScanStage == OrganicScanStage.Codex);
+
+            foreach (var loc in scanned)
+            {
+                if (Math.Abs(loc.Longitude - codexEntry.Longitude) < 0.001 &&
+                    Math.Abs(loc.Latitude - codexEntry.Latitude) < 0.001)
+                    return false;
+            }
             var names = ExoData.GetNames(codexEntry.Name);
 
             if (names != null)
@@ -315,16 +325,17 @@ namespace ODEliteTracker.Models.Exploration
                 SpeciesLocalised = codexEntry.Name_Localised;
                 Body.UpdateBioMinMaxValue();
             }
-            var scanned = ScanLocations.FirstOrDefault(x => x.ScanStage == OrganicScanStage.Codex);
+           
 
-            if (scanned != null)
-            {
-                scanned.Longitude = codexEntry.Longitude;
-                scanned.Latitude = codexEntry.Latitude;
-                return;
-            }
+            //if (scanned != null)
+            //{
+            //    scanned.Longitude = codexEntry.Longitude;
+            //    scanned.Latitude = codexEntry.Latitude;
+            //    return;
+            //}
 
             ScanLocations.Add(new(OrganicScanStage.Codex, codexEntry.Longitude, codexEntry.Latitude));
+            return true;
         }
     }
 }

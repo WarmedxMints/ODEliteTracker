@@ -8,6 +8,8 @@ namespace ODEliteTracker.Views
     /// </summary>
     public partial class LoaderWindow : ODWindowBase
     {
+        public bool IsSuccess { get; private set; }
+
         public LoaderWindow(LoaderViewModel model)
         {
             InitializeComponent();
@@ -25,7 +27,8 @@ namespace ODEliteTracker.Views
 
         private void OnInitialised(object? sender, bool e)
         {
-            DialogResult = e;
+            IsSuccess = e;
+            Close();
         }
     }
 }

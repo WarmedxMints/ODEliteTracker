@@ -46,15 +46,10 @@
                 ContextMenuService.HorizontalOffset="5"
                 Grid.Column="2"
                 Cursor="Hand">
-            <Image Source="{Binding ButtonImage}"
-                   Stretch="Uniform"
-                   Width="30"
-                   Height="30"
-                   Margin="2"
-                   SnapsToDevicePixels="True"
-                   UseLayoutRounding="True"
-                   HorizontalAlignment="Left"
-                   VerticalAlignment="Center" />
+            <Path Data="{Binding ButtonIconGeometry}"
+                  Width="30"
+                  Height="30"
+                  Fill="White" />
             <Button.ToolTip>
                 <ToolTip Placement="Right"
                          VerticalOffset="3"

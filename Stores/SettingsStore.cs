@@ -11,6 +11,7 @@ using ODJournalDatabase.Database.Interfaces;
 using ODMVVM.Events;
 using ODMVVM.Navigation;
 using ODMVVM.ViewModels;
+using System.Collections.Concurrent;
 
 namespace ODEliteTracker.Stores
 {
@@ -48,6 +49,7 @@ namespace ODEliteTracker.Stores
         public StatusBarSettings StatusBarSettings { get; set; } = new();
         public ExplorationViewSettings ExplorationViewSettings { get; set; } = new();
         public ExoViewSettings ExoViewSettings { get; set; } = new();
+        public ScreenshotSettings ScreenshotSettings { get; set; } = new();
         public DateTime JournalAgeDateTime
         {
             get
@@ -75,6 +77,7 @@ namespace ODEliteTracker.Stores
         public FleetCarrierSettings FleetCarrierSettings { get; set; } = new();
         public List<Type> MenuButtons { get; set; } = [];
         public bool MinimizeToTray { get; set; }
+        public ConcurrentDictionary<string, DateTime> InaraRateLimitsUtc { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
         #region Persistance
         public void LoadSettings()
@@ -105,8 +108,10 @@ namespace ODEliteTracker.Stores
                 FleetCarrierSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(FleetCarrierSettings)), new FleetCarrierSettings());
                 ExplorationViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ExplorationViewSettings)), new ExplorationViewSettings());
                 ExoViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ExoViewSettings)), new ExoViewSettings());
+                ScreenshotSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ScreenshotSettings)), new ScreenshotSettings());
                 MenuButtons = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(MenuButtons)), new List<Type>());
                 MinimizeToTray = SettingsDTOHelpers.SettingsDtoToBool(settings.GetSettingDTO(nameof(MinimizeToTray)), false);
+                InaraRateLimitsUtc = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(InaraRateLimitsUtc)), new ConcurrentDictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase));
             }
 
             //Apply Themes
@@ -148,7 +153,9 @@ namespace ODEliteTracker.Stores
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(FleetCarrierSettings), FleetCarrierSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(ExplorationViewSettings), ExplorationViewSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(ExoViewSettings), ExoViewSettings),
+                SettingsDTOHelpers.ObjectToJsonStringDto(nameof(ScreenshotSettings), ScreenshotSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(MenuButtons), MenuButtons),
+                SettingsDTOHelpers.ObjectToJsonStringDto(nameof(InaraRateLimitsUtc), InaraRateLimitsUtc),
                 SettingsDTOHelpers.BoolToSettingsDTO(nameof(MinimizeToTray), MinimizeToTray),
             };
 

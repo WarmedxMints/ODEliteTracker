@@ -21,11 +21,7 @@
                      MinHeight="400"
                      WindowStartupLocation="Manual"
                      WindowState="Normal"
-                     ShowActivated="False"
-                     Top="{Binding WindowPosition.Top, Mode=OneWay}"
-                     Left="{Binding WindowPosition.Left, Mode=OneWay}"
-                     Width="{Binding WindowPosition.Width, Mode=OneWay}"
-                     Height="{Binding WindowPosition.Height, Mode=OneWay}">
+                     ShowActivated="False">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="25"
                       GlassFrameThickness="1"

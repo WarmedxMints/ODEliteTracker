@@ -189,8 +189,8 @@
                             <DataTemplate>
                                 <Grid Margin="20,5,0,10"
                                       HorizontalAlignment="Stretch">
-                                    <Grid>
-                                        <local:ExoGenusDataGridControl FilterUnscanned="True"/>
+                                    <Grid Width="{Binding RelativeSource={RelativeSource AncestorType=Grid}, Path=ActualWidth}">
+                                        <local:ExoGenusDataGridControl FilterUnscanned="True" />
                                     </Grid>
                                 </Grid>
                             </DataTemplate>

@@ -2,6 +2,7 @@
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Stores;
+using ODEliteTracker.ViewModels.ModelViews.Galaxy;
 using ODExobiology;
 using ODMVVM.Extensions;
 using ODMVVM.Helpers;
@@ -14,11 +15,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
     {
         private readonly OrganicScanItem item;
         private readonly SettingsStore store;
+        private readonly SystemBodyVM owner;
 
-        public OrganicScanItemViewModel(OrganicScanItem item, SettingsStore store)
+        public OrganicScanItemViewModel(OrganicScanItem item, SettingsStore store, SystemBodyVM owner)
         {
             this.item = item;
             this.store = store;
+            this.owner = owner;
             Variants = [.. item.Variants.Select(x => new OrganicVariantViewModel(x, this))];
         }
         public bool FilterUnconfired => store.ExoViewSettings.FilterUnconfirmed;
@@ -45,11 +48,12 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 return Item.SpeciesEnglish;
             }
         }
-
+        public List<OrganicScanDetails> ScanLocations => item.ScanLocations;
         public ObservableCollection<OrganicVariantViewModel> Variants { get; set; } = [];
         public string SystemName => Item.Body.Owner.Name;
         public string BodyName => Item.Body.BodyName;
         public string ScanStage => Item.ScanStage.GetEnumDescription();
+        public string SpeciesCodex => item.SpeciesCodex;
         public bool WasLogged => Item.WasLogged;
         public OrganicScanStage ScanStageEnum
         {
@@ -84,7 +88,18 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 return $"{item.GenusEnglish} {item.SpeciesEnglish} - {variant?.Colour}";
             }
         }
-        public string ValueString => Info is null ? string.Empty : EliteHelpers.FormatNumber(Info.Value);
+        public string ValueString
+        {
+            get
+            {
+                if (Info is null)
+                    return string.Empty;
+
+                var hasBonus = owner.WasFootfalled ? ScanStageEnum > OrganicScanStage.Codex && !item.WasLogged : true;
+                long value = hasBonus ? Value * 5 : Value;
+                return EliteHelpers.FormatNumber(value);
+            }
+        }
         public long Value => Info?.Value ?? 0;
         public string Region => Item.Body.Owner.Region.Name;
         public string BonusString => EliteHelpers.FormatNumber(Bonus);

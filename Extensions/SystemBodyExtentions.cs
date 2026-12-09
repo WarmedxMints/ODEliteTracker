@@ -4,7 +4,6 @@ using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Stores;
 using ODExobiology;
-using ODMVVM.Helpers;
 
 namespace ODEliteTracker.Extensions
 {
@@ -12,35 +11,19 @@ namespace ODEliteTracker.Extensions
     {
         #region Governing Star
         private const double Stefan_Boltzmann_Constant = 5.6703744191844294E-08;
-        private static readonly IReadOnlyList<StarType> variantStars =
-        [
-            StarType.A,
-            StarType.AeBe,
-            StarType.B,
-            StarType.D,
-            StarType.F,
-            StarType.G,
-            StarType.K,
-            StarType.L,
-            StarType.M,
-            StarType.N,
-            StarType.O,
-            StarType.T,
-            StarType.TTS,
-            StarType.W,
-            StarType.Y,
-        ];
 
         public static List<StarType> GetGoverningStar(this SystemBody body)
         {
             var relevantStars = body.Owner.Bodies.Where(x => x.Value.IsStar && x.Value.ValidStar()).ToDictionary(x => x.Value.BodyId, x => x.Value);
+            if (relevantStars.Count == 0)
+                return [StarType.Unknown];
 
-            //One valid star in system just assume it is that one
-            if (relevantStars.Count == 1)
+            var firstNormalized = relevantStars.First().Value.StarType.NormalizeStarType();
+
+            // Short-circuit if there is only 1 valid star, OR all valid stars normalize to the same spectral class
+            if (relevantStars.Values.All(x => x.StarType.NormalizeStarType() == firstNormalized))
             {
-                var star = relevantStars.First().Value.StarType;
-
-                return body.ReturnStar(star);
+                return body.ReturnStar(firstNormalized);
             }
 
             var maxFluxLuminosity = 0d;
@@ -48,19 +31,19 @@ namespace ODEliteTracker.Extensions
 
             foreach (var star in relevantStars.Values)
             {
+
+
                 var commonParent = FindCommonParent(body, star, relevantStars);
 
                 if (commonParent != null)
                 {
                     var distanceBodyParent = GetDistanceToParent(body, commonParent, relevantStars);
-                    var distanceStarParent = GetDistanceToParent(star, commonParent, distanceBodyParent, relevantStars);
+                    var distanceStarParent = GetDistanceToParent(star, commonParent, relevantStars);
 
-                    var totalDistance = 0d;
+                    var totalDistance = distanceBodyParent + distanceStarParent;
 
-                    foreach (var distance in distanceStarParent.Keys)
-                    {
-                        totalDistance += distanceStarParent[distance];
-                    }
+                    if (totalDistance <= 0d || star.Radius <= 0d || star.SurfaceTemp <= 0d)
+                        continue;
 
                     /*  The luminosity of a star is related to its radius and temperature by the formula: 
                         L = 4πR²σT⁴
@@ -77,8 +60,11 @@ namespace ODEliteTracker.Extensions
                         the luminosity L of the star. 
                         The relation is b = L / 4πd²
                     */
-                    var fluxLuminosity = 4d * Math.PI * Math.Pow(star.Radius, 2d) * Stefan_Boltzmann_Constant
-                            * Math.Pow(star.SurfaceTemp, 4d) / (4d * Math.PI * Math.Pow(totalDistance, 2d));
+
+                    // 4π cancels out; avoiding Math.Pow for squaring is also cleaner
+                    double r = star.Radius;
+                    double t2 = star.SurfaceTemp * star.SurfaceTemp;
+                    double fluxLuminosity = (r * r * Stefan_Boltzmann_Constant * t2 * t2) / (totalDistance * totalDistance);
 
                     if (fluxLuminosity > maxFluxLuminosity)
                     {
@@ -87,7 +73,6 @@ namespace ODEliteTracker.Extensions
                     }
                 }
             }
-            body.GoverningStar = ret;
 
             if (ret == StarType.Unknown)
             {
@@ -117,84 +102,64 @@ namespace ODEliteTracker.Extensions
             return body.ReturnStar(ret);
         }
 
-        public static bool ValidStar(this SystemBody body)
-        {
-            if (variantStars.Contains(body.StarType))
-            {
-                return true;
-            }
-
-            if (Enum.TryParse<StarType>(body.StarType.ToString().FirstOrDefault().ToString(), out var result))
-            {
-                return variantStars.Contains(result);
-            }
-
-            return variantStars.Contains(body.StarType);
-        }
-
         public static List<StarType> ReturnStar(this SystemBody body, StarType star)
         {
-            body.GoverningStar = star;
-
-            if (variantStars.Contains(star))
-            {
-                return [star];
-            }
-            //change stars to generic class.  Such asa DC white dwarf to D white dwarf
-            if (Enum.TryParse<StarType>(star.ToString().FirstOrDefault().ToString(), out var result))
-            {
-                return [result];
-            }
-
-            return [star];
+            var normalized = star.NormalizeStarType();
+            body.GoverningStar = normalized;
+            return [normalized];
         }
 
-        private static Dictionary<int, double> GetDistanceToParent(SystemBody body, SystemBody parent, Dictionary<int, SystemBody> starsInSystem)
+        public static bool ValidStar(this SystemBody body)
+                => body.StarType.NormalizeStarType() != StarType.Unknown;
+        public static StarType NormalizeStarType(this StarType star) => star switch
         {
-            return GetDistanceToParent(body, parent, [], starsInSystem);
-        }
+            // Main sequence & brown dwarfs
+            StarType.O or StarType.B or StarType.A or StarType.F or StarType.G or
+            StarType.K or StarType.M or StarType.L or StarType.T or StarType.Y => star,
 
-        private static Dictionary<int, double> GetDistanceToParent(SystemBody body, SystemBody parent, Dictionary<int, double> current, Dictionary<int, SystemBody> starsInSystem)
+            // Giants & Supergiants -> map to base spectral class
+            StarType.A_BlueWhiteSuperGiant => StarType.A,
+            StarType.B_BlueWhiteSuperGiant => StarType.B,
+            StarType.F_WhiteSuperGiant => StarType.F,
+            StarType.G_WhiteSuperGiant => StarType.G,
+            StarType.K_OrangeGiant => StarType.K,
+            StarType.M_RedGiant or StarType.M_RedSuperGiant => StarType.M,
+
+            // Proto stars
+            StarType.TTS or StarType.AeBe => star,
+
+            // Wolf-Rayet -> map to W
+            StarType.W or StarType.WN or StarType.WNC or StarType.WC or StarType.WO => StarType.W,
+
+            // White Dwarfs -> map to D
+            StarType.D or StarType.DA or StarType.DAB or StarType.DAO or StarType.DAZ or
+            StarType.DAV or StarType.DB or StarType.DBZ or StarType.DBV or StarType.DO or
+            StarType.DOV or StarType.DQ or StarType.DC or StarType.DCV or StarType.DX => StarType.D,
+
+            // Neutron stars
+            StarType.N => StarType.N,
+
+            // Carbon stars (if predictor maps them to C or M/K; otherwise Unknown)
+            // StarType.C or StarType.CS or StarType.CN or StarType.CJ or StarType.CH or StarType.CHd or StarType.MS or StarType.S => StarType.C,
+
+            // Black holes, exotic, non-stellar objects
+            _ => StarType.Unknown
+        };
+
+        private static double GetDistanceToParent(SystemBody body, SystemBody parent, Dictionary<int, SystemBody> starsInSystem)
         {
             var parents = GetParentsList(body, true, starsInSystem);
+            double distance = 0d;
 
-            for (var i = 0; i < parents.Count; i++)
+            foreach (var current in parents)
             {
-                var body1 = parents[i];
-                var body2 = i + 1 < parents.Count ? parents[i + 1] : null;
+                if (current.BodyId == parent.BodyId)
+                    return distance;
 
-                if (body1.BodyId == parent.BodyId)
-                {
-                    return current;
-                }
-                var id = body2 == null ? -1 : body2.BodyId;
-
-                if (current.ContainsKey(id))
-                {
-                    current[id] += body1.SemiMajorAxis;
-                    continue;
-                }
-
-                current.Add(id, body1.SemiMajorAxis);
+                distance += current.SemiMajorAxis;
             }
 
-
-            foreach (var bod in parents)
-            {
-                if (bod.BodyId == parent.BodyId)
-                {
-                    return current;
-                }
-
-                if (current.ContainsKey(bod.BodyId))
-                {
-                    current[bod.BodyId] += bod.SemiMajorAxis;
-                    continue;
-                }
-
-                current.Add(bod.BodyId, bod.SemiMajorAxis);
-            }
-            return current;
+            return distance;
         }
 
         private static SystemBody? FindCommonParent(SystemBody body1, SystemBody body2, Dictionary<int, SystemBody> starsInSystem)
@@ -262,19 +227,19 @@ namespace ODEliteTracker.Extensions
 
         public static List<StarType> GetParentStars(this SystemBody body)
         {
-            var parents = body.Parents?.Where(x => x.Type == ParentType.Star).Select(x => x.BodyID);
-
-            if (parents is null)
+            if (body.Parents is null)
                 return [];
-
-            var stars = body.Owner.Bodies.Values.Where(x => parents.Contains(x.BodyId) && x.ValidStar());
 
             var ret = new List<StarType>();
 
-            foreach (var star in stars)
+            foreach (var parent in body.Parents)
             {
-                var validStar = star.ReturnStar(star.StarType);
-                ret.Add(validStar.FirstOrDefault());
+                if (parent.Type == ParentType.Star
+                    && body.Owner.Bodies.TryGetValue(parent.BodyID, out var star)
+                    && star.ValidStar())
+                {
+                    ret.Add(star.StarType.NormalizeStarType());
+                }
             }
 
             return ret;
@@ -450,48 +415,89 @@ namespace ODEliteTracker.Extensions
                         continue;
                     }
                     body.OrganicScanItems.Add(new(pred, body));
-                }
-
-                if (predictions.Values.Count < body.BioSignalCount)
-                {
-                    //Add Not Predicted
-                    for (int i = predictions.Values.Count; i < body.BioSignalCount; i++)
-                    {
-                        body.OrganicScanItems.Add(new(body));
-                    }
-                }               
+                }                              
             }
+
+            if (predictions.Values.Count < body.BioSignalCount)
+            {
+                //Add Not Predicted
+                for (int i = predictions.Values.Count; i < body.BioSignalCount; i++)
+                {
+                    body.OrganicScanItems.Add(new(body));
+                }
+            }
+
             body.UpdateBioMinMaxValue();
         }
         #endregion
 
         public static void UpdateBioMinMaxValue(this SystemBody body)
         {
-            if (body.OrganicScanItems == null || body.OrganicScanItems.Count == 0)
+            if (body.OrganicScanItems == null || body.OrganicScanItems.Count == 0 || body.BioSignalCount <= 0)
                 return;
 
-            if (body.ScanState == ScanState.Dss)
+            var genusGroups = body.OrganicScanItems
+                .Where(x => x.ScanStage != OrganicScanStage.None)
+                .GroupBy(x => x.GenusCodex)
+                .Select(g =>
+                {
+                    var confirmedItems = g.Where(x => x.ScanStage != OrganicScanStage.Prediction).ToList();
+
+                    if (confirmedItems.Count > 0)
+                    {
+                        // If the player scanned/sampled a specific species (> DSS), ignore any leftover Prediction items in that genus
+                        var exactSpecies = confirmedItems.Where(x => x.ScanStage > OrganicScanStage.DSS).ToList();
+                        var pool = exactSpecies.Count > 0 ? exactSpecies : confirmedItems;
+
+                        return new
+                        {
+                            IsConfirmed = true,
+                            Min = pool.Min(x => x.Value),
+                            Max = pool.Max(x => x.Value)
+                        };
+                    }
+
+                    return new
+                    {
+                        IsConfirmed = false,
+                        Min = g.Min(x => x.Value),
+                        Max = g.Max(x => x.Value)
+                    };
+                })
+                .ToList();
+
+            if (genusGroups.Count == 0)
+                return;
+
+            // Lock in all confirmed genera first (DSS, MultiChoice, Codex, Log, Sample, Analyse)
+            var confirmed = genusGroups.Where(x => x.IsConfirmed).ToList();
+            long confirmedMin = confirmed.Sum(x => x.Min);
+            long confirmedMax = confirmed.Sum(x => x.Max);
+
+            int remainingSlots = Math.Max(0, body.BioSignalCount - confirmed.Count);
+
+            // Once DSS is complete, ignore any ruled-out Prediction items
+            if (remainingSlots == 0 || body.ScanState >= ScanState.Dss)
             {
-                body.MinExoValue = MathHelpers.GetMinSumOfValues([.. body.OrganicScanItems.Where(x => x.ScanStage != OrganicScanStage.Prediction)
-                   .GroupBy(x => x.GenusCodex,
-                      (k, g) => g.Aggregate((a, x) => x.Value < a.Value ? x : a))
-                  .Select(x => x.Value)], body.BioSignalCount);
-
-                body.MaxExoValue = MathHelpers.GetMaxSumOfValues([.. body.OrganicScanItems.Where(x => x.ScanStage != OrganicScanStage.Prediction)
-                    .GroupBy(x => x.GenusCodex,
-                            (k, g) => g.Aggregate((a, x) => x.Value > a.Value ? x : a))
-                        .Select(x => x.Value)], body.BioSignalCount);
-
+                body.MinExoValue = confirmedMin;
+                body.MaxExoValue = confirmedMax;
                 return;
             }
 
-            body.MinExoValue = MathHelpers.GetMinSumOfValues([.. body.OrganicScanItems.GroupBy(x => x.GenusCodex,
-                        (k, g) => g.Aggregate((a, x) => x.Value < a.Value ? x : a))
-                    .Select(x => x.Value)], body.BioSignalCount);
+            // Before DSS, fill remaining bio slots with the lowest/highest predicted genera
+            var unconfirmed = genusGroups.Where(x => !x.IsConfirmed).ToList();
 
-            body.MaxExoValue = MathHelpers.GetMaxSumOfValues([.. body.OrganicScanItems.GroupBy(x => x.GenusCodex,
-                        (k, g) => g.Aggregate((a, x) => x.Value > a.Value ? x : a))
-                    .Select(x => x.Value)], body.BioSignalCount);
-        }
+            body.MinExoValue = confirmedMin + unconfirmed
+                .Select(x => x.Min)
+                .OrderBy(v => v)
+                .Take(remainingSlots)
+                .Sum();
+
+            body.MaxExoValue = confirmedMax + unconfirmed
+                .Select(x => x.Max)
+                .OrderByDescending(v => v)
+                .Take(remainingSlots)
+                .Sum();
+        }       
     }
 }

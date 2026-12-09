@@ -6,6 +6,7 @@
                                 xmlns:local="clr-namespace:ODEliteTracker.Controls.Navigation"
                                 xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
                                 xmlns:controls="clr-namespace:ODMVVM.Navigation.Controls;assembly=ODMvvm"
+                                xmlns:cont="clr-namespace:ODEliteTracker.Controls"
                                 d:DataContext="{d:DesignInstance Type=viewmodels:MainViewModel}"
                                 mc:Ignorable="d"
                                 d:DesignHeight="480"
@@ -23,7 +24,11 @@
                       Grid.Column="2"
                       Tag="{Binding RelativeSource={RelativeSource AncestorType=controls:UtilNavigationButton}, Path=Label}"
                       Style="{DynamicResource NavigationSideBarImageToggleBtn}">
-            <Image Source="/Assets/Icons/zoom.png"
+            <Path Data="{x:Static cont:AppIcons.Zoom}"
+                  Width="30"
+                  Height="30"
+                  Fill="White" />
+            <!--<Image Source="/Assets/Icons/zoom.png"
                    Stretch="UniformToFill"
                    SnapsToDevicePixels="True"
                    UseLayoutRounding="True"
@@ -31,7 +36,7 @@
                    Width="30"
                    Margin="2"
                    HorizontalAlignment="Left"
-                   VerticalAlignment="Center" />
+                   VerticalAlignment="Center" />-->
             <ToggleButton.ToolTip>
                 <ToolTip Placement="Right"
                          VerticalOffset="3"

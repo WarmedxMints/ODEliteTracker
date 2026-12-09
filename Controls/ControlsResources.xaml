@@ -7,6 +7,19 @@
                     xmlns:colonisation="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Colonisation"
                     xmlns:tb="http://www.hardcodet.net/taskbar">
 
+    <DrawingImage x:Key="AppLogIcon">
+        <DrawingImage.Drawing>
+            <GeometryDrawing Brush="White"
+                             Geometry="M4,2 L16,2 L20,6 L20,22 L4,22 L4,2 Z M6,4 L6,20 L18,20 L18,7 L15,7 L15,4 L6,4 Z M8,10 L16,10 L16,11.8 L8,11.8 L8,10 Z M8,13.5 L16,13.5 L16,15.3 L8,15.3 L8,13.5 Z M8,17 L13,17 L13,18.8 L8,18.8 L8,17 Z" />
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="ToolsSpannerGeometry">
+        <DrawingImage.Drawing>
+            <GeometryDrawing Brush="White"
+                             Geometry="M13.78,15.3L19.78,21.3L21.89,19.14L15.89,13.14L13.78,15.3M17.5,10.1C17.11,10.1 16.69,10.05 16.36,9.91L4.97,21.25L2.86,19.14L10.27,11.74L8.5,9.96L7.78,10.66L6.33,9.25V12.11L5.63,12.81L2.11,9.25L2.81,8.55H5.62L4.22,7.14L7.78,3.58C8.95,2.41 10.83,2.41 12,3.58L9.89,5.74L11.3,7.14L10.59,7.85L12.38,9.63L14.2,7.75C14.06,7.42 14,7 14,6.63C14,4.66 15.56,3.11 17.5,3.11C18.09,3.11 18.61,3.25 19.08,3.53L16.41,6.2L17.91,7.7L20.58,5.03C20.86,5.5 21,6 21,6.63C21,8.55 19.45,10.1 17.5,10.1Z" />
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
     <tb:TaskbarIcon IconSource="pack://application:,,,/ODEliteTracker;component/Assets/OD.ico"
                     x:Key="TrayIcon" />
 
@@ -51,7 +64,7 @@
             <x:Type TypeName="themes:AppFont" />
         </ObjectDataProvider.MethodParameters>
     </ObjectDataProvider>
-    
+
     <ObjectDataProvider x:Key="BuildSortingEnum"
                         MethodName="GetValues"
                         ObjectType="{x:Type System:Enum}">
@@ -75,7 +88,7 @@
             <x:Type TypeName="spanshmodels:SpanshRouteFilterEnum" />
         </ObjectDataProvider.MethodParameters>
     </ObjectDataProvider>
-    
+
     <ObjectDataProvider x:Key="CodexRegionEnum"
                         MethodName="GetValues"
                         ObjectType="{x:Type System:Enum}">
@@ -83,10 +96,9 @@
             <x:Type TypeName="models:CodexEntryHistory" />
         </ObjectDataProvider.MethodParameters>
     </ObjectDataProvider>
-    
-    <ResourceDictionary.MergedDictionaries>        
-        <ResourceDictionary Source="/ODCompass;component/ODCompassStyle.xaml" />
-        <ResourceDictionary Source="/Controls/Sliders/SliderWithTextBoxStyles.xaml" />
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/ODCompass;component/ODCompassStyle.xaml" />     
         <ResourceDictionary Source="../Controls/Navigation/NavigationBtnStyle.xaml" />
         <ResourceDictionary Source="../Controls/Styles/ScrollbarStyle.xaml" />
         <ResourceDictionary Source="../Controls/Styles/DataGridStyles.xaml" />
@@ -95,7 +107,6 @@
         <ResourceDictionary Source="../Controls/Styles/ButtonStyles.xaml" />
         <ResourceDictionary Source="../Controls/Styles/TabControlStyles.xaml" />
         <ResourceDictionary Source="../Controls/Styles/RadioButton.xaml" />
-        <ResourceDictionary Source="../Controls/Styles/CheckBoxStyles.xaml" />
         <ResourceDictionary Source="../Controls/Styles/TextBoxStyles.xaml" />
         <ResourceDictionary Source="../Controls/Trade/DeliveryMissionTemplate.xaml" />
         <ResourceDictionary Source="../Controls/Styles/RectangleStyles.xaml" />
@@ -107,7 +118,8 @@
         <ResourceDictionary Source="../Controls/Styles/ContextMenuStyle.xaml" />
         <ResourceDictionary Source="../Controls/Styles/ExplorationStyles.xaml" />
         <ResourceDictionary Source="../Controls/Styles/ProgressBarStyles.xaml" />
-
+        <ResourceDictionary Source="../Controls/Styles/CheckBoxStyles.xaml" />
+        
         <ResourceDictionary Source="../Controls/Spansh/SpanshRouteDetailsTemplates.xaml" />
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

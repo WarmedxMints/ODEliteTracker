@@ -1,4 +1,5 @@
 ﻿using NLog;
+using ODEliteTracker.Controls;
 using ODEliteTracker.Controls.Navigation;
 using ODEliteTracker.ViewModels;
 using ODMVVM.Commands;
@@ -33,21 +34,21 @@ namespace ODEliteTracker.Services
         [
             new EliteStyleNavigationButton()
             {
-                ButtonImage = new BitmapImage(new Uri("/Assets/Icons/PopOutBtn.png", UriKind.Relative)),
+                ButtonIconGeometry = AppIcons.PopOut,
                 TargetView = typeof(PopOutControlViewModel),
                 ToolTip = "Overlays",
                 Label = "Overlays"
             },
             new EliteStyleNavigationButton()
             {
-                ButtonImage = new BitmapImage(new Uri("/Assets/Notifications/monitor.png", UriKind.Relative)),
+               ButtonIconGeometry = AppIcons.Monitor,
                 TargetView = typeof(NotificationSettingsViewModel),
                 ToolTip = "Notification Settings",
                 Label = "Notification Settings"
             },
             new EliteStyleNavigationButton()
             {
-                ButtonImage = new BitmapImage(new Uri("/Assets/Icons/settings.png", UriKind.Relative)),
+               ButtonIconGeometry = AppIcons.Settings,
                 TargetView = typeof(SettingsViewModel),
                 ToolTip = "Settings",
                 Label = "Settings"
@@ -133,37 +134,56 @@ namespace ODEliteTracker.Services
         {
             if (v)
             {
-                cachedView = _currentView;
-                _currentView = loadingViewModel;
-                InvokeCurrentViewLive(this, false);
+                if (CurrentView != null && CurrentView != loadingViewModel)
+                    cachedView = CurrentView;
+
                 loadingViewModel.StartLoading(this);
-                OnPropertyChanged(nameof(CurrentView));
+                CurrentView = loadingViewModel; // Setter fires CurrentViewChanged + OnPropertyChanged + CurrentViewLive
                 return;
             }
 
-            _currentView = cachedView;
+            var target = _nextCurrentView ?? cachedView;
+            _nextCurrentView = null;
             loadingViewModel.FinishLoading(this);
-            OnPropertyChanged(nameof(CurrentView));
-
+            CurrentView = target; // Setter fires CurrentViewChanged (highlights active button!) + OnPropertyChanged
         }
+
         protected override bool NavigateToView(InstanceLease newLease)
         {
             var currentView = CurrentView;
+            _nextCurrentView?.ModelLive.Unsubscribe(OnCurrentViewLive);
             _currentLease?.Dispose();
             _currentLease = newLease;
-            _nextCurrentView = newLease.Instance as ODViewModel;
 
-            if (_nextCurrentView != null)
+            var targetView = newLease.Instance as ODViewModel;
+            if (targetView == null)
+                return false;
+
+            targetView.NavigatedFrom(currentView);
+
+            // Fast path: view is already live (e.g. SettingsViewModel, ToolsViewModel, LoadingViewModel)
+            if (targetView.IsLive)
             {
-                _nextCurrentView.ModelLive.Subscribe(OnCurrentViewLive);
-                _nextCurrentView.NavigatedFrom(currentView);
+                if (CanAddButton(targetView.GetType()))
+                    AddButton(targetView.GetType());
+
+                _nextCurrentView = targetView;
+                Loading(false);
+                return true;
             }
+
+            // Async path: view needs to load — show LoadingViewModel until ModelLive fires true
+            _nextCurrentView = targetView;
+            targetView.ModelLive.Subscribe(OnCurrentViewLive);
             Loading(true);
             return true;
         }
 
         protected override void OnCurrentViewLive(object? sender, bool v)
         {
+            if (!v || _nextCurrentView == null)
+                return;
+
             Application.Current.Dispatcher.InvokeAsync(async () =>
             {
                 try
@@ -185,11 +205,46 @@ namespace ODEliteTracker.Services
                 }
                 finally
                 {
+                    _nextCurrentView?.ModelLive.Unsubscribe(OnCurrentViewLive);
                     Loading(false);
-                    base.OnCurrentViewLive(sender, v);
                 }
             });
         }
+
+        public override void ShowLoadingScreen()
+        {
+            _nextCurrentView?.ModelLive.Unsubscribe(OnCurrentViewLive);
+            _nextCurrentView = null;
+            Loading(true);
+        }
+        //protected override void OnCurrentViewLive(object? sender, bool v)
+        //{
+        //    Application.Current.Dispatcher.InvokeAsync(async () =>
+        //    {
+        //        try
+        //        {
+        //            while (!CanChangeViews)
+        //            {
+        //                await Task.Delay(100);
+        //            }
+
+        //            if (_nextCurrentView != null && CanAddButton(_nextCurrentView.GetType()))
+        //            {
+        //                AddButton(_nextCurrentView.GetType());
+        //            }
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            var logger = LogManager.GetCurrentClassLogger();
+        //            logger.Error(ex, "Error changing views from Navigation Service");
+        //        }
+        //        finally
+        //        {
+        //            Loading(false);
+        //            base.OnCurrentViewLive(sender, v);
+        //        }
+        //    });
+        //}
 
         public override void AddButtons(IEnumerable<Type> types)
         {
@@ -216,7 +271,7 @@ namespace ODEliteTracker.Services
                 {
                     MenuButtons.AddItem(button);
                     InvokeButtonAdded(button);
-                }               
+                }
             });
         }
 
@@ -226,68 +281,85 @@ namespace ODEliteTracker.Services
             Type targetView;
             string toolTip;
             string label;
+            Geometry btnGeometry;
             switch (type.Name)
             {
                 case nameof(MassacreMissionsViewModel):
                     buttonImage = new BitmapImage(new Uri("/Assets/Icons/assassin.png", UriKind.Relative));
                     targetView = typeof(MassacreMissionsViewModel);
+                    btnGeometry = AppIcons.Massacre;
                     toolTip = "Massacre Mission Tracker";
                     label = "Massacre Mission Tracker";
                     break;
                 case nameof(TradeMissionViewModel):
                     buttonImage = new BitmapImage(new Uri("/Assets/Icons/trade.png", UriKind.Relative));
+                    btnGeometry = AppIcons.Trade;
                     targetView = typeof(TradeMissionViewModel);
                     toolTip = "Trade Mission Tracker";
                     label = "Trade Mission Tracker";
                     break;
                 case nameof(ColonisationViewModel):
                     buttonImage = new BitmapImage(new Uri("/Assets/Icons/ColonisationBtn.png", UriKind.Relative));
+                    btnGeometry = AppIcons.Colonisation;
                     targetView = typeof(ColonisationViewModel);
                     toolTip = "Colonisation Tracker";
                     label = "Colonisation Tracker";
                     break;
                 case nameof(BGSViewModel):
                     buttonImage = new BitmapImage(new Uri("/Assets/Icons/bgs.png", UriKind.Relative));
+                    btnGeometry = AppIcons.Bgs;
                     targetView = typeof(BGSViewModel);
                     toolTip = "BGS Tracker";
                     label = "BGS Tracker";
                     break;
                 case nameof(PowerPlayViewModel):
                     buttonImage = new BitmapImage(new Uri("/Assets/Icons/powerplay.png", UriKind.Relative));
+                    btnGeometry = AppIcons.Powerplay;
                     targetView = typeof(PowerPlayViewModel);
                     toolTip = "Powerplay Tracker";
                     label = "Powerplay Tracker";
                     break;
                 case nameof(MiningViewModel):
                     buttonImage = new BitmapImage(new Uri("/Assets/Icons/Asteroid.png", UriKind.Relative));
+                    btnGeometry = AppIcons.Mining;
                     targetView = typeof(MiningViewModel);
                     toolTip = "Mining Tracker";
                     label = "Mining Tracker";
                     break;
                 case nameof(FleetCarrierViewModel):
                     buttonImage = new BitmapImage(new Uri("/Assets/Icons/fleetcarrier.png", UriKind.Relative));
+                    btnGeometry = AppIcons.FleetCarrier;
                     targetView = typeof(FleetCarrierViewModel);
                     toolTip = "Fleet Carrier Tracker";
                     label = "Fleet Carrier Tracker";
                     break;
                 case nameof(SpanshViewModel):
                     buttonImage = new BitmapImage(new Uri("/Assets/Icons/spanshbtn.png", UriKind.Relative));
+                    btnGeometry = AppIcons.Spansh;
                     targetView = typeof(SpanshViewModel);
                     toolTip = "Spansh Route Parser";
                     label = "Spansh Route Parser";
                     break;
                 case nameof(ExplorationViewModel):
-                     buttonImage = new BitmapImage(new Uri("/Assets/Icons/Exploration.png", UriKind.Relative));
+                    buttonImage = new BitmapImage(new Uri("/Assets/Icons/Exploration.png", UriKind.Relative));
+                    btnGeometry = AppIcons.Exploration;
                     targetView = typeof(ExplorationViewModel);
                     toolTip = "Exploration Tracker";
                     label = "Exploration Tracker";
+                    break;
+                case nameof(ToolsViewModel):
+                    buttonImage = Application.Current.TryFindResource("ToolsSpannerGeometry") as DrawingImage ?? new();
+                    btnGeometry = AppIcons.Tools;
+                    targetView = typeof(ToolsViewModel);
+                    toolTip = "Tools View";
+                    label = "Tools View";
                     break;
                 default:
                     button = new();
                     return false;
             }
 
-            var style = Application.Current.TryFindResource("EliteContextMenuItemStyle") as Style;    
+            var style = Application.Current.TryFindResource("EliteContextMenuItemStyle") as Style;
 
             button = new EliteStyleNavigationButton
             {
@@ -296,6 +368,7 @@ namespace ODEliteTracker.Services
                 TargetView = targetView,
                 ToolTip = toolTip,
                 Label = label,
+                ButtonIconGeometry = btnGeometry
             };
             var menuItem = new MenuItem
             {
@@ -324,7 +397,7 @@ namespace ODEliteTracker.Services
 
         public override bool CanAddButton(Type type)
         {
-            if (type.IsAssignableFrom(typeof(ODViewModel)) 
+            if (type.IsAssignableFrom(typeof(ODViewModel))
                 || type == typeof(ButtonAdderViewModel)
                 || FooterButtons.FirstOrDefault(x => x.TargetView == type) != null)
                 return false;

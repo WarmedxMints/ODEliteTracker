@@ -1,0 +1,222 @@
+﻿<Window x:Class="ODEliteTracker.Views.Dialogs.EDDNMessagebox"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ODEliteTracker.Views.Dialogs"
+        mc:Ignorable="d"
+        Title="EDDN Data Sharing"
+        Width="420"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        FontFamily="pack://application:,,,/Assets/Fonts/#Sintony"
+        WindowStyle="None"
+        Topmost="True"
+        FontSize="{DynamicResource AppFontRegular}"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False">
+    <Window.Resources>
+        <StreamGeometry x:Key="EddnBroadcastIconGeometry">
+            M 12,10.5 A 1.5,1.5 0 1 1 11.99,10.5 Z
+            M 8.1,8.1 A 5.5,5.5 0 0 0 8.1,15.9 L 9.2,14.8 A 4,4 0 0 1 9.2,9.2 Z
+            M 15.9,8.1 A 5.5,5.5 0 0 1 15.9,15.9 L 14.8,14.8 A 4,4 0 0 0 14.8,9.2 Z
+            M 5.3,5.3 A 9.5,9.5 0 0 0 5.3,18.7 L 6.4,17.6 A 8,8 0 0 1 6.4,6.4 Z
+            M 18.7,5.3 A 9.5,9.5 0 0 1 18.7,18.7 L 17.6,17.6 A 8,8 0 0 0 17.6,6.4 Z
+        </StreamGeometry>
+
+        <Style TargetType="{x:Type Button}"
+               x:Key="EDDNButton">
+            <Setter Property="SnapsToDevicePixels"
+                    Value="True" />
+            <Setter Property="VerticalContentAlignment"
+                    Value="Center" />
+            <Setter Property="HorizontalContentAlignment"
+                    Value="Center" />
+            <Setter Property="BorderThickness"
+                    Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+                                <Setter Property="Background"
+                                        Value="#FF6F00" />
+                                <Setter Property="Foreground"
+                                        Value="Black" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver"
+                                     Value="False">
+                                <Setter Property="Background"
+                                        Value="#6A3004" />
+                                <Setter Property="Foreground"
+                                        Value="#FF6F00" />
+                            </Trigger>
+                            <Trigger Property="IsPressed"
+                                     Value="True">
+                                <Setter Property="Background"
+                                        Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                        <Border Name="border"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="2"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                CornerRadius="1"
+                                Background="{TemplateBinding Background}">
+                            <Grid>
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  Margin="{TemplateBinding Padding}"
+                                                  Name="content" />
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="#FF272727"
+            BorderBrush="#FFFF7100"
+            BorderThickness="1.5"
+            CornerRadius="3"
+            Margin="10">
+        <Border.Effect>
+            <DropShadowEffect Color="Black"
+                              BlurRadius="16"
+                              ShadowDepth="0"
+                              Opacity="0.8" />
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Draggable Header Bar -->
+            <Border Grid.Row="0"
+                    Background="#FF202020"
+                    BorderBrush="#FF6F00"
+                    BorderThickness="0,0,0,1"
+                    Padding="16,12">
+                <DockPanel LastChildFill="True">
+                    <Button DockPanel.Dock="Right"
+                            Content="✕"
+                            Click="NoThanks_Click"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Foreground="#FF6F00"
+                            FontSize="14"
+                            Cursor="Hand"
+                            Padding="4,0"
+                            VerticalAlignment="Center"
+                            ToolTip="Close (Keep EDDN Disabled)" />
+
+                    <StackPanel Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                        <Path Data="{StaticResource EddnBroadcastIconGeometry}"
+                              Fill="#FF6F00"
+                              Width="18"
+                              Height="18"
+                              Stretch="Uniform"
+                              Margin="0,0,10,0" />
+                        <TextBlock Text="CONTRIBUTE TO EDDN?"
+                                   Foreground="#FF6F00"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <StackPanel Grid.Row="1"
+                        Margin="20,18,20,16">
+                <Border Background="#FF2D2D2D"
+                        BorderThickness="0"
+                        CornerRadius="2"
+                        Padding="10,5"
+                        HorizontalAlignment="Left"
+                        Margin="0,0,0,14">
+                    <TextBlock Foreground="#FF6F00"
+                               FontSize="12"
+                               FontWeight="SemiBold">
+                        <Run Text="COMMANDER PROFILE: " />
+                        <Run x:Name="CommanderNameRun"
+                             Text="CMDR UNKNOWN"
+                             Foreground="White" />
+                    </TextBlock>
+                </Border>
+
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="#FFE6E9ED"
+                           FontSize="13.5"
+                           LineHeight="20"
+                           Margin="0,0,0,12">
+                    <Run Text="Would you like " />
+                    <Run Text="OD Elite Tracker"
+                         FontWeight="SemiBold"
+                         Foreground="#FFFFFFFF" />
+                    <Run Text=" to share live market, outfitting, shipyard, and exploration data with the " />
+                    <Run Text="Elite Dangerous Data Network (EDDN)"
+                         FontWeight="SemiBold"
+                         Foreground="#FF6F00" />
+                    <Run Text="?" />
+                </TextBlock>
+
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="#FFB8C0C8"
+                           FontSize="13"
+                           LineHeight="19"
+                           Text="Your data helps keep community tools like Inara, EDSM, and Spansh up to date for all Commanders.&#x0a;&#x0a;Data sent is anonymous and personal details (such as credits, cargo, and private messages) are automatically stripped before sending."
+                           Margin="0,0,0,16" />
+
+                <Border Background="#22FFB300"
+                        BorderBrush="#99FFB300"
+                        BorderThickness="3,0,0,0"
+                        Padding="12,10"
+                        CornerRadius="0,2,2,0">
+                    <TextBlock TextWrapping="Wrap"
+                               Foreground="#FFFFE0A3"
+                               FontSize="12.5"
+                               LineHeight="18">
+                        <Run Text="Important: "
+                             FontWeight="Bold"
+                             Foreground="#FFFFC107" />
+                        <Run Text="Please only enable this if you aren't already uploading to EDDN with another tool&#x0a;(such as " />                       
+                        <Run Text="EDDiscovery"
+                             FontWeight="SemiBold"
+                             Foreground="#FFFFFFFF" />
+                        <Run Text=" or " />  <Run Text="EDMarketConnector"
+                                                              FontWeight="SemiBold"
+                                                              Foreground="#FFFFFFFF" />
+                        <Run Text="),&#x0a;as running multiple uploaders at the same time sends duplicate data.&#x0a;You can change this at any time in Settings." />
+                    </TextBlock>
+                </Border>
+            </StackPanel>
+
+            <!-- Footer Buttons -->
+            <Border Grid.Row="2"
+                    BorderThickness="0,1,0,0"
+                    Padding="20,12">
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Right">
+                    <Button Content="No Thanks"
+                            Style="{DynamicResource EDDNButton}"
+                            IsCancel="True"
+                            Click="NoThanks_Click"
+                            Margin="0,0,10,0" />
+                    <Button Content="Enable EDDN"
+                            Style="{DynamicResource EDDNButton}"
+                            IsDefault="True"
+                            Click="EnableEddn_Click" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+
+</Window>

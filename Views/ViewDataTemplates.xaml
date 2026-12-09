@@ -59,6 +59,9 @@
     <DataTemplate DataType="{x:Type viewmodels:ClosingViewModel}">
         <views:ClosingView />
     </DataTemplate>
+    <DataTemplate DataType="{x:Type viewmodels:ToolsViewModel}">
+        <views:ToolsView />
+    </DataTemplate>
     
     <DataTemplate DataType="{x:Type exploration:ExoBioCheckListContainer}">
         <explorationControls:OrganicCheckListControl />
@@ -108,5 +111,8 @@
     </DataTemplate>
     <DataTemplate DataType="{x:Type popoutsVMs:GameRoutePopOutVM}">
         <popouts:GameRoutePopOutView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type popoutsVMs:BioRadarPopOutViewModel}">
+        <popouts:BioRadarPopOutView />
     </DataTemplate>
 </ResourceDictionary>

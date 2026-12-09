@@ -116,13 +116,13 @@ namespace ODEliteTracker.Models.Galaxy
 
         public static Position GetPointAtDistance(Position pointA, Position pointB, float distance)
         {
-            // 1. Get the direction vector from A to B
+            // Get the direction vector from A to B
             Position direction = pointB - pointA;
 
-            // 2. Normalize it so its total length becomes 1 unit
+            // Normalize it so its total length becomes 1 unit
             Position normalizedDirection = Position.Normalize(direction);
 
-            // 3. Multiply the unit direction by your distance and add it to the starting point
+            // Multiply the unit direction by your distance and add it to the starting point
             Position targetPoint = pointA + (normalizedDirection * distance);
 
             return targetPoint;

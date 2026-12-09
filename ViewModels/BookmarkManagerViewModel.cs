@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.EventArgs;
+﻿using ODEliteTracker.EDSM;
+using ODEliteTracker.Models.EventArgs;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;

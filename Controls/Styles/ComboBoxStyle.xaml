@@ -214,7 +214,7 @@
                                           VerticalAlignment="Center"
                                           HorizontalAlignment="Stretch" />
                         <TextBox x:Name="PART_EditableTextBox"
-                                 Style="{x:Null}"
+                                 Style="{DynamicResource  EliteTextBox}"
                                  Template="{StaticResource ComboBoxTextBox}"
                                  HorizontalAlignment="Left"
                                  VerticalAlignment="Center"
@@ -334,10 +334,11 @@
                                           VerticalAlignment="Center"
                                           HorizontalAlignment="Stretch" />
                         <TextBox x:Name="PART_EditableTextBox"
-                                 Style="{x:Null}"
+                                 Style="{DynamicResource  EliteTextBox}"
                                  Template="{StaticResource ComboBoxTextBox}"
                                  HorizontalAlignment="Left"
                                  VerticalAlignment="Center"
+                                 FontSize="{DynamicResource AppFontRegular}"
                                  Margin="3,3,23,3"
                                  Focusable="True"
                                  Background="{DynamicResource EliteBtnBG}"

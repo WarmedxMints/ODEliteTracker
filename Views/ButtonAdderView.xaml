@@ -9,6 +9,7 @@
              xmlns:core="clr-namespace:System;assembly=mscorlib"
              xmlns:odmvvm="clr-namespace:ODMVVM.Helpers;assembly=ODMVVM"
              xmlns:btns="clr-namespace:ODEliteTracker.Controls.Buttons"
+             xmlns:controls="clr-namespace:ODEliteTracker.Controls"
              d:DataContext="{d:DesignInstance viewmodels:ButtonAdderViewModel}"
              mc:Ignorable="d"
              x:Name="Root"
@@ -55,48 +56,53 @@
                            ScrollViewer.VerticalScrollBarVisibility="Auto">
 
                     <btns:ViewAdderButton Text="Massacre Mission&#x0a;Tracker"
-                                          ImageSource="/Assets/Icons/assassin.png"
+                                          ButtonIconGeometry="{x:Static controls:AppIcons.Massacre}"
                                           CommandParameter="{x:Type viewmodels:MassacreMissionsViewModel}"
                                           Margin="5" />
 
                     <btns:ViewAdderButton Text="Trade Mission&#x0a;Tracker"
-                                          ImageSource="/Assets/Icons/trade.png"
+                                          ButtonIconGeometry="{x:Static controls:AppIcons.Trade}"
                                           CommandParameter="{x:Type viewmodels:TradeMissionViewModel}"
                                           Margin="5" />
 
                     <btns:ViewAdderButton Text="Colonisation&#x0a;Tracker"
-                                          ImageSource="/Assets/Icons/ColonisationBtn.png"
+                                          ButtonIconGeometry="{x:Static controls:AppIcons.Colonisation}"
                                           CommandParameter="{x:Type viewmodels:ColonisationViewModel}"
                                           Margin="5" />
 
                     <btns:ViewAdderButton Text="BGS&#x0a;Tracker"
-                                          ImageSource="/Assets/Icons/bgs.png"
+                                          ButtonIconGeometry="{x:Static controls:AppIcons.Bgs}"
                                           CommandParameter="{x:Type viewmodels:BGSViewModel}"
                                           Margin="5" />
 
                     <btns:ViewAdderButton Text="Exploration&#x0a;Tracker"
-                                          ImageSource="/Assets/Icons/Exploration.png"
+                                          ButtonIconGeometry="{x:Static controls:AppIcons.Exploration}"
                                           CommandParameter="{x:Type viewmodels:ExplorationViewModel}"
                                           Margin="5" />
 
                     <btns:ViewAdderButton Text="Powerplay&#x0a;Tracker"
-                                          ImageSource="/Assets/Icons/powerplay.png"
+                                          ButtonIconGeometry="{x:Static controls:AppIcons.Powerplay}"
                                           CommandParameter="{x:Type viewmodels:PowerPlayViewModel}"
                                           Margin="5" />
 
                     <btns:ViewAdderButton Text="Mining&#x0a;Tracker"
-                                          ImageSource="/Assets/Icons/Asteroid.png"
+                                          ButtonIconGeometry="{x:Static controls:AppIcons.Mining}"
                                           CommandParameter="{x:Type viewmodels:MiningViewModel}"
                                           Margin="5" />
 
                     <btns:ViewAdderButton Text="Fleet Carrier&#x0a;Tracker"
-                                          ImageSource="/Assets/Icons/fleetcarrier.png"
+                                          ButtonIconGeometry="{x:Static controls:AppIcons.FleetCarrier}"
                                           CommandParameter="{x:Type viewmodels:FleetCarrierViewModel}"
                                           Margin="5" />
 
                     <btns:ViewAdderButton Text="Spansh Route&#x0a;Parser"
-                                          ImageSource="/Assets/Icons/spanshbtn.png"
+                                          ButtonIconGeometry="{x:Static controls:AppIcons.Spansh}"
                                           CommandParameter="{x:Type viewmodels:SpanshViewModel}"
+                                          Margin="5" />
+
+                    <btns:ViewAdderButton Text="Tools&#x0a;View"
+                                          ButtonIconGeometry="{x:Static controls:AppIcons.Tools}"
+                                          CommandParameter="{x:Type viewmodels:ToolsViewModel}"
                                           Margin="5" />
                 </WrapPanel>               
             </Grid>
@@ -129,19 +135,19 @@
                            ScrollViewer.VerticalScrollBarVisibility="Auto">
 
                     <btns:ViewAdderButton Text="Colonisation&#x0a;Route Planner"
-                                          ImageSource="/Assets/Icons/ColonisationBtn.png"
+                                          ButtonIconGeometry="{x:Static controls:AppIcons.Colonisation}"
                                           SideBarButtnVisibilty="Hidden"
                                           CommandParameter="{x:Type viewmodels:ColonisationRoutePlannerViewModel}"
                                           Margin="5" />
                     
                     <btns:ViewAdderButton Text="Exobiology&#x0a;Checklist"
-                                          ImageSource="/Assets/Exploration/NotificationIcons/exobtn.png"
+                                          ButtonIconGeometry="{x:Static controls:AppIcons.Exploration}"
                                           SideBarButtnVisibilty="Hidden"
                                           CommandParameter="{x:Type exploration:ExoBioCheckListContainer}"
                                           Margin="5" />
                     
                     <btns:ViewAdderButton Text="Bookmark&#x0a;Manager"
-                                          ImageSource="/Assets/Icons/bookmark.png"
+                                          ButtonIconGeometry="{x:Static controls:AppIcons.Bookmark}"
                                           SideBarButtnVisibilty="Hidden"
                                           CommandParameter="{x:Type viewmodels:BookmarkManagerViewModel}"
                                           Margin="5" />

@@ -25,6 +25,18 @@ namespace ODEliteTracker.Controls.Buttons
             DependencyProperty.Register(nameof(Text), typeof(string), typeof(ViewAdderButton), new PropertyMetadata("PlaceHolder"));
 
 
+
+        public Geometry ButtonIconGeometry
+        {
+            get { return (Geometry)GetValue(ButtonIconGeometryProperty); }
+            set { SetValue(ButtonIconGeometryProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for ButtonIconGeometry.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty ButtonIconGeometryProperty =
+            DependencyProperty.Register(nameof(ButtonIconGeometry), typeof(Geometry), typeof(ViewAdderButton), new PropertyMetadata());
+
+
         public ImageSource ImageSource
         {
             get { return (ImageSource)GetValue(ImageSourceProperty); }

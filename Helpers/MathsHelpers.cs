@@ -53,7 +53,7 @@ namespace ODEliteTracker.Helpers
         /// </summary>
         public static double FromLinearBezier(double t, double min, double mid, double max)
         {
-            // 1. Boundary & configuration checks
+            // Boundary & configuration checks
             if (min >= mid || mid >= max)
             {
                 throw new ArgumentException("Scale constraints violated. Must ensure that: Min < Mid < Max.");
@@ -61,14 +61,14 @@ namespace ODEliteTracker.Helpers
             if (t <= 0.0) return min;
             if (t >= 1.0) return max;
 
-            // 2. Calculate local monotonic coefficients for this specific scale layout
+            // Calculate local monotonic coefficients for this specific scale layout
             double delta1 = (mid - min) / HalfStep;
             double delta2 = (max - mid) / HalfStep;
 
             double slopeMin = delta1;
             double slopeMid = (delta1 * delta2 <= 0) ? 0 : (2.0 * delta1 * delta2) / (delta1 + delta2);
 
-            // 3. Evaluate based on which half of the timeline we are on
+            // Evaluate based on which half of the timeline we are on
             if (t < 0.5)
             {
                 double a1 = (slopeMid + slopeMin - 2.0 * delta1) / (HalfStep * HalfStep);
@@ -439,6 +439,39 @@ namespace ODEliteTracker.Helpers
             return radius * c;
         }
 
+        public static double CalculateHeading(double lat1, double lon1, double lat2, double lon2)
+        {
+            // Convert degrees to radians
+            double lat1Rad = Radians(lat1);
+            double lon1Rad = Radians(lon1);
+            double lat2Rad = Radians(lat2);
+            double lon2Rad = Radians(lon2);
+
+            // Calculate the difference in longitude
+            double dLon = lon2Rad - lon1Rad;
+
+            // Calculate the x and y components of the bearing vector
+            double x = Math.Cos(lat2Rad) * Math.Sin(dLon);
+            double y = Math.Cos(lat1Rad) * Math.Sin(lat2Rad) - Math.Sin(lat1Rad) * Math.Cos(lat2Rad) * Math.Cos(dLon);
+
+            // Use Atan2 to find the angle (bearing)
+            double heading = ToDegrees(Math.Atan2(x, y));
+
+            // Normalize the bearing to be between 0 and 360 degrees
+            heading = NormaliseDegrees(heading);
+
+            return heading;
+        }
+        // Helper to normalise degrees
+        public static double NormaliseDegrees(double heading)
+        {
+            return (heading + 360) % 360;
+        }
+        // Helper function to convert radians to degrees
+        public static double ToDegrees(double radians)
+        {
+            return radians * 180 / Math.PI;
+        }
         private static double Radians(double value)
         {
             return value * (Math.PI / 180.0);

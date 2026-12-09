@@ -2,9 +2,6 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:modelview="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Spansh"
                     xmlns:textbox="clr-namespace:ODEliteTracker.Controls.TextBox">
-
-
-
     <Style TargetType="{x:Type TextBox}"
            x:Key="PopOutTextBox">
         <Setter Property="FontSize"

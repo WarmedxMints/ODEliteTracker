@@ -26,9 +26,11 @@
                        Height="48"
                        Width="48">
                 <Rectangle.OpacityMask>
-                    <VisualBrush>
+                    <VisualBrush Stretch="Uniform">
                         <VisualBrush.Visual>
-                            <Image Source="{Binding ElementName=AdderBtn, Path=ImageSource}" />
+                            <!--<Image Source="{Binding ElementName=AdderBtn, Path=ImageSource}" />-->
+                            <Path Data="{Binding ElementName=AdderBtn, Path=ButtonIconGeometry}"
+                                  Fill="White" />
                         </VisualBrush.Visual>
                     </VisualBrush>
                 </Rectangle.OpacityMask>

@@ -94,6 +94,10 @@ namespace ODEliteTracker.ViewModels
                     using var dbContext = contextFactory.CreateDbContext();
                     dbContext.Database.SetCommandTimeout(0); // Prevent 30s timeout on large index builds
 
+                    // Enable incremental auto_vacuum before any tables (including __EFMigrationsHistory) are created.
+                    // On an existing database this is a harmless no-op; on a brand-new database it avoids a multi-GB VACUUM on first shutdown.
+                    await dbContext.Database.ExecuteSqlRawAsync("PRAGMA auto_vacuum = INCREMENTAL;");
+
                     //Check if any migrations are actually pending (instant on normal startups)
                     var pendingMigrations = (await dbContext.Database.GetPendingMigrationsAsync()).ToList();
                     if (pendingMigrations.Count == 0)

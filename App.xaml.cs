@@ -3,6 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NLog;
 using ODCapi.Services;
+using ODEliteTracker.Database;
+using ODEliteTracker.EDSM;
 using ODEliteTracker.Extensions;
 using ODEliteTracker.Helpers;
 using ODEliteTracker.Services;
@@ -10,6 +12,7 @@ using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels;
 using ODEliteTracker.Views;
 using ODJournalDatabase.Database.Interfaces;
+using ODJournalDatabase.JournalManagement;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
@@ -44,6 +47,8 @@ namespace ODEliteTracker
         /// </summary>
         private async void OnStartup(object sender, StartupEventArgs e)
         {
+            Directory.CreateDirectory(BaseDirectory);
+
             _host = Host
             .CreateDefaultBuilder()
             .ConfigureServices((context, services) =>
@@ -63,7 +68,7 @@ namespace ODEliteTracker
                 //Store
                 services.AddStores();
                 //http clients
-                services.AddHttpClients(CAPIAppName);
+                services.AddHttpClients(CAPIAppName, "OD Elite Tracker");
                 //controllers
                 services.AddControllers();
                 //conatiners
@@ -72,7 +77,20 @@ namespace ODEliteTracker
 
             LogManager.Setup().LoadConfiguration(builder =>
             {
-                builder.ForLogger().FilterMinLevel(LogLevel.Debug).WriteToFile(fileName: Path.Combine(BaseDirectory, "Logs", "Error.txt"));
+                // Silence noisy internal Microsoft.Extensions.Http / EF Core logs below Warning
+                builder.ForLogger("Microsoft.Extensions.Http.*").FilterMaxLevel(LogLevel.Error).WriteToNil();
+                builder.ForLogger("System.Net.Http.*").FilterMaxLevel(LogLevel.Error).WriteToNil();
+                builder.ForLogger("Polly*").FilterMaxLevel(LogLevel.Error).WriteToNil();
+                builder.ForLogger("Microsoft.EntityFrameworkCore.*").FilterMaxLevel(LogLevel.Warn).WriteToNil();
+
+                // Write Info, Warn, and Error logs with automatic size-based rotation (keeps last 5 files of 5 MB each)
+                builder.ForLogger()
+                    .FilterMinLevel(LogLevel.Info)
+                    .WriteToFile(
+                        fileName: Path.Combine(BaseDirectory, "Logs", "Error.txt"),
+                        archiveAboveSize: 5 * 1024 * 1024,
+                        maxArchiveFiles: 5,
+                        keepFileOpen: true);
             });
 #if DEBUG
             PresentationTraceSources.Refresh();
@@ -82,10 +100,17 @@ namespace ODEliteTracker
             //TestCapiCallback();
 #endif
             await _host.StartAsync();
+
+            WireExternalLoggers();
             //Disable shutdown when the dialog closes
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            var loaderTcs = new TaskCompletionSource<bool>();
             var updateWindow = _host.Services.GetRequiredService<LoaderWindow>();
-            if (updateWindow.ShowDialog() is bool v && !v)
+            updateWindow.ShowActivated = false;
+            updateWindow.Closed += (s, e) => loaderTcs.TrySetResult(updateWindow.IsSuccess);
+            updateWindow.Show();
+
+            if (!await loaderTcs.Task)
             {
                 Shutdown(1);
                 return;
@@ -111,6 +136,49 @@ namespace ODEliteTracker
 
             var tbNotifiaction = _host.Services.GetRequiredService<TaskbarNofiticationService>();
             tbNotifiaction.Initilise(trayIcon);
+        }
+
+        private void WireExternalLoggers()
+        {
+            if (_host == null)
+                return;
+
+            var appLog = _host.Services.GetRequiredService<AppLogService>();
+            var journalParser = _host.Services.GetRequiredService<JournalEventParser>();
+            var capiService = _host.Services.GetRequiredService<CAPIService>();
+
+            // Journal watcher / parser errors -> NLog + UI feed
+            journalParser.OnError += (_, message) =>
+                appLog.Error("Journal", message);
+
+            // CAPI errors / status -> NLog + UI feed
+            capiService.ErrorException += (_, ex) =>
+                appLog.Error("CAPI", ex.Message, ex);
+
+            capiService.StateChange += (_, state) =>
+            {
+                switch (state)
+                {
+                    case State.LoggedOut:
+                        appLog.Activity("CAPI", "Logged Out");
+                        break;
+                    case State.AwaitingCallback:
+                        appLog.Activity("CAPI", "Awaiting Callback");
+                        break;
+                    case State.Authorised:
+                        appLog.Activity("CAPI", $"{capiService.CommanderName} Authorised");
+                        break;
+                    case State.NotAuthorised:
+                        appLog.Activity("CAPI", "Not Authorised");
+                        break;
+                    case State.Cooldown:
+                        appLog.Activity("CAPI", "Unreachable - 2 Minute Cooldown");
+                        break;
+                }
+            };
+            //  UI-only activity messages (won't clutter Error.txt)
+            journalParser.LiveStatusChange += (_, isLive) =>
+                appLog.Activity("Journal", isLive ? "Journal watcher is live" : "Journal watcher paused/scanning");
         }
 
         private static void TestCapiCallback()
@@ -156,14 +224,18 @@ namespace ODEliteTracker
         /// <summary>
         /// Occurs when the application is closing.
         /// </summary>
-        private async void OnExit(object sender, ExitEventArgs e)
+        private void OnExit(object sender, ExitEventArgs e)
         {
             trayIcon?.Dispose();
             if (_host != null)
             {
-                await _host.StopAsync(TimeSpan.FromSeconds(3));
-                _host.Dispose();
+                Task.Run(async () =>
+                {
+                    await _host.StopAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false);
+                    _host.Dispose();
+                }).GetAwaiter().GetResult();
             }
+            LogManager.Shutdown();
         }
 
 

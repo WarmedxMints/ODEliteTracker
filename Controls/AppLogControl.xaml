@@ -1,0 +1,142 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.AppLogControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:ODEliteTracker.Controls"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Filter & Action Toolbar -->
+        <Grid Grid.Row="0"
+              Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="160" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0"
+                       Text="Category:"
+                       VerticalAlignment="Center"
+                       Margin="0,0,8,0" />
+
+            <ComboBox Grid.Column="1"
+                      ItemsSource="{Binding Categories}"
+                      SelectedItem="{Binding SelectedCategory}"
+                      Height="25"
+                      VerticalContentAlignment="Center"
+                      Margin="0,0,15,0" />
+
+            <CheckBox Grid.Column="2"
+                      Content="Errors Only"
+                      Style="{DynamicResource CheckBoxStyle}"
+                      IsChecked="{Binding ErrorsOnly}"
+                      Foreground="{DynamicResource PrimaryForeground}"
+                      VerticalAlignment="Center" />
+
+            <Button Grid.Column="4"
+                    Content="Clear"
+                    Command="{Binding ClearCommand}"
+                    Style="{DynamicResource EliteStyleButton}"
+                    Height="32"
+                    Width="100" />
+        </Grid>
+
+        <!-- Virtualized Log Feed -->
+        <Border Grid.Row="1"
+                BorderBrush="{DynamicResource PrimaryControlBorder}"
+                BorderThickness="1">
+            <ListView ItemsSource="{Binding FilteredEntries}"
+                      Background="Transparent"
+                      BorderThickness="0"
+                      x:Name="LogListView"
+                      Grid.IsSharedSizeScope="True"
+                      Foreground="{DynamicResource PrimaryForeground}"
+                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                      VirtualizingPanel.IsVirtualizing="True"
+                      VirtualizingPanel.VirtualizationMode="Recycling">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="{x:Type ListViewItem}">
+                        <Setter Property="Focusable"
+                                Value="False" />
+                        <Setter Property="Background"
+                                Value="Transparent" />
+                        <Setter Property="BorderThickness"
+                                Value="0" />
+                        <Setter Property="Padding"
+                                Value="0" />
+                        <Setter Property="HorizontalContentAlignment"
+                                Value="Stretch" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="{x:Type ListViewItem}">
+                                    <Border Background="{TemplateBinding Background}"
+                                            Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListView.ItemContainerStyle>
+
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid >
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="75"
+                                                  SharedSizeGroup="TimestampCol" />
+                                <ColumnDefinition Width="Auto"
+                                                  SharedSizeGroup="CategoryCol" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Timestamp -->
+                            <TextBlock Grid.Column="0"
+                                       Text="{Binding DisplayTime}"
+                                       Opacity="0.7"
+                                       FontFamily="Consolas" />
+
+                            <!-- Category Tag -->
+                            <TextBlock Grid.Column="1"
+                                       Margin="2 0"
+                                       Text="{Binding Category, StringFormat='[{0}]'}"
+                                       FontWeight="SemiBold" />
+
+                            <!-- Message (highlighted in Red/Orange-Red on Error) -->
+                            <TextBlock Grid.Column="2"
+                                       Margin="2 0"
+                                       Text="{Binding Message}"
+                                       TextWrapping="Wrap">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground"
+                                                Value="{DynamicResource PrimaryForeground}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsError}"
+                                                         Value="True">
+                                                <Setter Property="Foreground"
+                                                        Value="#FFFF4D4D" />
+                                                <Setter Property="FontWeight"
+                                                        Value="SemiBold" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Border>
+    </Grid>
+</UserControl>

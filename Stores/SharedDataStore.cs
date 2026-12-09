@@ -29,6 +29,8 @@ using System.Windows;
 
 namespace ODEliteTracker.Stores
 {
+    public sealed record RadarVehiclePin(double Latitude, double Longitude, string Label);
+
     public sealed partial class SharedDataStore : LogProcessorBase, IWatchStatus
     {
         public SharedDataStore(IManageJournalEvents journalManager,
@@ -56,6 +58,7 @@ namespace ODEliteTracker.Stores
         #region Private fields
         private double longitude;
         private double latitude;
+        private long _nomadId = 0;
         private readonly IManageJournalEvents journalManager;
         private readonly NotificationService notificationService;
         private readonly ODEliteTrackerDatabaseProvider databaseProvider;
@@ -111,13 +114,14 @@ namespace ODEliteTracker.Stores
                 { JournalTypeEnum.FSSBodySignals, true },
                 { JournalTypeEnum.FSSDiscoveryScan, true },
                 { JournalTypeEnum.FSSSignalDiscovered, true },
-                { JournalTypeEnum.FSSSignalsDiscoveredEvent, true },
+                { JournalTypeEnum.FSSSignalsDiscovered, true },
                 { JournalTypeEnum.JetConeBoost, true },
                 { JournalTypeEnum.LaunchSRV, true },
                 { JournalTypeEnum.LaunchVessel, true },
                 { JournalTypeEnum.LeaveBody, true},
                 { JournalTypeEnum.Loadout, true },
                 { JournalTypeEnum.Location, true },
+                { JournalTypeEnum.Liftoff, true },
                 { JournalTypeEnum.Market, false },
                 { JournalTypeEnum.MarketBuy, true},
                 { JournalTypeEnum.MarketSell, true},
@@ -138,6 +142,7 @@ namespace ODEliteTracker.Stores
                 { JournalTypeEnum.SellShipOnRebuy, true},
                 { JournalTypeEnum.ShipyardSell, true},
                 { JournalTypeEnum.Synthesis, true},
+                { JournalTypeEnum.Touchdown, true},
                 { JournalTypeEnum.Undocked, true},
             };
         }
@@ -158,6 +163,44 @@ namespace ODEliteTracker.Stores
         public IEnumerable<ShipInfo> Ships => commandersShips.Values;
         public Station? CurrentStation => currentStation;
         public OrganicScanItem? CurrentBioItem { get; private set; }
+        private RadarVehiclePin? _parkedShipPin;
+        public RadarVehiclePin? ParkedShipPin
+        {
+            get => _parkedShipPin;
+            private set
+            {
+                if (_parkedShipPin == value) return;
+                _parkedShipPin = value;
+                if (IsLive)
+                    RadarVehiclePinUpdated.Invoke(this, value);
+            }
+        }
+
+        private RadarVehiclePin? _parkedSrvPin;
+        public RadarVehiclePin? ParkedSrvPin
+        {
+            get => _parkedSrvPin;
+            private set
+            {
+                if (_parkedSrvPin == value) return;
+                _parkedSrvPin = value;
+                if (IsLive)
+                    RadarVehiclePinUpdated.Invoke(this, value);
+            }
+        }
+
+        private RadarVehiclePin? _parkedNomadPin;
+        public RadarVehiclePin? ParkedNomadPin
+        {
+            get => _parkedNomadPin;
+            private set
+            {
+                if (_parkedNomadPin == value) return;
+                _parkedNomadPin = value;
+                if (IsLive)
+                    RadarVehiclePinUpdated.Invoke(this, value);
+            }
+        }
         #endregion
 
         #region Events
@@ -180,7 +223,9 @@ namespace ODEliteTracker.Stores
         public ODEventHandler<SystemDestination> DestinationUpdated = new();
         public ODEventHandler CartoDataSold = new();
         public ODEventHandler<OrganicScanItem> OnBioDataUpdated = new();
-        public ODEventHandler OnBioDataSold = new();
+        public ODEventHandler OnBioDataSold = new(); 
+        public ODEventHandler<StatusFileEvent> SurfaceStatusUpdated = new();
+        public ODEventHandler<RadarVehiclePin?> RadarVehiclePinUpdated = new();
         #endregion
 
         public override void ClearData()
@@ -193,6 +238,9 @@ namespace ODEliteTracker.Stores
             CurrentShipInfo = null;
             commanderPower = null;
             CurrentBody_Station = null;
+            ClearAllVehiclePins();
+            latitude = 0;
+            longitude = 0;
             CurrentSystemChanged?.Invoke(this, null);
             MarketEvent?.Invoke(this, null);
             ShipChangedEvent?.Invoke(this, null);
@@ -206,7 +254,18 @@ namespace ODEliteTracker.Stores
             IsLive = false;
             journalManager.StopStatusWatcher(this);
         }
+        private void ClearAllVehiclePins()
+        {
+            ParkedShipPin = null;
+            ParkedSrvPin = null;
+            ParkedNomadPin = null;
+            _nomadId = 0;
+        }
+        private static bool HasValidCoords(double lat, double lon) =>
+             Math.Abs(lat) > 0.001 || Math.Abs(lon) > 0.001;
 
+        private bool IsNomadEvent(long? eventId) =>
+            _nomadId > 0 && eventId.HasValue && eventId.Value == _nomadId;
         public override void Dispose()
         {
             journalManager.UnregisterLogProcessor(this);
@@ -244,7 +303,7 @@ namespace ODEliteTracker.Stores
                     inMainGame = gameModeChangeEvent.GameMode == "MainGame";
                     break;
                 case ApproachBodyEvent.ApproachBodyEventArgs approachBody:
-                    CurrentBody = CurrentSystem?.Bodies.FirstOrDefault(x => x.Key == approachBody.BodyID).Value as SystemBody;
+                    CurrentBody = CurrentSystem?.Bodies.FirstOrDefault(x => x.Key == approachBody.BodyID).Value;
 
                     if (CurrentBody != null)
                         CurrentBody.Landable = true;
@@ -329,8 +388,8 @@ namespace ODEliteTracker.Stores
                             {
                                 if (bio.SpeciesCodex.StartsWith(species, StringComparison.InvariantCultureIgnoreCase))
                                 {
-                                    bio.UpdateFromCodex(codexEntry);
-                                    TriggerBioUpdatedIfLive(bio, true);
+                                    if (bio.UpdateFromCodex(codexEntry))
+                                        TriggerBioUpdatedIfLive(bio, true);
                                     continue;
                                 }
                                 bio.ScanStage = OrganicScanStage.Prediction;
@@ -345,8 +404,8 @@ namespace ODEliteTracker.Stores
                             var bio = knownBios.First();
                             if (bio.GenusCodex.StartsWith(genus, StringComparison.InvariantCultureIgnoreCase))
                             {
-                                bio.UpdateFromCodex(codexEntry);
-                                TriggerBioUpdatedIfLive(bio, true);
+                                if (bio.UpdateFromCodex(codexEntry))
+                                    TriggerBioUpdatedIfLive(bio, true);
                                 break;
                             }
                         }
@@ -356,16 +415,16 @@ namespace ODEliteTracker.Stores
 
                         if (knownBio is not null)
                         {
-                            knownBio.UpdateFromCodex(codexEntry);
-                            TriggerBioUpdatedIfLive(knownBio, true);
+                            if(knownBio.UpdateFromCodex(codexEntry))
+                                TriggerBioUpdatedIfLive(knownBio, true);
                             break;
                         }
 
                         knownBio = codexBody.OrganicScanItems.FirstOrDefault(x => x.GenusLocalised == "Not Predicted");
                         if (knownBio is not null)
                         {
-                            knownBio.UpdateFromCodex(codexEntry);
-                            TriggerBioUpdatedIfLive(knownBio, true);
+                            if (knownBio.UpdateFromCodex(codexEntry))
+                                TriggerBioUpdatedIfLive(knownBio, true);
                             break;
                         }
 
@@ -413,9 +472,35 @@ namespace ODEliteTracker.Stores
                     if (!inMainGame)
                         break;
                     onFoot = disembark.OnPlanet;
+                    if (disembark.SRV)
+                    {
+                        if (HasValidCoords(latitude, longitude))
+                        {
+                            if (IsNomadEvent(disembark.ID))
+                                ParkedNomadPin = new RadarVehiclePin(latitude, longitude, "NOMAD");
+                            else
+                                ParkedSrvPin = new RadarVehiclePin(latitude, longitude, "SRV");
+                        }
+                        break;
+                    }
+                    if (HasValidCoords(latitude, longitude))
+                        ParkedShipPin = new RadarVehiclePin(latitude, longitude, "SHIP");
                     break;
                 case EmbarkEvent.EmbarkEventArgs embark:
-                    if (!inMainGame || embark.SRV || embark.Taxi || embark.Multicrew)
+                    if (!inMainGame)
+                        break;
+                    if (embark.SRV)
+                    {
+                        if (IsNomadEvent(embark.ID))
+                            ParkedNomadPin = null;
+                        else
+                            ParkedSrvPin = null;
+                    }
+                    else
+                    {
+                        ParkedShipPin = null;
+                    }
+                    if (embark.SRV || embark.Taxi || embark.Multicrew)
                         break;
                     onFoot = false;
                     break;
@@ -445,7 +530,7 @@ namespace ODEliteTracker.Stores
                     Task.Run(async () =>
                     {
                         var market = await marketController.GetMarket(docked);
-
+                  
                         UpdateMarkets(market);
                     });
 
@@ -482,7 +567,18 @@ namespace ODEliteTracker.Stores
                     break;
                 case DockSRVEvent.DockSRVEventArgs dockSRV:
                     onFoot = false;
-                    break;
+                    bool isNomadDock = IsNomadEvent(dockSRV.ID)
+                            || string.Equals(dockSRV.SRVType, "lander01", StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(dockSRV.SRVType_Localised, "Nomad", StringComparison.OrdinalIgnoreCase);
+
+                    if (isNomadDock)
+                    {
+                        ParkedNomadPin = null;
+                        _nomadId = 0;
+                        break;
+                    }
+                    ParkedSrvPin = null;
+                    break;                
                 case FSSAllBodiesFoundEvent.FSSAllBodiesFoundEventArgs fssAll:
                     if (systems.TryGetValue(fssAll.SystemAddress, out var fssAllSystem))
                     {
@@ -527,6 +623,7 @@ namespace ODEliteTracker.Stores
                         stationTypes.Clear();
                     onFoot = false;
                     CurrentBioItem = null;
+                    ClearAllVehiclePins();
                     if (CurrentShipInfo != null)
                     {
                         CurrentShipInfo.CurrentBoostValue = 1;
@@ -592,11 +689,22 @@ namespace ODEliteTracker.Stores
                         ShipStatsUpdated?.Invoke(this, CurrentShipInfo);
                     }
                     break;
-                case LaunchSRVEvent.LaunchSRVEventArgs:
+                case LaunchSRVEvent.LaunchSRVEventArgs launchSrv:
                     onFoot = true;
+                    if (ParkedShipPin == null && HasValidCoords(latitude, longitude))
+                    {
+                        ParkedShipPin = new RadarVehiclePin(latitude, longitude, "SHIP");
+                    }
                     break;
-                case LaunchVesselEvent.LaunchVesselEventArgs:
+                case LaunchVesselEvent.LaunchVesselEventArgs launchVessel:
                     onFoot = true;
+                    if (string.Equals(launchVessel.VesselType, "lander01", StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(launchVessel.VesselType_Localised, "Nomad", StringComparison.OrdinalIgnoreCase))
+                    {
+                        _nomadId = launchVessel.ID;
+                    }
+                    // Mothership hovers/dismisses on vessel launch
+                    ParkedShipPin = null;
                     break;
                 case LeaveBodyEvent.LeaveBodyEventArgs leaveBody:
                     CurrentBody = null;
@@ -611,12 +719,43 @@ namespace ODEliteTracker.Stores
                 case LocationEvent.LocationEventArgs location:
                     if (location.SystemAddress != CurrentSystem?.Address)
                         stationTypes.Clear();
+
+                    bool hasCoords = location.Latitude.HasValue && location.Longitude.HasValue
+                        && HasValidCoords(location.Latitude.Value, location.Longitude.Value);
+
+                    bool onSurface = hasCoords
+                        || (location.OnFoot && location.BodyType == BodyType.Planet);
+
+                    if (!onSurface)
+                    {
+                        ClearAllVehiclePins();
+                    }
+                    else if (hasCoords)
+                    {
+                        latitude = location.Latitude!.Value;
+                        longitude = location.Longitude!.Value;
+
+                        if (!location.InSRV && !location.OnFoot)
+                        {
+                            // Relogged inside a landed ship on a planet surface
+                            ParkedShipPin = new RadarVehiclePin(latitude, longitude, "SHIP");
+                        }
+                        else if (location.InSRV)
+                        {
+                            // Relogged inside the Nomad or an SRV; clear its parked pin since you're driving it now
+                            if (_nomadId > 0)
+                                ParkedNomadPin = null;
+                            else
+                                ParkedSrvPin = null;
+                        }
+                    }
                     location.StationName = CheckForCarrierNames(location.StationType, location.StationName, location.MarketID);
                     UpdateCurrentSystem(new(location));
                     string? bodyStation = null;
                     if (string.IsNullOrEmpty(location.Body) == false)
                     {
                         bodyStation = location.Body;
+                        CurrentBody = systems.FirstOrDefault(x => x.Key == location.SystemAddress).Value.Bodies.FirstOrDefault(x => x.Key == location.BodyID).Value;
                     }
                     if (string.IsNullOrEmpty(location.StationName) == false)
                     {
@@ -651,6 +790,19 @@ namespace ODEliteTracker.Stores
                             location.SystemSecurity_Localised,
                             EliteHelpers.FactionReputationToString(location.Factions.FirstOrDefault(x => string.Equals(x.Name, location.SystemFaction.Name))?.MyReputation)
                         ]);
+                    break;
+                case LiftoffEvent.LiftoffEventArgs liftOff:
+                    if (!liftOff.PlayerControlled)
+                        break;
+
+                    // If a Nomad is currently active, Liftoff corresponds to taking off in the Nomad
+                    if (_nomadId > 0)
+                    {
+                        ParkedNomadPin = null;
+                        break;
+                    }
+
+                    ParkedShipPin = null;
                     break;
                 case MarketEvent.MarketEventArgs marketArgs:
                     Task.Factory.StartNew(async () =>
@@ -819,6 +971,7 @@ namespace ODEliteTracker.Stores
 
                         if (checkPredictions)
                             body.GetExoPredictions(saaSignals.Timestamp, codexStore);
+                        body.UpdateBioMinMaxValue();
                         if (updated)
                         {
                             FireBodyUpdated(evt.EventType, body);
@@ -905,7 +1058,6 @@ namespace ODEliteTracker.Stores
                                 var newBody_Bio = new OrganicScanItem(scanOrganic, organicBody, scanOrganic.Longitude, scanOrganic.Latitude);
                                 TriggerBioUpdatedIfLive(newBody_Bio);
                             }
-                            organicBody.UpdateBioMinMaxValue();
                             break;
 
                         }
@@ -1054,8 +1206,9 @@ namespace ODEliteTracker.Stores
                     }
                     break;
                 case SupercruiseEntryEvent.SupercruiseEntryEventArgs:
-                    CurrentBody = null;
                     onFoot = false;
+                    ParkedShipPin = null;
+                    ClearAllVehiclePins();
                     break;
                 case SynthesisEvent.SynthesisEventArgs synthesisEventArgs:
                     if (CurrentShipInfo == null)
@@ -1063,6 +1216,25 @@ namespace ODEliteTracker.Stores
                     if (CurrentShipInfo.ProcessSynth(synthesisEventArgs) && IsLive)
                     {
                         ShipStatsUpdated?.Invoke(this, CurrentShipInfo);
+                    }
+                    break;
+                case TouchdownEvent.TouchdownEventArgs touchdownEventArgs:
+                    if (touchdownEventArgs.OnPlanet && !touchdownEventArgs.Taxi)
+                    {
+                        if (HasValidCoords(touchdownEventArgs.Latitude, touchdownEventArgs.Longitude))
+                        {
+                            latitude = touchdownEventArgs.Latitude;
+                            longitude = touchdownEventArgs.Longitude;
+                        }
+
+                        if (HasValidCoords(latitude, longitude))
+                        {
+                            // Touchdown while Nomad is deployed places/updates the Nomad pin instead of the Ship pin
+                            if (_nomadId > 0)
+                                ParkedNomadPin = new RadarVehiclePin(latitude, longitude, "NOMAD");
+                            else
+                                ParkedShipPin = new RadarVehiclePin(latitude, longitude, "SHIP");
+                        }
                     }
                     break;
                 case UndockedEvent.UndockedEventArgs:
@@ -1137,6 +1309,13 @@ namespace ODEliteTracker.Stores
                 }
             }
             base.SetStoreLiveStatus(v);
+
+            if (v)
+            {
+                if (ParkedShipPin != null) RadarVehiclePinUpdated.Invoke(this, ParkedShipPin);
+                if (ParkedSrvPin != null) RadarVehiclePinUpdated.Invoke(this, ParkedSrvPin);
+                if (ParkedNomadPin != null) RadarVehiclePinUpdated.Invoke(this, ParkedNomadPin);
+            }
         }
         public override void SaveData()
         {
@@ -1440,16 +1619,20 @@ namespace ODEliteTracker.Stores
 
         private SystemDestination? CurrentDestination;
         private bool onFootForNotification;
+        private bool inMainShip;
+        private bool inSRV;
         public void JournalManager_OnStatusFileUpdate(object? sender, StatusFileEvent e)
         {
             if (!IsLive || e.CommanderId != settings.SelectedCommanderID)
                 return;
-
+            inMainShip = e.Flags.HasFlag(StatusFlags.InMainShip);
+            inSRV = e.Flags.HasFlag(StatusFlags.InSRV);
             onFootForNotification = e.Flags2.HasFlag(MoreStatusFlags.OnFoot);
             latitude = e.Latitude;
             longitude = e.Longitude;
 
             CheckCurrentBioRange(e);
+            SurfaceStatusUpdated.Invoke(this, e);
 
             if (!e.Flags.HasFlag(StatusFlags.InMainShip))
                 return;
@@ -1592,8 +1775,8 @@ namespace ODEliteTracker.Stores
                 SetCurrentBio(knownBio);
 
             if (IsLive == false)
-                return;            
-
+                return;
+            knownBio.Body.UpdateBioMinMaxValue();
             OnBioDataUpdated?.Invoke(this, knownBio);
 
             if (fromCodex && onFootForNotification || knownBio.Info is null)

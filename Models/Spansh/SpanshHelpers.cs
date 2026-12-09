@@ -37,7 +37,7 @@ namespace ODEliteTracker.Models.Spansh
             return PlanetClass.Unknown;
         }
 
-        private static readonly Dictionary<string, StarType> spanshToStarType = new(StringComparer.InvariantCultureIgnoreCase)
+        private static readonly Dictionary<string, StarType> spanshToStarType = new(StringComparer.OrdinalIgnoreCase)
         {
             { "O (Blue-White) Star", StarType.O },
             { "B (Blue-White) Star", StarType.B },
@@ -60,7 +60,9 @@ namespace ODEliteTracker.Models.Spansh
             { "Wolf-Rayet C Star", StarType.WC },
             { "Wolf-Rayet O Star", StarType.WO },
 
-            // missing CS
+            { "CS Star", StarType.CS },
+            { "CH Star", StarType.CH },
+            { "CHd Star", StarType.CHd },
             { "C Star", StarType.C },
             { "CN Star", StarType.CN },
             { "CJ Star", StarType.CJ },
@@ -72,7 +74,10 @@ namespace ODEliteTracker.Models.Spansh
             { "White Dwarf (D) Star", StarType.D },
             { "White Dwarf (DA) Star", StarType.DA },
             { "White Dwarf (DAB) Star", StarType.DAB },
-            // missing DAO
+            { "White Dwarf (DAO) Star", StarType.DAO },
+            { "White Dwarf (DO) Star", StarType.DO },
+            { "White Dwarf (DOV) Star", StarType.DOV },
+            { "White Dwarf (DX) Star", StarType.DX },
             { "White Dwarf (DAZ) Star", StarType.DAZ },
             { "White Dwarf (DAV) Star", StarType.DAV },
             { "White Dwarf (DB) Star", StarType.DB },
@@ -85,16 +90,18 @@ namespace ODEliteTracker.Models.Spansh
             // missing DX
             { "Neutron Star", StarType.N },
             { "Black Hole", StarType.H },
-            // missing X but not confirmed with actual journal data
             { "A (Blue-White super giant) Star", StarType.A_BlueWhiteSuperGiant },
             { "F (White super giant) Star", StarType.F_WhiteSuperGiant },
             { "M (Red super giant) Star", StarType.M_RedSuperGiant },
             { "M (Red giant) Star", StarType.M_RedGiant},
             { "K (Yellow-Orange giant) Star", StarType.K_OrangeGiant },
-            // missing rogueplanet, nebula, stellarremanant
             { "Supermassive Black Hole", StarType.SupermassiveBlackHole },
             { "B (Blue-White super giant) Star", StarType.B_BlueWhiteSuperGiant },
             { "G (White-Yellow super giant) Star", StarType.G_WhiteSuperGiant },
+            { "Exotic", StarType.X },
+            { "Rogue Planet", StarType.RoguePlanet },
+            { "Nebula", StarType.Nebula },
+            { "Stellar Remnant Nebula", StarType.StellarRemnantNebula },
         };
 
         internal static StarType SpanshToStarType(string spanshStarType)

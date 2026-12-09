@@ -1,0 +1,458 @@
+﻿<UserControl x:Class="ODEliteTracker.Views.ToolsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:ODEliteTracker.Views"
+             xmlns:textbox="clr-namespace:ODEliteTracker.Controls.TextBox"
+             xmlns:controls="clr-namespace:ODEliteTracker.Controls"
+             xmlns:sliders="clr-namespace:ODEliteTracker.Controls.Sliders"
+             mc:Ignorable="d"
+             FontSize="{DynamicResource AppFontRegular}"
+             Foreground="{DynamicResource PrimaryForeground}"
+             d:DesignHeight="1080"
+             d:DesignWidth="1920">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="750"/>
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+
+            <Border Background="{DynamicResource CardBackground}"
+                    VerticalAlignment="Top"
+                    Margin="5"
+                    Padding="10"
+                    CornerRadius="5">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Card Header -->
+                    <TextBlock Text="Screenshot Converter"
+                               HorizontalAlignment="Left"
+                               FontSize="{DynamicResource AppFontLarge}"
+                               Foreground="{DynamicResource Header}"
+                               Background="Transparent"
+                               Margin="0,0,0,8" />
+
+                    <!-- Enable Toggle -->
+                    <CheckBox Grid.Row="1"
+                              Content="Automatically convert F10 / Alt+F10 screenshots"
+                              IsChecked="{Binding ScreenshotEnabled}"
+                              Style="{DynamicResource EliteStyleCheckBox}"
+                              Margin="0,0,0,8" />
+
+                    <!-- Source Folder -->
+                    <StackPanel Grid.Row="2"
+                                Margin="0,0,0,6">
+                        <TextBlock Text="Source Folder"
+                                   Margin="0,0,0,2" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <textbox:AutoSelectTextBox Style="{DynamicResource EliteTextBox}"
+                                                       FontSize="{DynamicResource AppFontRegular}"
+                                                       Height="30"
+                                                       Text="{Binding SourceFolder, UpdateSourceTrigger=PropertyChanged}"
+                                                       VerticalContentAlignment="Center"
+                                                       Margin="5 0" />
+                            <Button Grid.Column="1"
+                                    Content="Browse"
+                                    Style="{DynamicResource EliteStyleButton}"
+                                    Command="{Binding BrowseSourceFolderCommand}"
+                                    Margin="5 0"
+                                    Width="75"
+                                    Height="30" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Output Folder -->
+                    <StackPanel Grid.Row="3"
+                                Margin="0,0,0,6">
+                        <TextBlock Text="Output Folder"
+                                   Margin="0,0,0,2" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <textbox:AutoSelectTextBox Style="{DynamicResource EliteTextBox}"
+                                                       FontSize="{DynamicResource AppFontRegular}"
+                                                       Text="{Binding OutputFolder, UpdateSourceTrigger=PropertyChanged}"
+                                                       Height="30"
+                                                       VerticalContentAlignment="Center"
+                                                       Margin="5 0" />
+                            <Button Grid.Column="1"
+                                    Content="Browse"
+                                    Style="{DynamicResource EliteStyleButton}"
+                                    Command="{Binding BrowseOutputFolderCommand}"
+                                    Margin="5 0"
+                                    Width="75"
+                                    Height="30" />
+                        </Grid>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="4"
+                                Margin="0,0,0,6">
+                        <TextBlock Text="Subfolder Template (optional, e.g. {Commander}\{System}\{Date})"
+                                   Margin="0,0,0,2" />
+                        <ComboBox IsEditable="True"
+                                  Height="30"
+                                  Margin="5 0"
+                                  Style="{DynamicResource BottomPlacementComboBox}"
+                                  ItemsSource="{Binding SubfolderPresets}"
+                                  Text="{Binding SubfolderTemplate, UpdateSourceTrigger=PropertyChanged}"
+                                  VerticalContentAlignment="Center" />
+                    </StackPanel>
+
+                    <!-- Filename Template + Live Preview -->
+                    <StackPanel Grid.Row="5"
+                                Margin="0,0,0,8">
+                        <TextBlock Text="Filename Template {Date}, {Time}, {System}, {Body}, {Original}, {Commander}"
+                                   Margin="0,0,0,2" />
+                        <textbox:AutoSelectTextBox Style="{DynamicResource EliteTextBox}"
+                                                   FontSize="{DynamicResource AppFontRegular}"
+                                                   Height="30"
+                                                   Margin="5 0"
+                                                   Text="{Binding FilenameTemplate, UpdateSourceTrigger=PropertyChanged}"
+                                                   VerticalContentAlignment="Center" />
+                        <TextBlock Text="{Binding FilenamePreview, StringFormat='Preview: {0}'}"
+                                   FontSize="{DynamicResource AppFontSmall}"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+
+                    <!-- Output Format & JPEG Quality -->
+                    <Grid Grid.Row="6"
+                          Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="Format:"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,0" />
+                        <ComboBox Grid.Column="1"
+                                  Height="30"
+                                  ItemsSource="{Binding AvailableFormats}"
+                                  SelectedItem="{Binding SelectedFormat}"
+                                  Margin="0,0,12,0" />
+
+                        <StackPanel Grid.Column="2"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center"
+                                    IsEnabled="{Binding IsJpgSelected}">
+                            <sliders:SliderWithTextBox Minimum="10"
+                                                       Maximum="100"
+                                                       AllowDecimals="False"
+                                                       TickFrequency="5"
+                                                       IsSnapToTickEnabled="True"
+                                                       Value="{Binding JpegQuality}"
+                                                       Width="300"
+                                                       TextBoxWidth="50"
+                                                       HeaderText="Jpg Quality"
+                                                       HeaderFontColour="{DynamicResource PrimaryForeground}"
+                                                       VerticalContentAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Extra Options -->
+                    <StackPanel Grid.Row="7"
+                                Margin="0,0,0,10">
+                        <CheckBox Content="Mark High Res"
+                                  IsChecked="{Binding MarkHighRes}"
+                                  Style="{DynamicResource EliteStyleCheckBox}"
+                                  Margin="0 5" />
+                        <CheckBox Content="Delete original .bmp after conversion"
+                                  IsChecked="{Binding DeleteOriginalBmp}"
+                                  Style="{DynamicResource EliteStyleCheckBox}"
+                                  Margin="0 5" />
+                        <CheckBox Content="Copy converted image to clipboard"
+                                  Style="{DynamicResource EliteStyleCheckBox}"
+                                  IsChecked="{Binding CopyToClipboard}"
+                                  Margin="0 5" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Background="{DynamicResource CardBackground}"
+                    VerticalAlignment="Top"
+                    Grid.Row="1"
+                    Margin="5"
+                    Padding="10"
+                    CornerRadius="5">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Header -->
+                    <TextBlock Text="Keybindings Manager"
+                               HorizontalAlignment="Left"
+                               Foreground="{DynamicResource Header}"
+                               FontSize="{DynamicResource AppFontLarge}"
+                               Background="Transparent"
+                               Margin="0,0,0,4" />
+
+                    <!-- Active Custom File Info -->
+                    <TextBlock Grid.Row="1"
+                               Text="{Binding ActiveCustomBindsInfo}"
+                               FontSize="{DynamicResource AppFontSmall}"
+                               Opacity="0.8"
+                               Margin="0,0,0,8" />
+
+                    <!-- Create Named In-Game Preset -->
+                    <StackPanel Grid.Row="2"
+                                Margin="0,0,0,8">
+                        <TextBlock Text="Create Named In-Game Preset (clones Custom.*.binds)"
+                                   FontSize="{DynamicResource AppFontRegular}"
+                                   Margin="0,0,0,2" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <textbox:AutoSelectTextBox Text="{Binding NewPresetName, UpdateSourceTrigger=PropertyChanged}"
+                                                       Style="{DynamicResource EliteTextBox}"
+                                                       FontSize="{DynamicResource AppFontRegular}"
+                                                       VerticalContentAlignment="Center"
+                                                       Margin="5" />
+                            <Button Grid.Column="1"
+                                    Content="Create Preset"
+                                    Style="{DynamicResource EliteStyleButton}"
+                                    Command="{Binding CreateNamedPresetCommand}"
+                                    Width="125"
+                                    Margin="5"
+                                    Height="30" />
+                        </Grid>
+                        <CheckBox Content="Overwrite preset if it already exists"
+                                  Style="{DynamicResource EliteStyleCheckBox}"
+                                  IsChecked="{Binding OverwritePreset}"
+                                  Margin="0 5" />
+                    </StackPanel>
+
+                    <!-- Backup & Open Folder Buttons -->
+                    <StackPanel Grid.Row="3"
+                                Orientation="Horizontal"
+                                Margin="0,0,0,8">
+                        <Button Content="Backup Bindings"
+                                Style="{DynamicResource EliteStyleButton}"
+                                Command="{Binding BackupBindingsCommand}"
+                                Width="150"
+                                Height="30"
+                                Margin="0,0,8,0" />
+                        <Button Content="Open Folder"
+                                Style="{DynamicResource EliteStyleButton}"
+                                Command="{Binding OpenBindingsFolderCommand}"
+                                Width="120"
+                                Height="30" />
+                    </StackPanel>
+
+                    <!-- Restore From Backup -->
+                    <StackPanel Grid.Row="4"
+                                Margin="0,0,0,6">
+                        <TextBlock Text="Restore Saved Backup"
+                                   Margin="0,0,0,2" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox ItemsSource="{Binding AvailableBackups}"
+                                      SelectedItem="{Binding SelectedBackup}"
+                                      DisplayMemberPath="Name"
+                                      Margin="0,0,5,0" />
+                            <Button Grid.Column="1"
+                                    Content="Restore"
+                                    Style="{DynamicResource EliteStyleButton}"
+                                    Command="{Binding RestoreBackupCommand}"
+                                    Width="85"
+                                    Height="28" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Status Feedback -->
+                    <TextBlock Grid.Row="5"
+                               Text="{Binding BindingsStatusMessage}"
+                               FontSize="{DynamicResource AppFontSmall}"
+                               TextWrapping="Wrap"
+                               Margin="0,2,0,0" />
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+
+                <Border Background="{DynamicResource CardBackground}"
+                        HorizontalAlignment="Left"
+                        Margin="5"
+                        Padding="10"
+                        CornerRadius="5">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="Quick Folders"
+                                   Grid.ColumnSpan="2"
+                                   HorizontalAlignment="Left"
+                                   Foreground="{DynamicResource Header}"
+                                   Background="Transparent"
+                                   Margin="0,0,0,8" />
+
+                        <Button Grid.Row="1"
+                                Grid.Column="0"
+                                Content="Journal Logs"
+                                Style="{DynamicResource EliteStyleButton}"
+                                Command="{Binding OpenJournalFolderCommand}"
+                                Height="30"
+                                Margin="5" />
+
+                        <Button Grid.Row="1"
+                                Grid.Column="1"
+                                Content="Screenshots"
+                                Style="{DynamicResource EliteStyleButton}"
+                                Command="{Binding OpenScreenshotsFolderCommand}"
+                                Height="30"
+                                Margin="5" />
+
+                        <Button Grid.Row="2"
+                                Grid.Column="0"
+                                Content="Graphics Options"
+                                Style="{DynamicResource EliteStyleButton}"
+                                Command="{Binding OpenGraphicsOptionsFolderCommand}"
+                                Height="30"
+                                Margin="5" />
+
+                        <Button Grid.Row="2"
+                                Grid.Column="1"
+                                Content="Tracker Data &amp; Logs"
+                                Style="{DynamicResource EliteStyleButton}"
+                                Command="{Binding OpenAppDataFolderCommand}"
+                                Height="30"
+                                Margin="5" />
+                    </Grid>
+                </Border>
+
+                <Border Background="{DynamicResource CardBackground}"
+                        HorizontalAlignment="Stretch"
+                        Grid.Column="1"
+                        Margin="5"
+                        Padding="10"
+                        CornerRadius="5">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="Batch Convert Existing .bmp"
+                                   HorizontalAlignment="Left"
+                                   FontSize="{DynamicResource AppFontLarge}"
+                                   Foreground="{DynamicResource Header}"
+                                   Background="Transparent"
+                                   Margin="0,0,0,5" />
+
+                        <TextBlock Grid.Row="1"
+                                   Text="{Binding BatchStatusText}"
+                                   FontSize="{DynamicResource AppFontSmall}"
+                                   TextTrimming="CharacterEllipsis"
+                                   Margin="0,0,0,10" />
+
+                        <StackPanel Grid.Row="2"
+                                    Orientation="Horizontal">
+                            <Button Content="Scan Folder"
+                                    Style="{DynamicResource EliteStyleButton}"
+                                    Command="{Binding ScanUnconvertedCommand}"
+                                    IsEnabled="{Binding IsBatchConverting, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
+                                    Width="105"
+                                    Height="34"
+                                    Margin="0,0,5,0" />
+
+                            <Button Content="Convert All"
+                                    Style="{DynamicResource EliteStyleButton}"
+                                    Command="{Binding BatchConvertCommand}"
+                                    Width="110"
+                                    Height="34"
+                                    Margin="0,0,5,0" />
+
+                            <Button Content="Cancel"
+                                    Style="{DynamicResource EliteStyleButton}"
+                                    Command="{Binding CancelBatchConvertCommand}"
+                                    Width="85"
+                                    Height="34" />
+                        </StackPanel>
+
+                        <CheckBox Content="Delete original .bmp after conversion"
+                                  IsChecked="{Binding DeleteOnBatchConvert}"
+                                  Style="{DynamicResource EliteStyleCheckBox}"
+                                  Margin="0 10"
+                                  VerticalAlignment="Top"
+                                  Grid.Row="3"/>
+                    </Grid>
+                </Border>
+
+            </Grid>
+        </Grid>
+        <Border Background="{DynamicResource CardBackground}"
+                Margin="5"
+                Padding="10"
+                Grid.Column="1"
+                CornerRadius="5">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+
+                <!-- Card Header -->
+                <TextBlock Text="Logs"
+                           HorizontalAlignment="Left"
+                           FontSize="{DynamicResource AppFontLarge}"
+                           Foreground="{DynamicResource Header}"
+                           Background="Transparent"
+                           Margin="0,0,0,8" />
+
+                <controls:AppLogControl DataContext="{Binding Container}"
+                                        Grid.Row="1" />
+            </Grid>
+
+        </Border>
+    </Grid>
+</UserControl>

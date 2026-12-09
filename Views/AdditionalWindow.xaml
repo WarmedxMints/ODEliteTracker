@@ -12,7 +12,7 @@
                     mc:Ignorable="d"
                     Background="Black"
                     FontFamily="{DynamicResource AppFont}"
-                   
+                   FontSize="{DynamicResource AppFontRegular}"
                     ShowActivated="False"
                     WindowStartupLocation="CenterScreen"
                     Top="{Binding WindowPosition.Top, Mode=TwoWay}"

@@ -157,7 +157,7 @@ namespace ODEliteTracker.ViewModels
         public IEnumerable<MegaShipScanVM> MegaShipScans { get; private set; } = [];
 
         public ObservableCollection<TickDataVM> Ticks { get; set; } = [];
-
+        private readonly object _missionsLock = new();
         public ObservableCollection<BGSMissionVM> Missions { get; set; } = [];
 
         private TickDataVM? selectedTick;
@@ -306,12 +306,15 @@ namespace ODEliteTracker.ViewModels
             if (Missions.Count == 0)
                 return;
 
-            lock (Missions)
+            List<BGSMissionVM> missions;
+            lock (_missionsLock)
             {
-                foreach (var mission in Missions)
-                {
-                    mission.UpdateExpiry();
-                }
+                missions = Missions.ToList();
+            }
+
+            foreach (var mission in missions)
+            {
+                mission.UpdateExpiry();
             }
         }
 
@@ -368,8 +371,11 @@ namespace ODEliteTracker.ViewModels
         {
             var missions = dataStore.Missions.Where(x => x.CurrentState < MissionState.Completed).Select(x => new BGSMissionVM(x));
 
-            Missions.ClearCollection();
-            Missions.AddRange(missions);
+            lock (_missionsLock)
+            {
+                Missions.ClearCollection();
+                Missions.AddRange(missions);
+            }
         }
 
         private void PopulateMegaships()

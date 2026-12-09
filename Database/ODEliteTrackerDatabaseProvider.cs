@@ -3,6 +3,7 @@ using EliteJournalReader;
 using EliteJournalReader.Events;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using ODEliteTracker.Database.DTOs;
 using ODEliteTracker.Models.Bookmarks;
 using ODEliteTracker.Models.Colonisation;
@@ -21,39 +22,64 @@ namespace ODEliteTracker.Database
     public sealed class ODEliteTrackerDatabaseProvider(ODEliteTrackerDbContextFactory contextFactory) : IODDatabaseProvider
     {
         private readonly ODEliteTrackerDbContextFactory _contextFactory = contextFactory;
+        private static readonly string _bulkInsertPragmaSql =
+            (GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (1024L * 1024 * 1024)) switch
+            {
+                <= 4 => "PRAGMA cache_size = -32768; PRAGMA temp_store = MEMORY;",   // 32 MB on 4 GB VMs/laptops
+                <= 8 => "PRAGMA cache_size = -65536; PRAGMA temp_store = MEMORY;",   // 64 MB on 8 GB VMs/laptops
+                _ => "PRAGMA cache_size = -262144; PRAGMA temp_store = MEMORY;"   // 256 MB on 16+ GB desktops
+            };
 
         #region Commander Methods
+        private static JournalCommander MapToCommander(JournalCommanderDTO dto) =>
+                                                                        new(dto.Id,
+                                                                            dto.Name,
+                                                                            dto.JournalDir,
+                                                                            dto.LastFile,
+                                                                            dto.IsHidden,
+                                                                            dto.UseCAPI,
+                                                                            dto.MigratedTo,
+                                                                            dto.UseEDDN,
+                                                                            dto.UseEDSM,
+                                                                            dto.EdsmCommanderName,
+                                                                            dto.EdsmApiKey,
+                                                                            dto.UseInara,
+                                                                            dto.InaraCommanderName,
+                                                                            dto.InaraApiKey)
+                                                                        {
+                                                                            LastEdsmSyncUtc = dto.LastEdsmSyncUtc,
+                                                                            LastInaraSyncUtc = dto.LastInaraSyncUtc
+                                                                        };
         public async Task<List<JournalCommander>> GetAllJournalCommanders(bool includeHidden = false)
         {
             using var context = _contextFactory.CreateDbContext();
 
-            if (!context.JournalCommanders.Any())
+            if (!await context.JournalCommanders.AnyAsync())
                 return [];
 
-            if (includeHidden)
-            {
-                var allCmdrs = await context.JournalCommanders
-                    .Select(x => new JournalCommander(x.Id, x.Name, x.JournalDir, x.LastFile, x.IsHidden, x.UseCAPI, x.MigratedTo))
-                    .ToListAsync();
+            var query = context.JournalCommanders.AsQueryable();
 
-                var reslt = allCmdrs.OrderBy(x => x.Name.Contains("(Legacy)"))
-                                    .ThenBy(x => x.Name);
-                return [.. reslt];
+            if (!includeHidden)
+            {
+                query = query.Where(x => !x.IsHidden);
             }
 
-            var cmdrs = await context.JournalCommanders
-                .Where(x => x.IsHidden == false)
-                .Select(x => new JournalCommander(x.Id, x.Name, x.JournalDir, x.LastFile, x.IsHidden, x.UseCAPI, x.MigratedTo))
-                .ToListAsync();
+            var dtos = await query.ToListAsync();
 
-            var ret = cmdrs.OrderBy(x => x.Name.Contains("(Legacy)"))
-                            .ThenBy(x => x.Name);
+            var ordered = dtos
+                .Select(MapToCommander)
+                .OrderBy(x => x.IsLegacy)
+                .ThenBy(x => x.Name);
 
-            await context.Database.CloseConnectionAsync();
-            return [.. ret];
+            return [.. ordered];
         }
 
-        public JournalCommander AddCommander(JournalCommander cmdr, bool updateHidden = false, bool updateCAPI = false)
+        public JournalCommander AddCommander(JournalCommander cmdr,
+                                             bool updateHidden = false,
+                                             bool updateCAPI = false,
+                                             bool updateEDDN = false,
+                                             bool updateEDSM = false,
+                                             bool updateInara = false)
         {
             using var context = _contextFactory.CreateDbContext();
 
@@ -67,35 +93,56 @@ namespace ODEliteTracker.Database
                     LastFile = cmdr.LastFile ?? string.Empty,
                     JournalDir = cmdr.JournalPath ?? string.Empty,
                     IsHidden = cmdr.IsHidden,
-                    UseCAPI = cmdr.UseCAPI
+                    UseCAPI = cmdr.UseCAPI,
+                    UseEDDN = cmdr.UseEddn,
+                    UseEDSM = cmdr.UseEdsm,
+                    EdsmCommanderName = cmdr.EdsmCommanderName ?? string.Empty,
+                    EdsmApiKey = cmdr.EdsmApiKey ?? string.Empty,
+                    UseInara = cmdr.UseInara,
+                    InaraCommanderName = cmdr.InaraCommanderName ?? string.Empty,
+                    InaraApiKey = cmdr.InaraApiKey ?? string.Empty
                 };
                 context.JournalCommanders.Add(known);
                 context.SaveChanges();
-                return new(known.Id, known.Name, known.JournalDir, known.LastFile, known.IsHidden, known.UseCAPI, known.MigratedTo);
+                return MapToCommander(known);
             }
 
             known.LastFile = cmdr.LastFile ?? string.Empty;
             known.JournalDir = cmdr.JournalPath ?? string.Empty;
             known.Name = cmdr.Name;
+
             if (updateHidden)
                 known.IsHidden = cmdr.IsHidden;
             if (updateCAPI)
                 known.UseCAPI = cmdr.UseCAPI;
-            context.SaveChanges();
-            context.Database.CloseConnection();
+            if (updateEDDN)
+                known.UseEDDN = cmdr.UseEddn;
+            if (updateEDSM)
+            {
+                known.UseEDSM = cmdr.UseEdsm;
+                known.EdsmCommanderName = cmdr.EdsmCommanderName ?? string.Empty;
+                known.EdsmApiKey = cmdr.EdsmApiKey ?? string.Empty;
+            }
+            if (updateInara)
+            {
+                known.UseInara = cmdr.UseInara;
+                known.InaraCommanderName = cmdr.InaraCommanderName ?? string.Empty;
+                known.InaraApiKey = cmdr.InaraApiKey ?? string.Empty;
+            }
 
-            //If migrated, return the new commander instead
+            context.SaveChanges();
+
+            // If migrated, return the target commander instead
             if (known.MigratedTo > 0)
             {
                 var newCommander = context.JournalCommanders.FirstOrDefault(x => x.Id == known.MigratedTo);
-
                 if (newCommander != null)
                 {
-                    return new(newCommander.Id, newCommander.Name, newCommander.JournalDir, newCommander.LastFile, newCommander.IsHidden, newCommander.UseCAPI, newCommander.MigratedTo);
+                    return MapToCommander(newCommander);
                 }
             }
 
-            return new(known.Id, known.Name, known.JournalDir, known.LastFile, known.IsHidden, known.UseCAPI, known.MigratedTo);
+            return MapToCommander(known);
         }
 
         public JournalCommander? GetCommander(int cmdrId)
@@ -103,15 +150,19 @@ namespace ODEliteTracker.Database
             using var context = _contextFactory.CreateDbContext();
 
             var known = context.JournalCommanders.FirstOrDefault(x => x.Id == cmdrId);
-
-            if (known == null)
-            {
-                return null;
-            }
-
-            return new(known.Id, known.Name, known.JournalDir, known.LastFile, known.IsHidden, known.UseCAPI, known.MigratedTo);
+            return known is null ? null : MapToCommander(known);
         }
 
+        public void UpdateCommanderInaraSync(int commanderId, DateTime syncedUtc)
+        {
+            if (commanderId <= 0)
+                return;
+
+            using var context = _contextFactory.CreateDbContext();
+            context.JournalCommanders
+                .Where(c => c.Id == commanderId)
+                .ExecuteUpdate(setters => setters.SetProperty(c => c.LastInaraSyncUtc, syncedUtc));
+        }
         public async Task DeleteCommander(int commanderID)
         {
             using var context = _contextFactory.CreateDbContext();
@@ -166,6 +217,14 @@ namespace ODEliteTracker.Database
 
             return true;
         }
+
+        public void UpdateCommanderEdsmSync(int commanderId, DateTime lastSyncUtc)
+        {
+            using var context = _contextFactory.CreateDbContext();
+            context.JournalCommanders
+                .Where(x => x.Id == commanderId)
+                .ExecuteUpdate(s => s.SetProperty(c => c.LastEdsmSyncUtc, lastSyncUtc));
+        }
         #endregion
 
         #region Journal Methods
@@ -185,12 +244,28 @@ namespace ODEliteTracker.Database
             (int)JournalTypeEnum.Statistics     // 228
         ];
 
+        private static readonly HashSet<int> KeyedSnapshotEventTypes =
+        [
+            (int)JournalTypeEnum.Friends,
+            (int)JournalTypeEnum.ColonisationConstructionDepot
+        ];
+
+        private string? _cachedOffsetsFilename;
+        private HashSet<long>? _cachedFileOffsets;
+
         public bool HasJournalEntry(string filename, long offset)
         {
-            using var context = _contextFactory.CreateDbContext();
-            return context.JournalEntries
-                .AsNoTracking()
-                .Any(x => x.Filename == filename && x.Offset == offset);
+            if (!string.Equals(_cachedOffsetsFilename, filename, StringComparison.Ordinal))
+            {
+                _cachedOffsetsFilename = filename;
+                using var context = _contextFactory.CreateDbContext();
+                _cachedFileOffsets = [.. context.JournalEntries
+                    .AsNoTracking()
+                    .Where(x => x.Filename == filename)
+                    .Select(x => x.Offset)];
+            }
+
+            return _cachedFileOffsets!.Contains(offset);
         }
 
         public void AddJournalEntries(List<JournalEntry> rawEntries)
@@ -215,9 +290,32 @@ namespace ODEliteTracker.Database
                 .Select(g => g.Last())
                 .ToList();
 
+            // Deduplicate keyed snapshot events in-memory (keeps newest per CommanderID + EventType + JSON Key)
+            var latestKeyedSnapshots = ordered
+                .Where(x => KeyedSnapshotEventTypes.Contains((int)x.EventType))
+                .Select(x => new
+                {
+                    Entry = x,
+                    TypeId = (int)x.EventType,
+                    Key = x.EventData switch
+                    {
+                        FriendsEvent.FriendsEventArgs friend => friend.Name ?? string.Empty,
+                        ColonisationConstructionDepotEvent.ColonisationConstructionDepotEventArgs depot => depot.MarketID.ToString(),
+                        _ => (int)x.EventType == (int)JournalTypeEnum.Friends
+                            ? x.OriginalEvent?["Name"]?.ToString() ?? string.Empty
+                            : x.OriginalEvent?["MarketID"]?.ToString() ?? string.Empty
+                    }
+                })
+                .GroupBy(x => (x.Entry.CommanderID, x.TypeId, x.Key))
+                .Select(g => g.Last())
+                .ToList();
+
+            // Combine regular events, standard snapshots, and keyed snapshots
             var entriesToAdd = ordered
-                .Where(x => !SnapshotEventTypes.Contains((int)x.EventType))
+                .Where(x => !SnapshotEventTypes.Contains((int)x.EventType)
+                         && !KeyedSnapshotEventTypes.Contains((int)x.EventType))
                 .Concat(latestSnapshots)
+                .Concat(latestKeyedSnapshots.Select(x => x.Entry))
                 .OrderBy(x => x.Filename)
                 .ThenBy(x => x.Offset)
                 .Select(x => new JournalEntryDTO(
@@ -226,11 +324,11 @@ namespace ODEliteTracker.Database
                     x.TimeStamp,
                     x.CommanderID,
                     (int)x.EventType,
-                    x.OriginalEvent?.ToString(Formatting.None) ?? string.Empty))
+                    x.RawJson ?? x.OriginalEvent?.ToString(Formatting.None) ?? string.Empty))
                 .ToArray();
 
             using var context = _contextFactory.CreateDbContext();
-
+            context.Database.ExecuteSqlRaw(_bulkInsertPragmaSql);
             // Remove older snapshots in SQLite for the (CommanderID, EventTypeId) pairs being updated
             if (latestSnapshots.Count > 0)
             {
@@ -244,14 +342,65 @@ namespace ODEliteTracker.Database
                     .ExecuteDelete();
             }
 
-            context.BulkInsertOrUpdate(entriesToAdd, new BulkConfig
+            // Remove older keyed snapshots in SQLite matching the incoming keys
+            if (latestKeyedSnapshots.Count > 0)
             {
-                BatchSize = 10000,               // Larger batches = far fewer SQLite round-trips during initial imports
-                SetOutputIdentity = false,       // You already supply the PK (Filename, Offset)
-                PreserveInsertOrder = false,     // Allows SQLite to insert faster without sorting overhead
-                PropertiesToIncludeOnCompare = ["TimeStamp", "Offset"]
+                foreach (var group in latestKeyedSnapshots.GroupBy(x => (x.Entry.CommanderID, x.TypeId)))
+                {
+                    string jsonPath = group.Key.TypeId == (int)JournalTypeEnum.Friends ? "$.Name" : "$.MarketID";
+                    var keys = group.Select(g => g.Key).Where(k => !string.IsNullOrEmpty(k)).Distinct().ToList();
+
+                    if (keys.Count == 0)
+                        continue;
+
+                    // Parameterized IN clause to safely delete only the updated Friends / Depots
+                    var paramNames = string.Join(", ", keys.Select((_, i) => $"@k{i}"));
+                    var parameters = new List<object>
+                    {
+                        new Microsoft.Data.Sqlite.SqliteParameter("@cmdrId", group.Key.CommanderID),
+                        new Microsoft.Data.Sqlite.SqliteParameter("@typeId", group.Key.TypeId)
+                    };
+
+                    for (int i = 0; i < keys.Count; i++)
+                    {
+                        // Parse MarketID as long if applicable so SQLite's json_extract numeric match succeeds
+                        object paramVal = group.Key.TypeId == (int)JournalTypeEnum.ColonisationConstructionDepot && long.TryParse(keys[i], out var mId)
+                            ? mId
+                            : keys[i];
+
+                        parameters.Add(new Microsoft.Data.Sqlite.SqliteParameter($"@k{i}", paramVal));
+                    }
+
+                    string deleteSql = $"""
+                        DELETE FROM "JournalEntries"
+                        WHERE CommanderID = @cmdrId
+                          AND EventTypeId = @typeId
+                          AND json_extract(EventData, '{jsonPath}') IN ({paramNames});
+                        """;
+
+                    context.Database.ExecuteSqlRaw(deleteSql, parameters.ToArray());
+                }
+            }
+
+            // Bulk insert the clean, deduplicated batch
+            //context.BulkInsertOrUpdate(entriesToAdd, new BulkConfig
+            //{
+            //    BatchSize = 10000,
+            //    SetOutputIdentity = false,
+            //    PreserveInsertOrder = false,
+            //    PropertiesToIncludeOnCompare = ["TimeStamp", "Offset"]
+            //});
+            context.BulkInsert(entriesToAdd, new BulkConfig
+            {
+                BatchSize = 50000,
+                SetOutputIdentity = false,
+                PreserveInsertOrder = false,
+                ConflictOption = ConflictOption.Ignore
             });
-        }       
+            // Clear the per-file offset cache so subsequent live writes stay fresh
+            _cachedOffsetsFilename = null;
+            _cachedFileOffsets = null;
+        }
 
         public async Task<List<JournalEntry>> GetAllJournalEntries(int cmdrId)
         {
@@ -278,7 +427,7 @@ namespace ODEliteTracker.Database
             return await GetJournalEntriesOfType(cmdrId, types, DateTime.MinValue);
         }
 
-        public async Task GetJournalsStream(int cmdrId, IEnumerable<JournalTypeEnum> types, DateTime age, Func<JournalEntry, Task> callBack, IProgress<int> progress)
+        public async Task GetJournalsStream(int cmdrId, IEnumerable<JournalTypeEnum> types, DateTime age, Func<JournalEntry, Task> callBack, IProgress<int>? progress)
         {
             var typeIds = types.Select(t => (int)t).Distinct().ToList();
             if (typeIds.Count == 0)
@@ -325,7 +474,7 @@ namespace ODEliteTracker.Database
                     x.CommanderID,
                     (JournalTypeEnum)x.EventTypeId,
                     JournalWatcher.GetEventData(x.EventData),
-                    null);
+                    JObject.Parse(x.EventData));
 
                 var task = callBack(entry);
                 if (!task.IsCompletedSuccessfully)
@@ -340,7 +489,7 @@ namespace ODEliteTracker.Database
                     progress?.Report(currentPercent);
                 }
             }
-        }        
+        }
 
         public async Task<List<JournalEntry>> GetJournalEntriesOfType(int cmdrId, List<JournalTypeEnum> types, DateTime age)
         {
@@ -406,13 +555,12 @@ namespace ODEliteTracker.Database
             var fourWeeks = DateTime.UtcNow.AddDays(-28);
             using var context = _contextFactory.CreateDbContext();
 
-            return context.JournalEntries
+            return [.. context.JournalEntries
                 .AsNoTracking()
                 .Where(x => (x.EventTypeId == (int)JournalTypeEnum.Shutdown && x.TimeStamp >= fourWeeks)
                          || (x.EventTypeId == (int)JournalTypeEnum.Fileheader && x.TimeStamp < fourWeeks))
                 .Select(x => x.Filename)
-                .Distinct()
-                .ToHashSet();
+                .Distinct()];
         }
         #endregion
 
@@ -426,16 +574,27 @@ namespace ODEliteTracker.Database
 
         public void AddSettings(List<SettingsDTO> settings)
         {
+            if (settings.Count == 0)
+                return;
+
             using var context = _contextFactory.CreateDbContext();
 
-            context.Settings.
-                UpsertRange(settings)
-                .On(x => x.Id)
-                .Run();
+            var existing = context.Settings.ToDictionary(x => x.Id);
+
+            foreach (var item in settings)
+            {
+                if (existing.TryGetValue(item.Id, out var tracked))
+                {
+                    context.Entry(tracked).CurrentValues.SetValues(item);
+                }
+                else
+                {
+                    context.Settings.Add(item);
+                    existing[item.Id] = item;
+                }
+            }
 
             context.SaveChanges();
-
-            context.Database.CloseConnection();
         }
 
         public void AddSetting(SettingsDTO settings)
@@ -449,29 +608,7 @@ namespace ODEliteTracker.Database
 
             context.SaveChanges();
         }
-        #endregion
-
-        #region Database
-        public async Task ResetDatabaseAsync()
-        {
-            using var context = _contextFactory.CreateDbContext();
-
-            await context.Database.ExecuteSqlRawAsync(
-                "DELETE FROM JournalCommanders;" +
-                "DELETE FROM JournalEntries;" +
-                "DELETE FROM InactiveDepots;" +
-                "DELETE FROM BGSIgnoredSystems;" +
-                "DELETE FROM IgnoredBounties;" +
-                "DELETE FROM SpanshRoutes;" +
-                "DELETE FROM WatchedMarkets;" +
-                "DELETE FROM SQLITE_SEQUENCE WHERE name='CommanderIgnoredSystems';" +
-                "DELETE FROM SQLITE_SEQUENCE WHERE name='CartoIgnoredSystems';" +
-                "DELETE FROM SQLITE_SEQUENCE WHERE name='InactiveDepots';");
-
-            await context.SaveChangesAsync();
-            context.Database.CloseConnection();
-        }
-        #endregion
+        #endregion       
 
         #region Colonisation
         public List<ColonisationRouteSystem> GetColonisationRoute(int commanderId)
@@ -523,9 +660,9 @@ namespace ODEliteTracker.Database
 
                 var newSystem = new ColonisationRouteSystemDTO(
                     commanderId,
-                    system.SystemAddress, 
+                    system.SystemAddress,
                     i + 1,
-                    system.SystemName, 
+                    system.SystemName,
                     system.Position.X,
                     system.Position.Y,
                     system.Position.Z,
@@ -845,7 +982,7 @@ namespace ODEliteTracker.Database
 
             var ret = context.SpanshRoutes.Where(x => x.CommanderID == commanderId).Select(x => new SpanshRouteContainer(x));
 
-            return [..ret];
+            return [.. ret];
         }
 
         internal void DeleteSpanshRoute(SpanshRouteContainer container, int selectedCommanderID)
@@ -1002,7 +1139,102 @@ namespace ODEliteTracker.Database
         }
         #endregion
 
-        #region Database Optimisation
+        #region Database Management
+        public async Task ResetDatabaseAsync(CancellationToken ct = default)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            string? settingsTable = context.Model.FindEntityType(typeof(SettingsDTO))?.GetTableName();
+
+            var excludedTables = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "__EFMigrationsHistory"
+            };
+            if (!string.IsNullOrEmpty(settingsTable))
+                excludedTables.Add(settingsTable);
+
+            var tablesToClear = context.Model.GetEntityTypes()
+                .Select(e => e.GetTableName())
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Where(name => !excludedTables.Contains(name!))
+                .ToList();
+
+            var conn = context.Database.GetDbConnection();
+            if (conn.State != System.Data.ConnectionState.Open)
+                await conn.OpenAsync(ct);
+
+            await using (var pragmaOff = conn.CreateCommand())
+            {
+                pragmaOff.CommandText = "PRAGMA foreign_keys = OFF;";
+                await pragmaOff.ExecuteNonQueryAsync(ct);
+            }
+
+            await using (var tx = await conn.BeginTransactionAsync(ct))
+            {
+                try
+                {
+                    foreach (var table in tablesToClear)
+                    {
+                        await using var cmd = conn.CreateCommand();
+                        cmd.Transaction = tx;
+                        cmd.CommandText = $"DELETE FROM \"{table}\";";
+                        await cmd.ExecuteNonQueryAsync(ct);
+                    }
+
+                    await using (var checkSeq = conn.CreateCommand())
+                    {
+                        checkSeq.Transaction = tx;
+                        checkSeq.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'sqlite_sequence';";
+                        long hasSeq = Convert.ToInt64(await checkSeq.ExecuteScalarAsync(ct));
+
+                        if (hasSeq > 0)
+                        {
+                            await using var delSeq = conn.CreateCommand();
+                            delSeq.Transaction = tx;
+                            delSeq.CommandText = string.IsNullOrEmpty(settingsTable)
+                                ? "DELETE FROM sqlite_sequence;"
+                                : $"DELETE FROM sqlite_sequence WHERE name <> '{settingsTable}';";
+                            await delSeq.ExecuteNonQueryAsync(ct);
+                        }
+                    }
+
+                    await tx.CommitAsync(ct);
+                }
+                catch
+                {
+                    await tx.RollbackAsync(ct);
+                    throw;
+                }
+            }
+
+            await using (var pragmaOn = conn.CreateCommand())
+            {
+                pragmaOn.CommandText = "PRAGMA foreign_keys = ON;";
+                await pragmaOn.ExecuteNonQueryAsync(ct);
+            }
+
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+
+            await using var vacuumContext = _contextFactory.CreateDbContext();
+            var vConn = vacuumContext.Database.GetDbConnection();
+            if (vConn.State != System.Data.ConnectionState.Open)
+                await vConn.OpenAsync(ct);
+
+            await using (var checkpoint = vConn.CreateCommand())
+            {
+                checkpoint.CommandText = "PRAGMA wal_checkpoint(TRUNCATE);";
+                await checkpoint.ExecuteNonQueryAsync(ct);
+            }
+
+            await using (var vacuum = vConn.CreateCommand())
+            {
+                vacuum.CommandText = "VACUUM;";
+                await vacuum.ExecuteNonQueryAsync(ct);
+            }
+
+        }
+
         public async Task OnAppShutdownOptimiseAsync(IProgress<ShutdownProgress>? progress = null, CancellationToken ct = default)
         {
             await using var context = _contextFactory.CreateDbContext();
@@ -1086,7 +1318,8 @@ namespace ODEliteTracker.Database
                 double freeRatio = totalPages > 0 ? (double)freePages / totalPages : 0;
                 long freeBytes = freePages * pageSize;
 
-                if (autoVacuumMode != 2 || (freeRatio > 0.20 && freeBytes > 50L * 1024 * 1024))
+                if ((autoVacuumMode != 2 && freeBytes > 50L * 1024 * 1024)
+                    || (freeRatio > 0.20 && freeBytes > 50L * 1024 * 1024))
                 {
                     string sizeText = freeBytes >= 1024L * 1024 * 1024
                         ? $"{freeBytes / (1024.0 * 1024 * 1024):F1} GB"
@@ -1153,7 +1386,7 @@ namespace ODEliteTracker.Database
         private async Task MergeHistoricalFssSignalsAsync(ODEliteTrackerDbContext context, IProgress<ShutdownProgress>? progress, CancellationToken ct)
         {
             int singularEventId = (int)JournalTypeEnum.FSSSignalDiscovered;
-            int pluralEventId = (int)JournalTypeEnum.FSSSignalsDiscoveredEvent;
+            int pluralEventId = (int)JournalTypeEnum.FSSSignalsDiscovered;
 
             // Fast index check — exits in < 1 ms on every shutdown once historical rows are merged
             bool hasUnmerged = await context.JournalEntries

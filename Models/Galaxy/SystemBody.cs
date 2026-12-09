@@ -316,6 +316,7 @@ namespace ODEliteTracker.Models.Galaxy
                             continue;
                         scan.GenusLocalised = genus.Genus_Localised;
                         scan.ScanStage = OrganicScanStage.DSS;
+                        scan.IsDssConfirmed = true;
                         continue;
                     }
                     //If we get this far then nothing was found

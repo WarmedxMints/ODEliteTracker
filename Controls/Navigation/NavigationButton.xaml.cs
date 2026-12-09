@@ -19,6 +19,18 @@ namespace ODEliteTracker.Controls.Navigation
         public static readonly DependencyProperty SelectedBarProperty =
             DependencyProperty.Register("SelectedBar", typeof(Visibility), typeof(EliteStyleNavigationButton), new PropertyMetadata(Visibility.Hidden));
 
+
+        public Geometry ButtonIconGeometry
+        {
+            get { return (Geometry)GetValue(ButtonIconGeometryProperty); }
+            set { SetValue(ButtonIconGeometryProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for ButtonIconGeometry.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty ButtonIconGeometryProperty =
+            DependencyProperty.Register(nameof(ButtonIconGeometry), typeof(Geometry), typeof(EliteStyleNavigationButton), new PropertyMetadata());
+
+
         public ImageSource ButtonImage
         {
             get { return (ImageSource)GetValue(ButtonImageProperty); }

@@ -52,11 +52,11 @@ namespace ODEliteTracker.Stores
 
         internal async Task<StationMarket?> GetMarket(DockedEvent.DockedEventArgs docked)
         {
-            //If our market isn't null and has been updated within the last minute just return the current market
-            if (stationMarket != null && stationMarket.MarketID == docked.MarketID && stationMarket.TimeStamp >= DateTime.UtcNow.AddMinutes(-1))
-            {
-                return stationMarket;
-            }
+            ////If our market isn't null and has been updated within the last minute just return the current market
+            //if (stationMarket != null && stationMarket.MarketID == docked.MarketID && stationMarket.TimeStamp <= DateTime.UtcNow.AddMinutes(-1))
+            //{
+            //    return stationMarket;
+            //}
             //Give it a little bit for the capi to catch up
             await Task.Delay(500);
             var market = await journalManager.GetCapiMarketInfo();

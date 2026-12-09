@@ -292,9 +292,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
             if (e.EventType == JournalTypeEnum.Scan)
                 CheckForOrphans();
 
-            OnPropertyChanged(nameof(PercentageScanned));
-            OnPropertyChanged(nameof(ScannedExoCount));
-            OnPropertyChanged(nameof(EsimatedValueString));
+            OnPropertyChanged(string.Empty);
             return (true, body);
         }
 

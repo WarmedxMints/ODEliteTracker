@@ -8,6 +8,8 @@ namespace ODEliteTracker.Models.Spansh
     [JsonConverter(typeof(StringEnumConverter))]
     public enum SpanshRoutingAlgorithm
     {
+        [Description("Beam")]
+        beam,
         [Description("Fuel")]
         fuel,
         [Description("Fuel Jumps")]

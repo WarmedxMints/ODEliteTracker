@@ -1,0 +1,183 @@
+﻿using EliteJournalReader;
+using ODEliteTracker.Services;
+using ODEliteTracker.Stores;
+using ODJournalDatabase.Database.Interfaces;
+using ODJournalDatabase.JournalManagement;
+
+namespace ODEliteTracker.EDSM
+{
+    public sealed class EdsmLogProcessor : LogProcessorBase, IAsyncDisposable
+    {
+        private readonly EdsmApiService _edsmService;
+        private readonly IODDatabaseProvider _database;
+        private readonly IManageJournalEvents _journalManager;
+        private readonly TimeSpan _eventAgeLimit = TimeSpan.FromMinutes(5);
+
+        private CancellationTokenSource? _historySyncCts;
+        private JournalCommander? _currentCommander;
+
+        public override string StoreName => "EDSM";
+
+        // During startup loading, only stream Fileheader & LoadGame to hydrate gameversion/build;
+        // missed historical events are streamed in the background via TriggerHistorySync().
+        public override Dictionary<JournalTypeEnum, bool> EventsToParse { get; } =
+            Enum.GetValues<JournalTypeEnum>().ToDictionary(
+                e => e,
+                e => e is JournalTypeEnum.Fileheader or JournalTypeEnum.LoadGame);
+
+        public EdsmLogProcessor(EdsmApiService edsmService, IODDatabaseProvider database, IManageJournalEvents journalManager)
+        {
+            _edsmService = edsmService;
+            _database = database;
+            _journalManager = journalManager;
+            _journalManager.RegisterLogProcessor(this);
+
+            _edsmService.OnLiveBatchUploaded = syncedUtc =>
+            {
+                if (_currentCommander is not { CanUseEdsm: true })
+                    return;
+
+                var cmdrId = _currentCommander.Id;
+                _database.UpdateCommanderEdsmSync(cmdrId, syncedUtc);
+                _currentCommander = _currentCommander with { LastEdsmSyncUtc = syncedUtc };
+            };
+        }
+
+        public override void RunBeforeParsingHistory(int currentCmdrId)
+        {
+            CancelPendingHistorySync();
+            _currentCommander = _database.GetCommander(currentCmdrId);
+
+            if (_currentCommander is null || !_currentCommander.CanUseEdsm)
+            {
+                _edsmService.CommanderName = string.Empty;
+                _edsmService.ApiKey = string.Empty;
+                return;
+            }
+
+            _edsmService.CommanderName = _currentCommander.EffectiveEdsmCommanderName;
+            _edsmService.ApiKey = _currentCommander.EdsmApiKey;
+        }
+
+        // Only scan the last 24 hours during the loading screen for Fileheader/LoadGame
+        public override DateTime GetJournalAge(DateTime defaultAge)
+            => DateTime.UtcNow.AddDays(-1);
+
+        public override Task ParseHistoryStream(JournalEntry entry)
+        {
+            if (entry.OriginalEvent is not null)
+            {
+                _edsmService.ProcessJournalEvent(entry.OriginalEvent, isLive: false);
+            }
+            return Task.CompletedTask;
+        }
+
+        public override void RunAfterParsingHistory()
+        {
+            if (_currentCommander is { CanUseEdsm: true })
+            {
+                TriggerHistorySync(_currentCommander.Id);
+            }
+        }
+
+        public void TriggerHistorySync(int commanderId)
+        {
+            CancelPendingHistorySync();
+
+            var cmdr = _database.GetCommander(commanderId);
+            if (cmdr is null || !cmdr.CanUseEdsm)
+                return;
+
+            _currentCommander = cmdr;
+            _edsmService.CommanderName = cmdr.EffectiveEdsmCommanderName;
+            _edsmService.ApiKey = cmdr.EdsmApiKey;
+
+            var sinceUtc = cmdr.LastEdsmSyncUtc > DateTime.MinValue
+                ? cmdr.LastEdsmSyncUtc
+                : DateTime.UtcNow.AddDays(-7);
+
+            // Stream all event types from SQLite in constant O(1) memory
+            var allEventTypes = Enum.GetValues<JournalTypeEnum>().ToList();
+
+            _historySyncCts = new CancellationTokenSource();
+            var ct = _historySyncCts.Token;
+
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await _edsmService.StreamAndUploadHistoryAsync(
+                        callback => _database.GetJournalsStream(
+                            commanderId,
+                            allEventTypes,
+                            sinceUtc,
+                            async entry =>
+                            {
+                                if (entry.TimeStamp > cmdr.LastEdsmSyncUtc)
+                                {
+                                    await callback(entry);
+                                }
+                            },
+                            progress: null),
+                        onBatchSynced: syncedUtc =>
+                        {
+                            _database.UpdateCommanderEdsmSync(commanderId, syncedUtc);
+                            if (_currentCommander?.Id == commanderId)
+                            {
+                                _currentCommander = _currentCommander with { LastEdsmSyncUtc = syncedUtc };
+                            }
+                        },
+                        ct);
+                }
+                catch (OperationCanceledException)
+                {
+                    // Expected when switching commanders or shutting down
+                }
+            }, ct);
+        }
+
+        public override void ParseJournalEvent(JournalEntry evt)
+        {
+            if (evt.OriginalEvent is null)
+                return;
+
+            bool isFreshLiveEvent = IsLive && (DateTime.UtcNow - evt.TimeStamp) <= _eventAgeLimit;
+            _edsmService.ProcessJournalEvent(evt.OriginalEvent, isLive: isFreshLiveEvent);
+        }
+
+        public override void SaveData()
+        {
+            CancelPendingHistorySync();
+
+            if (_edsmService.PendingCount > 0)
+            {
+                Task.Run(() => _edsmService.FlushAsync(TimeSpan.FromSeconds(3)))
+                    .GetAwaiter()
+                    .GetResult();
+            }
+        }
+
+        public override void ClearData()
+        {
+            CancelPendingHistorySync();
+            _edsmService.ResetState();
+        }
+
+        private void CancelPendingHistorySync()
+        {
+            if (_historySyncCts is null)
+                return;
+
+            _historySyncCts.Cancel();
+            _historySyncCts.Dispose();
+            _historySyncCts = null;
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            CancelPendingHistorySync();
+            await _edsmService.FlushAsync(TimeSpan.FromSeconds(3));
+            _edsmService.Dispose();
+        }
+    }
+}

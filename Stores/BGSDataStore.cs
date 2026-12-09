@@ -115,7 +115,7 @@ namespace ODEliteTracker.Stores
                 { JournalTypeEnum.ApproachSettlement, true},
             };
         }
-        public override void ParseJournalEvent(ODJournalDatabase.JournalManagement.JournalEntry evt)
+        public override void ParseJournalEvent(JournalEntry evt)
         {
             if (EventsToParse.ContainsKey(evt.EventType) == false)
                 return;

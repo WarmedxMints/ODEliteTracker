@@ -87,7 +87,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
             apiParameters.ReserveSize = 10;
             apiParameters.UseSupercharge = true;
             apiParameters.MaxTime = 60;
-            apiParameters.Algorithm = SpanshRoutingAlgorithm.optimistic;
+            apiParameters.Algorithm = SpanshRoutingAlgorithm.beam;
         }
 
         internal override bool WarnAboutScoop => apiParameters.UseSupercharge;

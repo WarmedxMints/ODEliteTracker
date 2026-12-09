@@ -317,6 +317,22 @@ namespace ODEliteTracker.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("EdsmApiKey")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EdsmCommanderName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("InaraApiKey")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("InaraCommanderName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("IsHidden")
                         .HasColumnType("INTEGER");
 
@@ -324,8 +340,16 @@ namespace ODEliteTracker.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime>("LastEdsmSyncUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc));
+
                     b.Property<string>("LastFile")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("LastInaraSyncUtc")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("MigratedTo")
@@ -336,6 +360,19 @@ namespace ODEliteTracker.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("UseCAPI")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UseEDDN")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(-1);
+
+                    b.Property<int>("UseEDSM")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(-1);
+
+                    b.Property<bool>("UseInara")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");

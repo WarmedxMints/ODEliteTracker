@@ -1,4 +1,7 @@
 ﻿using ODCapi.Services;
+using ODEliteTracker.EDDN;
+using ODEliteTracker.EDSM;
+using ODEliteTracker.Inara;
 using ODEliteTracker.Models;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
@@ -31,7 +34,11 @@ namespace ODEliteTracker.ViewModels
                                  IODDatabaseProvider databaseProvider,
                                  IManageJournalEvents journalManager,
                                  CAPIService capiService,
-                                 MainViewModel mainViewModel)
+                                 MainViewModel mainViewModel,
+                                 EdsmApiService edsmApiService,
+                                 EdsmLogProcessor edsmLogProcessor,
+                                 InaraLogProcessor inaraLogProcessor,
+                                 InaraApiService inaraApiService)
         {
             this.themeManager = themeManager;
             this.setting = setting;
@@ -40,7 +47,10 @@ namespace ODEliteTracker.ViewModels
             this.journalManager = journalManager;
             this.capiService = capiService;
             this.mainViewModel = mainViewModel;
-
+            this.edsmApiService = edsmApiService;
+            this.edsmLogProcessor = edsmLogProcessor;
+            this.inaraLogProcessor = inaraLogProcessor;
+            this.inaraApiService = inaraApiService;
             OpenUrlCommand = new ODRelayCommand<string>(OpenUrl);
 
             MigrateComannder = new ODRelayCommand(OnMigrate);
@@ -49,16 +59,20 @@ namespace ODEliteTracker.ViewModels
             ReadNewDirectoryCommand = new ODAsyncRelayCommand(OnReadNewDirectory);
             DeleteCommander = new ODAsyncRelayCommand<Window?>(OnDeleteCommander, (_) => SelectedCommander?.Id != setting.SelectedCommanderID);
             ResetDataBaseCommand = new ODAsyncRelayCommand<Window?>(OnResetDataBase);
-            CAPIButtonCommand = new ODAsyncRelayCommand(OnCAPIButtonPressed, () => CAPISate != State.AwaitingCallback);
-
+            CAPIButtonCommand = new ODAsyncRelayCommand(OnCAPIButtonPressed, () => CAPISate is not (State.AwaitingCallback or State.Cooldown));
+            VerifyEdsmCommand = new ODAsyncRelayCommand(OnVerifyEdsm, () => SelectedCommander is { IsLegacy: false, IsVerifyingEdsm: false });
+            VerifyInaraCommand = new ODAsyncRelayCommand(VerifyInaraAsync, () => SelectedCommander is { IsVerifyingInara: false });
             this.capiService.StateChange += OnCAPIStateChange;
             _ = LoadCommanders();
+
+            ((JournalManager)journalManager).OnCommanderChanged.Subscribe((_, _) => _ = LoadCommanders());
             OnModelLive(true);
         }
 
         public override void Dispose()
         {
             this.capiService.StateChange -= OnCAPIStateChange;
+            ((JournalManager)journalManager).OnCommanderChanged.Unsubscribe((_, _) => _ = LoadCommanders());
         }
 
         private readonly ThemeManager themeManager;
@@ -68,21 +82,27 @@ namespace ODEliteTracker.ViewModels
         private readonly IManageJournalEvents journalManager;
         private readonly CAPIService capiService;
         private readonly MainViewModel mainViewModel;
+        private readonly EdsmApiService edsmApiService;
+        private readonly EdsmLogProcessor edsmLogProcessor;
+        private readonly InaraLogProcessor inaraLogProcessor;
+        private readonly InaraApiService inaraApiService;
 
         public override bool IsLive => true;
 
         private State CAPISate => capiService.CurrentState;
         public string CAPIStatus => capiService.CurrentState switch
         {
-             State.AwaitingCallback => "Awaiting CallBack",
-             State.Authorised => $"CMDR {capiService.CommanderName}\nLogged In",
-             State.NotAuthorised => "Authorisation Failed",
-             _ => "Logged Out",
+            State.AwaitingCallback => "Awaiting CallBack",
+            State.Authorised => $"CMDR {capiService.CommanderName}\nLogged In",
+            State.NotAuthorised => "Authorisation Failed",
+            State.Cooldown => "Service Unreachable",
+            _ => "Logged Out",
         };
-         
+
         public string CAPIButtonText => capiService.CurrentState switch
-        {            
+        {
             State.Authorised => "Log Out",
+            State.Cooldown => "Cooldown",
             _ => "Log In",
         };
 
@@ -96,7 +116,7 @@ namespace ODEliteTracker.ViewModels
                 OnPropertyChanged(nameof(CurrentTheme));
             }
         }
-        
+
         public AppFont CurrentFont
         {
             get => setting.CurrentFont;
@@ -171,6 +191,7 @@ namespace ODEliteTracker.ViewModels
             set
             {
                 selectedCommander = value;
+                ((ODAsyncRelayCommand)VerifyEdsmCommand).RaiseCanExecuteChanged();
                 OnPropertyChanged(nameof(SelectedCommander));
             }
         }
@@ -184,9 +205,35 @@ namespace ODEliteTracker.ViewModels
         public ICommand ReadNewDirectoryCommand { get; }
         public ICommand ResetDataBaseCommand { get; }
         public ICommand CAPIButtonCommand { get; }
+        public ICommand VerifyEdsmCommand { get; }
+        public ICommand VerifyInaraCommand { get; }
         #endregion
 
         #region Command Methods
+        private async Task VerifyInaraAsync()
+        {
+            if (SelectedCommander is null)
+                return;
+
+            var cmdr = SelectedCommander;
+            cmdr.IsVerifyingInara = true;
+            cmdr.InaraVerificationMessage = "Verifying Inara credentials...";
+
+            try
+            {
+                var effectiveName = string.IsNullOrWhiteSpace(cmdr.InaraCommanderName)
+                    ? (cmdr.IsLegacy ? cmdr.Name.Replace(" (Legacy)", string.Empty) : cmdr.Name)
+                    : cmdr.InaraCommanderName.Trim();
+
+                var (isValid, message) = await inaraApiService.VerifyCredentialsAsync(effectiveName, cmdr.InaraApiKey);
+                cmdr.InaraVerificationMessage = message;
+            }
+            finally
+            {
+                cmdr.IsVerifyingInara = false;
+            }
+        }
+
         private async Task OnCAPIButtonPressed()
         {
             var activeCommander = JournalCommanderViews.FirstOrDefault(x => x.Id == setting.SelectedCommanderID);
@@ -237,7 +284,7 @@ namespace ODEliteTracker.ViewModels
             {
                 SelectedCommander.JournalPath = directory;
                 SelectedCommander.LastFile = string.Empty;
-                _= OnSaveCommanderChanges();
+                _ = OnSaveCommanderChanges();
             }
         }
 
@@ -264,7 +311,7 @@ namespace ODEliteTracker.ViewModels
 
             if (result == true)
             {
-                _= mainViewModel.UpdateCommanders();
+                _ = mainViewModel.UpdateCommanders();
                 return;
             }
         }
@@ -302,10 +349,74 @@ namespace ODEliteTracker.ViewModels
             if (JournalCommanderViews == null || JournalCommanderViews.Count == 0)
                 return;
 
+            var savedCommanders = await databaseProvider.GetAllJournalCommanders();
             foreach (var commander in JournalCommanderViews)
             {
-                databaseProvider.AddCommander(new(commander.Id, commander.Name, commander.JournalPath, commander.LastFile, commander.IsHidden, commander.UseCAPI, commander.MigratedTo), true, true);
+                // Prevent enabling EDSM without an API key
+                if (commander.UseEDSM && string.IsNullOrWhiteSpace(commander.EdsmApiKey))
+                {
+                    commander.UseEDSM = false;
+                    commander.EdsmVerificationMessage = "Enter and verify an EDSM API Key first.";
+                }
+
+                var previousDetails = savedCommanders.FirstOrDefault(cmdr => cmdr.Id == commander.Id);
+                var cmddRecord = commander.ToRecord();
+                var credentialsChanged = false;
+                if (previousDetails != null)
+                {
+                    credentialsChanged = !string.Equals(previousDetails.InaraApiKey?.Trim(), commander.InaraApiKey?.Trim(), StringComparison.Ordinal)
+                                         || !string.Equals(previousDetails.InaraCommanderName?.Trim(), commander.InaraCommanderName?.Trim(), StringComparison.OrdinalIgnoreCase);
+
+                    if (credentialsChanged)
+                    {
+                        databaseProvider.UpdateCommanderInaraSync(commander.Id, DateTime.MinValue);
+                        cmddRecord.LastInaraSyncUtc = DateTime.MinValue;
+                    }
+                }
+                var savedCommander = databaseProvider.AddCommander(
+                    cmddRecord,
+                    updateHidden: true,
+                    updateCAPI: true,
+                    updateEDDN: true,
+                    updateEDSM: true,
+                    updateInara: true);
+
+                // Immediately sync active commander credentials to EdsmApiService
+                if (savedCommander.Id == setting.SelectedCommanderID)
+                {
+
+                    if (savedCommander.CanUseEdsm)
+                    {
+                        edsmApiService.CommanderName = savedCommander.EdsmCommanderName.Trim();
+                        edsmApiService.ApiKey = savedCommander.EdsmApiKey.Trim();
+                    }
+                    else
+                    {
+                        edsmApiService.CommanderName = string.Empty;
+                        edsmApiService.ApiKey = string.Empty;
+                        edsmApiService.ResetState();
+                    }
+
+                    bool wasInaraEnabled = ((JournalManager)journalManager).SelectedCommander?.CanUseInara ?? false;
+
+                    if (savedCommander.CanUseInara)
+                    {
+                        inaraApiService.CommanderName = savedCommander.EffectiveInaraCommanderName.Trim();
+                        inaraApiService.ApiKey = savedCommander.InaraApiKey.Trim();
+
+                        // Kick off missed-history catch-up immediately if Inara was just enabled
+                        if (!wasInaraEnabled || credentialsChanged)
+                        {
+                            inaraLogProcessor?.TriggerHistorySync(savedCommander, true);
+                        }
+                        continue;
+                    }
+                    inaraApiService.CommanderName = string.Empty;
+                    inaraApiService.ApiKey = string.Empty;
+                    inaraApiService.ResetState();
+                }
             }
+
             await journalManager.UpdateCommanders();
         }
 
@@ -321,19 +432,71 @@ namespace ODEliteTracker.ViewModels
             OnPropertyChanged(nameof(JournalCommanderViews));
             OnPropertyChanged(nameof(SelectedCommander));
             setting.SelectedCommanderID = 0;
-            navigationService.NavigateTo<LoadingViewModel>();
-            if(navigationService.CurrentView is LoadingViewModel viewModel)
+            navigationService.ShowLoadingScreen();
+            if (navigationService.CurrentView is LoadingViewModel viewModel)
             {
                 viewModel.StatusText = "Resetting Database...";
                 await journalManager.ResetDatabase();
             }
-            navigationService.NavigateTo<SettingsViewModel>();
         }
+        private async Task OnVerifyEdsm()
+        {
+            if (SelectedCommander is null || SelectedCommander.IsLegacy)
+                return;
+
+            var selectedId = SelectedCommander.Id;
+            SelectedCommander.IsVerifyingEdsm = true;
+            SelectedCommander.EdsmVerificationMessage = "Verifying credentials with EDSM...";
+
+            try
+            {
+                var nameToTest = string.IsNullOrWhiteSpace(SelectedCommander.EdsmCommanderName)
+                    ? SelectedCommander.Name
+                    : SelectedCommander.EdsmCommanderName.Trim();
+
+                var keyToTest = SelectedCommander.EdsmApiKey.Trim();
+
+                var (isValid, message) = await edsmApiService.VerifyCredentialsAsync(nameToTest, keyToTest);
+
+                if (!isValid)
+                {
+                    SelectedCommander.EdsmVerificationMessage = message;
+                    return;
+                }
+
+                SelectedCommander.EdsmCommanderName = nameToTest;
+                SelectedCommander.EdsmApiKey = keyToTest;
+                SelectedCommander.UseEDSM = true;
+
+                // Persist UseEDSM = 1 and credentials to SQLite
+                await OnSaveCommanderChanges();
+
+                // Restore DataGrid selection and verification message after CommandersUpdated
+                var refreshed = JournalCommanderViews?.FirstOrDefault(c => c.Id == selectedId);
+                if (refreshed != null)
+                {
+                    SelectedCommander = refreshed;
+                    SelectedCommander.EdsmVerificationMessage = message;
+                }
+
+                // Kick off background history sync if this is the active commander
+                if (selectedId == setting.SelectedCommanderID)
+                {
+                    edsmLogProcessor.TriggerHistorySync(selectedId);
+                }
+            }
+            finally
+            {
+                if (SelectedCommander != null)
+                    SelectedCommander.IsVerifyingEdsm = false;
+            }
+        }
+
         #endregion
 
         private void OnCAPIStateChange(object? sender, State e)
         {
-            Application.Current.Dispatcher.Invoke(() =>
+            Application.Current.Dispatcher.BeginInvoke(() =>
             {
                 ((ODAsyncRelayCommand)CAPIButtonCommand).RaiseCanExecuteChanged();
                 OnPropertyChanged(nameof(CAPIStatus));
@@ -345,7 +508,7 @@ namespace ODEliteTracker.ViewModels
         {
             navigationService.NavigateTo<LoadingViewModel>();
             await journalManager.ChangeCommander();
-            navigationService.NavigateTo<SettingsViewModel>();
+            // OnStoreLive automatically navigates back to settings.CurrentViewModel (SettingsViewModel) once live
         }
 
         private async Task LoadCommanders()

@@ -3,6 +3,7 @@ using NLog;
 using ODCapi.Models;
 using ODCapi.Services;
 using ODEliteTracker.Stores;
+using ODEliteTracker.Views.Dialogs;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Events;
@@ -44,6 +45,7 @@ namespace ODEliteTracker.Services
         private readonly List<IWatchStatus> statusWatchers = [];
         private bool managerLive { get; set; }
         private bool Processing { get; set; }
+        public bool IsResettingDatabase { get; private set; }
         public bool CanCallCAPI
         {
             get
@@ -70,6 +72,15 @@ namespace ODEliteTracker.Services
             }
         }
 
+        public bool UseEddn
+        {
+            get
+            {
+                if (selectedCommander == null)
+                    return false;
+                return selectedCommander.CanUseEddn;
+            }
+        }
         public ODEventHandler<string> CAPIErrorMessage = new();
 
         public ODEventHandler<JournalCommander> OnCommanderChanged { get; set; } = new();
@@ -106,18 +117,21 @@ namespace ODEliteTracker.Services
                 return;
             }
 
-            var entryTuple = Tuple.Create(e.Filename, e.Offset);
-
-            if (prossedEntries.Contains(entryTuple))
+            lock (_liveDispatchLock)
             {
-                return;
-            }
+                var entryTuple = Tuple.Create(e.Filename, e.Offset);
 
-            prossedEntries.Add(entryTuple);
+                if (prossedEntries.Contains(entryTuple))
+                {
+                    return;
+                }
 
-            foreach (var parser in journalLogParserList)
-            {
-                parser.ParseJournalEvent(e);
+                prossedEntries.Add(entryTuple);
+
+                foreach (var parser in journalLogParserList)
+                {
+                    parser.ParseJournalEvent(e);
+                }
             }
         }
 
@@ -137,6 +151,7 @@ namespace ODEliteTracker.Services
                 if (settingsStore.SelectedCommanderID <= 0)
                 {
                     Commanders = await Task.Run(() => oDDatabase.GetAllJournalCommanders());
+                    CommandersUpdated?.Invoke(this, EventArgs.Empty);
                     SelectedCommander = Commanders.FirstOrDefault(x => x.Id == eventParser.JournalCMDR?.Id) ?? Commanders.FirstOrDefault();
                     if (SelectedCommander == null)
                         return;
@@ -182,10 +197,9 @@ namespace ODEliteTracker.Services
         #endregion
 
         #region IManageJournalEvents Implementation    
-
+        private readonly Lock _liveDispatchLock = new();
         public async Task RegisterLogProcessor(IProcessJournalLogs logProcesser)
         {
-            journalLogParserList.Add(logProcesser);
             while (Processing)
             {
                 await Task.Delay(100);
@@ -193,14 +207,42 @@ namespace ODEliteTracker.Services
 
             if (IsLive)
             {
-                logProcesser.ClearData();
-                logProcesser.RunBeforeParsingHistory(settingsStore.SelectedCommanderID);
+                // Hold an outer pause so events stay queued until registration is 100% done
+                eventParser.Pause();
+                try
+                {
+                    logProcesser.ClearData();
+                    logProcesser.RunBeforeParsingHistory(settingsStore.SelectedCommanderID);
 
-                await Task.Run(async () => await eventParser.StreamJournalHistoryOfTypeAsync(settingsStore.SelectedCommanderID, [logProcesser], settingsStore.JournalAgeDateTime)).ConfigureAwait(true);
+                    await Task.Run(async () =>
+                        await eventParser.StreamJournalHistoryOfTypeAsync(
+                            settingsStore.SelectedCommanderID,
+                            [logProcesser],
+                            settingsStore.JournalAgeDateTime)).ConfigureAwait(true);
 
-                logProcesser.SetStoreLiveStatus(true);
+                    logProcesser.SetStoreLiveStatus(true);
+                }
+                finally
+                {
+                    // Lock guarantees DrainPausedLiveEvents() finishes flushing to existing stores
+                    // BEFORE logProcesser is added to journalLogParserList, and no new thread-pool
+                    // event can slip between Resume() and Add().
+                    lock (_liveDispatchLock)
+                    {
+                        eventParser.Resume();
+                        journalLogParserList.Add(logProcesser);
+                    }
+                }
+            }
+            else
+            {
+                lock (_liveDispatchLock)
+                {
+                    journalLogParserList.Add(logProcesser);
+                }
             }
         }
+
 
         public void UnregisterLogProcessor(IProcessJournalLogs logProcesser)
         {
@@ -218,11 +260,20 @@ namespace ODEliteTracker.Services
         {
             IsLive = false;
 
-            foreach (var parser in journalLogParserList)
+            IProcessJournalLogs[] parsers;
+            lock (_liveDispatchLock)
             {
+                prossedEntries.Clear();
+                parsers = [.. journalLogParserList];
+            }
+
+            foreach (var parser in parsers)
+            {
+                parser.SetStoreLiveStatus(false);
                 parser.SaveData();
                 parser.ClearData();
             }
+
             lastCAPICall = DateTime.MinValue;
             await ReadSelectedCommander();
         }
@@ -230,7 +281,7 @@ namespace ODEliteTracker.Services
         public async Task ReadNewDirectory(string path)
         {
             IsLive = false;
-            var commander = new JournalCommander(-1, "Reading History", path, "", false, false, -1);
+            var commander = new JournalCommander(-1, "Reading History", path, "", false, false, -1, -1);
 
             await eventParser.StartWatchingAsync(commander, false).ConfigureAwait(true);
             await UpdateCommanders();
@@ -257,7 +308,6 @@ namespace ODEliteTracker.Services
                 return null;
 
             var ret = await capiService.GetMarketAsync(selectedCommander.Name);
-
             return ret;
         }
         public CargoEvent.CargoEventArgs? GetCargo()
@@ -270,27 +320,79 @@ namespace ODEliteTracker.Services
 
         public async Task UpdateCommanders()
         {
+            var currentlySelected = selectedCommander;
+
             var commanders = await oDDatabase.GetAllJournalCommanders().ConfigureAwait(true);
             Commanders.Clear();
             Commanders.AddRange(commanders);
 
-            //If we haven't found any commanders yet, set the first one
+            // If we haven't found any commanders yet, set the first one
             if (settingsStore.SelectedCommanderID <= 0 && Commanders.Count != 0)
             {
                 var ret = Commanders.FirstOrDefault();
                 settingsStore.SelectedCommanderID = ret?.Id ?? 0;
             }
+
+            var settingsSelected = Commanders.FirstOrDefault(x => x.Id == settingsStore.SelectedCommanderID);
+
+            if (settingsSelected == null)
+            {
+                CommandersUpdated?.Invoke(this, EventArgs.Empty);
+                return;
+            }
+
+            if (currentlySelected != null && currentlySelected.Id == settingsSelected.Id)
+            {
+                if (currentlySelected.UseCAPI && !settingsSelected.UseCAPI)
+                {
+                    capiService.LogOut(false);
+                }
+                else if (!currentlySelected.UseCAPI && settingsSelected.UseCAPI)
+                {
+                    await capiService.Login(currentlySelected.Name, currentlySelected.IsLegacy);
+                }
+            }
+
+            selectedCommander = settingsSelected;
             CommandersUpdated?.Invoke(this, EventArgs.Empty);
         }
 
         public async Task ResetDatabase()
         {
-            IsLive = false;
-            eventParser.StopWatcher();
-            Commanders.Clear();
-            CommandersUpdated?.Invoke(this, EventArgs.Empty);
-            await Task.Factory.StartNew(oDDatabase.ResetDatabaseAsync);
+            IsResettingDatabase = true;
+            try
+            {
+                IsLive = false;
+                IProcessJournalLogs[] parsers;
+                lock (_liveDispatchLock)
+                {
+                    prossedEntries.Clear();
+                    parsers = [.. journalLogParserList];
+                }
+
+                foreach (var parser in parsers)
+                {
+                    parser.SetStoreLiveStatus(false);
+                    parser.ClearData();
+                }
+
+                eventParser.StopWatcher();
+                Commanders.Clear();
+                CommandersUpdated?.Invoke(this, EventArgs.Empty);
+
+                await Task.Run(() => oDDatabase.ResetDatabaseAsync());
+            }
+            finally
+            {
+                IsResettingDatabase = false;
+            }
+
+            // Runs the exact same single-pass startup discovery & SQLite history stream as a fresh launch!
+            await Initialise();
         }
+
+
+
 
         public bool StartStatusWatcher(IWatchStatus watcher)
         {
@@ -323,8 +425,23 @@ namespace ODEliteTracker.Services
         {
             capiService.LogOut(false);
             SelectedCommander = Commanders.FirstOrDefault(cmdr => cmdr.Id == settingsStore.SelectedCommanderID)
-                ?? new(-1, string.Empty, string.Empty, string.Empty, false, false, -1);
+                ?? new(-1, string.Empty, string.Empty, string.Empty, false, false, -1, 0);
 
+
+            if (selectedCommander is { NeedsEddnPrompt: true })
+            {
+                await Application.Current.Dispatcher.InvokeAsync(() =>
+                {
+                    var dialog = new EDDNMessagebox(selectedCommander.Name)
+                    {
+                        Owner = Application.Current.MainWindow
+                    };
+                    bool enabled = dialog.ShowDialog() == true;
+                    int newSetting = enabled ? 1 : 0;
+                    selectedCommander.UseEddn = newSetting;
+                    oDDatabase.AddCommander(selectedCommander, false, false, true);
+                });
+            }
             return await eventParser.StartWatchingAsync(SelectedCommander, false).ConfigureAwait(false);
         }
 

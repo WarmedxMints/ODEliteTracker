@@ -33,7 +33,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
             if (!addExo || body.OrganicScanItems == null)
                 return;
 
-            var organics = body.OrganicScanItems.OrderBy(x => x.GenusEnglish).ThenBy(x => x.SpeciesEnglish).Select(x => new OrganicScanItemViewModel(x, settings));
+            var organics = body.OrganicScanItems.OrderBy(x => x.GenusEnglish).ThenBy(x => x.SpeciesEnglish).Select(x => new OrganicScanItemViewModel(x, settings, this));
             OrganicScanItems = [];
             OrganicScanItems.AddRange(organics);
 
@@ -92,6 +92,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
             }
         }
         public bool HasRings => body.Rings?.Count > 0;
+        public double RadiusValue => body.Radius;
         public string Radius
         {
             get => settings.ExplorationViewSettings.DistanceUnit switch
@@ -300,12 +301,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
             {
                 if (OrganicScanItems == null || OrganicScanItems.Count == 0)
                     return string.Empty;
-
+                var maxVale = WasFootfalled ? body.MaxExoValue : body.MaxExoValue * 5;
                 if (body.MinExoValue == body.MaxExoValue)
                 {
-                    return $"{EliteHelpers.FormatNumber(body.MaxExoValue)}";
+                    return $"{EliteHelpers.FormatNumber(maxVale)}";
                 }
-                return $"{EliteHelpers.FormatNumber(body.MinExoValue)} - {EliteHelpers.FormatNumber(body.MaxExoValue)}";
+                var minxVale = WasFootfalled ? body.MinExoValue : body.MinExoValue * 5;
+                return $"{EliteHelpers.FormatNumber(minxVale)} - {EliteHelpers.FormatNumber(maxVale)}";
             }
         }
         public PlanetImage PlanetImage
@@ -389,7 +391,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
                             continue;
                         }
 
-                        known = new OrganicScanItemViewModel(item, settings);
+                        known = new OrganicScanItemViewModel(item, settings, this);
                         OrganicScanItems.AddItem(known);
                     }
                     OnPropertyChanged(nameof(IsHighValueExo));
@@ -415,7 +417,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
             {
                 OrganicScanItems ??= [];
 
-                var newExo = body.OrganicScanItems.Select(x => new OrganicScanItemViewModel(x, settings));
+                var newExo = body.OrganicScanItems.Select(x => new OrganicScanItemViewModel(x, settings, this));
 
                 OrganicScanItems.AddRange(newExo);
             }
@@ -473,10 +475,10 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
 
             if (item == null)
             {
-                OrganicScanItems.Add(new OrganicScanItemViewModel(e, settings));
+                OrganicScanItems.Add(new OrganicScanItemViewModel(e, settings, this));
             }
             item?.OnInfoUpdated();
-
+            OnPropertyChanged(nameof(OrganicValues));
             SetAlternationIndexes();
         }
 

@@ -1,4 +1,6 @@
-﻿namespace ODEliteTracker.Helpers
+﻿using EliteJournalReader;
+
+namespace ODEliteTracker.Helpers
 {
     public static class EliteJournalReaderHelpers
     {
@@ -48,6 +50,33 @@
                 "StationMegaShip" => "Mega Ship",
                 "StationONeilOrbis" => "Orbis",
                 _ => stationType,
+            };
+        }
+
+        public static string DockingDeniedReasonToString(string reason)
+        {
+            if (Enum.TryParse<DockingDeniedReason>(reason, out var denied))
+            {
+                return DockingDeniedReasonToString(denied);
+            }
+            return reason;
+        }
+
+        public static string DockingDeniedReasonToString(DockingDeniedReason reason)
+        {
+            return reason switch
+            {
+                DockingDeniedReason.NoSpace => "No Free Landing Pads",
+                DockingDeniedReason.TooLarge => "Ship Too Large",
+                DockingDeniedReason.Hostile => "Hostile Faction",
+                DockingDeniedReason.Offences => "Wanted By Faction",
+                DockingDeniedReason.Distance => "Too Far From Station",
+                DockingDeniedReason.ActiveFighter => "Ship Launcher Fighter Deployed",
+                DockingDeniedReason.NoReason => "No Reason Given",
+                DockingDeniedReason.RestrictedAccess => "Insufficient Docking Access",
+                DockingDeniedReason.JumpImminent => "Jump Imminent",
+                DockingDeniedReason.DockingUnavliable => "Docking Unavliable",
+                _ => "Unknown",
             };
         }
     }

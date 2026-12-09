@@ -147,7 +147,8 @@ namespace ODEliteTracker.Services
                 //We have a job id, check for updates
                 if (!string.IsNullOrEmpty(parameters.JobId))
                 {
-                    switch (parameters.GetRouteType())
+                    var type = parameters.GetRouteType();
+                    switch (type)
                     {
                         case SpanshRouteType.None:
                             return null;
@@ -160,7 +161,7 @@ namespace ODEliteTracker.Services
                             break;
 
                     }
-                    return null;
+                    return await GetResults(type, parameters.JobId, textUpdate);
                 }
 
                 SpanshApiParameters? @params = null;

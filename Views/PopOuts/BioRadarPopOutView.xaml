@@ -1,0 +1,81 @@
+﻿<UserControl x:Class="ODEliteTracker.Views.PopOuts.BioRadarPopOutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:ODEliteTracker.Views.PopOuts"
+             xmlns:bio="clr-namespace:ODEliteTracker.Controls.Exploration"
+             xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance popouts:BioRadarPopOutViewModel}"
+             Foreground="{DynamicResource Overlay_ForegroundBrush}"
+             d:DesignHeight="450"
+             d:DesignWidth="800">
+    <Border CornerRadius="5"
+            Grid.Row="2"
+            Padding="5">
+        <Border.Background>
+            <SolidColorBrush Color="{DynamicResource Overlay_CardBackGrounColour}"
+                             Opacity="{Binding Opacity, Mode=OneWay}" />
+        </Border.Background>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <bio:ODBioRadar ForegroundBrush="{DynamicResource Overlay_ForegroundBrush}"
+                            RadarBackgroundOpacity="{Binding RadarBackgroundOpacity}"
+                            Heading="{Binding Heading}"
+                            Visibility="{Binding RadarVisibilty, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
+                            FontFamily="{DynamicResource AppFont}"
+                            PlayerLatitude="{Binding PlayerLatitude}"
+                            PlayerLongitude="{Binding PlayerLongitude}"
+                            PlanetRadius="{Binding PlanetRadius}"
+                            UseImperialUnits="{Binding UseImperialUnits}"
+                            ClonalRangeMeters="{Binding ClonalRangeMeters}"
+                            AutoZoom="{Binding AutoZoom, Mode=TwoWay}"
+                            RadarRangeMeters="{Binding RadarRangeMeters, Mode=TwoWay}"
+                            VehiclePins="{Binding VehiclePins}"
+                            Blips="{Binding Blips}" />
+
+            <Grid Grid.Row="1"
+                  Visibility="{Binding TitleBarVisibility}"
+                  Margin="6"
+                  Panel.ZIndex="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <CheckBox Content="Auto Zoom"
+                              Style="{DynamicResource EliteStyleCheckBox}"
+                              IsChecked="{Binding AutoZoom, Mode=TwoWay}"
+                              FontSize="{DynamicResource AppFontSmall}"
+                              Margin="0 0 10 2"
+                              VerticalAlignment="Center" />
+                    <CheckBox Content="Hide Analysed"
+                              FontSize="{DynamicResource AppFontSmall}"
+                              Style="{DynamicResource EliteStyleCheckBox}"
+                              IsChecked="{Binding HideCompleted, Mode=TwoWay}"
+                              VerticalAlignment="Center"
+                              Margin="0,2,10,0" />
+
+                </StackPanel>
+                <StackPanel HorizontalAlignment="Stretch"
+                            Grid.Column="1">
+                    <TextBlock Text="Radar BG Opacity"
+                               HorizontalAlignment="Center"
+                               FontSize="{DynamicResource AppFontSmall}" />
+                    <Slider Minimum="0"
+                            Maximum="1"
+                            SmallChange="0.05"
+                            LargeChange="0.1"
+                            TickFrequency="0.05"
+                            ToolTip="Radar Background Opacity"
+                            Value="{Binding RadarBackgroundOpacity, Mode=TwoWay}" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,4 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore.Storage;
+using ODCapi.Models;
+using ODEliteTracker.EDDN;
+using ODEliteTracker.EDSM;
 using ODEliteTracker.Helpers;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Galaxy;
@@ -30,10 +33,7 @@ namespace ODEliteTracker.ViewModels
                                       IManageJournalEvents journalManager,
                                       SharedDataStore sharedDataStore,
                                       NotificationService notificationService,
-                                      FleetCarrierDataStore carrierDataStore,
-                                      SpanshRouteStore spanshCsv,
                                       IODDatabaseProvider databaseProvider,
-                                      ExplorationCodexStore explorationCodexStore,
                                       SettingsStore settings,
                                       TickDataStore tickDataStore,
                                       PopOutService popOutService,
@@ -47,12 +47,9 @@ namespace ODEliteTracker.ViewModels
             this.journalManager = journalManager;
             this.sharedData = sharedDataStore;
             this.notificationService = notificationService;
-            this.spanshCsv = spanshCsv;
             this.databaseProvider = databaseProvider;
-            this.explorationCodexStore = explorationCodexStore;
             this.settings = settings;
             this.tickDataStore = tickDataStore;
-            this.carrierDataStore = carrierDataStore;
             this.popOutService = popOutService;
             this.additionalWindowService = additionalWindowService;
             this.sharedData.StoreLive += OnStoreLive;
@@ -79,12 +76,9 @@ namespace ODEliteTracker.ViewModels
         private readonly IManageJournalEvents journalManager;
         private readonly SharedDataStore sharedData;
         private readonly NotificationService notificationService;       
-        private readonly SpanshRouteStore spanshCsv;
         private readonly IODDatabaseProvider databaseProvider;
-        private readonly ExplorationCodexStore explorationCodexStore;
         private readonly SettingsStore settings;
         private readonly TickDataStore tickDataStore;
-        private readonly FleetCarrierDataStore carrierDataStore;
         private readonly PopOutService popOutService;
         private readonly AdditionalWindowService additionalWindowService;
         public ODEventHandler WindowPositionReset = new();
@@ -110,7 +104,6 @@ namespace ODEliteTracker.ViewModels
                     settings.SelectedCommanderID = selectedCommander.Id;
                     _ = ChangeCommander();
                 }
-
                 OnPropertyChanged(nameof(SelectedCommander));
             }
         }
@@ -334,7 +327,8 @@ namespace ODEliteTracker.ViewModels
             UiEnabled = false;
             notificationService.Initialise(window);
             navigationService.AddButtons(settings.MenuButtons);
-            navigationService.SwitchToLoadingAndReleaseInstance();
+            //navigationService.SwitchToLoadingAndReleaseInstance();
+            navigationService.NavigateTo<LoadingViewModel>();
             await tickDataStore.Initialise().ConfigureAwait(true);
             if (navigationService.CurrentView is LoadingViewModel)
             {
@@ -356,7 +350,8 @@ namespace ODEliteTracker.ViewModels
         {
             UiEnabled = false;
             OnPropertyChanged(nameof(CurrentSystemName));
-            navigationService.SwitchToLoadingAndReleaseInstance();
+            //navigationService.SwitchToLoadingAndReleaseInstance();
+            navigationService.NavigateTo<LoadingViewModel>();
             await Task.Run(journalManager.ChangeCommander).ConfigureAwait(true);
             OnPropertyChanged(nameof(CurrentSystemName));
             OnPropertyChanged(nameof(CurrentBody_Station));
@@ -364,11 +359,16 @@ namespace ODEliteTracker.ViewModels
 
         private void OnStoreLive(object? sender, bool e)
         {
+            if (e && journalManager.IsResettingDatabase)
+                return;
+
             if (e && journalManager is JournalManager manager)
-            {              
-                Application.Current.Dispatcher.InvokeAsync(() => 
+            {
+                Application.Current.Dispatcher.InvokeAsync(() =>
                 {
-                    
+                    if (journalManager.IsResettingDatabase)
+                        return;
+
                     var cmdrs = manager.Commanders.Select(x => new JournalCommanderVM(x));
 
                     JournalCommanders.ClearCollection();
@@ -381,14 +381,15 @@ namespace ODEliteTracker.ViewModels
                     OnPropertyChanged(nameof(CurrentBody_Station));
                     OnPropertyChanged(nameof(CurrentRegion));
                     OnPropertyChanged(nameof(CurrentShipName));
-                    OnPropertyChanged(nameof(CurrentRegion));
-                    OnPropertyChanged(nameof(CurrentSystemName));
-                    OnPropertyChanged(nameof(CurrentBody_Station));
-                    OnPropertyChanged(nameof(CurrentShipName));
-                    navigationService.NavigateTo(settings.CurrentViewModel);
+
+                    if (navigationService.CurrentView is LoadingViewModel)
+                    {
+                        navigationService.NavigateTo(settings.CurrentViewModel);
+                    }
                 }, DispatcherPriority.DataBind);
             }
         }
+
 
         private void OnCommandersUpdated(object? sender, EventArgs e)
         {

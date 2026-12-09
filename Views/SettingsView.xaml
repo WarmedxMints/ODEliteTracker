@@ -7,14 +7,16 @@
              xmlns:themes="clr-namespace:ODEliteTracker.Themes"
              xmlns:wpfconverters="clr-namespace:ODEliteTracker.WPFConverters"
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
+             xmlns:modelViews="clr-namespace:ODEliteTracker.ViewModels.ModelViews"
              xmlns:System="clr-namespace:System;assembly=mscorlib"
              xmlns:models="clr-namespace:ODEliteTracker.Models"
+             xmlns:textbox="clr-namespace:ODEliteTracker.Controls.TextBox"
              mc:Ignorable="d"
              x:Name="Root"
              Foreground="{DynamicResource PrimaryForeground}"
              d:DataContext="{d:DesignInstance Type=viewmodels:SettingsViewModel}"
-             d:DesignHeight="450"
-             d:DesignWidth="800">
+             d:DesignHeight="1080"
+             d:DesignWidth="1920">
     <UserControl.Resources>
         <wpfconverters:ThemeToBoolConverter x:Key="ThemeToBool" />
         <Storyboard x:Key="Storyboard">
@@ -83,6 +85,7 @@
 
                 <TextBlock Text="COMMANDERS"
                            Foreground="{DynamicResource Header}"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Background="Transparent" />
 
                 <DataGrid ItemsSource="{Binding JournalCommanderViews}"
@@ -164,11 +167,62 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="90"
+                                                Header="Use EDDN"
+                                                IsReadOnly="True"
+                                                CellStyle="{DynamicResource CmdrSelectionCellCenter}"
+                                                HeaderStyle="{DynamicResource DataGridHeaderCenter}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox VerticalAlignment="Center"
+                                              HorizontalAlignment="Center"
+                                              Width="20"
+                                              IsHitTestVisible="True"
+                                              Style="{DynamicResource CheckBoxStyle}"
+                                              IsChecked="{Binding UseEDDN, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="90"
+                                                Header="Use EDSM"
+                                                IsReadOnly="True"                                               
+                                                CellStyle="{DynamicResource CmdrSelectionCellCenter}"
+                                                HeaderStyle="{DynamicResource DataGridHeaderCenter}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox VerticalAlignment="Center"
+                                              HorizontalAlignment="Center"
+                                              Width="20"
+                                              IsEnabled="{Binding CanEditEdsm, Mode=OneWay}"
+                                              IsHitTestVisible="True"
+                                              Style="{DynamicResource CheckBoxStyle}"
+                                              IsChecked="{Binding UseEDSM, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="90"
+                                                Header="Use Inara"
+                                                IsReadOnly="True"
+                                                CellStyle="{DynamicResource CmdrSelectionCellCenter}"
+                                                HeaderStyle="{DynamicResource DataGridHeaderCenter}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox VerticalAlignment="Center"
+                                              HorizontalAlignment="Center"
+                                              Width="20"
+                                              IsEnabled="{Binding CanUseInara, Mode=OneWay}"
+                                              IsHitTestVisible="True"
+                                              Style="{DynamicResource CheckBoxStyle}"
+                                              IsChecked="{Binding UseInara, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
 
                 <Grid Grid.Row="3">
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="50" />
                         <RowDefinition Height="50" />
                         <RowDefinition Height="50" />
                         <RowDefinition Height="50" />
@@ -181,6 +235,7 @@
                     </Grid.ColumnDefinitions>
 
                     <TextBlock Text="{Binding SelectedCommander.Name}"
+                               Foreground="{DynamicResource Header}"
                                FontSize="{DynamicResource AppFontExLarge}" />
 
                     <TextBox Text="{Binding SelectedCommander.JournalPath}"
@@ -196,6 +251,140 @@
                              Height="40"
                              Grid.Row="1" />
 
+                    <Grid Grid.Row="2"
+                          Grid.Column="0"
+                          IsEnabled="{Binding SelectedCommander.CanEditEdsm}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="280" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="EDSM Commander Name"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0"
+                                   Foreground="{DynamicResource Header}"
+                                   FontSize="{DynamicResource AppFontSmall}" />
+
+                        <textbox:AutoSelectTextBox Grid.Column="1"
+                                                   Text="{Binding SelectedCommander.EdsmCommanderName, UpdateSourceTrigger=PropertyChanged}"
+                                                   ToolTip="EDSM Commander Name"
+                                                   VerticalAlignment="Center"
+                                                   VerticalContentAlignment="Center"
+                                                   Padding="8,0"
+                                                   Background="Transparent"
+                                                   Style="{DynamicResource EliteTextBox}"
+                                                   FontSize="{DynamicResource AppFontRegular}"
+                                                   BorderThickness="1"
+                                                   Height="40"
+                                                   Margin="0,0,10,0" />
+
+                        <TextBlock Text="EDSM API Key"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0"
+                                   Grid.Column="2"
+                                   Foreground="{DynamicResource Header}"
+
+                                   FontSize="{DynamicResource AppFontSmall}" />
+                        <textbox:AutoSelectTextBox Grid.Column="3"
+                                                   Text="{Binding SelectedCommander.EdsmApiKey, UpdateSourceTrigger=PropertyChanged}"
+                                                   ToolTip="EDSM API Key (from EDSM Settings > My API Key)"
+                                                   VerticalAlignment="Center"
+                                                   VerticalContentAlignment="Center"
+                                                   Padding="8,0"
+                                                   Background="Transparent"
+                                                   Style="{DynamicResource EliteTextBox}"
+                                                   FontSize="{DynamicResource AppFontRegular}"
+                                                   BorderThickness="1"
+                                                   Height="40"
+                                                   Margin="0,0,10,0" />
+
+                        <Button Grid.Column="4"
+                                Content="Verify EDSM"
+                                Height="40"
+                                Width="140"
+                                VerticalAlignment="Center"
+                                Style="{DynamicResource EliteStyleButton}"
+                                Command="{Binding VerifyEdsmCommand}"
+                                Margin="0,0,12,0" />
+
+                        <TextBlock Grid.Column="5"
+                                   Text="{Binding SelectedCommander.EdsmVerificationMessage}"
+                                   Foreground="{DynamicResource PrimaryForeground}"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                    </Grid>
+
+                    <Grid Grid.Row="3"
+                          Grid.Column="0"
+                          IsEnabled="{Binding SelectedCommander.CanUseInara}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="280" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="Inara Commander Name"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0"
+                                   Foreground="{DynamicResource Header}"
+                                   FontSize="{DynamicResource AppFontSmall}" />
+
+                        <textbox:AutoSelectTextBox Grid.Column="1"
+                                                   Text="{Binding SelectedCommander.InaraCommanderName, UpdateSourceTrigger=PropertyChanged}"
+                                                   ToolTip="Inara Commander Name"
+                                                   VerticalAlignment="Center"
+                                                   VerticalContentAlignment="Center"
+                                                   Padding="8,0"
+                                                   Background="Transparent"
+                                                   Style="{DynamicResource EliteTextBox}"
+                                                   FontSize="{DynamicResource AppFontRegular}"
+                                                   BorderThickness="1"
+                                                   Height="40"
+                                                   Margin="0,0,10,0" />
+
+                        <TextBlock Text="Inara API Key"
+                                   Grid.Column="2"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0"
+                                   Foreground="{DynamicResource Header}"
+                                   FontSize="{DynamicResource AppFontSmall}" />
+
+                        <textbox:AutoSelectTextBox Grid.Column="3"
+                                                   Text="{Binding SelectedCommander.InaraApiKey, UpdateSourceTrigger=PropertyChanged}"
+                                                   ToolTip="Inara Commander Name"
+                                                   VerticalAlignment="Center"
+                                                   VerticalContentAlignment="Center"
+                                                   Padding="8,0"
+                                                   Background="Transparent"
+                                                   Style="{DynamicResource EliteTextBox}"
+                                                   FontSize="{DynamicResource AppFontRegular}"
+                                                   BorderThickness="1"
+                                                   Height="40"
+                                                   Margin="0,0,10,0" />
+
+                        <Button Grid.Column="4"
+                                Content="Verify Inara"
+                                Height="40"
+                                Width="140"
+                                VerticalAlignment="Center"
+                                Style="{DynamicResource EliteStyleButton}"
+                                Command="{Binding VerifyInaraCommand}"
+                                Margin="0,0,12,0" />
+
+                        <TextBlock Grid.Column="5"
+                                   Text="{Binding SelectedCommander.InaraVerificationMessage}"
+                                   Foreground="{DynamicResource PrimaryForeground}"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                    </Grid>
+
                     <Button Content="Delete Commander"
                             HorizontalAlignment="Center"
                             Height="40"
@@ -209,7 +398,7 @@
 
                     <Button Content="Change Logs Folder"
                             HorizontalAlignment="Center"
-                            Height="40"                           
+                            Height="40"
                             Width="180"
                             Style="{DynamicResource EliteStyleButton}"
                             Command="{Binding ChangeJourneyDirectoryCommand}"
@@ -219,7 +408,7 @@
 
                     <Button Content="Migrate Commander"
                             HorizontalAlignment="Center"
-                            Height="40"                           
+                            Height="40"
                             Width="180"
                             VerticalAlignment="Center"
                             Grid.Row="2"
@@ -231,17 +420,17 @@
                             x:Name="ScanDirectoryBtn"
                             ToolTip="Scans the selected Directory for Commander Data"
                             HorizontalAlignment="Left"
-                            Height="40"                           
+                            Height="40"
                             Width="180"
                             Style="{DynamicResource EliteStyleButton}"
                             Command="{Binding ReadNewDirectoryCommand}"
                             VerticalAlignment="Center"
-                            Grid.Row="3"
-                            Grid.Column="0" />
+                            Grid.Row="4"
+                            Grid.Column="2" />
 
                     <Button Content="Save Changes"
                             HorizontalAlignment="Center"
-                            Height="40"                           
+                            Height="40"
                             Width="180"
                             VerticalAlignment="Center"
                             Grid.Row="3"
@@ -270,6 +459,7 @@
 
                 <TextBlock Text="THEME"
                            Margin="0 0 0 5"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Foreground="{DynamicResource Header}"
                            Background="Transparent" />
 
@@ -306,6 +496,7 @@
                 CornerRadius="5">
             <StackPanel Orientation="Vertical">
                 <TextBlock Text="DATABASE"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Foreground="{DynamicResource Header}"
                            Background="Transparent" />
                 <Button Content="Reset DataBase"
@@ -360,6 +551,7 @@
                     <RowDefinition />
                 </Grid.RowDefinitions>
                 <TextBlock Text="CAPI"
+                           FontSize="{DynamicResource AppFontLarge}"
                            HorizontalAlignment="Left"
                            Foreground="{DynamicResource Header}"
                            Background="Transparent" />
@@ -405,6 +597,7 @@
                            HorizontalAlignment="Left"
                            Grid.ColumnSpan="3"
                            Margin="0,0,0,10"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Foreground="{DynamicResource Header}"
                            Background="Transparent" />
 
@@ -501,6 +694,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <TextBlock Text="APPLICATION"
+                           FontSize="{DynamicResource AppFontLarge}"
                            HorizontalAlignment="Left"
                            Grid.ColumnSpan="3"
                            Margin="0,0,0,10"
@@ -532,6 +726,7 @@
                 </Grid.RowDefinitions>
                 <TextBlock Text="LINKS"
                            Grid.Row="0"
+                           FontSize="{DynamicResource AppFontLarge}"
                            Foreground="{DynamicResource Header}"
                            Background="Transparent" />
                 <DockPanel VerticalAlignment="Center"

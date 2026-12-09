@@ -183,7 +183,8 @@ namespace ODEliteTracker.Models.Ship
             if (shipStatsInfo == null)
                 return 0d;
 
-            return CalcJumpRange(shipStatsInfo, shipStatsInfo.TankSize, CargoCapacity);
+            var fuel = CurrentFuel + FuelReserve;
+            return CalcJumpRange(shipStatsInfo, fuel, CurrentCargoCount) * CurrentBoostValue;
         }
         internal double CalcJumpRangeCurrentCargo()
         {
@@ -194,7 +195,8 @@ namespace ODEliteTracker.Models.Ship
 
             if (shipStatsInfo == null)
                 return 0d;
-            var fuel = CurrentFuel + FuelReserve;
+            var liveReserve = ReserveFuel > 0 ? ReserveFuel : FuelReserve;
+            var fuel = CurrentFuel + liveReserve;
             return CalcJumpRange(shipStatsInfo, fuel, CurrentCargoCount) * CurrentBoostValue;
         }
 
@@ -251,7 +253,7 @@ namespace ODEliteTracker.Models.Ship
                 totalRange += CalcJumpRange(shipStatsInfo, fuelRemaining, CurrentCargoCount) * CurrentBoostValue;
                 fuelRemaining -= fuelForJump;
             }
-            while (fuelRemaining > 0)
+            while (fuelRemaining > 1e-6)
             {
                 var fuelForJump = Math.Min(fuelRemaining, shipStatsInfo.MaxfuelPerJump);                
                 totalRange += CalcJumpRange(shipStatsInfo, fuelRemaining, CurrentCargoCount);
@@ -269,6 +271,29 @@ namespace ODEliteTracker.Models.Ship
 
             return range; 
         }
+        private (double OptimalMass, double MaxFuelPerJump) GetEngineeredFsdValues(ModuleInfo fsdData)
+        {
+            double optMass = fsdData.OptMass;
+            double maxFuel = fsdData.MaxFuelPerJump;
+
+            if (FrameShiftDrive?.Engineering?.Modifiers == null)
+                return (optMass, maxFuel);
+
+            foreach (var modification in FrameShiftDrive.Engineering.Modifiers)
+            {
+                if (modification.Label == "FSDOptimalMass")
+                {
+                    optMass = modification.Value;
+                }
+                else if (modification.Label == "MaxFuelPerJump")
+                {
+                    maxFuel = modification.Value;
+                }
+            }
+
+            return (optMass, maxFuel);
+        }
+
         private double GetOptimalMass(ModuleInfo fsdData)
         {
             if (FrameShiftDrive?.Engineering?.Modifiers == null)
@@ -287,7 +312,11 @@ namespace ODEliteTracker.Models.Ship
 
         internal bool UpdateFromStatus(StatusFileEvent status)
         {
+            if (!status.Flags.HasFlag(StatusFlags.InMainShip) || status.Fuel == null)
+                return false;
+
             var ret = false;
+
             if (CurrentFuel != status.Fuel.FuelMain)
             {
                 CurrentFuel = status.Fuel.FuelMain;
@@ -296,14 +325,14 @@ namespace ODEliteTracker.Models.Ship
 
             if (ReserveFuel != status.Fuel.FuelReservoir)
             {
-                ret = true;
                 ReserveFuel = status.Fuel.FuelReservoir;
+                ret = true;
             }
 
             if (CurrentCargoCount != status.Cargo)
             {
-                ret = true;
                 CurrentCargoCount = status.Cargo;
+                ret = true;
             }
 
             return ret;

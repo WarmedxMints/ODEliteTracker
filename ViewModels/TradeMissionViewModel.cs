@@ -57,6 +57,7 @@ namespace ODEliteTracker.ViewModels
 
         public override bool IsLive => missionStore.IsLive;
         public GridSize ActiveMissionsGridSize => settings.TradeSettings.ActiveMissionsGridSize;
+        private object _missionLock = new();
         public List<TradeMissionVM> Missions { get; } = [];
         public IEnumerable<TradeMissionVM> ActiveMissions { get; private set; } = [];
         public IEnumerable<TradeMissionVM> CompletedMissions { get; private set; } = [];
@@ -87,7 +88,7 @@ namespace ODEliteTracker.ViewModels
                 }
 
                 Missions.Clear();
-                Missions.AddRange(missionStore.Missions.Select(x =>  new TradeMissionVM(x)));
+                Missions.AddRange(missionStore.Missions.Select(x => new TradeMissionVM(x)));
                 BuildStacks();
                 OnModelLive(true);
             }
@@ -99,7 +100,6 @@ namespace ODEliteTracker.ViewModels
 
             if (known != null)
                 return;
-
             Missions.Add(new(e));
             BuildStacks();
         }
@@ -152,7 +152,10 @@ namespace ODEliteTracker.ViewModels
 
         private void BuildStacks()
         {
-            ActiveMissions = Missions.Where(x => x.CurrentState < MissionState.Completed);
+            lock (_missionLock)
+            {
+                ActiveMissions = Missions.Where(x => x.CurrentState < MissionState.Completed);
+            }
             CompletedMissions = Missions.Where(x => x.CurrentState == MissionState.Completed).OrderByDescending(x => x.CompletionTime);
             OnPropertyChanged(nameof(ActiveMissions));
             OnPropertyChanged(nameof(CompletedMissions));
@@ -178,7 +181,13 @@ namespace ODEliteTracker.ViewModels
             if (ActiveMissions.Any() == false)
                 return;
 
-            foreach( var mission in ActiveMissions)
+            List<TradeMissionVM> missions;
+
+            lock (_missionLock)
+            {
+                missions = ActiveMissions.ToList();
+            }
+            foreach( var mission in missions)
             {
                 mission.UpdateExpiryTime();
             }

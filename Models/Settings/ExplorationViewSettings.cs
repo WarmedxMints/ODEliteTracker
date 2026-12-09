@@ -106,7 +106,20 @@ namespace ODEliteTracker.Models.Settings
         };
         public Temperature TemperatureDisplay { get; set; } = Temperature.Kelvin;
         public Pressure PressureUnit { get; set; } = Pressure.Pascal;
-        public Distance DistanceUnit { get; set; } = Distance.Kilometres;
+        [JsonIgnore]
+        public ODEventHandler<Distance> DistanceUnitChanged = new();
+
+        private Distance _distanceUnit = Distance.Kilometres;
+        public Distance DistanceUnit
+        {
+            get => _distanceUnit;
+            set
+            {
+                if (_distanceUnit == value) return;
+                _distanceUnit = value;
+                DistanceUnitChanged.Invoke(this, value);
+            }
+        }
         private ulong worthMapppingValue = 500_000;
         public ulong WorthMappingValue
         {

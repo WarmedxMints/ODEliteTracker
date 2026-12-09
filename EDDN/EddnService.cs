@@ -1,0 +1,1805 @@
+using EliteJournalReader.Events;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using ODCapi.Models;
+using ODEliteTracker.Extensions;
+using ODEliteTracker.Helpers;
+using ODEliteTracker.Services;
+using System;
+using System.Collections.Concurrent;
+using System.IO;
+using System.IO.Compression;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Channels;
+
+namespace ODEliteTracker.EDDN
+{
+    public sealed class EddnService : IAsyncDisposable, IDisposable
+    {
+        private const string LogCategory = "EDDN";
+        private readonly AppLogService _appLog;
+        private readonly record struct EddnQueueItem(string Description, string Payload);
+        private const string EddnUploadUrl = "https://eddn.edcd.io:4430/upload/";
+
+        // Strict allowlist for https://eddn.edcd.io/schemas/journal/1
+        private static readonly HashSet<string> JournalSchemaEvents = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "CarrierJump",
+            "Docked",
+            "FSDJump",
+            "Location",
+            "SAASignalsFound",
+            "Scan"
+        };
+
+        // Personal/disallowed keys in journal/1 messages
+        private static readonly HashSet<string> DisallowedJournalKeys = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "ActiveFine",
+            "BoostUsed",
+            "CockpitBreach",
+            "FuelLevel",
+            "FuelUsed",
+            "HappiestSystem",
+            "Happiness",
+            "HomeSystem",
+            "IsNewEntry",
+            "JumpDist",
+            "Latitude",
+            "Longitude",
+            "MyReputation",
+            "NewTraitsDiscovered",
+            "SquadronFaction",
+            "Traits",
+            "VoucherAmount",
+            "Wanted"
+        };
+
+        // Allowed keys inside each signal object of fsssignaldiscovered/1
+        private static readonly HashSet<string> AllowedFssSignalItemKeys = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "timestamp",
+            "SignalName",
+            "SignalType",
+            "IsStation",
+            "USSType",
+            "SpawningState",
+            "SpawningFaction",
+            "ThreatLevel"
+        };
+
+
+
+        private static bool IsValidOutfittingModule(string sku) => sku.StartsWith("Hpt_", StringComparison.OrdinalIgnoreCase)
+                                                                   || sku.StartsWith("Int_", StringComparison.OrdinalIgnoreCase)
+                                                                   || sku.StartsWith("Armour_", StringComparison.OrdinalIgnoreCase)
+                                                                   || sku.Contains("_Armour_", StringComparison.OrdinalIgnoreCase);
+        private readonly HttpClient _httpClient;
+        private readonly Channel<EddnQueueItem> _uploadQueue;
+        private readonly CancellationTokenSource _cts = new();
+        private readonly Task _workerTask;
+
+        private readonly string _softwareName;
+        private readonly string _softwareVersion;
+        private readonly Func<bool> _isEddnEnabled;
+        private readonly object _stateLock = new();
+
+        // Recent payload SHA-256 hashes to deduplicate CAPI vs companion JSON files
+        private readonly ConcurrentDictionary<string, DateTime> _recentPayloadHashes = new();
+        private readonly ConcurrentDictionary<string, DateTime> _recentCapiUploads = new();
+        private int _pendingCount;
+
+        // Tracked session & system state
+        private string? _commanderName;
+        private string? _gameVersion;
+        private string? _gameBuild;
+        private bool _isBeta;
+        private bool _isLegacy;
+        private bool _horizons = true;
+        private bool _odyssey = true;
+        private bool _isNonMainGame;
+        private string? _starSystem;
+        private JArray? _starPos;
+        private ulong? _systemAddress;
+
+        // Tracked docking state for Market / Outfitting / Shipyard / FCMaterials validation
+        private bool _isDocked;
+        private ulong? _dockedMarketId;
+        private string? _dockedStationName;
+        private string? _dockedStarSystem;
+
+        public bool UseTestSchemas { get; set; } = true; // Keep true while testing!
+        public TimeSpan CompanionFileReadDelay { get; set; } = TimeSpan.FromMilliseconds(500);
+
+        public int PendingCount => Math.Max(0, Volatile.Read(ref _pendingCount));
+
+        public bool IsEnabledForActiveCommander => _isEddnEnabled();
+
+        public string? ActiveCommanderName
+        {
+            get { lock (_stateLock) return _commanderName; }
+        }
+
+        public bool IsCurrentlyDocked
+        {
+            get { lock (_stateLock) return _isDocked && _dockedMarketId.HasValue; }
+        }
+        
+        public EddnService(HttpClient httpClient, string softwareName, string softwareVersion, Func<bool> isEddnEnabled, AppLogService appLog)
+        {
+            _httpClient = httpClient;
+            _softwareName = softwareName;
+            _softwareVersion = softwareVersion;
+            _isEddnEnabled = isEddnEnabled;
+            _appLog = appLog;
+            _uploadQueue = Channel.CreateBounded<EddnQueueItem>(new BoundedChannelOptions(500)
+            {
+                FullMode = BoundedChannelFullMode.DropOldest,
+                SingleReader = true,
+                SingleWriter = false
+            });
+
+            _workerTask = Task.Run(() => ProcessQueueAsync(_cts.Token));
+        }
+
+        public void ResetFullState()
+        {
+            lock (_stateLock)
+            {
+                _commanderName = null;
+                _gameVersion = null;
+                _gameBuild = null;
+                _isBeta = false;
+                _isLegacy = false;
+                _starSystem = null;
+                _starPos = null;
+                _systemAddress = null;
+                _isDocked = false;
+                _dockedMarketId = null;
+                _dockedStationName = null;
+                _dockedStarSystem = null;
+                _isNonMainGame = false;
+            }
+        }
+
+        /// <summary>
+        /// Processes both historical (for state hydration) and live journal events.
+        /// Uploads are ONLY queued when isLive == true.
+        /// </summary>
+        public void ProcessJournalEvent(JObject rawEvent, bool isLive)
+        {
+            string? eventName = rawEvent["event"]?.Value<string>();
+            if (string.IsNullOrEmpty(eventName))
+                return;
+
+            UpdateSessionState(eventName, rawEvent);
+
+            if (!isLive || !CanUpload() || _isNonMainGame)
+                return;
+
+            var station = rawEvent["StationName"]?.Value<string>();
+            string? message = null;
+            switch (eventName)
+            {
+                case "ApproachSettlement":
+                    EnqueueSystemAugmentedEvent("approachsettlement/1", rawEvent);
+                    return;
+
+                case "CodexEntry":
+                    EnqueueCodexEntry(rawEvent);
+                    return;
+
+                case "DockingDenied":
+                    var reason = rawEvent["Reason"]?.Value<string>();  
+                    if (!string.IsNullOrEmpty(reason) && !string.IsNullOrEmpty(station))
+                    {
+                        reason = EliteJournalReaderHelpers.DockingDeniedReasonToString(reason);
+                        message = $"Docking Denied | {reason} | {station}";
+                    }
+                    EnqueueHorizonsOdysseyOnlyEvent("dockingdenied/1", rawEvent, message);
+                    return;
+
+                case "DockingGranted":
+                    var pad = rawEvent["LandingPad"]?.Value<string>();
+                    if (!string.IsNullOrEmpty(station) && !string.IsNullOrEmpty(pad))
+                    {
+                        message = $"Docking Granted | {station} | Pad {pad}";
+                    }
+                    EnqueueHorizonsOdysseyOnlyEvent("dockinggranted/1", rawEvent, message);
+                    return;
+
+                case "FSSAllBodiesFound":
+                    EnqueueFssAllBodiesFound(rawEvent);
+                    return;
+
+                case "FSSBodySignals":
+                    EnqueueSystemAugmentedEvent("fssbodysignals/1", rawEvent);
+                    return;
+
+                case "FSSDiscoveryScan":
+                    EnqueueFssDiscoveryScan(rawEvent);
+                    return;
+
+                case "FSSSignalsDiscovered":
+                case "FSSSignalDiscovered":
+                    EnqueueFssSignalsDiscovered(rawEvent);
+                    return;
+
+                case "NavBeaconScan":
+                    EnqueueSystemAugmentedEvent("navbeaconscan/1", rawEvent);
+                    return;
+
+                case "Undocked":
+                    _recentCapiUploads.Clear();
+                    _recentPayloadHashes.Clear();
+                    return;
+                case "ScanBaryCentre":
+                    EnqueueSystemAugmentedEvent("scanbarycentre/1", rawEvent);
+                    return;
+
+                case "ScanOrganic":
+                    EnqueueScanOrganic(rawEvent);
+                    return;
+            }
+
+            if (JournalSchemaEvents.Contains(eventName))
+            {
+                EnqueueJournalEvent(eventName, rawEvent);
+            }
+        }
+
+
+        private bool CanUpload()
+        {
+            if (!_isEddnEnabled())
+                return false;
+
+            lock (_stateLock)
+            {
+                return !_isBeta
+                    && !_isLegacy
+                    && !string.IsNullOrEmpty(_commanderName)
+                    && !string.IsNullOrEmpty(_gameVersion);
+            }
+        }
+
+        private void UpdateSessionState(string eventName, JObject raw)
+        {
+            if (eventName.Equals("GameModeChange", StringComparison.OrdinalIgnoreCase))
+            {
+                var mode = raw["GameMode"]?.Value<string>();
+                _isNonMainGame = !string.IsNullOrEmpty(mode)
+                    && !string.Equals(mode, "MainGame", StringComparison.OrdinalIgnoreCase);
+                return;
+            }
+
+            if (_isNonMainGame)
+                return;
+
+            lock (_stateLock)
+            {
+                switch (eventName)
+                {
+                    case "Fileheader":
+                    case "LoadGame":
+                        string? gameVersion = raw["gameversion"]?.Value<string>();
+                        if (!string.IsNullOrEmpty(gameVersion))
+                        {
+                            _gameVersion = gameVersion;
+                            _isBeta = gameVersion.Contains("Beta", StringComparison.OrdinalIgnoreCase)
+                                   || gameVersion.Contains("Alpha", StringComparison.OrdinalIgnoreCase);
+                            _isLegacy = gameVersion.StartsWith("3.", StringComparison.Ordinal);
+                        }
+
+                        string? build = raw["build"]?.Value<string>();
+                        if (!string.IsNullOrEmpty(build))
+                            _gameBuild = build;
+
+                        if (raw["Horizons"]?.Type == JTokenType.Boolean)
+                            _horizons = raw["Horizons"].GetBool() ?? false;
+
+                        if (raw["Odyssey"]?.Type == JTokenType.Boolean)
+                            _odyssey = raw["Odyssey"].GetBool() ?? false;
+
+                        string? cmdr = raw["Commander"]?.Value<string>();
+                        if (!string.IsNullOrEmpty(cmdr))
+                            _commanderName = cmdr;
+                        break;
+                    case "Commander":
+                        string? name = raw["Name"]?.Value<string>();
+                        if (!string.IsNullOrEmpty(name))
+                            _commanderName = name;
+                        break;
+                    case "Location":
+                        _starSystem = raw["StarSystem"]?.Value<string>() ?? _starSystem;
+                        _systemAddress = raw["SystemAddress"].GetULong() ?? _systemAddress;
+                        if (raw["StarPos"] is JArray locPos && locPos.Count == 3)
+                            _starPos = (JArray)locPos.DeepClone();
+
+                        if (raw["Docked"].GetBool() == true)
+                        {
+                            _isDocked = true;
+                            _dockedMarketId = raw["MarketID"].GetULong();
+                            _dockedStationName = raw["StationName"]?.Value<string>();
+                            _dockedStarSystem = _starSystem;
+                        }
+                        else if (raw["OnFoot"].GetBool() != true)
+                        {
+                            _isDocked = false;
+                            _dockedMarketId = null;
+                            _dockedStationName = null;
+                            _dockedStarSystem = null;
+                        }
+                        break;
+                    case "Docked":
+                        _isDocked = true;
+                        _dockedMarketId = raw["MarketID"].GetULong();
+                        _dockedStationName = raw["StationName"]?.Value<string>();
+                        if (raw["StarSystem"]?.Type == JTokenType.String)
+                            _starSystem = raw["StarSystem"]!.Value<string>();
+                        _systemAddress = raw["SystemAddress"].GetULong() ?? _systemAddress;
+                        _dockedStarSystem = _starSystem;
+                        break;
+
+                    case "Undocked":
+                        _isDocked = false;
+                        _dockedMarketId = null;
+                        _dockedStationName = null;
+                        _dockedStarSystem = null;
+                        break;
+
+                    case "FSDJump":
+                    case "CarrierJump":
+                        _starSystem = raw["StarSystem"]?.Value<string>() ?? _starSystem;
+                        _systemAddress = raw["SystemAddress"].GetULong() ?? _systemAddress;
+                        if (raw["StarPos"] is JArray cjPos && cjPos.Count == 3)
+                            _starPos = (JArray)cjPos.DeepClone();
+
+                        if (raw["Docked"].GetBool() == true)
+                        {
+                            _isDocked = true;
+                            _dockedMarketId = raw["MarketID"].GetULong();
+                            _dockedStationName = raw["StationName"]?.Value<string>();
+                        }
+                        else
+                        {
+                            _isDocked = false;
+                            _dockedMarketId = null;
+                            _dockedStationName = null;
+                        }
+                        break;
+                }
+            }
+        }
+
+        #region Journal & FSS Schemas
+        private void EnqueueJournalEvent(string eventName, JObject raw)
+        {
+            string? starSystem;
+            JArray? starPos;
+            ulong? systemAddress;
+            bool horizons, odyssey;
+            string? logMessage = null;
+            lock (_stateLock)
+            {
+                if (string.IsNullOrEmpty(_starSystem) || _starPos is null || _systemAddress is null)
+                    return;
+
+                starSystem = _starSystem;
+                starPos = (JArray)_starPos.DeepClone();
+                systemAddress = _systemAddress;
+                horizons = _horizons;
+                odyssey = _odyssey;
+            }
+
+            if (eventName.Equals("Scan", StringComparison.OrdinalIgnoreCase))
+            {
+                string? scanType = raw["ScanType"]?.Value<string>();
+
+                if (!string.IsNullOrEmpty(scanType) && scanType.Equals("NavBeaconDetail", StringComparison.OrdinalIgnoreCase))
+                    return;
+                string? bodyName = raw["BodyName"]?.Value<string>();
+                if (!string.IsNullOrEmpty(bodyName) && bodyName.Contains("Belt Cluster", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                logMessage = $"Scan | {bodyName}";
+            }
+
+            var message = (JObject)raw.DeepClone();
+            SanitizeObject(message, stripDisallowedJournalKeys: true);
+
+            if (eventName is "Location" or "FSDJump" or "CarrierJump")
+            {
+                if (message["StarSystem"] is null || message["StarPos"] is null || message["SystemAddress"] is null)
+                    return;
+
+                logMessage = $"{eventName} | {starSystem}";
+            }
+            else
+            {
+                // Verify SystemAddress matches current system before injecting cached StarSystem / StarPos
+                ulong? eventSysAddr = message["SystemAddress"].GetULong();
+                if (eventSysAddr.HasValue && eventSysAddr.Value != systemAddress.Value)
+                    return;
+
+                message["StarSystem"] ??= starSystem;
+                message["StarPos"] ??= starPos;
+                message["SystemAddress"] ??= systemAddress.Value;
+            }
+            if (eventName is "Docked")
+            {
+                logMessage = $"Docked | {_dockedStationName}";
+            }
+
+            message["horizons"] = horizons;
+            message["odyssey"] = odyssey;
+
+            if (eventName.Equals("SAASignalsFound", StringComparison.OrdinalIgnoreCase))
+            {
+                DeduplicateArray(message, "Signals");
+                DeduplicateArray(message, "Genuses");
+
+                if (message["Signals"] is JArray array)
+                {
+                    logMessage = $"SAASignalsFound | {array.Count}";
+                }
+            }
+
+            EnqueueEnvelope(BuildSchemaUrl("journal/1"), message, null, null, logMessage);
+        }
+
+        private static void DeduplicateArray(JObject obj, string propertyName)
+        {
+            if (obj[propertyName] is not JArray arr || arr.Count <= 1)
+                return;
+
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            var unique = new JArray();
+
+            foreach (var item in arr)
+            {
+                if (seen.Add(item.ToString(Formatting.None)))
+                {
+                    unique.Add(item);
+                }
+            }
+
+            obj[propertyName] = unique;
+        }
+
+        private void EnqueueCodexEntry(JObject raw)
+        {
+            string? starSystem;
+            JArray? starPos;
+            ulong? systemAddress;
+            bool horizons, odyssey;
+
+            lock (_stateLock)
+            {
+                if (string.IsNullOrEmpty(_starSystem) || _starPos is null || _systemAddress is null)
+                    return;
+
+                starSystem = _starSystem;
+                starPos = (JArray)_starPos.DeepClone();
+                systemAddress = _systemAddress;
+                horizons = _horizons;
+                odyssey = _odyssey;
+            }
+
+            var message = (JObject)raw.DeepClone();
+            SanitizeObject(message, stripDisallowedJournalKeys: true);
+
+            // Strip CodexEntry-specific personal/unaccepted keys
+            message.Remove("NewTraitsDiscovered");
+            message.Remove("Traits");
+
+            ulong? eventSysAddr = message["SystemAddress"].GetULong();
+            if (eventSysAddr.HasValue && eventSysAddr.Value != systemAddress.Value)
+                return;
+
+            message["System"] ??= starSystem;
+            message["StarPos"] ??= starPos;
+            message["SystemAddress"] ??= systemAddress.Value;
+            message["horizons"] = horizons;
+            message["odyssey"] = odyssey;
+
+            if (string.IsNullOrWhiteSpace(message["NearestDestination"]?.Value<string>()))
+                message.Remove("NearestDestination");
+
+            EnqueueEnvelope(BuildSchemaUrl("codexentry/1"), message, null, null, $"Codex Entry | {message["System"]}");
+        }
+
+        private void EnqueueFssSignalsDiscovered(JObject mergedFssEvent)
+        {
+            string? starSystem;
+            JArray? starPos;
+            ulong? trackedSysAddr;
+            bool horizons, odyssey;
+
+            lock (_stateLock)
+            {
+                if (string.IsNullOrEmpty(_starSystem) || _starPos is null || !_systemAddress.HasValue)
+                    return;
+
+                starSystem = _starSystem;
+                starPos = (JArray)_starPos.DeepClone();
+                trackedSysAddr = _systemAddress;
+                horizons = _horizons;
+                odyssey = _odyssey;
+            }
+
+            if ((mergedFssEvent["Signals"] ?? mergedFssEvent["signals"]) is not JArray rawSignals || rawSignals.Count == 0)
+                return;
+
+            ulong sysAddr = mergedFssEvent["SystemAddress"].GetULong() ?? trackedSysAddr.Value;
+            if (sysAddr == 0 || sysAddr != trackedSysAddr.Value)
+                return;
+
+            var seenSignals = new HashSet<string>(StringComparer.Ordinal);
+            var cleanSignals = new JArray();
+            foreach (var item in rawSignals.OfType<JObject>())
+            {
+                string? ussType = item["USSType"]?.Value<string>();
+                if (!string.IsNullOrEmpty(ussType) && ussType.Contains("$USS_Type_MissionTarget", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                var sig = new JObject();
+                foreach (var prop in item.Properties())
+                {
+                    if (prop.Value.Type == JTokenType.Null)
+                        continue;
+                    
+                    if (AllowedFssSignalItemKeys.Contains(prop.Name))
+                    {
+                        sig[prop.Name] = prop.Value.DeepClone();
+                    }
+                }
+
+                // Fallback if serialized from C# DateTime property as "Timestamp"
+                if (sig["timestamp"] is null && item["Timestamp"] != null)
+                {
+                    if (item["Timestamp"]!.Type == JTokenType.Date)
+                        sig["timestamp"] = item["Timestamp"]!.Value<DateTime>().ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ");
+                    else
+                        sig["timestamp"] = item["Timestamp"]!.DeepClone();
+                }
+
+                if (sig["timestamp"] == null && sig["SignalName"] == null)
+                {
+                    continue;
+                }
+                if (sig.Count > 0 && seenSignals.Add(sig.ToString(Formatting.None)))
+                {
+                    cleanSignals.Add(sig);
+                }                
+            }
+
+            if (cleanSignals.Count == 0)
+                return;
+
+            var firstSignalTs = cleanSignals[0]!["timestamp"]!;
+            string timestamp = firstSignalTs.Type == JTokenType.Date
+                ? firstSignalTs.Value<DateTime>().ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+                : firstSignalTs.Value<string>() ?? DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
+
+            var message = new JObject
+            {
+                ["timestamp"] = timestamp,
+                ["event"] = "FSSSignalDiscovered",
+                ["horizons"] = horizons,
+                ["odyssey"] = odyssey,
+                ["SystemAddress"] = sysAddr,
+                ["StarSystem"] = starSystem,
+                ["StarPos"] = starPos,
+                ["signals"] = cleanSignals
+            };
+            EnqueueEnvelope(BuildSchemaUrl("fsssignaldiscovered/1"), message, null, null, $"FSSSignalDiscovered | {cleanSignals.Count} signals");
+        }
+        private void EnqueueHorizonsOdysseyOnlyEvent(string schemaPath, JObject raw, string? messageOverride)
+        {
+            bool horizons, odyssey;
+
+            lock (_stateLock)
+            {
+                horizons = _horizons;
+                odyssey = _odyssey;
+            }
+
+            var message = (JObject)raw.DeepClone();
+            SanitizeObject(message, stripDisallowedJournalKeys: false);
+
+            message["horizons"] = horizons;
+            message["odyssey"] = odyssey;
+
+            EnqueueEnvelope(BuildSchemaUrl(schemaPath), message, null, null, messageOverride);
+        }
+
+        private void EnqueueFssAllBodiesFound(JObject raw)
+        {
+            string? starSystem;
+            JArray? starPos;
+            ulong? systemAddress;
+            bool horizons, odyssey;
+
+            lock (_stateLock)
+            {
+                if (string.IsNullOrEmpty(_starSystem) || _starPos is null || _systemAddress is null)
+                    return;
+
+                starSystem = _starSystem;
+                starPos = (JArray)_starPos.DeepClone();
+                systemAddress = _systemAddress;
+                horizons = _horizons;
+                odyssey = _odyssey;
+            }
+
+            var message = (JObject)raw.DeepClone();
+            SanitizeObject(message, stripDisallowedJournalKeys: false);
+
+            ulong? eventSysAddr = message["SystemAddress"].GetULong();
+            if (eventSysAddr.HasValue && eventSysAddr.Value != systemAddress.Value)
+                return;
+
+            message["horizons"] = horizons;
+            message["odyssey"] = odyssey;
+            message["SystemName"] ??= starSystem;
+            message["StarPos"] ??= starPos;
+            message["SystemAddress"] ??= systemAddress.Value;
+
+            EnqueueEnvelope(BuildSchemaUrl("fssallbodiesfound/1"), message);
+        }
+
+        private void EnqueueFssDiscoveryScan(JObject raw)
+        {
+            string? starSystem;
+            JArray? starPos;
+            ulong? systemAddress;
+            bool horizons, odyssey;
+
+            lock (_stateLock)
+            {
+                if (string.IsNullOrEmpty(_starSystem) || _starPos is null || _systemAddress is null)
+                    return;
+
+                starSystem = _starSystem;
+                starPos = (JArray)_starPos.DeepClone();
+                systemAddress = _systemAddress;
+                horizons = _horizons;
+                odyssey = _odyssey;
+            }
+
+            var message = (JObject)raw.DeepClone();
+            SanitizeObject(message, stripDisallowedJournalKeys: false);
+            message.Remove("Progress");
+
+            ulong? eventSysAddr = message["SystemAddress"].GetULong();
+            if (eventSysAddr.HasValue && eventSysAddr.Value != systemAddress.Value)
+                return;
+
+            message["horizons"] = horizons;
+            message["odyssey"] = odyssey;
+            message["SystemName"] ??= starSystem;
+            message["StarPos"] ??= starPos;
+            message["SystemAddress"] ??= systemAddress.Value;
+
+            EnqueueEnvelope(BuildSchemaUrl("fssdiscoveryscan/1"), message, null, null, $"FSSDicoveryScan | {message["SystemName"]}");
+        }
+
+        private void EnqueueSystemAugmentedEvent(string schemaPath, JObject raw)
+        {
+            string? starSystem;
+            JArray? starPos;
+            ulong? systemAddress;
+            bool horizons, odyssey;
+
+            lock (_stateLock)
+            {
+                if (string.IsNullOrEmpty(_starSystem) || _starPos is null || !_systemAddress.HasValue)
+                    return;
+
+                starSystem = _starSystem;
+                starPos = (JArray)_starPos.DeepClone();
+                systemAddress = _systemAddress;
+                horizons = _horizons;
+                odyssey = _odyssey;
+            }
+
+            var message = (JObject)raw.DeepClone();
+            SanitizeObject(message, stripDisallowedJournalKeys: false);
+
+            ulong? eventSysAddr = message["SystemAddress"].GetULong();
+            if (eventSysAddr.HasValue && eventSysAddr.Value != systemAddress.Value)
+                return;
+
+            message["StarSystem"] ??= starSystem;
+            message["StarPos"] ??= starPos;
+            message["SystemAddress"] ??= systemAddress.Value;
+            message["horizons"] = horizons;
+            message["odyssey"] = odyssey;
+
+            var system = message["StarSystem"]?.Value<string>();
+            string? logMessage = null;
+            switch (schemaPath)
+            {
+                case "approachsettlement/1":
+                    logMessage = $"ApproachSettlement | {system}";
+                    break;
+                case "fssbodysignals/1":
+                    logMessage = $"FSSBodySignals | {system}";
+                    break;
+                case "navbeaconscan/1":
+                    logMessage = $"NavBeaconScan | {system}";
+                    break;
+                case "scanbarycentre/1":
+                    logMessage = $"ScanBaryCentre | {system}";
+                    break;
+
+
+            }
+            EnqueueEnvelope(BuildSchemaUrl(schemaPath), message, null, null, logMessage);
+        }
+
+        private void EnqueueScanOrganic(JObject raw)
+        {
+            string? starSystem;
+            JArray? starPos;
+            ulong? systemAddress;
+            bool horizons, odyssey;
+            var genus = raw["Genus_Localised"]?.Value<string>();
+            lock (_stateLock)
+            {
+                if (string.IsNullOrEmpty(_starSystem) || _starPos is null || !_systemAddress.HasValue)
+                    return;
+
+                starSystem = _starSystem;
+                starPos = (JArray)_starPos.DeepClone();
+                systemAddress = _systemAddress;
+                horizons = _horizons;
+                odyssey = _odyssey;
+            }
+
+            string? scanType = raw["ScanType"]?.Value<string>();
+            if (!string.Equals(scanType, "Log", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(scanType, "Sample", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            var message = (JObject)raw.DeepClone();
+            SanitizeObject(message, stripDisallowedJournalKeys: false);
+
+            // Strip unaccepted properties (additionalProperties: false)
+            message.Remove("WasLogged");
+
+            // Rename "Body" -> "BodyID" (required by scanorganic/1)
+            if (message["BodyID"] is null && message["Body"] != null)
+            {
+                message["BodyID"] = message["Body"]!.DeepClone();
+            }
+            message.Remove("Body");
+
+            if (message["BodyID"] is null)
+                return;
+
+            ulong? eventSysAddr = message["SystemAddress"].GetULong();
+            if (eventSysAddr.HasValue && eventSysAddr.Value != systemAddress.Value)
+                return;
+
+            // Clean up optional Status.json fields if empty
+            if (string.IsNullOrWhiteSpace(message["BodyName"]?.Value<string>()))
+                message.Remove("BodyName");
+
+            if (message["Latitude"] is null || message["Longitude"] is null)
+            {
+                message.Remove("Latitude");
+                message.Remove("Longitude");
+            }
+
+            message["StarSystem"] ??= starSystem;
+            message["StarPos"] ??= starPos;
+            message["SystemAddress"] ??= systemAddress.Value;
+            message["horizons"] = horizons;
+            message["odyssey"] = odyssey;
+
+            EnqueueEnvelope(BuildSchemaUrl("scanorganic/1"), message, null, null, $"ScanOrganic | {scanType} | {genus}");
+        }
+
+
+        #endregion
+
+        #region Companion Files (Market, Outfitting, Shipyard, FCMaterials, NavRoute)
+
+        public async Task EnqueueMarketFromFileAsync(string journalDirectory, ulong expectedMarketId, CancellationToken ct = default)
+        {
+            if (!CanUpload() 
+                || !ValidateDockedMarket(expectedMarketId)
+                || WasRecentlyUploadedByCapi("commodity/3", expectedMarketId, TimeSpan.FromMinutes(1)))
+                return;
+
+            await Task.Delay(CompanionFileReadDelay, ct);
+
+            if (WasRecentlyUploadedByCapi("commodity/3", expectedMarketId, TimeSpan.FromMinutes(1)))
+                return;
+
+            string filePath = Path.Combine(journalDirectory, "Market.json");
+            var json = await ReadCompanionJsonValidatedAsync(filePath, expectedMarketId, ct);
+            if (json is null || json["Items"] is not JArray items || items.Count == 0)
+                return;
+         
+            if (!ValidateDockedMarket(expectedMarketId, out string? systemName, out string? stationName, out bool horizons, out bool odyssey))
+                return;
+
+            var commodities = new JArray();
+            foreach (var item in items.OfType<JObject>())
+            {
+                if (item["Producer"].GetBool() == false && item["Consumer"].GetBool() == false)
+                    continue;
+
+                string rawName = item["Name"]?.Value<string>() ?? string.Empty;
+                string cleanName = StripCommodityAffixes(rawName);
+                if (string.IsNullOrEmpty(cleanName))
+                    continue;
+
+                var entry = new JObject
+                {
+                    ["name"] = cleanName,
+                    ["meanPrice"] = item["MeanPrice"].GetLong() ?? 0,
+                    ["buyPrice"] = item["BuyPrice"].GetLong() ?? 0,
+                    ["stock"] = item["Stock"].GetLong() ?? 0,
+                    ["stockBracket"] = item["StockBracket"].GetInt() ?? 0,
+                    ["sellPrice"] = item["SellPrice"].GetLong() ?? 0,
+                    ["demand"] = item["Demand"].GetLong() ?? 0,
+                    ["demandBracket"] = item["DemandBracket"]?.GetInt() ?? 0
+                };
+
+                if (item["StatusFlags"] is JArray flags && flags.Count > 0)
+                    entry["statusFlags"] = flags.DeepClone();
+
+                commodities.Add(entry);
+            }
+
+            if (commodities.Count == 0)
+                return;
+
+            var message = new JObject
+            {
+                ["timestamp"] = ExtractIsoTimestamp(json),
+                ["horizons"] = horizons,
+                ["odyssey"] = odyssey,
+                ["systemName"] = json["StarSystem"]?.Value<string>() ?? systemName,
+                ["stationName"] = json["StationName"]?.Value<string>() ?? stationName,
+                ["marketId"] = expectedMarketId,
+                ["commodities"] = commodities
+            };
+
+            if (TryMarkPayloadUnique("commodity/3", expectedMarketId, commodities))
+            {
+                EnqueueEnvelope(BuildSchemaUrl("commodity/3"), message, null, null, $"Market | {message["stationName"]}");
+            }
+        }
+
+        public async Task EnqueueOutfittingFromFileAsync(string journalDirectory, ulong expectedMarketId, CancellationToken ct = default)
+        {
+            if (!CanUpload() 
+                || !ValidateDockedMarket(expectedMarketId)
+                || WasRecentlyUploadedByCapi("outfitting/2", expectedMarketId, TimeSpan.FromMinutes(10)))
+                return;
+
+            await Task.Delay(CompanionFileReadDelay, ct);
+
+            if (WasRecentlyUploadedByCapi("outfitting/2", expectedMarketId, TimeSpan.FromMinutes(10)))
+                return;
+
+            string filePath = Path.Combine(journalDirectory, "Outfitting.json");
+            var json = await ReadCompanionJsonValidatedAsync(filePath, expectedMarketId, ct);
+            if (json is null || json["Items"] is not JArray items || items.Count == 0)
+                return;
+
+            if (!ValidateDockedMarket(expectedMarketId, out string? systemName, out string? stationName, out bool horizons, out bool odyssey))
+                return;
+
+            var modules = new JArray();
+            var seenModules = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var item in items.OfType<JObject>())
+            {
+                string? sku = item["Name"]?.Value<string>();
+                if (string.IsNullOrEmpty(sku) || !IsValidOutfittingModule(sku))
+                    continue;
+
+                // Standard EDDN outfitting filter (skip unbuyable/special items if needed) and deduplicate
+                if (seenModules.Add(sku))
+                {
+                    modules.Add(sku);
+                }
+            }
+
+            if (modules.Count == 0)
+                return;
+
+            var message = new JObject
+            {
+                ["timestamp"] = ExtractIsoTimestamp(json),
+                ["horizons"] = horizons,
+                ["odyssey"] = odyssey,
+                ["systemName"] = json["StarSystem"]?.Value<string>() ?? systemName,
+                ["stationName"] = json["StationName"]?.Value<string>() ?? stationName,
+                ["marketId"] = expectedMarketId,
+                ["modules"] = modules
+            };
+
+            if (TryMarkPayloadUnique("outfitting/2", expectedMarketId, modules))
+            {
+                EnqueueEnvelope(BuildSchemaUrl("outfitting/2"), message, null, null, $"Outfitting | {message["stationName"]}");
+            }
+        }
+
+        public async Task EnqueueShipyardFromFileAsync(string journalDirectory, ulong expectedMarketId, CancellationToken ct = default)
+        {
+            if (!CanUpload()
+                || !ValidateDockedMarket(expectedMarketId)
+                || WasRecentlyUploadedByCapi("shipyard/2", expectedMarketId, TimeSpan.FromMinutes(10)))
+                return;
+
+            await Task.Delay(CompanionFileReadDelay, ct);
+
+            if (WasRecentlyUploadedByCapi("shipyard/2", expectedMarketId, TimeSpan.FromMinutes(10)))
+                return;
+
+            string filePath = Path.Combine(journalDirectory, "Shipyard.json");
+            var json = await ReadCompanionJsonValidatedAsync(filePath, expectedMarketId, ct);
+            if (json is null || json["PriceList"] is not JArray priceList || priceList.Count == 0)
+                return;
+
+            if (!ValidateDockedMarket(expectedMarketId, out string? systemName, out string? stationName, out bool horizons, out bool odyssey))
+                return;
+
+            var ships = new JArray();
+            var seenShips = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var item in priceList.OfType<JObject>())
+            {
+                string? shipType = item["ShipType"]?.Value<string>();
+                if (string.IsNullOrEmpty(shipType))
+                    continue;
+
+                if (seenShips.Add(shipType))
+                    ships.Add(shipType);
+            }
+
+            if (ships.Count == 0)
+                return;
+
+            var message = new JObject
+            {
+                ["timestamp"] = ExtractIsoTimestamp(json),
+                ["horizons"] = horizons,
+                ["odyssey"] = odyssey,
+                ["systemName"] = json["StarSystem"]?.Value<string>() ?? systemName,
+                ["stationName"] = json["StationName"]?.Value<string>() ?? stationName,
+                ["marketId"] = expectedMarketId,
+                ["ships"] = ships
+            };
+
+            if (TryMarkPayloadUnique("shipyard/2", expectedMarketId, ships))
+            {
+                EnqueueEnvelope(BuildSchemaUrl("shipyard/2"), message, null, null, $"Shipyard | {message["stationName"]}");
+            }
+        }
+
+        /// <summary>
+        /// Reads FCMaterials.json after the FCMaterials journal event fires and uploads to fcmaterials_journal/1.
+        /// Note: CarrierName is intentionally omitted per fcmaterials_journal/1 schema rules.
+        /// </summary>
+        public async Task EnqueueFcMaterialsFromFileAsync(string journalDirectory, ulong expectedMarketId, CancellationToken ct = default)
+        {
+            if (!CanUpload())
+                return;
+
+            string filePath = Path.Combine(journalDirectory, "FCMaterials.json");
+            if (!File.Exists(filePath))
+                return;
+
+            JObject? json = await ReadJsonFileWithRetryAsync(filePath, ct).ConfigureAwait(false);
+            if (json is null)
+                return;
+
+            bool horizons, odyssey;
+            string? dockedStation;
+            ulong? dockedMarketId;
+            lock (_stateLock)
+            {
+                horizons = _horizons;
+                odyssey = _odyssey;
+                dockedStation = _dockedStationName;
+                dockedMarketId = _dockedMarketId;
+            }
+
+            ulong marketId = json["MarketID"].GetULong() ?? 0;
+            string? carrierId = json["CarrierID"]?.Value<string>();
+            string? carrierName = json["CarrierName"]?.Value<string>()
+                               ?? (dockedMarketId == marketId ? dockedStation : null)
+                               ?? carrierId;
+
+            if (marketId == 0 || marketId != expectedMarketId ||
+                string.IsNullOrWhiteSpace(carrierId) || string.IsNullOrWhiteSpace(carrierName))
+            {
+                return;
+            }
+
+            if (json["Items"] is not JArray rawItems)
+                return;
+
+            var items = (JArray)rawItems.DeepClone();
+            SanitizeObject(items, stripDisallowedJournalKeys: false);
+
+            var message = new JObject
+            {
+                ["timestamp"] = ExtractIsoTimestamp(json),
+                ["event"] = "FCMaterials",
+                ["horizons"] = horizons,
+                ["odyssey"] = odyssey,
+                ["MarketID"] = marketId,
+                ["CarrierName"] = carrierName,
+                ["CarrierID"] = carrierId,
+                ["Items"] = items
+            };
+
+            if (TryMarkPayloadUnique("fcmaterials_journal/1", marketId, items))
+            {
+                EnqueueEnvelope(BuildSchemaUrl("fcmaterials_journal/1"), message, null, null, $"FCMaterials | {message["CarrierName"]}");
+            }
+        }
+
+
+
+
+        public async Task EnqueueNavRouteFromFileAsync(string journalDirectory, CancellationToken ct = default)
+        {
+            if (!CanUpload())
+                return;
+
+            await Task.Delay(CompanionFileReadDelay, ct);
+
+            string filePath = Path.Combine(journalDirectory, "NavRoute.json");
+            var json = await ReadJsonFileWithRetryAsync(filePath, ct);
+            if (json is null || json["Route"] is not JArray route || route.Count == 0)
+                return;
+
+            bool horizons, odyssey;
+            lock (_stateLock)
+            {
+                horizons = _horizons;
+                odyssey = _odyssey;
+            }
+
+            var cleanRoute = (JArray)route.DeepClone();
+            SanitizeObject(cleanRoute, stripDisallowedJournalKeys: false);
+
+            var message = new JObject
+            {
+                ["timestamp"] = ExtractIsoTimestamp(json),
+                ["event"] = "NavRoute",
+                ["horizons"] = horizons,
+                ["odyssey"] = odyssey,
+                ["Route"] = cleanRoute
+            };
+
+            EnqueueEnvelope(BuildSchemaUrl("navroute/1"), message, null, null, $"Nav Route | {cleanRoute.Count} systems");
+        }
+
+        #endregion
+
+        #region Raw CAPI JSON Endpoints
+        public void EnqueueRawCapiMarket(JObject rawCapiMarket)
+        {
+            if (!CanUpload())
+                return;
+
+            // Support both direct /market root responses and /profile responses nested under lastStarport
+            var starport = (rawCapiMarket["lastStarport"] as JObject) ?? rawCapiMarket;
+            var lastSystem = rawCapiMarket["lastSystem"] as JObject;
+
+            ulong marketId = starport["id"].GetULong() ?? 0;
+            if (marketId == 0 || !ValidateDockedMarket(marketId, out string? dockedSystem, out string? dockedStation, out bool horizons, out bool odyssey))
+                return;
+
+            if (starport["commodities"] is not JArray rawCommodities || rawCommodities.Count == 0)
+                return;
+
+            string systemName = lastSystem?["name"]?.Value<string>() ?? dockedSystem ?? string.Empty;
+            string stationName = starport["name"]?.Value<string>() ?? dockedStation ?? string.Empty;
+            if (string.IsNullOrEmpty(systemName) || string.IsNullOrEmpty(stationName))
+                return;
+
+            var commodities = new JArray();
+            foreach (var item in rawCommodities.OfType<JObject>())
+            {
+                string? legality = item["legality"]?.Value<string>();
+                string? category = item["categoryname"]?.Value<string>() ?? item["category"]?.Value<string>();
+
+                if (!string.IsNullOrEmpty(legality)
+                    || (!string.IsNullOrEmpty(category) && category.Contains("NonMarketable", StringComparison.OrdinalIgnoreCase)))
+                {
+                    continue;
+                }
+
+                string rawName = item["name"]?.Value<string>() ?? string.Empty;
+                string cleanName = StripCommodityAffixes(rawName);
+                if (string.IsNullOrEmpty(cleanName) || string.Equals(cleanName, "drones", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                var entry = new JObject
+                {
+                    ["name"] = cleanName,
+                    ["meanPrice"] = item["meanPrice"].GetLong() ?? 0,
+                    ["buyPrice"] = item["buyPrice"].GetLong() ?? 0,
+                    ["stock"] = item["stock"].GetLong() ?? 0,
+                    ["stockBracket"] = ParseBracket(item["stockBracket"]),
+                    ["sellPrice"] = item["sellPrice"].GetLong() ?? 0,
+                    ["demand"] = item["demand"].GetLong() ?? 0,
+                    ["demandBracket"] = ParseBracket(item["demandBracket"])
+                };
+
+                if (item["statusFlags"] is JArray flags && flags.Count > 0)
+                    entry["statusFlags"] = flags.DeepClone();
+
+                commodities.Add(entry);
+            }
+
+            string timestamp = rawCapiMarket["timestamp"]?.Value<string>()
+                            ?? DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
+
+            var message = new JObject
+            {
+                ["timestamp"] = timestamp,
+                ["horizons"] = horizons,
+                ["odyssey"] = odyssey,
+                ["systemName"] = systemName,
+                ["stationName"] = stationName,
+                ["marketId"] = marketId,
+                ["commodities"] = commodities
+            };
+
+            bool isLegacy;
+            lock (_stateLock)
+            {
+                isLegacy = _isLegacy;
+            }
+            if (TryMarkPayloadUnique("commodity/3", marketId, commodities))
+            {
+                string capiVersion = isLegacy ? "CAPI-Legacy-market" : "CAPI-Live-market";
+                EnqueueEnvelope(BuildSchemaUrl("commodity/3"), message, capiVersion, "", $"{capiVersion} | {stationName}");
+                MarkCapiUploaded("commodity/3", marketId);
+            }
+        }
+        public void EnqueueRawCapiFcMaterials(JObject rawCapiMarket)
+        {
+            if (!CanUpload())
+                return;
+
+            var starport = (rawCapiMarket["lastStarport"] as JObject) ?? rawCapiMarket;
+            ulong marketId = starport["id"].GetULong() ?? 0;
+
+            if (marketId == 0 || !ValidateDockedMarket(marketId, out _, out _, out bool horizons, out bool odyssey))
+                return;
+
+            // CAPI /market returns Fleet Carrier bartender microresources under orders.onfootmicroresources
+            if (starport["orders"]?["onfootmicroresources"] is not JObject microResources)
+                return;
+
+            string? carrierId = starport["name"]?.Value<string>();
+            if (string.IsNullOrWhiteSpace(carrierId))
+                return;
+
+            var cleanItems = (JObject)microResources.DeepClone();
+            SanitizeObject(cleanItems, stripDisallowedJournalKeys: false);
+            RemoveLocNameRecursive(cleanItems);
+
+            string timestamp = rawCapiMarket["timestamp"]?.Value<string>()
+                            ?? DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
+
+            var message = new JObject
+            {
+                ["timestamp"] = timestamp,
+                ["event"] = "FCMaterials",
+                ["horizons"] = horizons,
+                ["odyssey"] = odyssey,
+                ["MarketID"] = marketId,
+                ["CarrierID"] = carrierId,
+                ["Items"] = cleanItems
+            };
+            bool isLegacy;
+            lock (_stateLock)
+            {
+                isLegacy = _isLegacy;
+            }
+            if (TryMarkPayloadUnique("fcmaterials_capi/1", marketId, cleanItems))
+            {
+                string capiVersion = isLegacy ? "CAPI-Legacy-market" : "CAPI-Live-market";
+                EnqueueEnvelope(BuildSchemaUrl("fcmaterials_capi/1"), message, capiVersion, "", $"{capiVersion} (FC Material) | {carrierId}");
+            }
+        }
+
+        private static void RemoveLocNameRecursive(JToken token)
+        {
+            if (token is JObject obj)
+            {
+                obj.Remove("locName");
+                foreach (var prop in obj.Properties())
+                {
+                    RemoveLocNameRecursive(prop.Value);
+                }
+            }
+            else if (token is JArray arr)
+            {
+                foreach (var item in arr)
+                {
+                    RemoveLocNameRecursive(item);
+                }
+            }
+        }
+
+
+        public void EnqueueRawCapiOutfitting(JObject rawCapiShipyard)
+        {
+            if (!CanUpload())
+                return;
+
+            // Support both direct /shipyard root responses and /profile responses nested under lastStarport
+            var starport = (rawCapiShipyard["lastStarport"] as JObject) ?? rawCapiShipyard;
+            var lastSystem = rawCapiShipyard["lastSystem"] as JObject;
+
+            ulong marketId = starport["id"].GetULong() ?? 0;
+            if (marketId == 0 || !ValidateDockedMarket(marketId, out string? dockedSystem, out string? dockedStation, out bool horizons, out bool odyssey))
+                return;
+
+            if (starport["modules"] is not JObject modulesObj || !modulesObj.HasValues)
+                return;
+
+            string systemName = lastSystem?["name"]?.Value<string>() ?? dockedSystem ?? string.Empty;
+            string stationName = starport["name"]?.Value<string>() ?? dockedStation ?? string.Empty;
+            if (string.IsNullOrEmpty(systemName) || string.IsNullOrEmpty(stationName))
+                return;
+
+            var modules = new JArray();
+            var seenModules = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var prop in modulesObj.Properties())
+            {
+                if (prop.Value is not JObject mod)
+                    continue;
+
+                string? entitlement = mod["sku"]?.Value<string>();
+                if (!string.IsNullOrEmpty(entitlement)
+                    && !entitlement.Equals("ELITE_HORIZONS_V_PLANETARY_LANDINGS", StringComparison.OrdinalIgnoreCase)
+                    && !entitlement.Equals("ELITE_ODYSSEY", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                string? sku = mod["name"]?.Value<string>();
+                if (string.IsNullOrEmpty(sku))
+                    continue;
+
+                if (!IsValidOutfittingModule(sku))
+                    continue;
+
+                if (seenModules.Add(sku))
+                {
+                    modules.Add(sku);
+                }
+            }
+
+            if (modules.Count == 0)
+                return;
+
+            string timestamp = rawCapiShipyard["timestamp"]?.Value<string>()
+                            ?? DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
+
+            var message = new JObject
+            {
+                ["timestamp"] = timestamp,
+                ["horizons"] = horizons,
+                ["odyssey"] = odyssey,
+                ["systemName"] = systemName,
+                ["stationName"] = stationName,
+                ["marketId"] = marketId,
+                ["modules"] = modules
+            };
+            bool isLegacy;
+            lock (_stateLock)
+            {
+                isLegacy = _isLegacy;
+            }
+            if (TryMarkPayloadUnique("outfitting/2", marketId, modules))
+            {
+                string capiVersion = isLegacy ? "CAPI-Legacy-shipyard" : "CAPI-Live-shipyard";
+                EnqueueEnvelope(BuildSchemaUrl("outfitting/2"), message, capiVersion, "", $"{capiVersion} | {message["stationName"]}");
+                MarkCapiUploaded("outfitting/2", marketId);
+            }
+        }
+
+        public void EnqueueRawCapiShipyard(JObject rawCapiShipyard)
+        {
+            if (!CanUpload())
+                return;
+
+            // Support both direct /shipyard root responses and /profile responses nested under lastStarport
+            var starport = (rawCapiShipyard["lastStarport"] as JObject) ?? rawCapiShipyard;
+            var lastSystem = rawCapiShipyard["lastSystem"] as JObject;
+
+            ulong marketId = starport["id"].GetULong() ?? 0;
+            if (marketId == 0 || !ValidateDockedMarket(marketId, out string? dockedSystem, out string? dockedStation, out bool horizons, out bool odyssey))
+                return;
+
+            if (starport["ships"] is not JObject shipsObj)
+                return;
+
+            string systemName = lastSystem?["name"]?.Value<string>() ?? dockedSystem ?? string.Empty;
+            string stationName = starport["name"]?.Value<string>() ?? dockedStation ?? string.Empty;
+            if (string.IsNullOrEmpty(systemName) || string.IsNullOrEmpty(stationName))
+                return;
+
+            var ships = new JArray();
+
+            if (shipsObj["shipyard_list"] is JObject availableList)
+            {
+                foreach (var prop in availableList.Properties())
+                {
+                    string? shipName = prop.Value["name"]?.Value<string>();
+                    if (!string.IsNullOrEmpty(shipName))
+                        ships.Add(shipName);
+                }
+            }
+
+            if (shipsObj["unavailable_list"] is JArray unavailableList)
+            {
+                foreach (var item in unavailableList.OfType<JObject>())
+                {
+                    string? shipName = item["name"]?.Value<string>();
+                    if (!string.IsNullOrEmpty(shipName))
+                        ships.Add(shipName);
+                }
+            }
+
+            if (ships.Count == 0)
+                return;
+
+            string timestamp = rawCapiShipyard["timestamp"]?.Value<string>()
+                            ?? DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
+
+            var message = new JObject
+            {
+                ["timestamp"] = timestamp,
+                ["horizons"] = horizons,
+                ["odyssey"] = odyssey,
+                ["systemName"] = systemName,
+                ["stationName"] = stationName,
+                ["marketId"] = marketId,
+                ["ships"] = ships
+            };
+            bool isLegacy;
+            lock (_stateLock)
+            {
+                isLegacy = _isLegacy;
+            }
+            if (TryMarkPayloadUnique("shipyard/2", marketId, ships))
+            {
+                string capiVersion = isLegacy ? "CAPI-Legacy-shipyard" : "CAPI-Live-shipyard";
+                EnqueueEnvelope(BuildSchemaUrl("shipyard/2"), message, capiVersion, "", $"{capiVersion} | {stationName}");
+                MarkCapiUploaded("shipyard/2", marketId);
+            }
+        }
+
+        #endregion
+
+        #region Validation, File Reading & Deduplication
+        private void MarkCapiUploaded(string schema, ulong marketId)
+        {
+            var now = DateTime.UtcNow;
+            foreach (var kvp in _recentCapiUploads)
+            {
+                if (now - kvp.Value > TimeSpan.FromMinutes(10))
+                    _recentCapiUploads.TryRemove(kvp.Key, out _);
+            }
+
+            _recentCapiUploads[$"{schema}:{marketId}"] = now;
+        }
+
+        private bool WasRecentlyUploadedByCapi(string schema, ulong marketId, TimeSpan window)
+        {
+            if (_recentCapiUploads.TryGetValue($"{schema}:{marketId}", out DateTime lastCapi) &&
+                (DateTime.UtcNow - lastCapi) < window)
+            {
+                return true;
+            }
+            return false;
+        }
+        private bool ValidateDockedMarket(ulong expectedMarketId)
+        {
+            lock (_stateLock)
+            {
+                return _isDocked && _dockedMarketId.HasValue && _dockedMarketId.Value == expectedMarketId;
+            }
+        }
+
+        private bool ValidateDockedMarket(ulong expectedMarketId, out string? systemName, out string? stationName, out bool horizons, out bool odyssey)
+        {
+            lock (_stateLock)
+            {
+                horizons = _horizons;
+                odyssey = _odyssey;
+                systemName = _dockedStarSystem ?? _starSystem;
+                stationName = _dockedStationName;
+
+                return _isDocked
+                    && _dockedMarketId.HasValue
+                    && _dockedMarketId.Value == expectedMarketId
+                    && !string.IsNullOrEmpty(systemName)
+                    && !string.IsNullOrEmpty(stationName);
+            }
+        }
+
+        private async Task<JObject?> ReadCompanionJsonValidatedAsync(
+            string filePath,
+            ulong expectedMarketId,
+            CancellationToken ct)
+        {
+            for (int attempt = 0; attempt < 5; attempt++)
+            {
+                if (!ValidateDockedMarket(expectedMarketId))
+                    return null;
+
+                var json = await ReadJsonFileWithRetryAsync(filePath, ct);
+                if (json != null)
+                {
+                    ulong? fileMarketId = json["MarketID"].GetULong();
+                    if (fileMarketId.HasValue && fileMarketId.Value == expectedMarketId)
+                    {
+                        return json;
+                    }
+                }
+
+                await Task.Delay(300, ct);
+            }
+
+            return null;
+        }
+
+        private static async Task<JObject?> ReadJsonFileWithRetryAsync(string filePath, CancellationToken ct)
+        {
+            if (!File.Exists(filePath))
+                return null;
+
+            for (int attempt = 0; attempt < 5; attempt++)
+            {
+                try
+                {
+                    await using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                    using var reader = new StreamReader(stream, Encoding.UTF8);
+                    string content = await reader.ReadToEndAsync(ct);
+
+                    if (!string.IsNullOrWhiteSpace(content))
+                        return JObject.Parse(content);
+                }
+                catch (IOException)
+                {
+                    // Game is still writing the file
+                }
+                catch (JsonException)
+                {
+                    // Partial JSON write
+                }
+
+                await Task.Delay(150, ct);
+            }
+
+            return null;
+        }
+
+        private static int ParseBracket(JToken? token)
+        {
+            if (token is null)
+                return 0;
+
+            if (token.Type == JTokenType.Integer)
+                return token.Value<int>();
+
+            if (token.Type == JTokenType.String && int.TryParse(token.Value<string>(), out int parsed))
+                return parsed;
+
+            return 0;
+        }
+
+        private static string StripCommodityAffixes(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return string.Empty;
+
+            if (name.StartsWith('$'))
+                name = name[1..];
+
+            if (name.EndsWith("_name;", StringComparison.OrdinalIgnoreCase))
+                name = name[..^6];
+            else if (name.EndsWith(';'))
+                name = name[..^1];
+
+            return name.Trim().ToLowerInvariant();
+        }
+
+        private bool TryMarkPayloadUnique(string schema, ulong marketId, JToken payloadData)
+        {
+            string raw = $"{schema}:{marketId}:{payloadData.ToString(Formatting.None)}";
+            string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(raw)));
+
+            var now = DateTime.UtcNow;
+
+            foreach (var kvp in _recentPayloadHashes)
+            {
+                if (now - kvp.Value > TimeSpan.FromMinutes(10))
+                    _recentPayloadHashes.TryRemove(kvp.Key, out _);
+            }
+
+            if (_recentPayloadHashes.TryGetValue(hash, out DateTime lastSent) && (now - lastSent) < TimeSpan.FromMinutes(5))
+            {
+                return false;
+            }
+
+            _recentPayloadHashes[hash] = now;
+            return true;
+        }
+
+        #endregion
+
+        #region Queue & HTTP Worker
+
+        private void EnqueueEnvelope(string schemaRef, JObject message, string? gameVersionOverride = null, string? gameBuildOverride = null, string? messageOverride = null)
+        {
+            string uploaderId;
+            string gameVersion;
+            string gameBuild;
+
+            lock (_stateLock)
+            {
+                uploaderId = _commanderName ?? "Unknown";
+                gameVersion = gameVersionOverride ?? _gameVersion ?? string.Empty;
+                gameBuild = gameBuildOverride ?? _gameBuild ?? string.Empty;
+            }
+
+            var header = new JObject
+            {
+                ["softwareName"] = _softwareName,
+                ["softwareVersion"] = _softwareVersion,
+                ["uploaderID"] = uploaderId,
+                ["gameversion"] = gameVersion,
+                ["gamebuild"] = gameBuild
+            };
+
+            var envelope = new JObject
+            {
+                ["$schemaRef"] = schemaRef,
+                ["header"] = header,
+                ["message"] = message
+            };
+
+            string? eventName = messageOverride ?? message["event"]?.Value<string>();
+
+            if (string.IsNullOrEmpty(eventName))
+            {
+                eventName = schemaRef switch
+                {
+                    var s when s.Contains("commodity", StringComparison.OrdinalIgnoreCase) => "Market",
+                    var s when s.Contains("outfitting", StringComparison.OrdinalIgnoreCase) => "Outfitting",
+                    var s when s.Contains("shipyard", StringComparison.OrdinalIgnoreCase) => "Shipyard",
+                    var s when s.Contains("fcmaterials", StringComparison.OrdinalIgnoreCase) => "FCMaterials",
+                    var s when s.Contains("navroute", StringComparison.OrdinalIgnoreCase) => "NavRoute",
+                    var s when s.Contains("approachsettlement", StringComparison.OrdinalIgnoreCase) => "ApproachSettlement",
+                    var s when s.Contains("codexentry", StringComparison.OrdinalIgnoreCase) => "CodexEntry",
+                    var s when s.Contains("fssallbodiesfound", StringComparison.OrdinalIgnoreCase) => "FSSAllBodiesFound",
+                    var s when s.Contains("fssbodysignals", StringComparison.OrdinalIgnoreCase) => "FSSBodySignals",
+                    var s when s.Contains("fssdiscoveryscan", StringComparison.OrdinalIgnoreCase) => "FSSDiscoveryScan",
+                    var s when s.Contains("fsssignaldiscovered", StringComparison.OrdinalIgnoreCase) => "FSSSignalsDiscovered",
+                    var s when s.Contains("navbeaconscan", StringComparison.OrdinalIgnoreCase) => "NavBeaconScan",
+                    var s when s.Contains("scanbarycentre", StringComparison.OrdinalIgnoreCase) => "ScanBaryCentre",
+                    _ => schemaRef.Split('/').Reverse().Skip(1).FirstOrDefault() ?? "Event"
+                };
+            }
+            string json = envelope.ToString(Formatting.None);
+
+#if DEBUG
+            System.Diagnostics.Debug.WriteLine($"[EDDN PAYLOAD] {envelope.ToString(Formatting.Indented)}");
+#endif
+
+            if (_uploadQueue.Writer.TryWrite(new EddnQueueItem(eventName, json)))
+            {
+                Interlocked.Increment(ref _pendingCount);
+            }
+        }
+
+        private string BuildSchemaUrl(string schemaPath)
+        {
+            string baseSchema = $"https://eddn.edcd.io/schemas/{schemaPath}";
+            return UseTestSchemas ? $"{baseSchema}/test" : baseSchema;
+        }
+
+        private static void SanitizeObject(JToken token, bool stripDisallowedJournalKeys)
+        {
+            if (token is JObject obj)
+            {
+                var propsToRemove = obj.Properties()
+                    .Where(p => p.Name.EndsWith("_Localised", StringComparison.OrdinalIgnoreCase)
+                             || (stripDisallowedJournalKeys && DisallowedJournalKeys.Contains(p.Name)))
+                    .Select(p => p.Name)
+                    .ToList();
+
+                foreach (string propName in propsToRemove)
+                    obj.Remove(propName);
+
+                foreach (var prop in obj.Properties())
+                    SanitizeObject(prop.Value, stripDisallowedJournalKeys);
+            }
+            else if (token is JArray arr)
+            {
+                foreach (var item in arr)
+                    SanitizeObject(item, stripDisallowedJournalKeys);
+            }
+        }
+
+        public async Task FlushAsync(TimeSpan timeout, CancellationToken ct = default)
+        {
+            if (Volatile.Read(ref _disposed) != 0 || PendingCount == 0)
+                return;
+
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeoutCts.CancelAfter(timeout);
+
+            try
+            {
+                while (Volatile.Read(ref _disposed) == 0 && PendingCount > 0 && !timeoutCts.Token.IsCancellationRequested)
+                {
+                    await Task.Delay(100, timeoutCts.Token).ConfigureAwait(false);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // Timeout elapsed or shutdown cancelled
+            }
+        }
+
+        private async Task ProcessQueueAsync(CancellationToken ct)
+        {
+            int retryDelayMs = 2000;
+
+            await foreach (var item in _uploadQueue.Reader.ReadAllAsync(ct))
+            {
+                try
+                {
+                    while (!ct.IsCancellationRequested)
+                    {
+                        try
+                        {
+                            using var request = new HttpRequestMessage(HttpMethod.Post, EddnUploadUrl);
+                            request.Content = CreateGzipContent(item.Payload);
+                            using var response = await _httpClient.SendAsync(request, ct);
+
+                            if (response.IsSuccessStatusCode)
+                            {
+                                retryDelayMs = 2000;
+                                _appLog.Activity(LogCategory, $"Sent {item.Description}");
+                                break;
+                            }
+                            if (response.StatusCode is System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.RequestEntityTooLarge)
+                            {
+                                string errorBody = await response.Content.ReadAsStringAsync(ct);
+                                _appLog.Error(LogCategory, $"Gateway rejected {item.Description} ({(int)response.StatusCode}): {errorBody}");
+                                break;
+                            }
+                            int statusCode = (int)response.StatusCode;
+                            if (statusCode is >= 400 and < 500 and not 408 and not 429)
+                            {
+                                string errorBody = await response.Content.ReadAsStringAsync(ct);
+                                if (errorBody.Length > 300)
+                                    errorBody = errorBody[..300] + "...";
+
+                                _appLog.Error(LogCategory, $"Gateway rejected {item.Description} ({statusCode}): {errorBody}");
+                                break;
+                            }
+
+                            _appLog.Warn(LogCategory, $"Gateway returned HTTP {(int)response.StatusCode} for {item.Description}, retrying in {retryDelayMs / 1000}s...");
+                            await Task.Delay(retryDelayMs, ct);
+                            retryDelayMs = Math.Min(retryDelayMs * 2, 60_000);
+                        }
+                        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                        {
+                            return;
+                        }
+                        catch (Exception ex)
+                        {
+                            _appLog.Warn(LogCategory, $"Upload error for {item.Description} ({ex.Message}), retrying in {retryDelayMs / 1000}s...");
+                            await Task.Delay(retryDelayMs, ct);
+                            retryDelayMs = Math.Min(retryDelayMs * 2, 60_000);
+                        }
+                    }
+                }
+                finally
+                {
+                    Interlocked.Decrement(ref _pendingCount);
+                }
+            }
+        }
+
+
+        private static ByteArrayContent CreateGzipContent(string json)
+        {
+            byte[] rawBytes = Encoding.UTF8.GetBytes(json);
+            using var ms = new MemoryStream();
+            using (var gzip = new GZipStream(ms, CompressionLevel.Fastest, leaveOpen: true))
+            {
+                gzip.Write(rawBytes, 0, rawBytes.Length);
+            }
+
+            var content = new ByteArrayContent(ms.ToArray());
+            content.Headers.ContentType = new MediaTypeHeaderValue("application/json") { CharSet = "utf-8" };
+            content.Headers.ContentEncoding.Add("gzip");
+            return content;
+        }
+
+        private int _disposed;
+
+        public async ValueTask DisposeAsync()
+        {
+            if (Interlocked.Exchange(ref _disposed, 1) != 0)
+                return;
+
+            _uploadQueue.Writer.TryComplete();
+            _cts.Cancel();
+
+            try
+            {
+                await _workerTask.ConfigureAwait(false);
+            }
+            catch
+            {
+                // Ignore shutdown cancellation
+            }
+
+            _cts.Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _disposed, 1) != 0)
+                return;
+
+            _uploadQueue.Writer.TryComplete();
+            _cts.Cancel();
+            _cts.Dispose();
+        }
+        #endregion
+
+        private static string ExtractIsoTimestamp(JObject json)
+        {
+            var token = json["timestamp"];
+            if (token?.Type == JTokenType.Date)
+            {
+                return token.Value<DateTime>().ToUniversalTime()
+                    .ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
+            }
+
+            if (token?.Type == JTokenType.String &&
+                DateTime.TryParse(token.Value<string>(), System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal,
+                    out var parsed))
+            {
+                return parsed.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
+            }
+
+            return DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+    }
+}

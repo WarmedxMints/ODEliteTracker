@@ -70,7 +70,7 @@ namespace ODEliteTracker.Views
 
         private void JournalManager_CAPIErrorMessage(object? sender, string e)
         {
-            Application.Current.Dispatcher.Invoke(() =>
+            Application.Current.Dispatcher.BeginInvoke(() =>
             {
                 ODDialogService.ShowWithOwnerNonBlocking(this, "CAPI Error", e);
             });

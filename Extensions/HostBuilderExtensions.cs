@@ -2,7 +2,10 @@
 using Microsoft.Extensions.Http.Resilience;
 using ODCapi.Services;
 using ODEliteTracker.Database;
+using ODEliteTracker.EDDN;
+using ODEliteTracker.EDSM;
 using ODEliteTracker.Helpers;
+using ODEliteTracker.Inara;
 using ODEliteTracker.Models.Colonisation.Builds;
 using ODEliteTracker.Notifications.Themes;
 using ODEliteTracker.Services;
@@ -10,6 +13,7 @@ using ODEliteTracker.Stores;
 using ODEliteTracker.Themes;
 using ODEliteTracker.Themes.Overlay;
 using ODEliteTracker.ViewModels;
+using ODEliteTracker.ViewModels.ModelViews;
 using ODEliteTracker.ViewModels.ModelViews.Colonisation;
 using ODEliteTracker.ViewModels.ModelViews.Exploration;
 using ODEliteTracker.ViewModels.ModelViews.Spansh;
@@ -67,6 +71,7 @@ namespace ODEliteTracker.Extensions
             services.AddTransient<BodiesPopOutVM>();
             services.AddTransient<ExoBiologyPopOutVM>();
             services.AddTransient<GameRoutePopOutVM>();
+            services.AddTransient<BioRadarPopOutViewModel>();
         }
 
         public static void AddViewModels(this IServiceCollection services)
@@ -86,6 +91,7 @@ namespace ODEliteTracker.Extensions
             services.AddScoped<ExplorationViewModel>();
 
             services.AddScoped<BookmarkManagerViewModel>();
+            services.AddScoped<ToolsViewModel>();
 
             services.AddSingleton<PopOutControlViewModel>();
             services.AddSingleton<NotificationSettingsViewModel>();
@@ -99,6 +105,8 @@ namespace ODEliteTracker.Extensions
 
         public static void AddServices(this IServiceCollection services, string basePath)
         {
+            services.AddHostedService<EagerServicesBootstrapper>();
+
             services.AddSingleton<ThemeManager>();
             services.AddSingleton<BuildStatsHelper>();
             services.AddSingleton<NotificationThemeManager>();
@@ -106,8 +114,11 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton<JournalEventParser>();
             services.AddSingleton<NotificationService>();
             services.AddSingleton<TaskbarNofiticationService>();
+            services.AddSingleton<AppLogService>();
             services.AddSingleton<IManageJournalEvents, JournalManager>();
+            services.AddSingleton<ScreenshotConverterService>();
             services.AddSingleton(provider => new CAPIService(provider.GetRequiredService<OAuthService>(), basePath));
+            services.AddSingleton<BindingsManagerService>();
         }
 
         public static void AddControllers(this IServiceCollection services)
@@ -133,14 +144,19 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton<SpanshRouteStore>();
             services.AddSingleton<MiningDataStore>();
             services.AddSingleton<ExplorationCodexStore>();
+            services.AddSingleton<EddnLogProcessor>();
+            services.AddSingleton<EdsmLogProcessor>();
+            services.AddSingleton<InaraLogProcessor>();
+            services.AddSingleton<ScreenshotLogProcessor>();
         }
 
         public static void AddContainers(this IServiceCollection services)
         {
             services.AddScoped<ExplorationViewContainer>();
             services.AddScoped<ExoBioCheckListContainer>();
+            services.AddScoped<AppLogContainer>();
         }
-        public static void AddHttpClients(this IServiceCollection services, string appName)
+        public static void AddHttpClients(this IServiceCollection services, string capiAppName, string appName)
         {
             services.AddHttpClient<EdsmApiService>((httpClient) =>
             {
@@ -192,21 +208,19 @@ namespace ODEliteTracker.Extensions
                     ConnectTimeout = TimeSpan.FromSeconds(30),
                 };
             })
-            .AddResilienceHandler("RateLimitPipeline", builder =>
+            .AddResilienceHandler("RateLimitPipeline", (builder, context) =>
             {
                 builder.AddRetry(new HttpRetryStrategyOptions
                 {
                     MaxRetryAttempts = 4,
                     BackoffType = DelayBackoffType.Exponential,
-                    UseJitter = true, // Prevents synchronized retry spikes
+                    UseJitter = true,
                     Delay = TimeSpan.FromSeconds(5),
-
-                    // Trigger on 429 (Too Many Requests) and 503 (Service Unavailable)
                     ShouldHandle = new PredicateBuilder<HttpResponseMessage>()
-                                .Handle<HttpRequestException>()
-                                .HandleResult(r => r.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable),
+                        .Handle<HttpRequestException>(ex =>
+                            ex.HttpRequestError is not HttpRequestError.NameResolutionError)
+                        .HandleResult(r => r.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable),
 
-                    // Automatically honor the server's Retry-After header if present
                     DelayGenerator = static args =>
                     {
                         if (args.Outcome.Result?.Headers.RetryAfter is { } retryAfter)
@@ -220,8 +234,28 @@ namespace ODEliteTracker.Extensions
                                 return new ValueTask<TimeSpan?>(wait > TimeSpan.Zero ? wait : TimeSpan.Zero);
                             }
                         }
-                        return new ValueTask<TimeSpan?>((TimeSpan?)null); // Fall back to exponential backoff
+                        return new ValueTask<TimeSpan?>((TimeSpan?)null);
                     }
+                });
+
+                builder.AddCircuitBreaker(new HttpCircuitBreakerStrategyOptions
+                {
+                    FailureRatio = 0.5,
+                    SamplingDuration = TimeSpan.FromSeconds(30),
+                    MinimumThroughput = 3,
+                    BreakDuration = TimeSpan.FromMinutes(2),
+
+                    ShouldHandle = new PredicateBuilder<HttpResponseMessage>()
+                        .Handle<HttpRequestException>()
+                        .HandleResult(r => r.StatusCode is HttpStatusCode.ServiceUnavailable or (HttpStatusCode)418),
+
+                    // Fires once when the circuit trips open
+                    OnOpened = args =>
+                    {
+                        var capiService = context.ServiceProvider.GetService<CAPIService>();
+                        capiService?.NotifyCircuitOpened();
+                        return ValueTask.CompletedTask;
+                    },
                 });
             });
 
@@ -232,9 +266,36 @@ namespace ODEliteTracker.Extensions
             {
                 var clientFactory = client.GetRequiredService<IHttpClientFactory>();
                 var httpClient = clientFactory.CreateClient("OAuthService");
-         
-                return new OAuthService(httpClient, appName, baseLogoBase64, overlayLogoBase64, customFont);
+
+                return new OAuthService(httpClient, capiAppName, baseLogoBase64, overlayLogoBase64, customFont);
             });
+
+            services.AddHttpClient("EddnService", client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(15);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd($"{appName}/{App.AppVersion}");
+            });
+
+            services.AddSingleton(sp =>
+            {
+                var httpClient = sp.GetRequiredService<IHttpClientFactory>().CreateClient("EddnService");
+
+                return new EddnService(
+                    httpClient,
+                    appName,
+                    App.AppVersion.ToString(),
+                    isEddnEnabled: () =>
+                    {
+                        var jm = sp.GetRequiredService<IManageJournalEvents>();
+                        return jm.UseEddn;
+                    },
+                    sp.GetRequiredService<AppLogService>())
+                
+                {
+                    UseTestSchemas = false
+                };
+            });
+          
 
             services.AddHttpClient<TickInformacerApiService>((httpClient) =>
             {
@@ -272,6 +333,21 @@ namespace ODEliteTracker.Extensions
                     ConnectTimeout = TimeSpan.FromSeconds(30),
                 };
             });
-        }        
+
+            services.AddHttpClient("Inara", client =>
+            {
+                client.BaseAddress = new Uri("https://inara.cz/inapi/v1/");
+                client.Timeout = TimeSpan.FromSeconds(15);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd($"{appName}/{App.AppVersion}");
+            });
+
+            services.AddSingleton<InaraApiService>(sp =>
+            {
+                var factory = sp.GetRequiredService<IHttpClientFactory>();
+                var appLog = sp.GetRequiredService<AppLogService>();
+                var settings = sp.GetRequiredService<SettingsStore>();
+                return new InaraApiService(factory.CreateClient("Inara"), appLog, settings);
+            });
+        }
     }
 }

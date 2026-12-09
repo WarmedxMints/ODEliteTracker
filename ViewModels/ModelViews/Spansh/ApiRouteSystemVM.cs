@@ -85,7 +85,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
             if (from == null)
                 return true;
 
-            return string.Equals(from.Name, systemName, StringComparison.InvariantCultureIgnoreCase);
+            return !string.Equals(from.Name, systemName, StringComparison.InvariantCultureIgnoreCase);
         }
     }
 }

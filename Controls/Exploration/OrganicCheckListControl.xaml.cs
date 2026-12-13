@@ -1,5 +1,4 @@
 ﻿using System.Windows.Controls;
-using System.Windows.Input;
 
 namespace ODEliteTracker.Controls.Exploration
 {
@@ -11,11 +10,6 @@ namespace ODEliteTracker.Controls.Exploration
         public OrganicCheckListControl()
         {
             InitializeComponent();
-        }
-
-        private void Panels_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
-        {
-
         }
     }
 }

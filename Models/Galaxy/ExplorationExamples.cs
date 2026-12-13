@@ -34,7 +34,7 @@ namespace ODEliteTracker.Models.Galaxy
 
         public bool IsStar { get; set; }
         public bool IsNonBody { get; set; }
-    } 
+    }
     public sealed class SystemVmExampleCollection : ObservableCollection<SystemVmExample> { }
     public record SystemVmExample()
     {

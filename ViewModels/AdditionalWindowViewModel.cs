@@ -12,7 +12,7 @@ namespace ODEliteTracker.ViewModels
         private readonly MainViewModel mainViewModel;
         private readonly SettingsStore settings;
         private readonly LoadingViewModel loadingViewModel;
-        private ISharedInstance? model;       
+        private ISharedInstance? model;
 
         public AdditionalWindowViewModel(MainViewModel mainViewModel, SettingsStore settings, LoadingViewModel loadingViewModel)
         {
@@ -22,7 +22,7 @@ namespace ODEliteTracker.ViewModels
             this.loadingViewModel.Loading.Subscribe(OnLoading);
             ResetWindowPositionCommand = new ODRelayCommand((_) => ResetWindowPos());
             CloseWindowCommand = new ODRelayCommand(OnCloseWindow);
-        }        
+        }
 
         public ODEventHandler WindowPositionReset = new();
         public ODEventHandler CloseWindow = new();
@@ -39,9 +39,9 @@ namespace ODEliteTracker.ViewModels
         public ICommand ResetWindowPositionCommand { get; }
         public ICommand CloseWindowCommand { get; }
         public void SetModel(ISharedInstance model)
-        {            
+        {
             this.model = model;
-  
+
             if (WindowPosition.IsZero)
                 ResetWindowPos();
 

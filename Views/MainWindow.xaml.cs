@@ -2,13 +2,13 @@
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels;
 using ODMVVM.Services.MessageBox;
+using ODMVVM.Utils;
 using ODMVVM.Views;
 using System.Drawing;
-using System.Runtime;
 using System.Windows;
 
 namespace ODEliteTracker.Views
-{ 
+{
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
@@ -65,7 +65,7 @@ namespace ODEliteTracker.Views
                 }
             }
 
-            loaded = true;           
+            loaded = true;
         }
 
         private void JournalManager_CAPIErrorMessage(object? sender, string e)

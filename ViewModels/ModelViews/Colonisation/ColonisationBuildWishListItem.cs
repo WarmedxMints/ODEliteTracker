@@ -12,8 +12,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
         public int Count
         {
             get => count;
-            set 
-            { 
+            set
+            {
                 count = value;
                 OnPropertyChanged(nameof(CountString));
             }

@@ -3,7 +3,7 @@
     public sealed class SpanshRouteSettings
     {
         public AutoCopyMode AutoCopyMode { get; set; } = AutoCopyMode.GalaxyMap;
-        public Dictionary<int,List<SpanshAPISave>> CmdrApiData { get; set; } = [];
+        public Dictionary<int, List<SpanshAPISave>> CmdrApiData { get; set; } = [];
         public Dictionary<int, SpanshRouteTypeComboBox> SelectedApi { get; set; } = [];
         public Dictionary<int, int> SelectedShipID { get; set; } = [];
         public int RouteControllerSelectedTab { get; set; }
@@ -28,7 +28,7 @@
             }
 
             SelectedApi.TryAdd(commanderId, apiSelection);
-        }        
+        }
 
         internal List<SpanshAPISave> GetApiSave(int commanderId)
         {
@@ -38,13 +38,13 @@
             var ret = new List<SpanshAPISave>();
             CmdrApiData.TryAdd(commanderId, ret);
             return ret;
-               
+
         }
 
         internal void SaveAPiData(int selectedCommanderID, List<SpanshAPISave> saveData)
         {
             if (CmdrApiData.ContainsKey(selectedCommanderID))
-                {
+            {
                 CmdrApiData[selectedCommanderID] = saveData;
                 return;
             }

@@ -22,8 +22,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Market
         public string Name { get; set; }
 
         private readonly string name_Localised;
-        public string Name_Localised 
-        { 
+        public string Name_Localised
+        {
             get
             {
                 return string.IsNullOrEmpty(name_Localised) ? Name : name_Localised;
@@ -49,16 +49,16 @@ namespace ODEliteTracker.ViewModels.ModelViews.Market
         public long Demand { get => demand; set { demand = value; OnPropertyChanged(); } }
         public string DemandString => $"{Demand:N0} t";
         public long Required { get => required; set { required = value; OnPropertyChanged(); } }
-        public long CarrierStockValue 
-        { 
-            get => carrierStockValue; 
-            set 
-            { 
-                carrierStockValue = value; 
+        public long CarrierStockValue
+        {
+            get => carrierStockValue;
+            set
+            {
+                carrierStockValue = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(CarrierStock));
                 OnPropertyChanged(nameof(CarrierStockDiff));
-            } 
+            }
         }
         public string CarrierStock => CarrierStockValue > 0 ? $"{CarrierStockValue:N0} t" : string.Empty;
         public string CarrierStockDiff => CarrierStockValue > 0 ? $"{CarrierStockValue - Required:N0} t" : string.Empty;

@@ -78,7 +78,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
             {
                 ret.Add(finalDestination);
             }
-           
+
             ret.AddRange(additionalSystems);
 
             //remove any systems with empty systemname

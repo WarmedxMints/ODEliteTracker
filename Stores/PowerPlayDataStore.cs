@@ -169,7 +169,7 @@ namespace ODEliteTracker.Stores
                 case PowerplayEvent.PowerplayEventArgs powerplay:
                     pledgeData ??= new(powerplay);
                     pledgeData.Update(powerplay);
-                    
+
                     if (IsLive)
                         PledgeDataUpdated?.Invoke(this, pledgeData);
                     break;
@@ -181,22 +181,22 @@ namespace ODEliteTracker.Stores
                         PledgeDataUpdated?.Invoke(this, PledgeData);
                     break;
                 case PowerplayMeritsEvent.PowerplayMeritsEventArgs merits:
-//#if DEBUG
-//                    if (systems.TryGetValue(currentSystemAddress, out var csystem))
-//                    {
-//                        if (csystem.CycleData.TryGetValue(cycle, out var ppData))
-//                        {
-//                            ppData.MeritList.Add(new("Total", merits.MeritsGained));
-//                        }
-//                        else
-//                        {
-//                            var pdata = new PowerplayCycleData();
+                    //#if DEBUG
+                    //                    if (systems.TryGetValue(currentSystemAddress, out var csystem))
+                    //                    {
+                    //                        if (csystem.CycleData.TryGetValue(cycle, out var ppData))
+                    //                        {
+                    //                            ppData.MeritList.Add(new("Total", merits.MeritsGained));
+                    //                        }
+                    //                        else
+                    //                        {
+                    //                            var pdata = new PowerplayCycleData();
 
-//                            pdata.MeritList.Add(new("Total", merits.MeritsGained));
-//                            csystem.CycleData.Add(cycle, pdata);
-//                        }
-//                    }
-//#endif
+                    //                            pdata.MeritList.Add(new("Total", merits.MeritsGained));
+                    //                            csystem.CycleData.Add(cycle, pdata);
+                    //                        }
+                    //                    }
+                    //#endif
                     if (systems.TryGetValue(currentSystemAddress, out var powerplaySystem))
                     {
                         UpdatePledgeData(merits);
@@ -280,13 +280,13 @@ namespace ODEliteTracker.Stores
                     }
                     break;
                 case SupercruiseEntryEvent.SupercruiseEntryEventArgs scEntry:
-                        ClearActivities(cycle);
+                    ClearActivities(cycle);
                     break;
                 case BountyEvent.BountyEventArgs bnty:
-                        SetActivity(cycle, "Bounties", evt.TimeStamp, bnty.Rewards.Count);
+                    SetActivity(cycle, "Bounties", evt.TimeStamp, bnty.Rewards.Count);
                     break;
                 case FactionKillBondEvent.FactionKillBondEventArgs factionKillBond:
-                    if(string.Equals(factionKillBond.AwardingFaction, pledgeData?.Power))
+                    if (string.Equals(factionKillBond.AwardingFaction, pledgeData?.Power))
                     {
                         SetActivity(cycle, "Enemy CZ Kills", evt.TimeStamp);
                     }
@@ -304,7 +304,7 @@ namespace ODEliteTracker.Stores
                     }
                     break;
                 case DatalinkScanEvent.DatalinkScanEventArgs datalink:
-                    if(datalink.Message.Contains("$Datascan_ShipUplink;"))
+                    if (datalink.Message.Contains("$Datascan_ShipUplink;"))
                         SetActivity(cycle, "Data Link Scans", evt.TimeStamp);
                     break;
                 case DataScannedEvent.DataScannedEventArgs datascan:
@@ -406,7 +406,7 @@ namespace ODEliteTracker.Stores
         {
             if (activities.TryGetValue(activity, out int value))
             {
-                activities[activity]+= count;
+                activities[activity] += count;
                 return;
             }
 

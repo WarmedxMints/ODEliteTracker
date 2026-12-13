@@ -16,10 +16,10 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
             if (StarSystem.Contains(starSystem) == false)
             {
                 StarSystem.Add(starSystem);
-            }          
+            }
         }
 
-        public string IssuingFaction { get; } 
+        public string IssuingFaction { get; }
         public string TargetFaction { get; }
         public string TargetSystem { get; }
         public List<string> StarSystem { get; } = [];
@@ -48,9 +48,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
         public bool Highlight
         {
             get => highlight;
-            set 
-            { 
-                highlight = value; 
+            set
+            {
+                highlight = value;
                 OnPropertyChanged(nameof(Highlight));
             }
         }

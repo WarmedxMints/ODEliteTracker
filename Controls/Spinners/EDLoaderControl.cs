@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
@@ -102,7 +100,7 @@ namespace ODEliteTracker.Controls.Spinners
         }
         public static readonly DependencyProperty OverlayBackgroundProperty =
             DependencyProperty.Register(nameof(OverlayBackground), typeof(Brush), typeof(EDLoaderControl),
-                new PropertyMetadata(new SolidColorBrush((Color)ColorConverter.ConvertFromString("#B007090D"))));
+                new PropertyMetadata(Brushes.Transparent));
 
         public Brush OverlayBackground
         {
@@ -130,9 +128,19 @@ namespace ODEliteTracker.Controls.Spinners
             var presenter = new FrameworkElementFactory(typeof(ContentPresenter), "PART_Content");
             rootGrid.AppendChild(presenter);
 
-            var overlayGrid = new FrameworkElementFactory(typeof(Grid), "PART_BusyOverlay");
+            //var overlayGrid = new FrameworkElementFactory(typeof(Grid), "PART_BusyOverlay");
+            //overlayGrid.SetValue(VisibilityProperty, Visibility.Collapsed);
+            //overlayGrid.SetBinding(Panel.BackgroundProperty, new Binding(nameof(OverlayBackground)) { RelativeSource = RelativeSource.TemplatedParent });
+            var overlayGrid = new FrameworkElementFactory(typeof(Grid))
+            {
+                Name = "PART_BusyOverlay"
+            };
             overlayGrid.SetValue(VisibilityProperty, Visibility.Collapsed);
-            overlayGrid.SetBinding(Panel.BackgroundProperty, new Binding(nameof(OverlayBackground)) { RelativeSource = RelativeSource.TemplatedParent });
+            overlayGrid.SetValue(IsHitTestVisibleProperty, false);
+            overlayGrid.SetBinding(Panel.BackgroundProperty, new Binding(nameof(OverlayBackground))
+            {
+                RelativeSource = new RelativeSource(RelativeSourceMode.TemplatedParent)
+            });
 
             var row0 = new FrameworkElementFactory(typeof(RowDefinition));
             row0.SetValue(RowDefinition.HeightProperty, new GridLength(1, GridUnitType.Star));
@@ -172,6 +180,26 @@ namespace ODEliteTracker.Controls.Spinners
             statusText.SetValue(MaxWidthProperty, 360.0);
             overlayGrid.AppendChild(statusText);
 
+            var hexHalo = new System.Windows.Media.Effects.DropShadowEffect
+            {
+                Color = Colors.Black,
+                BlurRadius = 10,
+                ShadowDepth = 0,
+                Opacity = 0.9
+            };
+            hexHalo.Freeze();
+
+            canvas.SetValue(EffectProperty, hexHalo);
+
+            var textShadow = new System.Windows.Media.Effects.DropShadowEffect
+            {
+                Color = Colors.Black,
+                BlurRadius = 6,
+                ShadowDepth = 0,
+                Opacity = 0.95
+            };
+            textShadow.Freeze();
+            statusText.SetValue(EffectProperty, textShadow);
             rootGrid.AppendChild(overlayGrid);
             template.VisualTree = rootGrid;
             return template;
@@ -276,14 +304,14 @@ namespace ODEliteTracker.Controls.Spinners
 
         private void UpdateBusyState(bool isBusy)
         {
-            if (_mainContentPresenter == null || _busyOverlay == null) return;
+            if (_mainContentPresenter == null || _busyOverlay == null)
+                return;
 
             BuildHexagonIfNeeded();
 
             if (isBusy)
             {
                 UpdateFacetOpacities(0.0);
-                _mainContentPresenter.Visibility = Visibility.Hidden;
                 _busyOverlay.Visibility = Visibility.Visible;
                 _storyboard?.Begin(this, true);
             }
@@ -291,7 +319,6 @@ namespace ODEliteTracker.Controls.Spinners
             {
                 _storyboard?.Stop(this);
                 _busyOverlay.Visibility = Visibility.Collapsed;
-                _mainContentPresenter.Visibility = Visibility.Visible;
             }
         }
     }

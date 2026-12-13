@@ -152,6 +152,12 @@
                                           CommandParameter="{x:Type viewmodels:BookmarkManagerViewModel}"
                                           Margin="5" />
                     
+                    <btns:ViewAdderButton Text="Boxel Map&#x0a;"
+                                          ButtonIconGeometry="{x:Static controls:AppIcons.BoxelMap}"
+                                          SideBarButtnVisibilty="Hidden"
+                                          CommandParameter="{x:Type exploration:BoxelMapContainer}"
+                                          Margin="5" />
+                    
                 </WrapPanel>               
             </Grid>
         </Border>

@@ -30,7 +30,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
             OnPropertyChanged(nameof(SupportingFaction));
             OnPropertyChanged(nameof(VictimFaction));
             OnPropertyChanged(nameof(SettlementName));
-            OnPropertyChanged(nameof(DisplayBonds));           
+            OnPropertyChanged(nameof(DisplayBonds));
         }
     }
 }

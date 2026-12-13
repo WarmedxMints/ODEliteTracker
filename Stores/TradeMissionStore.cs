@@ -190,7 +190,7 @@ namespace ODEliteTracker.Stores
                     kMission.ItemsCollected = cargoDepot.ItemsCollected;
                     kMission.ItemsDelivered = cargoDepot.ItemsDelivered;
 
-                    if(IsLive)
+                    if (IsLive)
                         OnCargoDepot?.Invoke(this, kMission);
                     break;
 

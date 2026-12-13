@@ -105,7 +105,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
                 Radius > 0 &&
                 Range > 0 &&
                 MaxResults > 0 &&
-                (EarthLike || Ammonia || Rocky || HMC); 
+                (EarthLike || Ammonia || Rocky || HMC);
         }
         public override bool CanImportStats => true;
         internal override void ImportStats(ShipInfoVM vm)

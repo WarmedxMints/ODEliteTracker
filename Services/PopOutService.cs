@@ -65,7 +65,7 @@ namespace ODEliteTracker.Services
             activeViews.Remove(e);
             PopOutsUpdated?.Invoke(this, EventArgs.Empty);
         }
-        
+
         public void OpenSavedViews(int commanderID)
         {
             if (commanderID == 0)
@@ -73,7 +73,7 @@ namespace ODEliteTracker.Services
 
             var views = setting.GetCommanderPopOutParams(commanderID).Where(x => x.Active);
 
-            if(views == null || !views.Any()) 
+            if (views == null || !views.Any())
                 return;
 
             foreach (var view in views)
@@ -93,7 +93,7 @@ namespace ODEliteTracker.Services
             foreach (var view in activeViews)
             {
                 setting.SaveParams(view, true, commanderID);
-                view.CloseWindow();                
+                view.CloseWindow();
             }
             activeViews.Clear();
         }

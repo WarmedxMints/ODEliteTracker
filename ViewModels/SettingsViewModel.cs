@@ -1,5 +1,4 @@
 ﻿using ODCapi.Services;
-using ODEliteTracker.EDDN;
 using ODEliteTracker.EDSM;
 using ODEliteTracker.Inara;
 using ODEliteTracker.Models;

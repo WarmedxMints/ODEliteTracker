@@ -28,11 +28,13 @@ namespace ODEliteTracker.ViewModels
         private readonly InstanceLease<ExplorationViewContainer> explorationViewContainerLease;
         private readonly ExplorationViewContainer explorationViewContainer;
         private readonly InstanceLease<ExoBioCheckListContainer> exoCheckListLease;
+        private readonly InstanceLease<BoxelMapContainer> boxelMapContainerLease;
         private readonly ExoBioCheckListContainer exoCheckList;
         private readonly InstanceLease<BookmarkManagerViewModel> bookmarkManagerLease;
         private readonly BookmarkManagerViewModel bookmarkManagerViewModel;
         public override bool IsLive => sharedData.IsLive;
         public ExplorationViewContainer ExplorationViewContainer => explorationViewContainer;
+        public BoxelMapContainer BoxelMapContainer => boxelMapContainerLease.Instance;
         public BookmarkManagerViewModel BookmarkManagerViewModel => bookmarkManagerViewModel;
         public ICommand SetBodyFilterOptionsCommand { get; }
         public ICommand SetBodyNotificationsCommand { get; }
@@ -52,6 +54,7 @@ namespace ODEliteTracker.ViewModels
             explorationViewContainer = explorationViewContainerLease.Instance;
             exoCheckListLease = pool.Acquire<ExoBioCheckListContainer>();
             exoCheckList = exoCheckListLease.Instance;
+            boxelMapContainerLease = pool.Acquire<BoxelMapContainer>();
 
             bookmarkManagerLease = pool.Acquire<BookmarkManagerViewModel>();
             bookmarkManagerViewModel = bookmarkManagerLease.Instance;
@@ -64,7 +67,7 @@ namespace ODEliteTracker.ViewModels
                 OnStoreLive(null, true);
             }
 
-            SetBodyFilterOptionsCommand = new ODRelayCommand<BodyFilterOptions>(SetBodyFilterOptions);          
+            SetBodyFilterOptionsCommand = new ODRelayCommand<BodyFilterOptions>(SetBodyFilterOptions);
             SetBodyNotificationsCommand = new ODRelayCommand<BodyNotification>(SetBodyNotifications);
             SetExoNotificationsCommand = new ODRelayCommand<ExoNotificationOptions>(SetExoNotifications);
 
@@ -80,6 +83,7 @@ namespace ODEliteTracker.ViewModels
             explorationViewContainerLease.Dispose();
             exoCheckListLease.Dispose();
             bookmarkManagerLease.Dispose();
+            boxelMapContainerLease.Dispose();
         }
 
         private void OnCartoDataSold(object? sender, EventArgs e)
@@ -118,7 +122,7 @@ namespace ODEliteTracker.ViewModels
 
         private void SetExoNotifications(ExoNotificationOptions options)
         {
-            if((ExoNotificationOptions & options) == options)
+            if ((ExoNotificationOptions & options) == options)
             {
                 ExoNotificationOptions &= ~options;
                 return;
@@ -333,7 +337,7 @@ namespace ODEliteTracker.ViewModels
             get => settings.ExoViewSettings.ExoValuableBodyValue;
             set
             {
-                settings.ExoViewSettings.ExoValuableBodyValue = value;              
+                settings.ExoViewSettings.ExoValuableBodyValue = value;
                 OnPropertyChanged(nameof(ExoValuableBodyValue));
             }
         }
@@ -435,7 +439,7 @@ namespace ODEliteTracker.ViewModels
         internal void ShowClipboardNotificaitonWithoutCopy(string text)
         {
             notificationService.ShowBasicNotification(new("Clipboard", [text, "Copied To Clipboard"], Models.Settings.NotificationOptions.CopyToClipboard));
-        } 
+        }
 
         internal void SetIgnoredCartoDate(DateTime dateTime)
         {

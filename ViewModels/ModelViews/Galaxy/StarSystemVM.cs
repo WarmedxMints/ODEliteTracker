@@ -130,7 +130,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
 
             foreach (var tvBody in orphans)
             {
-                foreach(var body in notorphans)
+                foreach (var body in notorphans)
                 {
                     var found = body.FindParent(tvBody);
                     if (found != null)
@@ -218,9 +218,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
         }
         public string JumpDistanceToSystemString => $"{jumpDistanceToSystem:N2} ly";
 
-        public int UnsoldBodyCount =>  Bodies.Count(x => !x.IsNonBody && x.CommanderValue > 0);
-        public int SoldBodyCount =>  Bodies.Count(x => !x.IsNonBody && x.DataState >= DataState.SoldFSS);
-        public int LostBodyCount =>  Bodies.Count(x => !x.IsNonBody && x.DataState == DataState.Lost);
+        public int UnsoldBodyCount => Bodies.Count(x => !x.IsNonBody && x.CommanderValue > 0);
+        public int SoldBodyCount => Bodies.Count(x => !x.IsNonBody && x.DataState >= DataState.SoldFSS);
+        public int LostBodyCount => Bodies.Count(x => !x.IsNonBody && x.DataState == DataState.Lost);
 
         internal void UpdateSystem(SystemUpdatedEventArgs e)
         {
@@ -399,7 +399,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
 
         internal void RefreshBios()
         {
-            foreach(var body in Bodies)
+            foreach (var body in Bodies)
             {
                 body.RefreshBios();
             }

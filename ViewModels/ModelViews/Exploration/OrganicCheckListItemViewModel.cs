@@ -155,7 +155,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             }
 
             IsAvailableInRegion = false;
-            State = OrganicScanState.Unavailable;           
+            State = OrganicScanState.Unavailable;
 
             foreach (var vVm in Variants)
             {

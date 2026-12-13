@@ -18,7 +18,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Mining
         public string MinPercentage => MiningItem.MinPercentage == 0 ? string.Empty : $"{MiningItem.MinPercentage:N2}%";
         public string MaxPercentage => MiningItem.MaxPercentage == 0 ? string.Empty : $"{MiningItem.MaxPercentage:N2}%";
         public string MotherLoad => MiningItem.MotherLoad == 0 ? string.Empty : MiningItem.MotherLoad.ToString();
-        public string AsteroidMaterialContents => MiningItem.Type == MiningItemType.Ore ? $"{MiningItem.LowContent:N0} │ {MiningItem.MedContent:N0} │ {MiningItem.HighContent:N0}" : string.Empty; 
+        public string AsteroidMaterialContents => MiningItem.Type == MiningItemType.Ore ? $"{MiningItem.LowContent:N0} │ {MiningItem.MedContent:N0} │ {MiningItem.HighContent:N0}" : string.Empty;
 
         public void Update(int count)
         {

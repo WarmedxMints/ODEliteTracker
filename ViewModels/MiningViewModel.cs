@@ -18,7 +18,7 @@ namespace ODEliteTracker.ViewModels
             return "Mining Tracker";
         }
 
-        public MiningViewModel(MiningDataStore miningData,SharedDataStore sharedData, PopOutService popOutService, SettingsStore settings) 
+        public MiningViewModel(MiningDataStore miningData, SharedDataStore sharedData, PopOutService popOutService, SettingsStore settings)
         {
             this.miningData = miningData;
             this.sharedData = sharedData;
@@ -28,7 +28,7 @@ namespace ODEliteTracker.ViewModels
             CurrentContainer.SessionUpdated += OnCurrentSessionUpdated;
             ProspectorContainer = new(miningData);
 
-            SelectSession = new ODRelayCommand<MiningSessionVM>(OnSelectSession, 
+            SelectSession = new ODRelayCommand<MiningSessionVM>(OnSelectSession,
                 (obj) =>
                 {
                     if (obj is MiningSessionVM vm)
@@ -123,7 +123,7 @@ namespace ODEliteTracker.ViewModels
 
         private void OnStoreLive(object? sender, bool e)
         {
-            if(e)
+            if (e)
             {
                 CurrentContainer.OnCurrentSessionUpdated(miningData, EventArgs.Empty);
                 ProspectorContainer.OnProspectorUpdated(miningData, EventArgs.Empty);
@@ -166,7 +166,7 @@ namespace ODEliteTracker.ViewModels
 
         private void OnCurrentSessionUpdated(object? sender, EventArgs e)
         {
-            if(CurrentContainer.CurrentSession == null)
+            if (CurrentContainer.CurrentSession == null)
             {
                 SelectedSession = PreviousSessions.FirstOrDefault();
                 return;

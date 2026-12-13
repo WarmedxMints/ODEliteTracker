@@ -3,15 +3,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NLog;
 using ODCapi.Services;
-using ODEliteTracker.Database;
-using ODEliteTracker.EDSM;
 using ODEliteTracker.Extensions;
 using ODEliteTracker.Helpers;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels;
 using ODEliteTracker.Views;
-using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
 using System.Diagnostics;
 using System.IO;
@@ -36,11 +33,11 @@ namespace ODEliteTracker
 #endif
         private const string database = "ODEliteTracker.db";
         private static readonly string connectionString = $"DataSource={Path.Combine(BaseDirectory, database)};Default Timeout=5;";
-        
+
         private static readonly string CAPIAppName = $"OD Elite Tracker v{AppVersion}";
 
         private TaskbarIcon? trayIcon;
-        private IHost? _host;        
+        private IHost? _host;
 
         /// <summary>
         /// Occurs when the application is loading.
@@ -205,7 +202,7 @@ namespace ODEliteTracker
 #if DEBUG
         public class BindingErrorTraceListener : TraceListener
         {
-            public override void Write(string? message) 
+            public override void Write(string? message)
             {
                 if (message != null)
                 {

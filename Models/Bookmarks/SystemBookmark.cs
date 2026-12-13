@@ -5,7 +5,7 @@ namespace ODEliteTracker.Models.Bookmarks
     public sealed class SystemBookmark
     {
         public SystemBookmark(SystemBookmarkDTO bookmarkDTO)
-        { 
+        {
             Address = bookmarkDTO.Address;
             Name = bookmarkDTO.Name;
             X = bookmarkDTO.X;
@@ -21,6 +21,6 @@ namespace ODEliteTracker.Models.Bookmarks
         public double Y { get; }
         public double Z { get; }
         public string? Notes { get; }
-        public List<Bookmark> Bookmarks { get; } 
+        public List<Bookmark> Bookmarks { get; }
     }
 }

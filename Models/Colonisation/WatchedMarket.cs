@@ -7,7 +7,7 @@ namespace ODEliteTracker.Models.Colonisation
 {
     public sealed class WatchedMarket
     {
-       public WatchedMarket(MarketInfo marketInfo)
+        public WatchedMarket(MarketInfo marketInfo)
         {
             Name = marketInfo.StationName;
             MarketID = marketInfo.MarketID;

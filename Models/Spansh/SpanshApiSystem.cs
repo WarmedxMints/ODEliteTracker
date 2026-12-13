@@ -14,7 +14,7 @@ namespace ODEliteTracker.Models.Spansh
         [JsonProperty("allegiance")]
         public string? Allegiance { get; set; }
         [JsonProperty("bodies")]
-        public IReadOnlyList<Body> Bodies { get; set; } = [];
+        public IReadOnlyList<SpanshApiBody> Bodies { get; set; } = [];
         [JsonProperty("body_count")]
         public int BodyCount { get; set; }
         [JsonProperty("controlling_minor_faction")]
@@ -73,7 +73,7 @@ namespace ODEliteTracker.Models.Spansh
         public double Z { get; set; }
     }
 
-    public class Body
+    public class SpanshApiBody
     {
         [JsonProperty("distance_to_arrival")]
         public double DistanceToArrival { get; set; }

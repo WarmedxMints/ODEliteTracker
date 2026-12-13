@@ -89,7 +89,7 @@ namespace ODEliteTracker.Models.Galaxy
         {
         }
         //Spansh API DUMP
-        public SystemBody(SpanshBody e, StarSystem starSystem) : base (starSystem, e)
+        public SystemBody(SpanshBody e, StarSystem starSystem) : base(starSystem, e)
         {
             AbsoluteMagnitude = e.AbsoluteMagnitude ?? 0;
             Age_MY = e.Age ?? 0;
@@ -142,7 +142,7 @@ namespace ODEliteTracker.Models.Galaxy
             SetScanState(ScanState.SpanshDumpApi);
         }
 
-        public SystemBody(Body body, StarSystem starSystem) : base(starSystem, body)
+        public SystemBody(SpanshApiBody body, StarSystem starSystem) : base(starSystem, body)
         {
             DistanceFromArrivalLs = body.DistanceToArrival;
             if (body.Type == "Star")
@@ -161,7 +161,7 @@ namespace ODEliteTracker.Models.Galaxy
             UpdateSignals(fssBodySignals);
         }
 
-        public SystemBody(SAAScanCompleteEvent.SAAScanCompleteEventArgs saaScan, StarSystem starSystem) : base (saaScan, starSystem)
+        public SystemBody(SAAScanCompleteEvent.SAAScanCompleteEventArgs saaScan, StarSystem starSystem) : base(saaScan, starSystem)
         {
             ScanState = ScanState.SAAScanComplete;
             EfficientMapped = saaScan.ProbesUsed <= saaScan.EfficiencyTarget;
@@ -185,7 +185,8 @@ namespace ODEliteTracker.Models.Galaxy
                 {
                     ret.Add(new ShipMaterials() { Name = mat, Percent = material.Value });
                 }
-            };
+            }
+            ;
 
             return ret;
         }
@@ -361,8 +362,8 @@ namespace ODEliteTracker.Models.Galaxy
 
         internal long GetCommanderExoValue(DateTime dateTime)
         {
-            return OrganicScanItems?.Where(x => x.ScanTime >= dateTime 
-                                        && x.DataState == DataState.Unsold 
+            return OrganicScanItems?.Where(x => x.ScanTime >= dateTime
+                                        && x.DataState == DataState.Unsold
                                         && x.ScanStage == OrganicScanStage.Analyse)
                                     .Sum(x => x.TotalValue) ?? 0;
         }

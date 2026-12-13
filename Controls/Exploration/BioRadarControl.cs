@@ -221,7 +221,7 @@ namespace ODEliteTracker.Controls.Exploration
         private static readonly Brush CompletedBrush = new SolidColorBrush(Color.FromRgb(0, 191, 255));    // Blue (completed)
         private static readonly Brush ReadyBrush = new SolidColorBrush(Color.FromRgb(50, 205, 50));       // Green (far enough)
         private static readonly Brush OtherBioBrush = new SolidColorBrush(Color.FromRgb(186, 85, 211));   // Purple (different bio)
-        private static readonly Brush ActiveBioCodexScanBrush = new SolidColorBrush(Color.FromRgb(255, 255,255));   // White (codex scan for active bio)
+        private static readonly Brush ActiveBioCodexScanBrush = new SolidColorBrush(Color.FromRgb(255, 255, 255));   // White (codex scan for active bio)
         private static readonly Pen ClonalRingPen = new(new SolidColorBrush(Color.FromArgb(130, 0, 191, 255)), 1.2)
         {
             DashStyle = DashStyles.Dash

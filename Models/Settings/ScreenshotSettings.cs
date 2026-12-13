@@ -30,7 +30,7 @@ namespace ODEliteTracker.Models.Settings
         public int JpegQuality { get; set; } = 90;
 
         /// <summary>
-        /// Supported tokens: {Date}, {Time}, {System}, {Body}, {Original}
+        /// Supported tokens: {Date}, {Time}, {System}, {SpanshApiBody}, {Original}
         /// </summary>
         public string FilenameTemplate { get; set; } = "{Date}_{Time}_{System}_{Body}";
 

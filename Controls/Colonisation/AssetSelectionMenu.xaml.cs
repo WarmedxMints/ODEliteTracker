@@ -20,7 +20,7 @@ namespace ODEliteTracker.Controls.Colonisation
                 typeof(ICommand),
                 typeof(AssetSelectionMenu));
 
-        public ICommand Command 
+        public ICommand Command
         {
             get => (ICommand)GetValue(CommandProperty);
             set => SetValue(CommandProperty, value);

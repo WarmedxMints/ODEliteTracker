@@ -35,7 +35,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             ViewContainer.CurrentSystemChanged.Subscribe(ContainerCurrentSystemChanged);
             settings.ExplorationViewSettings.WorthMappingDetailsChanged.Subscribe(OnWorthMappingDetailsChanged);
 
-            ContainerCurrentSystemChanged(ViewContainer, ViewContainer.CurrentSystem);         
+            ContainerCurrentSystemChanged(ViewContainer, ViewContainer.CurrentSystem);
 
             SetBodyFilterCommand = new ODRelayCommand<BodyOverlayFilterOptions>(SetBodyFilter);
         }

@@ -48,7 +48,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             OpenSpanshCommand = new ODRelayCommand<StarSystemVM>(OpenSpansh, (system) => system != null);
             CopyToClipboardCommand = new ODRelayCommand<object?>(CopyToClipboard, (obj) => obj != null);
             SetBodyInfoDisplayCommand = new ODRelayCommand<BodyInfoDisplay>(SetBodyInfoDisplay);
-        } 
+        }
 
         internal void Initialise()
         {
@@ -89,15 +89,15 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
         #region System Properties and Collections
         private StarSystemVM? currentSystem;
-        public StarSystemVM? CurrentSystem 
-        { 
-            get => currentSystem; 
-            set 
-            { 
-                currentSystem = value; 
+        public StarSystemVM? CurrentSystem
+        {
+            get => currentSystem;
+            set
+            {
+                currentSystem = value;
                 OnPropertyChanged(nameof(CurrentSystem));
                 CurrentSystemChanged.Invoke(this, currentSystem);
-            } 
+            }
         }
         private SystemBodyVM? selectedBody;
         public SystemBodyVM? SelectedBody
@@ -333,7 +333,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         {
             Application.Current.Dispatcher.InvokeAsync(async () =>
             {
-               
+
                 if (e == null)
                 {
                     CurrentSystem = null;
@@ -468,7 +468,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
         private void OnBioUpdated(object? sender, OrganicScanItem e)
         {
-            if (CurrentSystem  == null) 
+            if (CurrentSystem == null)
                 return;
 
             var body = CurrentSystem.Bodies.FirstOrDefault(x => x.BodyID == e.Body.BodyId);

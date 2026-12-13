@@ -8,7 +8,6 @@ using System.Collections.Concurrent;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Reflection;
-using System.Windows.Input;
 
 namespace ODEliteTracker.Services
 {
@@ -319,7 +318,6 @@ namespace ODEliteTracker.Services
         {
             if (batch.Count == 0 || !IsEnabled || string.IsNullOrEmpty(gameVersion))
                 return false;
-
             try
             {
                 var form = new Dictionary<string, string>

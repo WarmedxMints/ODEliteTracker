@@ -14,22 +14,36 @@ namespace ODEliteTracker.WPFConverters
             {
                 if (regions is null || regions.Count == 0)
                 {
-                    return Application.Current.TryFindResource("PrimaryForeground") as SolidColorBrush;
+                    return GetTintedBrush("PrimaryForeground", 0.7);
                 }
                 var region = (GalacticRegions)int.Parse(index);
 
                 if (regions.Contains(GalacticRegions.Unknown) || regions.Contains(region))
                 {
-                    return Application.Current.TryFindResource("PrimaryForeground") as SolidColorBrush;
+                    return GetTintedBrush("PrimaryForeground", 1);
                 }
-                return Application.Current.TryFindResource("ScrollBarLine") as SolidColorBrush;
+                return GetTintedBrush("PrimaryForeground", 0.5);
             }
-            return Application.Current.TryFindResource("ScrollBarLine") as SolidColorBrush;
+            return GetTintedBrush("PrimaryForeground", 0.5);
         }
 
         public object? ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
             return new NotImplementedException();
+        }
+
+        private static SolidColorBrush GetTintedBrush(string resourceKey, double opacity)
+        {
+            if (Application.Current.TryFindResource(resourceKey) is SolidColorBrush baseBrush)
+            {
+                var clone = baseBrush.Clone();
+                clone.Opacity = opacity;
+                if (clone.CanFreeze)
+                    clone.Freeze();
+                return clone;
+            }
+
+            return Brushes.Transparent;
         }
     }
 }

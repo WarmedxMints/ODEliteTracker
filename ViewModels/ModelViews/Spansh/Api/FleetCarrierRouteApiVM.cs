@@ -110,7 +110,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
                 return;
 
             sourceSystem = new(saveData.SourceSystem);
-            additionalSystems = [.. saveData.AdditionalSystems.Select(x => new ApiRouteSystemVM(x)) ];
+            additionalSystems = [.. saveData.AdditionalSystems.Select(x => new ApiRouteSystemVM(x))];
             apiParameters = parameters;
         }
 

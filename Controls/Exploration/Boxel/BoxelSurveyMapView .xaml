@@ -1,0 +1,1382 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.Exploration.Boxel.BoxelSurveyMapView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration.Boxel"
+             xmlns:vm="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Exploration"
+             xmlns:models="clr-namespace:ODEliteTracker.Models"
+             xmlns:buttons="clr-namespace:ODEliteTracker.Controls.Buttons"
+             xmlns:textbox="clr-namespace:ODEliteTracker.Controls.TextBox"
+             xmlns:sliders="clr-namespace:ODEliteTracker.Controls.Sliders"
+             xmlns:spinners="clr-namespace:ODEliteTracker.Controls.Spinners"
+             xmlns:exploration="clr-namespace:ODEliteTracker.Controls.Exploration"
+             xmlns:System="clr-namespace:System;assembly=mscorlib"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:BoxelMapContainer}"
+             Foreground="{DynamicResource PrimaryForeground}"
+             Background="Black"
+             FontSize="{DynamicResource AppFontRegular}"
+             FontFamily="{DynamicResource AppFont}"
+             d:DesignHeight="450"
+             d:DesignWidth="800">
+    <UserControl.Resources>
+        <Thickness x:Key="CheckBoxMargin">5 5</Thickness>
+
+        <ObjectDataProvider x:Key="heatMapModeEnum"
+                            MethodName="GetValues"
+                            ObjectType="{x:Type System:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="models:BoxelHeatmapMode" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+    </UserControl.Resources>
+    <Grid x:Name="OuterRootGrid"
+          ClipToBounds="True">
+        <local:Boxel2DMapControl x:Name="SurveyMap2D"
+                                 Visibility="{Binding ThreeDMap, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
+                                 CurrentBoxel="{Binding CurrentBoxel}"
+                                 ShowNeighbourBoxels="{Binding ShowNeighbourBoxels}"
+                                 HeatmapMode="{Binding HeatmapMode}"
+                                 OverlayMassCode="{Binding OverlayMassCode}"
+                                 OnlyShowContainedNeighbourBoxels="{Binding OnlyShowContainedNeighbourBoxels}"
+                                 NeighbourBoxels="{Binding NeighbourBoxels}"
+                                 UseYSlice="{Binding UseYSlice}"
+                                 TargetY="{Binding TargetY}"
+                                 PixelsPerLy="{Binding Scale2D, Mode=TwoWay}"
+                                 FontFamily="{DynamicResource AppFont}"
+                                 YSliceThicknessLy="{Binding YSliceThicknessLy}"
+                                 EnabledMassCodes="{Binding EnabledMassCodes}"
+                                 RenderRevision="{Binding RenderRevision}"
+                                 VisitTimestamps="{Binding VisitTimestamps}"
+                                 ShowRouteLines="{Binding ShowRouteLines}"
+                                 ShowGridLines="{Binding ShowGridLines}"
+                                 ShowVisitedStars="{Binding ShowVisitedStars}"
+                                 ShowUnvisitedStars="{Binding ShowUnvisitedStars}"
+                                 ShowStarLabels="{Binding ShowStarLabels}"
+                                 CopyStarCommand="{Binding CopySystemNameCommand}"
+                                 JumpRangeLy="{Binding JumpRange, Delay=500}"
+                                 ShowJumpRangeSphere="{Binding ShowJumpRange}"
+                                 SelectedStarAddress="{Binding SelectedStarAddress, Mode=TwoWay}"
+                                 HudBgBrush="{DynamicResource CardBackground}"
+                                 HudTextBrush="{DynamicResource PrimaryForeground}"
+                                 BoxelBorderBrush="{DynamicResource PrimaryControlBorder}">
+            <local:Boxel2DMapControl.Style>
+                <Style TargetType="{x:Type local:Boxel2DMapControl}">
+                    <Setter Property="Opacity"
+                            Value="1" />
+                    <Setter Property="IsHitTestVisible"
+                            Value="True" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ThreeDMap}"
+                                     Value="True">
+                            <Setter Property="IsHitTestVisible"
+                                    Value="False" />
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                         To="0.1"
+                                                         Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                         To="1"
+                                                         Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseIn" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </local:Boxel2DMapControl.Style>
+        </local:Boxel2DMapControl>
+
+        <local:Boxel3DMapControl Visibility="{Binding ThreeDMap, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}"
+                                 x:Name="SurveyMap3D"
+                                 CurrentBoxel="{Binding CurrentBoxel}"
+                                 PixelsPerLy="{Binding Scale3D, Mode=TwoWay}"
+                                 ShowNeighbourBoxels="{Binding ShowNeighbourBoxels}"
+                                 OnlyShowContainedNeighbourBoxels="{Binding OnlyShowContainedNeighbourBoxels}"
+                                 NeighbourBoxels="{Binding NeighbourBoxels}"
+                                 EnabledMassCodes="{Binding EnabledMassCodes}"
+                                 ShowMassCodeOverlay="{Binding ShowMassCodeOverlay}"
+                                 OverlayMassCode="{Binding OverlayMassCode}"
+                                 RenderRevision="{Binding RenderRevision}"
+                                 VisitTimestamps="{Binding VisitTimestamps}"
+                                 ShowRouteLines="{Binding ShowRouteLines}"
+                                 ShowVisitedStars="{Binding ShowVisitedStars}"
+                                 ShowUnvisitedStars="{Binding ShowUnvisitedStars}"
+                                 ShowStarLabels="{Binding ShowStarLabels}"
+                                 ShowGridLines="{Binding ShowGridLines}"
+                                 JumpRangeLy="{Binding JumpRange, Delay=500}"
+                                 ShowJumpRangeSphere="{Binding ShowJumpRange}"
+                                 SelectedStarAddress="{Binding SelectedStarAddress, Mode=TwoWay}"
+                                 CopyStarCommand="{Binding CopySystemNameCommand}"
+                                 UseYSlice="{Binding UseYSlice}"
+                                 TargetY="{Binding TargetY}"
+                                 HeatmapMode="{Binding HeatmapMode}"
+                                 YSliceThicknessLy="{Binding YSliceThicknessLy}"
+                                 HudBgBrush="{DynamicResource CardBackground}"
+                                 HudTextBrush="{DynamicResource PrimaryForeground}"
+                                 BoxelBorderBrush="{DynamicResource PrimaryControlBorder}">
+            <local:Boxel3DMapControl.Style>
+                <Style TargetType="{x:Type local:Boxel3DMapControl}">
+                    <Setter Property="Opacity"
+                            Value="0" />
+                    <Setter Property="IsHitTestVisible"
+                            Value="False" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ThreeDMap}"
+                                     Value="True">
+                            <Setter Property="IsHitTestVisible"
+                                    Value="True" />
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                         To="1"
+                                                         Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseIn" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                         To="0.1"
+                                                         Duration="0:0:0.2">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </local:Boxel3DMapControl.Style>
+        </local:Boxel3DMapControl>
+
+        <Border HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Margin="0,10,0,0"
+                Padding="12,7"
+                Background="{DynamicResource CardBackground}"
+                BorderBrush="{DynamicResource PrimaryControlBorder}"
+                BorderThickness="1"
+                CornerRadius="4"
+                IsHitTestVisible="False"
+                SnapsToDevicePixels="True">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding CurrentBoxel}"
+                                     Value="{x:Null}">
+                            <Setter Property="Visibility"
+                                    Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+
+            <TextBlock Text="{Binding HudText}"
+                       Foreground="{DynamicResource PrimaryForeground}"
+                       FontSize="{DynamicResource AppFontRegular}"
+                       TextOptions.TextRenderingMode="Grayscale" />
+        </Border>
+
+        <Grid HorizontalAlignment="Left"
+              VerticalAlignment="Stretch">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <ToggleButton x:Name="DrawerToggle"
+                          Grid.Column="1"
+                          Width="25"
+                          Height="25"
+                          Style="{DynamicResource EliteStyleToggleButton}"
+                          VerticalAlignment="Top"
+                          Margin="0 12"
+                          IsChecked="{Binding IsOptionsPanelOpen, Mode=TwoWay}">
+                <TextBlock Text="▶"
+                           FontSize="14"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           RenderTransformOrigin="0.5,0.5">
+                    <TextBlock.RenderTransform>
+                        <RotateTransform Angle="0" />
+                    </TextBlock.RenderTransform>
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=DrawerToggle}"
+                                             Value="True">
+                                    <DataTrigger.EnterActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                 To="180"
+                                                                 Duration="0:0:0.2" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.EnterActions>
+                                    <DataTrigger.ExitActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                 To="0"
+                                                                 Duration="0:0:0.2" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.ExitActions>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </ToggleButton>
+
+            <Border Grid.Column="0"
+                    ClipToBounds="True"
+                    Width="0"
+                    Background="{DynamicResource ViewBackground}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsChecked, ElementName=DrawerToggle}"
+                                         Value="True">
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Width"
+                                                             To="400"
+                                                             Duration="0:0:0.25">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                                <DataTrigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Width"
+                                                             To="0"
+                                                             Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseIn" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.ExitActions>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+
+                <Grid Margin="5"
+                      Opacity="0">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=DrawerToggle}"
+                                             Value="True">
+                                    <DataTrigger.EnterActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                 To="1"
+                                                                 Duration="0:0:0.25" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.EnterActions>
+                                    <DataTrigger.ExitActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                 To="0"
+                                                                 Duration="0:0:0.15" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.ExitActions>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+
+                    <Border Background="{DynamicResource CardBackground}"
+                            CornerRadius="5"
+                            Padding="5">
+                        <TabControl SelectedIndex="{Binding SelectedTab, Mode=TwoWay}">
+                            <TabItem Header="Options">
+                                <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                              VerticalScrollBarVisibility="Auto">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="Display"
+                                                       Foreground="{DynamicResource PrimaryControlForeground}"
+                                                       FontWeight="Bold"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0" />
+
+                                            <CheckBox Content="Visited"
+                                                      Style="{DynamicResource EliteStyleCheckBox}"
+                                                      IsChecked="{Binding ShowVisitedStars, Mode=TwoWay}"
+                                                      Foreground="{DynamicResource PrimaryControlForeground}"
+                                                      Margin="{StaticResource CheckBoxMargin}"
+                                                      VerticalAlignment="Center" />
+
+                                            <CheckBox Content="Unvisited"
+                                                      Style="{DynamicResource EliteStyleCheckBox}"
+                                                      IsChecked="{Binding ShowUnvisitedStars, Mode=TwoWay}"
+                                                      Foreground="{DynamicResource PrimaryControlForeground}"
+                                                      Margin="{StaticResource CheckBoxMargin}"
+                                                      VerticalAlignment="Center" />
+
+                                            <CheckBox Content="System Labels"
+                                                      Style="{DynamicResource EliteStyleCheckBox}"
+                                                      IsChecked="{Binding ShowStarLabels, Mode=TwoWay}"
+                                                      Foreground="{DynamicResource PrimaryControlForeground}"
+                                                      Margin="{StaticResource CheckBoxMargin}"
+                                                      VerticalAlignment="Center" />
+
+                                            <CheckBox Content="Route Lines"
+                                                      Style="{DynamicResource EliteStyleCheckBox}"
+                                                      IsChecked="{Binding ShowRouteLines}"
+                                                      Foreground="{DynamicResource PrimaryControlForeground}"
+                                                      Margin="{StaticResource CheckBoxMargin}"
+                                                      VerticalAlignment="Center" />
+
+                                            <CheckBox Content="Grid Lines"
+                                                      Style="{DynamicResource EliteStyleCheckBox}"
+                                                      IsChecked="{Binding ShowGridLines}"
+                                                      Foreground="{DynamicResource PrimaryControlForeground}"
+                                                      Margin="{StaticResource CheckBoxMargin}"
+                                                      VerticalAlignment="Center" />
+
+                                            <CheckBox Content="Jump Range Sphere"
+                                                      Style="{DynamicResource EliteStyleCheckBox}"
+                                                      IsChecked="{Binding ShowJumpRange}"
+                                                      Foreground="{DynamicResource PrimaryControlForeground}"
+                                                      Margin="{StaticResource CheckBoxMargin}"
+                                                      VerticalAlignment="Center" />
+
+                                            <TextBlock Text="Jump Range Sphere Size"
+                                                       Foreground="{DynamicResource PrimaryControlForeground}"
+                                                       FontWeight="Bold"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0 5" />
+
+                                            <buttons:SwitchToggleButton HorizontalAlignment="Left"
+                                                                        VerticalAlignment="Center"
+                                                                        Grid.ColumnSpan="2"
+                                                                        FontSize="{DynamicResource AppFontRegular}"
+                                                                        IsChecked="{Binding UseCustomJumpRange}"
+                                                                        OnBrush="{DynamicResource EliteBtnFG}"
+                                                                        OffBrush="{DynamicResource EliteBtnFG}"
+                                                                        ToolTip="Set the map mode to 2D or 3D"
+                                                                        Margin="5 0"
+                                                                        OffText="Current Ship Range"
+                                                                        OnText="Fixed Value" />
+
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="Fixed Value"
+                                                           Foreground="{DynamicResource PrimaryControlForeground}"
+                                                           FontWeight="Bold"
+                                                           IsEnabled="{Binding UseCustomJumpRange}"
+                                                           VerticalAlignment="Center"
+                                                           Margin="0 5">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="{x:Type TextBlock}">
+                                                            <Style.Triggers>
+                                                                <Trigger Property="IsEnabled"
+                                                                         Value="false">
+                                                                    <Setter Property="Opacity"
+                                                                            Value="0.5" />
+                                                                </Trigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+
+                                                <textbox:NumberInputTextBox Height="30"
+                                                                            Value="{Binding FixedJumpRange}"
+                                                                            Minimum="0"
+                                                                            Maximum="100"
+                                                                            Width="80"
+                                                                            Margin="10 0"
+                                                                            IsEnabled="{Binding UseCustomJumpRange}"
+                                                                            HorizontalAlignment="Center"
+                                                                            AllowDecimals="True"
+                                                                            TextBlock.TextAlignment="Right"
+                                                                            HorizontalContentAlignment="Right"
+                                                                            FontSize="{DynamicResource AppFontRegular}"
+                                                                            Style="{DynamicResource EliteTextBox}" />
+                                            </StackPanel>
+
+                                            <TextBlock Text="Boxels"
+                                                       Foreground="{DynamicResource PrimaryControlForeground}"
+                                                       FontWeight="Bold"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0 5" />
+
+                                            <CheckBox Content="Show Neighbour Boxels"
+                                                      Style="{DynamicResource EliteStyleCheckBox}"
+                                                      IsChecked="{Binding ShowNeighbourBoxels}"
+                                                      Margin="{StaticResource CheckBoxMargin}" />
+
+                                            <CheckBox Content="Only Show Contained NeighBour Boxels"
+                                                      Style="{DynamicResource EliteStyleCheckBox}"
+                                                      IsChecked="{Binding OnlyShowContainedNeighbourBoxels}"
+                                                      Margin="{StaticResource CheckBoxMargin}" />
+
+                                            <UniformGrid Columns="2"
+                                                         Margin="10">
+                                                <CheckBox Content="A Mass"
+                                                          Style="{DynamicResource EliteStyleCheckBox}"
+                                                          IsChecked="{Binding EnabledMassCodes, Converter={StaticResource CharCollectionToBoolConverter}, ConverterParameter=A, Mode=OneWay}"
+                                                          Margin="{StaticResource CheckBoxMargin}"
+                                                          Command="{Binding ToggleMassCodeCommand}"
+                                                          CommandParameter="A" />
+
+                                                <CheckBox Content="B Mass"
+                                                          Style="{DynamicResource EliteStyleCheckBox}"
+                                                          IsChecked="{Binding EnabledMassCodes, Converter={StaticResource CharCollectionToBoolConverter}, ConverterParameter=B, Mode=OneWay}"
+                                                          Margin="{StaticResource CheckBoxMargin}"
+                                                          Command="{Binding ToggleMassCodeCommand}"
+                                                          CommandParameter="B" />
+
+                                                <CheckBox Content="C Mass"
+                                                          Style="{DynamicResource EliteStyleCheckBox}"
+                                                          IsChecked="{Binding EnabledMassCodes, Converter={StaticResource CharCollectionToBoolConverter}, ConverterParameter=C, Mode=OneWay}"
+                                                          Margin="{StaticResource CheckBoxMargin}"
+                                                          Command="{Binding ToggleMassCodeCommand}"
+                                                          CommandParameter="C" />
+
+                                                <CheckBox Content="D Mass"
+                                                          Style="{DynamicResource EliteStyleCheckBox}"
+                                                          IsChecked="{Binding EnabledMassCodes, Converter={StaticResource CharCollectionToBoolConverter}, ConverterParameter=D, Mode=OneWay}"
+                                                          Margin="{StaticResource CheckBoxMargin}"
+                                                          Command="{Binding ToggleMassCodeCommand}"
+                                                          CommandParameter="D" />
+
+                                                <CheckBox Content="E Mass"
+                                                          Style="{DynamicResource EliteStyleCheckBox}"
+                                                          IsChecked="{Binding EnabledMassCodes, Converter={StaticResource CharCollectionToBoolConverter}, ConverterParameter=E, Mode=OneWay}"
+                                                          Margin="{StaticResource CheckBoxMargin}"
+                                                          Command="{Binding ToggleMassCodeCommand}"
+                                                          CommandParameter="E" />
+
+                                                <CheckBox Content="F Mass"
+                                                          Style="{DynamicResource EliteStyleCheckBox}"
+                                                          IsChecked="{Binding EnabledMassCodes, Converter={StaticResource CharCollectionToBoolConverter}, ConverterParameter=F, Mode=OneWay}"
+                                                          Margin="{StaticResource CheckBoxMargin}"
+                                                          Command="{Binding ToggleMassCodeCommand}"
+                                                          CommandParameter="F" />
+
+                                                <CheckBox Content="G Mass"
+                                                          Style="{DynamicResource EliteStyleCheckBox}"
+                                                          IsChecked="{Binding EnabledMassCodes, Converter={StaticResource CharCollectionToBoolConverter}, ConverterParameter=G, Mode=OneWay}"
+                                                          Margin="{StaticResource CheckBoxMargin}"
+                                                          Command="{Binding ToggleMassCodeCommand}"
+                                                          CommandParameter="G" />
+
+                                                <CheckBox Content="H Mass"
+                                                          Style="{DynamicResource EliteStyleCheckBox}"
+                                                          IsChecked="{Binding EnabledMassCodes, Converter={StaticResource CharCollectionToBoolConverter}, ConverterParameter=H, Mode=OneWay}"
+                                                          Margin="{StaticResource CheckBoxMargin}"
+                                                          Command="{Binding ToggleMassCodeCommand}"
+                                                          CommandParameter="H" />
+                                            </UniformGrid>
+
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="Heat Map"
+                                                           Foreground="{DynamicResource PrimaryControlForeground}"
+                                                           FontWeight="Bold"
+                                                           VerticalAlignment="Center"
+                                                           Margin="0 0 10 0"
+                                                           FontSize="{DynamicResource AppFontRegular}" />
+                                                <ComboBox ItemsSource="{Binding Source={StaticResource heatMapModeEnum}}"
+                                                          Width="200"
+                                                          SelectedItem="{Binding HeatmapMode}">
+                                                    <ComboBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}" />
+                                                        </DataTemplate>
+                                                    </ComboBox.ItemTemplate>
+                                                </ComboBox>
+                                            </StackPanel>
+                                            
+                                            <TextBlock Text="Y Axis Filtering"
+                                                       Foreground="{DynamicResource PrimaryControlForeground}"
+                                                       FontWeight="Bold"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0 5" />
+                                            
+                                            <CheckBox Content="Enable Y-Slice Filter"
+                                                          Margin="{StaticResource CheckBoxMargin}"
+                                                          Style="{DynamicResource EliteStyleCheckBox}"
+                                                          IsChecked="{Binding UseYSlice}" />
+                                            <sliders:SliderWithTextBox Minimum="{Binding MinSliceY}"
+                                                                       Maximum="{Binding MaxSliceY}"
+                                                                       Value="{Binding TargetY}"
+                                                                       Margin="{StaticResource CheckBoxMargin}"
+                                                                       HeaderFontColour="{DynamicResource PrimaryForeground}"
+                                                                       HeaderText="Y Slice Position"
+                                                                       VerticalAlignment="Center"
+                                                                       IsEnabled="{Binding UseYSlice}" />
+
+                                            <sliders:SliderWithTextBox Value="{Binding YSliceThicknessLy}"
+                                                                       Margin="{StaticResource CheckBoxMargin}"
+                                                                       Minimum="1"
+                                                                       Maximum="{Binding MaxSliceThicknessLy}"
+                                                                       HeaderFontColour="{DynamicResource PrimaryForeground}"
+                                                                       HeaderText="Y Slice Thickness"
+                                                                       VerticalAlignment="Center"
+                                                                       IsEnabled="{Binding UseYSlice}" />
+
+                                            <TextBlock Text="Auto Copy Next Nearest System To Clipboard"
+                                                       FontWeight="Bold"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0 5" />
+
+                                            <ComboBox SelectedValue="{Binding AutoCopyMode, Mode=TwoWay}"
+                                                      SelectedValuePath="Tag"
+                                                      Width="160"
+                                                      Margin="{StaticResource CheckBoxMargin}"
+                                                      HorizontalAlignment="Left"
+                                                      VerticalAlignment="Center">
+                                                <ComboBoxItem Content="OFF"
+                                                              Tag="{x:Static models:AutoCopyMode.None}" />
+                                                <ComboBoxItem Content="ON ARRIVAL"
+                                                              Tag="{x:Static models:AutoCopyMode.Arrive}" />
+                                                <ComboBoxItem Content="ON GALAXY MAP"
+                                                              Tag="{x:Static models:AutoCopyMode.GalaxyMap}" />
+                                            </ComboBox>                                          
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Vertical"
+                                                    Grid.Row="1">
+                                            <StackPanel Margin="0 5"
+                                                        Orientation="Horizontal">
+                                                <Button Content="Refresh Boxel Cache"
+                                                        Style="{DynamicResource EliteStyleButton}"
+                                                        Margin="{StaticResource CheckBoxMargin}"
+                                                        Height="30"
+                                                        Width="170"
+                                                        Command="{Binding RefreshSpanshCommand}" />
+                                                <Button Content="Refresh All Cache"
+                                                        Style="{DynamicResource EliteStyleButton}"
+                                                        Margin="{StaticResource CheckBoxMargin}"
+                                                        Height="30"
+                                                        Width="170"
+                                                        Command="{Binding RefreshSpanshCommand}" />
+                                            </StackPanel>
+
+                                            <TextBlock Text="{Binding CacheAgeText}"
+                                                       FontSize="{DynamicResource AppFontSmall}"
+                                                       HorizontalAlignment="Left"
+                                                       VerticalAlignment="Center"
+                                                       Margin="5 2">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground"
+                                                                Value="{DynamicResource PrimaryForeground}" />
+                                                        <Setter Property="Opacity"
+                                                                Value="0.75" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsCacheStale}"
+                                                                         Value="True">
+                                                                <Setter Property="Foreground"
+                                                                        Value="{DynamicResource HighGravity}" />
+                                                                <Setter Property="Opacity"
+                                                                        Value="1.0" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Grid>
+                                </ScrollViewer>
+                            </TabItem>
+                            <TabItem Header="Systems">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Text="Boxel Search"
+                                               Foreground="{DynamicResource Header}"
+                                               FontWeight="Bold"
+                                               FontSize="{DynamicResource AppFontRegular}"
+                                               Margin="0 2" />
+                                    <StackPanel Grid.Row="1">
+                                        <Grid Margin="5">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBox Grid.Column="0"
+                                                     Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                                     Style="{DynamicResource EliteTextBox}"
+                                                     ToolTip="Enter system name or boxel prefix (e.g. Blae Eaec NW-V d2)"
+                                                     FontSize="{DynamicResource AppFontRegular}"
+                                                     Padding="4,2">
+                                                <TextBox.InputBindings>
+                                                    <KeyBinding Key="Return"
+                                                                Command="{Binding SearchBoxelCommand}" />
+                                                </TextBox.InputBindings>
+                                            </TextBox>
+
+                                            <Button Grid.Column="1"
+                                                    Content="GO"
+                                                    Style="{DynamicResource EliteStyleButton}"
+                                                    Command="{Binding SearchBoxelCommand}"
+                                                    Margin="4,0,0,0"
+                                                    Padding="8,2"
+                                                    FontSize="{DynamicResource AppFontSmall}" />
+
+                                            <Button Grid.Column="2"
+                                                    Content="LIVE"
+                                                    Style="{DynamicResource EliteStyleButton}"
+                                                    Command="{Binding ReturnToCurrentBoxelCommand}"
+                                                    Visibility="{Binding IsInspectingRemoteBoxel, Converter={StaticResource BoolToVis}}"
+                                                    ToolTip="Return to commander's current boxel"
+                                                    Margin="4,0,0,0"
+                                                    Padding="6,2"
+                                                    FontSize="{DynamicResource AppFontSmall}" />
+
+                                            <Button Grid.Column="3"
+                                                    Command="{Binding ToggleBookmarkCommand}"
+                                                    ToolTip="Bookmark or unbookmark this boxel"
+                                                    Margin="4,0,0,0"
+                                                    Padding="6,2"
+                                                    Width="70"
+                                                    FontSize="{DynamicResource AppFontSmall}">
+                                                <Button.Style>
+                                                    <Style TargetType="Button"
+                                                           BasedOn="{StaticResource EliteStyleButton}">
+                                                        <Setter Property="Content"
+                                                                Value="☆ SAVE" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsCurrentBoxelBookmarked}"
+                                                                         Value="True">
+                                                                <Setter Property="Content"
+                                                                        Value="★ SAVED" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                        </Grid>
+                                        <!--Header-->
+                                        <TextBlock Text="Filter &amp; Sorting"
+                                                   Foreground="{DynamicResource Header}"
+                                                   FontWeight="Bold"
+                                                   FontSize="{DynamicResource AppFontRegular}"
+                                                   Margin="0 2" />
+
+                                        <Grid Margin="5">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <!--Filter Dropdown-->
+                                            <ComboBox Grid.Column="0"
+                                                      SelectedValue="{Binding StarFilterMode, Mode=TwoWay}"
+                                                      SelectedValuePath="Tag">
+                                                <ComboBoxItem Content="ALL"
+                                                              Tag="{x:Static models:BoxelStarFilterMode.All}" />
+                                                <ComboBoxItem Content="UNVISITED"
+                                                              Tag="{x:Static models:BoxelStarFilterMode.Unvisited}" />
+                                                <ComboBoxItem Content="VISITED"
+                                                              Tag="{x:Static models:BoxelStarFilterMode.Visited}" />
+                                                <ComboBoxItem Content="UNDISCOVERED"
+                                                              Tag="{x:Static models:BoxelStarFilterMode.Undiscovered}" />
+                                            </ComboBox>
+
+                                            <!--Sort Dropdown-->
+                                            <ComboBox Grid.Column="2"
+                                                      SelectedValue="{Binding StarSortMode, Mode=TwoWay}"
+                                                      SelectedValuePath="Tag">
+                                                <ComboBoxItem Content="SORT: INDEX"
+                                                              Tag="{x:Static models:BoxelStarSortMode.Index}" />
+                                                <ComboBoxItem Content="SORT: DIST"
+                                                              Tag="{x:Static models:BoxelStarSortMode.Distance}" />
+                                            </ComboBox>
+                                        </Grid>
+                                    </StackPanel>
+
+                                    <TextBlock Text="{Binding BoxelStars.Count, StringFormat='Systems ({0})'}"
+                                               Foreground="{DynamicResource Header}"
+                                               FontWeight="Bold"
+                                               Grid.Row="2"
+                                               FontSize="{DynamicResource AppFontRegular}"
+                                               Margin="0 2" />
+
+                                    <ListBox Grid.Row="3"
+                                             ItemsSource="{Binding BoxelStars}"
+                                             SelectedItem="{Binding SelectedStar, Mode=TwoWay}"
+                                             Background="Transparent"
+                                             BorderThickness="0"
+                                             IsHitTestVisible="True"
+                                             Grid.IsSharedSizeScope="True"
+                                             SelectionChanged="StarListBox_SelectionChanged"
+                                             ItemContainerStyle="{DynamicResource SelectedContainerStyle}"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"
+                                                                          SharedSizeGroup="Col1" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="58"
+                                                                          SharedSizeGroup="Col3" />
+                                                        <ColumnDefinition Width="Auto"
+                                                                          SharedSizeGroup="Col4" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <!--#Index-->
+                                                    <TextBlock Grid.Column="0"
+                                                               Text="{Binding IndexDisplay}"
+                                                               Foreground="{DynamicResource EliteBtnFG}"
+                                                               FontSize="{DynamicResource AppFontSmall}"
+                                                               FontWeight="SemiBold"
+                                                               VerticalAlignment="Center" />
+
+                                                    <!--Name & Status-->
+                                                    <StackPanel Grid.Column="1"
+                                                                Margin="4,0">
+                                                        <TextBlock Text="{Binding Name}"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   Foreground="{DynamicResource PrimaryForeground}"
+                                                                   FontSize="{DynamicResource AppFontRegular}" />
+                                                        <TextBlock Text="{Binding StatusDisplay}"
+                                                                   FontSize="{DynamicResource AppFontSmall}"
+                                                                   Opacity="0.7"
+                                                                   Foreground="{DynamicResource PrimaryForeground}" />
+                                                    </StackPanel>
+
+                                                    <!--Distance-->
+                                                    <TextBlock Grid.Column="2"
+                                                               Text="{Binding DistanceDisplay}"
+                                                               HorizontalAlignment="Right"
+                                                               VerticalAlignment="Center"
+                                                               FontSize="{DynamicResource AppFontSmall}"
+                                                               Margin="0,0,6,0"
+                                                               Opacity="0.85"
+                                                               Foreground="{DynamicResource PrimaryForeground}" />
+
+                                                    <!--Copy Button-->
+                                                    <Button Grid.Column="3"
+                                                            Tag="{Binding Name}"
+                                                            Style="{DynamicResource ClipboardBtn}"
+                                                            Command="{Binding DataContext.CopySystemNameCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding Name}"
+                                                            Width="25"
+                                                            Height="25"
+                                                            VerticalAlignment="Center">
+                                                        <Image Source="/Assets/Icons/Clipboard.png"
+                                                               Margin="3" />
+                                                    </Button>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Grid>
+                            </TabItem>
+                            <TabItem Header="Boxels">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="50" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition />
+                                    </Grid.RowDefinitions>
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Command="{Binding NavigateBackCommand}"
+                                                Style="{DynamicResource EliteStyleButton}"
+                                                Height="30"
+                                                HorizontalAlignment="Left"
+                                                Padding="2, 0"
+                                                Cursor="Hand">
+                                            <StackPanel Orientation="Horizontal">
+                                                <!-- Back Arrow Path -->
+                                                <Path Width="12"
+                                                      Height="12"
+                                                      Margin="0,0,6,0"
+                                                      Stretch="Uniform"
+                                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                      Data="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z" />
+                                                <TextBlock Text="Back"
+                                                           VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+
+                                        <Button Height="30"
+                                                Margin="5 0"
+                                                Command="{Binding ClearSelectedNeighbourCommand}"
+                                                Style="{DynamicResource EliteStyleButton}"
+                                                Padding="2, 0">
+                                            <TextBlock Text="Clear Selection"
+                                                       VerticalAlignment="Center" />
+                                        </Button>
+
+                                        <Button Height="30"
+                                                Command="{Binding HideAllCommand}"
+                                                Style="{DynamicResource EliteStyleButton}"
+                                                ToolTip="Hide All Boxels Other Then The Selected One"
+                                                Padding="2, 0">
+                                            <TextBlock Text="Hide All"
+                                                       VerticalAlignment="Center" />
+                                        </Button>
+
+                                        <Button Height="30"
+                                                Margin="5 0"
+                                                Command="{Binding ShowAllCommand}"
+                                                Style="{DynamicResource EliteStyleButton}"
+                                                Padding="2, 0">
+                                            <TextBlock Text="Show All"
+                                                       VerticalAlignment="Center" />
+                                        </Button>
+                                    </StackPanel>
+
+                                    <TextBlock Text="{Binding NeighbourBoxelsView.View.Count, StringFormat='Boxels ({0})'}"
+                                               Foreground="{DynamicResource Header}"
+                                               FontWeight="Bold"
+                                               Grid.Row="1"
+                                               FontSize="{DynamicResource AppFontRegular}"
+                                               Margin="0 2" />
+
+                                    <ListBox Grid.Row="2"
+                                             ItemsSource="{Binding NeighbourBoxelsView.View}"
+                                             SelectedItem="{Binding SelectNeighbour, Mode=TwoWay}"
+                                             Background="Transparent"
+                                             BorderThickness="0"
+                                             IsSynchronizedWithCurrentItem="False"
+                                             IsHitTestVisible="True"
+                                             Grid.IsSharedSizeScope="True"
+                                             VirtualizingPanel.IsVirtualizing="True"
+                                             SelectionChanged="StarListBox_SelectionChanged"
+                                             ItemContainerStyle="{DynamicResource SelectedContainerStyle}"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"
+                                                                          SharedSizeGroup="Col1" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="58"
+                                                                          SharedSizeGroup="Col3" />
+                                                        <ColumnDefinition Width="Auto"
+                                                                          SharedSizeGroup="Col4" />
+                                                        <ColumnDefinition Width="Auto"
+                                                                          SharedSizeGroup="Col5" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <!--#Index-->
+                                                    <TextBlock Grid.Column="0"
+                                                               Text="{Binding MassCode}"
+                                                               Foreground="{DynamicResource EliteBtnFG}"
+                                                               FontWeight="SemiBold"
+                                                               VerticalAlignment="Center" />
+
+                                                    <!--Name & Status-->
+                                                    <StackPanel Grid.Column="1"
+                                                                Margin="4,0">
+                                                        <TextBlock Text="{Binding DisplayName}"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   Foreground="{DynamicResource PrimaryForeground}"
+                                                                   FontSize="{DynamicResource AppFontRegular}" />
+                                                        <TextBlock Text="{Binding BoxelId}"
+                                                                   FontSize="{DynamicResource AppFontSmall}"
+                                                                   Opacity="0.7"
+                                                                   Foreground="{DynamicResource PrimaryForeground}" />
+                                                    </StackPanel>
+
+                                                    <!--Distance-->
+                                                    <TextBlock Grid.Column="2"
+                                                               Text="{Binding CompletionRaioString}"
+                                                               HorizontalAlignment="Right"
+                                                               VerticalAlignment="Center"
+                                                               FontSize="{DynamicResource AppFontSmall}"
+                                                               Margin="0,0,6,0"
+                                                               Opacity="0.85"
+                                                               Foreground="{DynamicResource PrimaryForeground}" />
+
+                                                    <Button Content="Switch"
+                                                            Command="{Binding DataContext.SelectNeighbourCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            Style="{DynamicResource EliteStyleButton}"
+                                                            CommandParameter="{Binding}"
+                                                            Grid.Column="3"
+                                                            ToolTip="Focus this neighbour boxel"
+                                                            Margin="6,0,0,0"
+                                                            Padding="6,2" />
+
+                                                    <ToggleButton IsChecked="{Binding IsHidden}"
+                                                                  ToolTip="Toggle Visibility"
+                                                                  Background="Transparent"
+                                                                  BorderThickness="0"
+                                                                  Grid.Column="4"
+                                                                  Style="{DynamicResource EliteStyleToggleButtonBrightMouseOver}"
+                                                                  Padding="4"
+                                                                  Cursor="Hand">
+                                                        <Path Width="20"
+                                                              Height="20"
+                                                              Stretch="Uniform"
+                                                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}">
+                                                            <Path.Style>
+                                                                <Style TargetType="Path">
+                                                                    <!-- Visible: Open Eye -->
+                                                                    <Setter Property="Data"
+                                                                            Value="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z" />
+                                                                    <Style.Triggers>
+                                                                        <!-- Hidden: Slashed Eye -->
+                                                                        <DataTrigger Binding="{Binding IsHidden}"
+                                                                                     Value="True">
+                                                                            <Setter Property="Data"
+                                                                                    Value="M11.83,9L15,12.16C15,12.11 15,12.05 15,12A3,3 0 0,0 12,9C11.94,9 11.89,9 11.83,9M7.53,9.8L9.08,11.35C9.03,11.56 9,11.77 9,12A3,3 0 0,0 12,15C12.22,15 12.44,14.97 12.65,14.92L14.2,16.47C13.53,16.8 12.79,17 12,17A5,5 0 0,1 7,12C7,11.21 7.2,10.47 7.53,9.8M2,4.27L4.28,6.55L4.73,7C3.08,8.3 1.78,10 1,12C2.73,16.39 7,19.5 12,19.5C13.55,19.5 15.03,19.2 16.38,18.66L16.81,19.08L19.73,22L21,20.73L3.27,3M12,7A5,5 0 0,1 17,12C17,12.64 16.87,13.26 16.64,13.82L19.57,16.75C21.07,15.5 22.27,13.86 23,12C21.27,7.61 17,4.5 12,4.5C10.6,4.5 9.26,4.75 8,5.2L10.17,7.35C10.74,7.13 11.35,7 12,7Z" />
+                                                                            <Setter Property="Opacity"
+                                                                                    Value="0.5" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Path.Style>
+                                                        </Path>
+                                                    </ToggleButton>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Grid>
+                            </TabItem>
+                            <TabItem Header="BookMarks">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Text="Bookmarks"
+                                               FontWeight="Bold"
+                                               Grid.Row="0"
+                                               VerticalAlignment="Center" />
+
+                                    <ListBox ItemsSource="{Binding Bookmarks}"
+                                             Grid.Row="1"
+                                             ItemContainerStyle="{DynamicResource SelectedContainerStyle}"
+                                             SelectedItem="{Binding SelectedBookmark, Mode=TwoWay}"
+                                             Background="Transparent"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                             BorderThickness="0">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <TextBlock Grid.Column="0"
+                                                               Text="{Binding DisplayTitle}"
+                                                               Foreground="{DynamicResource PrimaryForeground}"
+                                                               VerticalAlignment="Center" />
+
+                                                    <Button Grid.Column="1"
+                                                            Content="✕"
+                                                            Style="{DynamicResource EliteStyleButton}"
+                                                            Command="{Binding DataContext.RemoveBookmarkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Padding="5,1"
+                                                            FontSize="10" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+
+                                    <TextBlock Text="Selected Bookmark Notes"
+                                               FontWeight="Bold"
+                                               Grid.Row="2"
+                                               VerticalAlignment="Center" />
+
+                                    <textbox:AutoSelectTextBox Text="{Binding SelectedBookmarkNote, Delay=1000, UpdateSourceTrigger=PropertyChanged}"
+                                                               Height="250"
+                                                               FontSize="{DynamicResource AppFontRegular}"
+                                                               HorizontalContentAlignment="Left"
+                                                               VerticalContentAlignment="Top"
+                                                               Grid.Row="3"
+                                                               Margin="5">
+                                        <textbox:AutoSelectTextBox.Style>
+                                            <Style TargetType="{x:Type textbox:AutoSelectTextBox}"
+                                                   BasedOn="{StaticResource EliteTextBox}">
+                                                <Setter Property="IsEnabled"
+                                                        Value="True" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SelectedBookmarkNote}"
+                                                                 Value="{x:Null}">
+                                                        <Setter Property="IsEnabled"
+                                                                Value="False" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </textbox:AutoSelectTextBox.Style>
+                                    </textbox:AutoSelectTextBox>
+                                </Grid>
+                            </TabItem>
+                        </TabControl>
+                    </Border>
+                </Grid>
+            </Border>
+
+        </Grid>
+
+        <Border HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Margin="10"
+                Height="60"
+                Padding="10 5"
+                CornerRadius="4"
+                Background="{DynamicResource CardBackground}"
+                BorderBrush="{DynamicResource PrimaryControlBorder}"
+                BorderThickness="1"
+                IsHitTestVisible="False"
+                Visibility="{Binding IsHeatmapActive, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}">
+            <StackPanel Width="180">
+                <TextBlock Text="{Binding HeatmapLegendTitle}"
+                           Foreground="{DynamicResource PrimaryForeground}"
+                           FontSize="{DynamicResource AppFontSmall}"
+                           HorizontalAlignment="Center"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,5" />
+
+                <Border Height="8"
+                        CornerRadius="2"
+                        Margin="0,0,0,4">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0.5"
+                                             EndPoint="1,0.5">
+                            <GradientStop Color="{Binding HeatmapLowColor}"
+                                          Offset="0.0" />
+                            <GradientStop Color="{Binding HeatmapMidColor}"
+                                          Offset="0.5" />
+                            <GradientStop Color="{Binding HeatmapHighColor}"
+                                          Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+
+                <Grid>
+                    <TextBlock Text="{Binding HeatmapMinLabel}"
+                               Foreground="{DynamicResource PrimaryForeground}"
+                               Opacity="0.8"
+                               FontSize="{DynamicResource AppFontSmall}"
+                               HorizontalAlignment="Left" />
+                    <TextBlock Text="{Binding HeatmapMaxLabel}"
+                               Foreground="{DynamicResource PrimaryForeground}"
+                               Opacity="0.8"
+                               FontSize="{DynamicResource AppFontSmall}"
+                               HorizontalAlignment="Right" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Bottom Filter Bar -->
+        <Border VerticalAlignment="Bottom"
+                HorizontalAlignment="Center"
+                Background="{DynamicResource CardBackground}"
+                BorderBrush="{DynamicResource PrimaryControlBorder}"
+                BorderThickness="1"
+                Height="60"
+                Margin="10"
+                Padding="10"
+                CornerRadius="4">
+            <StackPanel Orientation="Horizontal"
+                        VerticalAlignment="Center">
+
+
+                <Button Content="RESET VIEW"
+                        Click="ResetZoom_Click"
+                        Width="110"
+                        Visibility="{Binding ThreeDMap, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
+                        Style="{DynamicResource EliteStyleButton}"
+                        Padding="8,2"
+                        VerticalAlignment="Center" />
+
+                <buttons:ToggleButonWithPopup ToggleButtonContent="RESET VIEW"
+                                              Width="110"
+                                              IsEnabled="True"
+                                              BorderThickness="0"
+                                              PopUpHorizontalOffset="10"
+                                              PopUpBorderRadius="5"
+                                              x:Name="ResetViewToggle"
+                                              CloseOnClick="True"
+                                              PopUpPlacement="Top"
+                                              PopUpVerticalOffset="-15"
+                                              Visibility="{Binding ThreeDMap, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}">
+                    <buttons:ToggleButonWithPopup.PopupContent>
+                        <Menu FontSize="{DynamicResource AppFontRegular}"
+                              Background="{DynamicResource ViewBackground}"
+                              IsMainMenu="True"
+                              Width="80">
+                            <MenuItem Header="Top-Down"
+                                      HorizontalAlignment="Center"
+                                      Margin="0,2"
+                                      Click="TopDownCam"
+                                      Style="{DynamicResource EliteBtnMenuStyle}" />
+                            <MenuItem Header="Front"
+                                      HorizontalAlignment="Center"
+                                      Margin="0,2"
+                                      Click="FrontCam"
+                                      Style="{DynamicResource EliteBtnMenuStyle}" />
+                            <MenuItem Header="Left Side"
+                                      HorizontalAlignment="Center"
+                                      Margin="0,2"
+                                      Click="LeftSideCam"
+                                      Style="{DynamicResource EliteBtnMenuStyle}" />
+                            <MenuItem Header="Right Side"
+                                      HorizontalAlignment="Center"
+                                      Margin="0,2"
+                                      Click="RightSideCam"
+                                      Style="{DynamicResource EliteBtnMenuStyle}" />
+                            <MenuItem Header="Rear-Right"
+                                      HorizontalAlignment="Center"
+                                      Margin="0,2"
+                                      Click="RearRightCam"
+                                      Style="{DynamicResource EliteBtnMenuStyle}" />
+                            <MenuItem Header="Default"
+                                      HorizontalAlignment="Center"
+                                      Margin="0,2"
+                                      Click="DefaultCam"
+                                      Style="{DynamicResource EliteBtnMenuStyle}" />
+                        </Menu>
+                    </buttons:ToggleButonWithPopup.PopupContent>
+                </buttons:ToggleButonWithPopup>
+
+                <buttons:SwitchToggleButton HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Grid.ColumnSpan="2"
+                                            FontSize="{DynamicResource AppFontRegular}"
+                                            IsChecked="{Binding ThreeDMap}"
+                                            OnBrush="{DynamicResource EliteBtnFG}"
+                                            OffBrush="{DynamicResource EliteBtnFG}"
+                                            ToolTip="Set the map mode to 2D or 3D"
+                                            Margin="10 0"
+                                            OffText="2D"
+                                            OnText="3D" />
+            </StackPanel>
+        </Border>
+
+        <Grid HorizontalAlignment="Right"
+              VerticalAlignment="Center"
+              Height="{Binding ElementName=OuterRootGrid, Path=ActualHeight, Converter={StaticResource PercentageConverter}, ConverterParameter=0.46}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Border Grid.Row="0"
+                    HorizontalAlignment="Right"
+                    Background="Transparent">
+                <ToggleButton x:Name="RightDrawerToggle"
+                              Width="26"
+                              Height="26"
+                              ToolTip="Toggle Region Map"
+                              Style="{DynamicResource EliteStyleToggleButton}"
+                              IsChecked="{Binding IsRightPanelOpen, Mode=TwoWay}"
+                              Checked="OnRightDrawerToggled"
+                              Unchecked="OnRightDrawerToggled">
+                    <TextBlock Text="◀"
+                               FontSize="13"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               RenderTransformOrigin="0.5,0.5">
+                        <TextBlock.RenderTransform>
+                            <RotateTransform Angle="0" />
+                        </TextBlock.RenderTransform>
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsChecked, ElementName=RightDrawerToggle}"
+                                                 Value="True">
+                                        <DataTrigger.EnterActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                     To="-180"
+                                                                     Duration="0:0:0.2" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </DataTrigger.EnterActions>
+                                        <DataTrigger.ExitActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                     To="0"
+                                                                     Duration="0:0:0.2" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </DataTrigger.ExitActions>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </ToggleButton>
+            </Border>
+
+            <TextBlock Text="{Binding ActiveRegionText}"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource PrimaryForeground}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility"
+                                Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsChecked, ElementName=RightDrawerToggle}"
+                                         Value="True">
+                                <Setter Property="Visibility"
+                                        Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <Border Grid.Row="1"
+                    x:Name="RightDrawerBorder"
+                    HorizontalAlignment="Right"
+                    ClipToBounds="True"
+                    Background="Transparent"
+                    Width="{Binding ActualWidth, ElementName=OuterRootGrid, Converter={StaticResource PercentageConverter}, ConverterParameter=0.2}">
+                <Border.RenderTransform>
+                    <TranslateTransform x:Name="RightDrawerTranslate"
+                                        X="0" />
+                </Border.RenderTransform>
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsChecked, ElementName=RightDrawerToggle}"
+                                         Value="True">
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(ScaleTransform.ScaleX)"
+                                                             To="1"
+                                                             Duration="0:0:0.25">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                                <DataTrigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="(FrameworkElement.LayoutTransform).(ScaleTransform.ScaleX)"
+                                                             To="0"
+                                                             Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseIn" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.ExitActions>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+
+                <Grid>
+                    <Grid VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <exploration:RegionMapDisplay Regions="{Binding ActiveRegions}"
+                                                      Boxel="{Binding CurrentBoxel}"
+                                                      ZoomMode="{Binding RegionZoomMode, Mode=TwoWay}"
+                                                      RegionClickedCommand="{Binding SelectRegionCommand}"
+                                                      IsInteractive="True"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center" />
+
+                        <StackPanel Grid.Row="1"
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,6,0,0">
+                            <RadioButton Content="Galaxy"
+                                         GroupName="RegionZoomGroup"
+                                         Style="{DynamicResource EliteStyleRadioButtonBrightMouseOver}"
+                                         IsChecked="{Binding RegionZoomMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static exploration:RegionMapZoomMode.Galaxy}}"
+                                         Margin="0,0,4,0" />
+                            <RadioButton Content="Region"
+                                         GroupName="RegionZoomGroup"
+                                         Style="{DynamicResource EliteStyleRadioButtonBrightMouseOver}"
+                                         IsChecked="{Binding RegionZoomMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static exploration:RegionMapZoomMode.Region}}"
+                                         Margin="0,0,4,0" />
+                            <RadioButton Content="Sector"
+                                         GroupName="RegionZoomGroup"
+                                         Style="{DynamicResource EliteStyleRadioButtonBrightMouseOver}"
+                                         IsChecked="{Binding RegionZoomMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static exploration:RegionMapZoomMode.Sector}}" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <spinners:EDLoaderControl  HorizontalAlignment="Right"
+                                   VerticalAlignment="Bottom"
+                                   IsBusy="{Binding IsLoadingExternal}"
+                                   Margin="10 0 0 90"
+                                   Width="200"
+                                   StatusFontSize="{DynamicResource AppFontRegular}"
+                                   Background="Transparent"
+                                   Foreground="{DynamicResource PrimaryForeground}"
+                                   TextBlock.TextAlignment="Center"
+                                   StatusText="Getting Unvisited Stars From Spansh" />
+    </Grid>
+</UserControl>

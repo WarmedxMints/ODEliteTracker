@@ -73,14 +73,14 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
             StarCount = routeSystem.StarCount;
         }
 
-        public ulong SystemAddress { get => systemAddress; set { systemAddress = value; OnPropertyChanged(); } }      
+        public ulong SystemAddress { get => systemAddress; set { systemAddress = value; OnPropertyChanged(); } }
         public int HopNumber { get => hopNumber; set { hopNumber = value; OnPropertyChanged(); } }
         public int BodyCount { get => bodyCount; set { bodyCount = value; OnPropertyChanged(); OnPropertyChanged(nameof(BodyCountString)); } }
         public string BodyCountString => bodyCount > 0 ? bodyCount.ToString() : string.Empty;
         public int StarCount { get => starCount; set { starCount = value; OnPropertyChanged(); OnPropertyChanged(nameof(StarCountString)); } }
         public string StarCountString => starCount > 0 ? starCount.ToString() : string.Empty;
         public int DataBaseHopNumber => databaseHopNumber;
-        public string SystemName { get => systemName; set { systemName = value; OnPropertyChanged(); } }        
+        public string SystemName { get => systemName; set { systemName = value; OnPropertyChanged(); } }
         public SystemPositionVM Position { get => position; set { position = value; OnPropertyChanged(); } }
         public string StarClass { get => starClass; set { starClass = value; OnPropertyChanged(); } }
         public bool Built { get => built; set { built = value; OnPropertyChanged(); } }
@@ -105,7 +105,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
         }
 
         internal ColonisationRouteSystemVM Clone()
-        {           
+        {
             return new(this);
         }
 

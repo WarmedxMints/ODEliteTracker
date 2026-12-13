@@ -1,10 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore.Storage;
-using Microsoft.EntityFrameworkCore.Storage.Json;
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 
 namespace ODEliteTracker.Models.Spansh
 {
-   
+
     internal sealed record ApiExobiologyRoute : SpanshResponseBase
     {
         [JsonProperty("parameters")]

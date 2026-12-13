@@ -11,10 +11,10 @@
 
         public bool HasConflict()
         {
-            if(conflictType == ConflictType.None)
+            if (conflictType == ConflictType.None)
                 return false;
 
-            if(conflictType >= ConflictType.LowGroundCZ)
+            if (conflictType >= ConflictType.LowGroundCZ)
             {
                 return earnedBonds && !string.IsNullOrEmpty(supportingFaction)
                     && !string.IsNullOrEmpty(settlementName);
@@ -56,9 +56,9 @@
             {
                 var bond = GroundBondToConflictType(value);
 
-                if(bond > conflictType)                    
-                { 
-                    conflictType = bond; 
+                if (bond > conflictType)
+                {
+                    conflictType = bond;
                 }
             }
         }

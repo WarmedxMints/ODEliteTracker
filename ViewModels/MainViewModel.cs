@@ -1,8 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Storage;
-using ODCapi.Models;
-using ODEliteTracker.EDDN;
-using ODEliteTracker.EDSM;
-using ODEliteTracker.Helpers;
+﻿using ODEliteTracker.Helpers;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Ship;
@@ -59,7 +55,7 @@ namespace ODEliteTracker.ViewModels
 
             ((JournalManager)this.journalManager).CommandersUpdated += OnCommandersUpdated;
             ((JournalManager)this.journalManager).ManagerLive += JournalManagerLive;
-        
+
             ResetWindowPositionCommand = new ODRelayCommand(OnResetWindow);
             RefreshCommanderCommand = new ODRelayCommand(OnRefreshCommander);
             OpenSystemCommand = new ODRelayCommand(OnOpenSystem);
@@ -69,13 +65,13 @@ namespace ODEliteTracker.ViewModels
             OpenStationFromEnumCommand = new ODRelayCommand<SystemWebSite>(OpenStationFromEnum);
             OpenShipyardFromEnumCommand = new ODRelayCommand<ShipyardWebSite>(OpenShipyardFromEnum);
             CopyToClipboardCommand = new ODRelayCommand<string?>(CopyToClipboard);
-        } 
+        }
 
         public override bool IsLive => true;
         private readonly NavigationService navigationService;
         private readonly IManageJournalEvents journalManager;
         private readonly SharedDataStore sharedData;
-        private readonly NotificationService notificationService;       
+        private readonly NotificationService notificationService;
         private readonly IODDatabaseProvider databaseProvider;
         private readonly SettingsStore settings;
         private readonly TickDataStore tickDataStore;
@@ -246,7 +242,7 @@ namespace ODEliteTracker.ViewModels
             if (sharedData.CurrentSystem == null)
                 return;
 
-            StarSystemHelpers.OpenSystemPage(site, sharedData.CurrentSystem);           
+            StarSystemHelpers.OpenSystemPage(site, sharedData.CurrentSystem);
         }
 
         private void CopyToClipboard(string? value)
@@ -271,7 +267,7 @@ namespace ODEliteTracker.ViewModels
             }
         }
         private void OnResetWindow(object? obj)
-        {            
+        {
             ODWindowPosition.ResetWindowPosition(WindowPosition);
             WindowPositionReset?.Invoke(this, EventArgs.Empty);
         }
@@ -303,7 +299,7 @@ namespace ODEliteTracker.ViewModels
             {
                 return;
             }
-            
+
             UiEnabled = e;
             OnPropertyChanged(nameof(CurrentSystemName));
             OnPropertyChanged(nameof(CurrentBody_Station));
@@ -336,7 +332,7 @@ namespace ODEliteTracker.ViewModels
 
                 if (started == false)
                 {
-                    await Task.Delay(3000);                   
+                    await Task.Delay(3000);
                     navigationService.CanChangeViews = true;
                     navigationService.NavigateTo<SettingsViewModel>();
                     UiEnabled = true;
@@ -350,8 +346,8 @@ namespace ODEliteTracker.ViewModels
         {
             UiEnabled = false;
             OnPropertyChanged(nameof(CurrentSystemName));
-            //navigationService.SwitchToLoadingAndReleaseInstance();
-            navigationService.NavigateTo<LoadingViewModel>();
+            navigationService.SwitchToLoadingAndReleaseInstance();
+            //navigationService.NavigateTo<LoadingViewModel>();
             await Task.Run(journalManager.ChangeCommander).ConfigureAwait(true);
             OnPropertyChanged(nameof(CurrentSystemName));
             OnPropertyChanged(nameof(CurrentBody_Station));
@@ -424,13 +420,14 @@ namespace ODEliteTracker.ViewModels
             OnPropertyChanged(nameof(CurrentShipName));
             //Close pop-outs, notifications, and dispose the active view (must stay on UI thread)
             popOutService.CloseViews(settings.SelectedCommanderID);
+            additionalWindowService.CloseWindows();
             notificationService.Dispose();
             navigationService.CurrentView?.Dispose();
 
             //Switch to ClosingViewModel
             var closingVm = new ClosingViewModel();
             navigationService.SwitchToClosingView(closingVm);
-            await Task.Delay(700);           
+            await Task.Delay(700);
 
             var progress = new Progress<ShutdownProgress>(p =>
             {
@@ -480,7 +477,7 @@ namespace ODEliteTracker.ViewModels
 
         public override void Dispose()
         {
-            
+
         }
     }
 }

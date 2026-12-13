@@ -8,7 +8,7 @@ namespace ODEliteTracker.Models.Missions
                                    string originSystemName,
                                    ulong originMarketID,
                                    string originStationName,
-                                   bool odyssey) : MissionBase(args, 
+                                   bool odyssey) : MissionBase(args,
                                                                originAddress,
                                                                originSystemName,
                                                                originMarketID,

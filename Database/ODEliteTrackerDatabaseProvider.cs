@@ -4,17 +4,21 @@ using EliteJournalReader.Events;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using NLog.Config;
 using ODEliteTracker.Database.DTOs;
 using ODEliteTracker.Models.Bookmarks;
 using ODEliteTracker.Models.Colonisation;
 using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Models.Spansh;
+using ODEliteTracker.Services;
 using ODEliteTracker.ViewModels.ModelViews.Bookmarks;
 using ODEliteTracker.ViewModels.ModelViews.Colonisation;
 using ODJournalDatabase.Database.DTOs;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Helpers.IO;
+using System.IO;
+using System.IO.Compression;
 using BGSIgnoredSystems = ODEliteTracker.Models.BGS.BGSIgnoredSystems;
 
 namespace ODEliteTracker.Database
@@ -383,19 +387,12 @@ namespace ODEliteTracker.Database
             }
 
             // Bulk insert the clean, deduplicated batch
-            //context.BulkInsertOrUpdate(entriesToAdd, new BulkConfig
-            //{
-            //    BatchSize = 10000,
-            //    SetOutputIdentity = false,
-            //    PreserveInsertOrder = false,
-            //    PropertiesToIncludeOnCompare = ["TimeStamp", "Offset"]
-            //});
-            context.BulkInsert(entriesToAdd, new BulkConfig
+            context.BulkInsertOrUpdate(entriesToAdd, new BulkConfig
             {
-                BatchSize = 50000,
+                BatchSize = 5000,
                 SetOutputIdentity = false,
                 PreserveInsertOrder = false,
-                ConflictOption = ConflictOption.Ignore
+                PropertiesToIncludeOnUpdate = [""]
             });
             // Clear the per-file offset cache so subsequent live writes stay fresh
             _cachedOffsetsFilename = null;
@@ -1013,6 +1010,137 @@ namespace ODEliteTracker.Database
 
             context.SaveChanges();
         }
+
+        private static readonly JsonSerializer Serializer = JsonSerializer.CreateDefault();
+
+        private static byte[] CompressSpanshResults(List<SpanshSystemSearchResult> results)
+        {
+            using var output = new MemoryStream();
+            using (var brotli = new BrotliStream(output, CompressionLevel.Fastest, leaveOpen: true))
+            using (var streamWriter = new StreamWriter(brotli))
+            using (var jsonWriter = new JsonTextWriter(streamWriter))
+            {
+                Serializer.Serialize(jsonWriter, results);
+            }
+            return output.ToArray();
+        }
+
+        private static List<SpanshSystemSearchResult> DecompressSpanshResults(byte[] compressed)
+        {
+            if (compressed.Length == 0)
+                return [];
+
+            using var input = new MemoryStream(compressed);
+            using var brotli = new BrotliStream(input, CompressionMode.Decompress);
+            using var streamReader = new StreamReader(brotli);
+            using var jsonReader = new JsonTextReader(streamReader);
+            return Serializer.Deserialize<List<SpanshSystemSearchResult>>(jsonReader) ?? [];
+        }
+
+        // Paste over the matching members in your database provider class.
+        // Needs: System.IO.Compression, Newtonsoft.Json, Microsoft.EntityFrameworkCore (as in your existing code).
+
+        // The database can hold far more rows than memory does: rows are cheap on disk, and only the newest
+        // ones that fit the cache's entry and star budgets are restored at startup.
+        private const int MaxStoredSpanshRows = 5000;
+
+        public async Task RestoreSpanshBoxelCacheAsync(SpanshBoxelLruCache targetCache, CancellationToken ct = default)
+        {
+            await using var db = _contextFactory.CreateDbContext();
+
+            // Newest first (the old code took the OLDEST rows once there were more than the limit),
+            // stopping as soon as the cache's entry or star budget is reached. Rows stream, so unused blobs are never loaded.
+            var restored = new List<(ulong BoxelId, List<SpanshSystemSearchResult> Results, bool IncludesNeighbours, DateTime CachedAtUtc)>();
+            int stars = 0;
+
+            var query = db.SpanshBoxelCache
+                .AsNoTracking()
+                .OrderByDescending(x => x.LastAccessedUtcTicks)
+                .AsAsyncEnumerable();
+
+            await foreach (var row in query.WithCancellation(ct))
+            {
+                if (restored.Count >= targetCache.MaxEntries)
+                    break;
+
+                var results = DecompressSpanshResults(row.CompressedSystems);
+
+                // Always keep the most recent entry, even if it alone exceeds the star budget
+                if (restored.Count > 0 && stars + results.Count > targetCache.MaxStars)
+                    break;
+
+                stars += results.Count;
+                restored.Add((unchecked((ulong)row.BoxelId), results, row.IncludesNeighbours,
+                              new DateTime(row.CachedAtUtcTicks, DateTimeKind.Utc)));
+            }
+
+            // Insert oldest first so the most recently used entry ends up at the front of the LRU list
+            for (int i = restored.Count - 1; i >= 0; i--)
+            {
+                var e = restored[i];
+                targetCache.Set(e.BoxelId, e.Results, e.IncludesNeighbours, e.CachedAtUtc);
+            }
+        }
+
+        public async Task SaveSpanshBoxelCacheAsync(IReadOnlyList<(ulong BoxelId, List<SpanshSystemSearchResult> Results, bool IncludesNeighbours, DateTime CachedAtUtc)> entries, CancellationToken ct = default)
+        {
+            if (entries.Count == 0)
+                return;
+
+            var keys = entries.Select(e => unchecked((long)e.BoxelId)).ToList();
+
+            await using var db = _contextFactory.CreateDbContext();
+
+            var existingMap = await db.SpanshBoxelCache
+                .Where(x => keys.Contains(x.BoxelId))
+                .ToDictionaryAsync(x => x.BoxelId, ct);
+
+            long baseTicks = DateTime.UtcNow.Ticks - entries.Count;
+
+            for (int index = 0; index < entries.Count; index++)
+            {
+                var e = entries[index];
+                long key = unchecked((long)e.BoxelId);
+                long lastAccessed = baseTicks + index;
+                long cachedAtTicks = e.CachedAtUtc.Ticks;
+
+                if (existingMap.TryGetValue(key, out var existing))
+                {
+                    existing.LastAccessedUtcTicks = lastAccessed;
+
+                    // Only re-serialise and compress when the data actually changed; most entries are unchanged on exit
+                    if (existing.CachedAtUtcTicks != cachedAtTicks || existing.IncludesNeighbours != e.IncludesNeighbours)
+                    {
+                        existing.IncludesNeighbours = e.IncludesNeighbours;
+                        existing.CachedAtUtcTicks = cachedAtTicks;
+                        existing.CompressedSystems = CompressSpanshResults(e.Results);
+                    }
+                }
+                else
+                {
+                    db.SpanshBoxelCache.Add(new SpanshBoxelCacheDTO
+                    {
+                        BoxelId = key,
+                        IncludesNeighbours = e.IncludesNeighbours,
+                        LastAccessedUtcTicks = lastAccessed,
+                        CachedAtUtcTicks = cachedAtTicks,
+                        CompressedSystems = CompressSpanshResults(e.Results)
+                    });
+                }
+            }
+
+            await db.SaveChangesAsync(ct);
+
+            // Trim the oldest rows beyond the stored limit
+            int totalCount = await db.SpanshBoxelCache.CountAsync(ct);
+            if (totalCount > MaxStoredSpanshRows)
+            {
+                await db.SpanshBoxelCache
+                    .OrderBy(x => x.LastAccessedUtcTicks)
+                    .Take(totalCount - MaxStoredSpanshRows)
+                    .ExecuteDeleteAsync(ct);
+            }
+        }
         #endregion
 
         #region BGS
@@ -1136,6 +1264,49 @@ namespace ODEliteTracker.Database
                     .ToList();
 
             return ret;
+        }
+        #endregion
+
+        #region Boxel Bookmarks
+        public async Task<List<BoxelBookmark>> GetBoxelBookmarksAsync(CancellationToken cancellationToken = default)
+        {
+            await using var db = _contextFactory.CreateDbContext();
+
+            var entities = await db.BoxelBookmarks
+                .AsNoTracking()
+                .OrderByDescending(b => b.CreatedUtc)
+                .ToListAsync(cancellationToken);
+
+            return entities.Select(e => e.ToModel()).ToList();
+        }
+
+        public async Task UpsertBoxelBookmarkAsync(BoxelBookmark bookmark, CancellationToken cancellationToken = default)
+        {
+            await using var db = _contextFactory.CreateDbContext();
+
+            var existing = await db.BoxelBookmarks
+                .FirstOrDefaultAsync(b => b.BoxelId == bookmark.BoxelId, cancellationToken);
+
+            if (existing is null)
+            {
+                db.BoxelBookmarks.Add(BoxelBookmarkDTO.FromModel(bookmark));
+            }
+            else
+            {
+                existing.BoxelName = bookmark.BoxelName;
+                existing.Note = bookmark.Note;
+            }
+
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        public async Task DeleteBoxelBookmarkAsync(ulong boxelId, CancellationToken cancellationToken = default)
+        {
+            await using var db = _contextFactory.CreateDbContext();
+
+            await db.BoxelBookmarks
+                .Where(b => b.BoxelId == boxelId)
+                .ExecuteDeleteAsync(cancellationToken);
         }
         #endregion
 

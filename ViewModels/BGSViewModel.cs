@@ -179,7 +179,7 @@ namespace ODEliteTracker.ViewModels
             set
             {
                 settlementActivityVM = value;
-                OnPropertyChanged(nameof(SettlementActivityVM));    
+                OnPropertyChanged(nameof(SettlementActivityVM));
             }
         }
         private string discordButtonText = "Create Post";
@@ -463,7 +463,7 @@ namespace ODEliteTracker.ViewModels
 
         private void DataStore_SettlementActivityUpdated(object? sender, SettlementActivity e)
         {
-            if(dataStore.IsLive)
+            if (dataStore.IsLive)
             {
                 SettlementActivityVM?.Update();
             }

@@ -51,22 +51,22 @@ namespace ODEliteTracker.ViewModels
                     var filename = Path.GetFileName(updateInfo.FileUrl);
                     var tempPath = Path.GetTempPath();
                     var filePath = Path.Combine(tempPath, filename);
-                    
+
                     var update = ODDialogService.ShowUpdateBox(null, updateInfo, filePath);
 
-                    if(update == MessageBoxResult.Yes || update == MessageBoxResult.OK)
+                    if (update == MessageBoxResult.Yes || update == MessageBoxResult.OK)
                     {
                         StatusText = "Closing";
                         await Task.Delay(1000);
-                        if (update == MessageBoxResult.Yes) 
+                        if (update == MessageBoxResult.Yes)
                             Process.Start(filePath);
 
                         Application.Current.Shutdown(1);
                         return;
-                    }                    
+                    }
                 }
 
-                if(updateInfo.Version == App.AppVersion)
+                if (updateInfo.Version == App.AppVersion)
                 {
                     StatusText = "Already on latest version";
                     await Task.Delay(1000);
@@ -134,7 +134,7 @@ namespace ODEliteTracker.ViewModels
                 if (ex?.StackTrace != null)
                 {
                     Logger.Error(ex.StackTrace);
-                }               
+                }
                 await Task.Delay(2000);
                 InitialiseComplete?.Invoke(this, false);
                 return;

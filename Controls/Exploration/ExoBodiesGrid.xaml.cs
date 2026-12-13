@@ -12,13 +12,13 @@ namespace ODEliteTracker.Controls.Exploration
     /// </summary>
     public partial class ExoBodiesGrid : UserControl
     {
-        private readonly CollectionViewSource bioBodiesCvs; 
-        private readonly DependencyPropertyDescriptor _viewDescriptor; 
+        private readonly CollectionViewSource bioBodiesCvs;
+        private readonly DependencyPropertyDescriptor _viewDescriptor;
         private ICollectionView? _trackedView;
         public ExoBodiesGrid()
         {
             InitializeComponent();
-            bioBodiesCvs = (CollectionViewSource)TryFindResource("BioBodies"); 
+            bioBodiesCvs = (CollectionViewSource)TryFindResource("BioBodies");
             _viewDescriptor = DependencyPropertyDescriptor.FromProperty(
             CollectionViewSource.ViewProperty, typeof(CollectionViewSource));
             _viewDescriptor.AddValueChanged(bioBodiesCvs, OnCvsViewChanged);
@@ -96,7 +96,7 @@ namespace ODEliteTracker.Controls.Exploration
         {
             Application.Current.Dispatcher.InvokeAsync(async () =>
             {
-          
+
                 if (TryFindResource("BioBodies") is CollectionViewSource source)
                 {
                     source.SortDescriptions.Clear();

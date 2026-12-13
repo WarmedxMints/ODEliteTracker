@@ -33,7 +33,7 @@ namespace ODEliteTracker.Helpers
             {
                 builder.AppendLine($"> **{system.NonUpperName}**");
 
-                foreach(var faction in system.Factions)
+                foreach (var faction in system.Factions)
                 {
                     if (faction == null || faction.HasData() == false)
                         continue;
@@ -166,7 +166,7 @@ namespace ODEliteTracker.Helpers
             builder.AppendLine($"__**Powerplay report for {cycle}**__");
             builder.AppendLine();
 
-            foreach(var system in cycleData)
+            foreach (var system in cycleData)
             {
                 var data = system.Data;
                 //if (system.Data.TryGetValue(cycleDate, out var data))
@@ -174,7 +174,7 @@ namespace ODEliteTracker.Helpers
                     builder.AppendLine($"> **{system.NonUpperName}**");
                     builder.AppendLine($">    Merits Earned : {data.MeritsEarnedValue:N0}");
 
-                    if(data.GoodsCollected.Count > 0)
+                    if (data.GoodsCollected.Count > 0)
                     {
                         builder.AppendLine(">    Items Collected :");
                         foreach (var item in data.GoodsCollected)
@@ -239,7 +239,7 @@ namespace ODEliteTracker.Helpers
             var result = sb.ToString().TrimEnd('\r', '\n');
 
             return ODMVVM.Helpers.OperatingSystem.SetStringToClipboard(result);
-        }       
+        }
 
         private static string CreateDepotResourceTable(IEnumerable<ConstructionResourceVM> items)
         {
@@ -401,7 +401,7 @@ namespace ODEliteTracker.Helpers
 
             foreach (var depot in shoppingList.Depots)
             {
-                sb.AppendLine($"{depot.SystemNameText} | {depot.StationNameSplit} | Progress { depot.Progress}");           
+                sb.AppendLine($"{depot.SystemNameText} | {depot.StationNameSplit} | Progress {depot.Progress}");
             }
 
             sb.AppendLine();

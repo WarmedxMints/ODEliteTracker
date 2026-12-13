@@ -13,6 +13,6 @@ namespace ODEliteTracker.Database.DTOs
         public double Y { get; set; }
         public double Z { get; set; }
         public string? Notes { get; set; }
-        public List<BookMarkDTO> Bookmarks { get; set; } = [];     
+        public List<BookMarkDTO> Bookmarks { get; set; } = [];
     }
 }

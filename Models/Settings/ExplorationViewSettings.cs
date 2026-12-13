@@ -8,7 +8,7 @@ namespace ODEliteTracker.Models.Settings
 {
     public sealed class ExplorationViewSettings
     {
-        public ExplorationViewSettings() 
+        public ExplorationViewSettings()
         {
             worthMappindDetailsChangedTimer = new Timer(FireWorthMapping, null, Timeout.Infinite, Timeout.Infinite);
         }
@@ -93,7 +93,7 @@ namespace ODEliteTracker.Models.Settings
                 //Lost Carto Right - 5
                 new(1, GridUnitType.Star),
            ]
-        };       
+        };
         public Dictionary<ExplorationViewMode, List<ExplorationControl>> ViewControls { get; set; } = new Dictionary<ExplorationViewMode, List<ExplorationControl>>
         { 
             //Deafult Views
@@ -147,7 +147,7 @@ namespace ODEliteTracker.Models.Settings
         public bool ExcludeStarsFromSorting { get; set; } = true;
         public bool ExcludeNonBodies { get; set; } = true;
         public BodyFilterOptions BodyFilters { get; set; } = BodyFilterOptions.NonBodies;
-        public NotableBodyNotificationOptions BodyNotificationOptions { get; set; } = new();       
+        public NotableBodyNotificationOptions BodyNotificationOptions { get; set; } = new();
         public DateTime IgnoredCartoDate { get; set; } = DateTime.MinValue;
         public bool ShowBodyColumnHeaders { get; set; }
         public GalacticRegions ExoCheckListRegion { get; set; } = GalacticRegions.Unknown;

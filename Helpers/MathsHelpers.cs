@@ -8,9 +8,9 @@ namespace ODEliteTracker.Helpers
         public static double ConvertToLinearScale(double value, double min, double mid, double max)
         {
             // Clamp the input value to ensure it stays within bounds
-            if (value <= min) 
+            if (value <= min)
                 return 0.0;
-            if (value >= max) 
+            if (value >= max)
                 return 1.0;
 
             var positionInSegment = 0d;
@@ -28,9 +28,9 @@ namespace ODEliteTracker.Helpers
         public static double ConvertFromLinearScale(double linearValue, double min, double mid, double max)
         {
             // Clamp the input linear value to ensure it stays within bounds
-            if (linearValue <= 0.0) 
+            if (linearValue <= 0.0)
                 return min;
-            if (linearValue >= 1.0) 
+            if (linearValue >= 1.0)
                 return max;
 
             var segmentPercentage = 0d;

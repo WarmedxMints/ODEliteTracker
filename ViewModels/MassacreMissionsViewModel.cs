@@ -188,7 +188,7 @@ namespace ODEliteTracker.ViewModels
                                         .ToDictionary(x => x.Key, x => x.ToList());
 
 
-            FactionStacks = factionMissions.Count != 0 ? [.. factionMissions.Select(x => new FactionStackVM(x.Key.TargetFaction, x.Key.TargetSystem,x.Value))] : [];
+            FactionStacks = factionMissions.Count != 0 ? [.. factionMissions.Select(x => new FactionStackVM(x.Key.TargetFaction, x.Key.TargetSystem, x.Value))] : [];
 
             SetMissionCollections();
             OnPropertyChanged(nameof(FactionStacks));
@@ -212,7 +212,7 @@ namespace ODEliteTracker.ViewModels
             {
                 var targets = stacks.GroupBy(x => new { x.TargetFaction, x.TargetSystem }).ToDictionary(x => x.Key, x => x.ToList());
 
-                foreach(var target in targets)
+                foreach (var target in targets)
                 {
                     var maxKills = target.Value.Max(x => x.Kills);
 

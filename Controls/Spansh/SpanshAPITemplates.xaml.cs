@@ -7,7 +7,7 @@ using System.Windows.Controls;
 namespace ODEliteTracker.Controls.Spansh
 {
     public partial class SpanshAPITemplates : ResourceDictionary
-    {        
+    {
         public SpanshAPITemplates()
         {
             InitializeComponent();
@@ -32,7 +32,7 @@ namespace ODEliteTracker.Controls.Spansh
         }
 
         private void DataGridMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {            
+        {
             if (e.OriginalSource is DependencyObject obj)
             {
                 var parent = obj.FindParentByType<Button>();
@@ -46,7 +46,7 @@ namespace ODEliteTracker.Controls.Spansh
             }
         }
 
-        System.Windows.Controls.TextBox? TextBoxInUse;       
+        System.Windows.Controls.TextBox? TextBoxInUse;
 
         private void TextBoxLoaded(object sender, RoutedEventArgs e)
         {

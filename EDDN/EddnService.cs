@@ -1,11 +1,8 @@
-using EliteJournalReader.Events;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using ODCapi.Models;
 using ODEliteTracker.Extensions;
 using ODEliteTracker.Helpers;
 using ODEliteTracker.Services;
-using System;
 using System.Collections.Concurrent;
 using System.IO;
 using System.IO.Compression;
@@ -111,7 +108,7 @@ namespace ODEliteTracker.EDDN
         private string? _dockedStationName;
         private string? _dockedStarSystem;
 
-        public bool UseTestSchemas { get; set; } = true; // Keep true while testing!
+        public bool UseTestSchemas { get; set; }
         public TimeSpan CompanionFileReadDelay { get; set; } = TimeSpan.FromMilliseconds(500);
 
         public int PendingCount => Math.Max(0, Volatile.Read(ref _pendingCount));
@@ -127,7 +124,7 @@ namespace ODEliteTracker.EDDN
         {
             get { lock (_stateLock) return _isDocked && _dockedMarketId.HasValue; }
         }
-        
+
         public EddnService(HttpClient httpClient, string softwareName, string softwareVersion, Func<bool> isEddnEnabled, AppLogService appLog)
         {
             _httpClient = httpClient;
@@ -193,7 +190,7 @@ namespace ODEliteTracker.EDDN
                     return;
 
                 case "DockingDenied":
-                    var reason = rawEvent["Reason"]?.Value<string>();  
+                    var reason = rawEvent["Reason"]?.Value<string>();
                     if (!string.IsNullOrEmpty(reason) && !string.IsNullOrEmpty(station))
                     {
                         reason = EliteJournalReaderHelpers.DockingDeniedReasonToString(reason);
@@ -551,7 +548,7 @@ namespace ODEliteTracker.EDDN
                 {
                     if (prop.Value.Type == JTokenType.Null)
                         continue;
-                    
+
                     if (AllowedFssSignalItemKeys.Contains(prop.Name))
                     {
                         sig[prop.Name] = prop.Value.DeepClone();
@@ -574,7 +571,7 @@ namespace ODEliteTracker.EDDN
                 if (sig.Count > 0 && seenSignals.Add(sig.ToString(Formatting.None)))
                 {
                     cleanSignals.Add(sig);
-                }                
+                }
             }
 
             if (cleanSignals.Count == 0)
@@ -774,7 +771,7 @@ namespace ODEliteTracker.EDDN
             // Strip unaccepted properties (additionalProperties: false)
             message.Remove("WasLogged");
 
-            // Rename "Body" -> "BodyID" (required by scanorganic/1)
+            // Rename "SpanshApiBody" -> "BodyID" (required by scanorganic/1)
             if (message["BodyID"] is null && message["Body"] != null)
             {
                 message["BodyID"] = message["Body"]!.DeepClone();
@@ -814,7 +811,7 @@ namespace ODEliteTracker.EDDN
 
         public async Task EnqueueMarketFromFileAsync(string journalDirectory, ulong expectedMarketId, CancellationToken ct = default)
         {
-            if (!CanUpload() 
+            if (!CanUpload()
                 || !ValidateDockedMarket(expectedMarketId)
                 || WasRecentlyUploadedByCapi("commodity/3", expectedMarketId, TimeSpan.FromMinutes(1)))
                 return;
@@ -828,7 +825,7 @@ namespace ODEliteTracker.EDDN
             var json = await ReadCompanionJsonValidatedAsync(filePath, expectedMarketId, ct);
             if (json is null || json["Items"] is not JArray items || items.Count == 0)
                 return;
-         
+
             if (!ValidateDockedMarket(expectedMarketId, out string? systemName, out string? stationName, out bool horizons, out bool odyssey))
                 return;
 
@@ -883,7 +880,7 @@ namespace ODEliteTracker.EDDN
 
         public async Task EnqueueOutfittingFromFileAsync(string journalDirectory, ulong expectedMarketId, CancellationToken ct = default)
         {
-            if (!CanUpload() 
+            if (!CanUpload()
                 || !ValidateDockedMarket(expectedMarketId)
                 || WasRecentlyUploadedByCapi("outfitting/2", expectedMarketId, TimeSpan.FromMinutes(10)))
                 return;

@@ -14,7 +14,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
         private ApiRouteSystemVM? destinationSystem = new();
         public override ApiRouteSystemVM? TargetSystem
         {
-            get => destinationSystem; 
+            get => destinationSystem;
             set
             {
                 destinationSystem = value; OnPropertyChanged(nameof(TargetSystem));
@@ -46,13 +46,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
             if (info == null)
                 return null;
 
-            if (SourceSystem.HasNameChanged(apiParameters.SourceSystem) 
+            if (SourceSystem.HasNameChanged(apiParameters.SourceSystem)
                 || (destinationSystem?.HasNameChanged(apiParameters.DestinationSystem) ?? false))
             {
                 apiParameters.JobId = null;
             }
 
-            apiParameters.ShipBuild = vm.ShipInfo.GetSelf();        
+            apiParameters.ShipBuild = vm.ShipInfo.GetSelf();
             apiParameters.BaseMass = info.BaseMass;
             apiParameters.FuelMultiplier = info.Fuelmul;
             apiParameters.FuelPower = info.FuelPower;
@@ -61,10 +61,10 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
             apiParameters.OptimalMass = info.OptimalMass;
             apiParameters.RangeBoost = info.GFSDRangeBoost;
             apiParameters.SuperchargeMultiplier = info.SuperChargeMultipler;
-            apiParameters.TankSize = info.TankSize;            
+            apiParameters.TankSize = info.TankSize;
             apiParameters.SourceSystem = SourceSystem.ToApiSystemDetails();
             apiParameters.DestinationSystem = TargetSystem?.ToApiSystemDetails();
-          
+
             return apiParameters;
         }
 
@@ -126,4 +126,3 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
         }
     }
 }
- 

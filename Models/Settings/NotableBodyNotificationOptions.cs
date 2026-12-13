@@ -2,7 +2,7 @@
 {
     public sealed class NotableBodyNotificationOptions
     {
-        public BodyNotification BodyNotifications { get; set; } = BodyNotification.All & ~ BodyNotification.MiningSignals;
+        public BodyNotification BodyNotifications { get; set; } = BodyNotification.All & ~BodyNotification.MiningSignals;
         public int DiverseLifeLimit { get; set; } = 9;
         public double HighSurfaceGravity { get; set; } = 29;
         public double LargeRadius { get; set; } = 18_000;

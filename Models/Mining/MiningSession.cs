@@ -32,7 +32,7 @@ namespace ODEliteTracker.Models.Mining
                     || HasData;
             }
         }
-       
+
         [JsonIgnore]
         internal bool HasData
         {
@@ -151,8 +151,8 @@ namespace ODEliteTracker.Models.Mining
             }
 
             known.CollectedCount += e.Count;
-        } 
-        
+        }
+
         public void AddProspector(MiningProspector prospector)
         {
             if (Prospectors.Contains(prospector))

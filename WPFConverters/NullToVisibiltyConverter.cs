@@ -14,7 +14,7 @@ namespace ODEliteTracker.WPFConverters
             }
 
             if (Enum.TryParse<Visibility>(enumString, out var vis))
-            { 
+            {
                 return value == null ? vis : Visibility.Visible;
             }
             return Visibility.Visible;

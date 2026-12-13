@@ -17,7 +17,7 @@ namespace ODEliteTracker.Notifications.ScanNotification
         [Description("ENEMY")]
         Enemy = 1 << 1,
         [Description("WANTED | ENEMY")]
-        WantedEnemy = Wanted | Enemy,        
+        WantedEnemy = Wanted | Enemy,
     }
 
     public sealed class ShipScannedNotification : NotificationBase

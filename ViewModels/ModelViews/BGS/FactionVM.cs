@@ -8,8 +8,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
     public sealed class FactionVM(Faction faction) : ODObservableObject
     {
         public string Name { get; } = faction.Name;
-        public string FactionState 
-        { 
+        public string FactionState
+        {
             get
             {
                 if (faction.ActiveStates.Any())

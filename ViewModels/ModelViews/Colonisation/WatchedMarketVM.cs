@@ -12,7 +12,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
 
         public string Name => watchedMarket.Name;
         public ulong MarketId => watchedMarket.MarketID;
-        public ObservableCollection<StationCommodityVM> Commodities => [..watchedMarket.ItemsForPurchase.Select(x => new StationCommodityVM(x, false))];
+        public ObservableCollection<StationCommodityVM> Commodities => [.. watchedMarket.ItemsForPurchase.Select(x => new StationCommodityVM(x, false))];
         public string Total => $"{Math.Max(Commodities.Sum(x => x.Demand), 0):N0} t";
 
         internal void UpdateMarket()
@@ -20,13 +20,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
             //Copy our current list
             var currentVmItems = Commodities.ToList();
 
-            foreach(var commodity in watchedMarket.ItemsForPurchase)
+            foreach (var commodity in watchedMarket.ItemsForPurchase)
             {
                 //Check if we know about the commodity
                 var known = currentVmItems.FirstOrDefault(x => string.Equals(x.Name, commodity.Name));
 
                 //If we do, update it
-                if(known != null)
+                if (known != null)
                 {
                     known.Demand = commodity.Demand;
                     //We know about these items so remove them from our copied lists

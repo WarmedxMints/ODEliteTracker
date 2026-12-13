@@ -61,7 +61,7 @@ namespace ODEliteTracker.ViewModels
             this.popOutService = popOutService;
             this.spanshClient = spanshClient;
             this.journalManager = (JournalManager)journalManager;
-            store.StoreLive += async (s,e) => await OnStoreLive(s,e);
+            store.StoreLive += async (s, e) => await OnStoreLive(s, e);
 
             sharedData.CurrentSystemChanged += OnCurrentSystemChanged;
             sharedData.SystemUpdated += OnSystemUpdated;
@@ -270,15 +270,15 @@ namespace ODEliteTracker.ViewModels
                 ApplyRouteFilter();
             }
         }
-        public bool FilterBeforeLastCompletedHub 
-        { 
-            get => settings.ColonisationSettings.FilterBeforeLastCompletedHub; 
-            set 
-            { 
+        public bool FilterBeforeLastCompletedHub
+        {
+            get => settings.ColonisationSettings.FilterBeforeLastCompletedHub;
+            set
+            {
                 settings.ColonisationSettings.FilterBeforeLastCompletedHub = value;
                 ApplyRouteFilter();
-                OnPropertyChanged(nameof(FilterBeforeLastCompletedHub)); 
-            } 
+                OnPropertyChanged(nameof(FilterBeforeLastCompletedHub));
+            }
         }
         public bool UseSpansh { get => settings.ColonisationSettings.CheckSpansh; set { settings.ColonisationSettings.CheckSpansh = value; OnPropertyChanged(); } }
         public bool AutoSelect { get => settings.ColonisationSettings.AutoSelect; set { settings.ColonisationSettings.AutoSelect = value; OnPropertyChanged(); } }
@@ -953,7 +953,7 @@ namespace ODEliteTracker.ViewModels
 
             var lastCompleteHub = RouteSystems.LastOrDefault(x => x.Hub && x.Built);
 
-            var index = FilterBeforeLastCompletedHub ? 
+            var index = FilterBeforeLastCompletedHub ?
                 lastCompleteHub != null ? RouteSystems.IndexOf(lastCompleteHub) : 0
                 : 0;
 

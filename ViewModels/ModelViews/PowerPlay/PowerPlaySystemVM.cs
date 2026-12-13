@@ -26,7 +26,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.PowerPlay
         public string PowerState => system.PowerState.ToString();
         public string? ControllingFaction => system.ControllingFaction;
         public string? SystemAllegiance => system.SystemAllegiance;
-        public string MeritsEarnedString => $"{Data.MeritsEarnedValue:N0}"; 
+        public string MeritsEarnedString => $"{Data.MeritsEarnedValue:N0}";
         public bool MeritsEarned(DateTime cycle)
         {
             return Data.MeritsEarnedValue > 0;

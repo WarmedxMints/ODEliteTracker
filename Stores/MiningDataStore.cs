@@ -29,8 +29,8 @@ namespace ODEliteTracker.Stores
         internal MiningProspector? LatestProspector => latestProspector;
 
         internal ODEventHandler CurrentSessionUpdated = new();
-        internal ODEventHandler SessionsUpdated = new(); 
-        internal ODEventHandler LatestProspectorUpdated = new(); 
+        internal ODEventHandler SessionsUpdated = new();
+        internal ODEventHandler LatestProspectorUpdated = new();
 
         public override string StoreName => "Mining";
         public override Dictionary<JournalTypeEnum, bool> EventsToParse
@@ -121,7 +121,7 @@ namespace ODEliteTracker.Stores
                     currentSession?.CheckStartTime(launchDrone.Timestamp);
                     TriggerCurrentSessionEvent();
                     break;
-                case MaterialCollectedEvent.MaterialCollectedEventArgs materialCollected:                   
+                case MaterialCollectedEvent.MaterialCollectedEventArgs materialCollected:
                     currentSession?.AddMaterial(materialCollected);
                     TriggerCurrentSessionEvent();
                     break;
@@ -134,7 +134,7 @@ namespace ODEliteTracker.Stores
                     currentSession?.CheckStartTime(prospectedAsteroid.Timestamp);
                     currentSession?.AddAsteroid(prospectedAsteroid);
 
-                    if(latestProspector != null)
+                    if (latestProspector != null)
                     {
                         currentSession?.AddProspector(latestProspector);
                     }
@@ -177,7 +177,7 @@ namespace ODEliteTracker.Stores
         {
             if (IsLive == false || currentSession == null)
             {
-                return;                
+                return;
             }
 
             CurrentSessionUpdated?.Invoke(this, EventArgs.Empty);

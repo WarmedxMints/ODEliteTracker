@@ -407,8 +407,152 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>   
+    
+    <Style TargetType="{x:Type ToggleButton}"
+           x:Key="EliteStyleToggleButtonBrightMouseOver">
+        <Setter Property="SnapsToDevicePixels"
+                Value="True" />
+        <Setter Property="VerticalContentAlignment"
+                Value="Center" />
+        <Setter Property="HorizontalContentAlignment"
+                Value="Center" />
+        <Setter Property="BorderThickness"
+                Value="0" />
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource EliteBtnBorder}" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter Property="Background"
+                                    Value="{DynamicResource NavBtnBackgroundDisabled}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource NavBtnForegroundDisabled}" />
+                        </Trigger>
+                 
+                        <Trigger Property="IsChecked"
+                                 Value="True">
+                            <Setter Property="Background"
+                                    Value="{DynamicResource EliteBtnBG}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource EliteBtnFG}" />
+                            <Setter Property="Opacity"
+                                    Value="0.6" />
+                        </Trigger>
+                        <Trigger Property="IsChecked"
+                                 Value="False">
+                            <Setter Property="Opacity"
+                                    Value="1" />
+                            <Setter Property="Background"
+                                    Value="{DynamicResource EliteBtnBG}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource EliteBtnFG}" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter Property="Background"
+                                    Value="{DynamicResource EliteBtnBG}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource EliteBtnFG}" />
+                            <Setter Property="Opacity"
+                                    Value="1" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                    <Border Name="border"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="2"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            CornerRadius="1"
+                            Background="{TemplateBinding Background}">
+                        <Grid>
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Name="content" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>   
+    
+    <Style TargetType="{x:Type ToggleButton}"
+           x:Key="EliteStyleRadioButtonBrightMouseOver">
+        <Setter Property="SnapsToDevicePixels"
+                Value="True" />
+        <Setter Property="VerticalContentAlignment"
+                Value="Center" />
+        <Setter Property="HorizontalContentAlignment"
+                Value="Center" />
+        <Setter Property="BorderThickness"
+                Value="0" />
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource EliteBtnBorder}" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter Property="Opacity"
+                                    Value="1" />
+                            <Setter Property="Background"
+                                    Value="{DynamicResource EliteBtnBG}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource EliteBtnFG}" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver"
+                                 Value="False">
+                            <Setter Property="Background"
+                                    Value="{DynamicResource EliteBtnBG}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource EliteBtnFG}" />
+                            <Setter Property="Opacity"
+                                    Value="0.8" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter Property="Background"
+                                    Value="{DynamicResource NavBtnBackgroundDisabled}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource NavBtnForegroundDisabled}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked"
+                                 Value="True">
+                            <Setter Property="Opacity"
+                                    Value="1" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource EliteBtnBG}" />
+                            <Setter Property="Background"
+                                    Value="{DynamicResource EliteBtnFG}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="True">
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                    <Border Name="border"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="2"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            CornerRadius="1"
+                            Background="{TemplateBinding Background}">
+                        <Grid>
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Name="content" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
-
+    
     <Style TargetType="{x:Type ToggleButton}"
            x:Key="CartoViewSelectionToggleButton">
         <Setter Property="SnapsToDevicePixels"
@@ -739,11 +883,11 @@
                                 <SplineDoubleKeyFrame KeyTime="00:00:00.2"
                                                       Value="0.2" />
                             </DoubleAnimationUsingKeyFrames>
-                            <ColorAnimation To="{StaticResource SqaudronColour}"
+                            <!--<ColorAnimation To="{TemplateBinding OnBrush}"
                                             Storyboard.TargetName="slider"
                                             Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
                                             FillBehavior="HoldEnd"
-                                            Duration="00:00:00.2" />
+                                            Duration="00:00:00.2" />-->
                         </Storyboard>
                         <Storyboard x:Key="OnUnchecking">
                             <DoubleAnimationUsingKeyFrames BeginTime="00:00:00"
@@ -764,11 +908,11 @@
                                 <SplineDoubleKeyFrame KeyTime="00:00:00.2"
                                                       Value="1" />
                             </DoubleAnimationUsingKeyFrames>
-                            <ColorAnimation To="{StaticResource PersonalColour}"
+                            <!--<ColorAnimation To="{TemplateBinding OffBrush}"
                                             Storyboard.TargetName="slider"
                                             Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
                                             FillBehavior="HoldEnd"
-                                            Duration="00:00:00.2" />
+                                            Duration="00:00:00.2" />-->
                         </Storyboard>
                     </ControlTemplate.Resources>
 
@@ -799,7 +943,7 @@
                                        Opacity="1"
                                        FontSize="{TemplateBinding FontSize}"
                                        Grid.Column="0"
-                                       Foreground="{StaticResource PersonalColourBrush}"
+                                       Foreground="{TemplateBinding OffBrush}"
                                        HorizontalAlignment="Right"
                                        VerticalAlignment="Center"
                                        Margin="0,0,3,0" />
@@ -832,7 +976,7 @@
                                        Grid.Column="2"
                                        Opacity="0.2"
                                        Text="{TemplateBinding OnText}"
-                                       Foreground="{StaticResource SqaudronColourBrush}"
+                                       Foreground="{TemplateBinding OnBrush}"
                                        TextWrapping="Wrap" />
 
                         </Grid>
@@ -841,14 +985,21 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked"
                                  Value="True">
-                            <Trigger.ExitActions>
-                                <BeginStoryboard Storyboard="{StaticResource OnUnchecking}"
-                                                 x:Name="OnUnchecking_BeginStoryboard" />
-                            </Trigger.ExitActions>
+                            <Setter TargetName="slider"
+                                    Property="Background"
+                                    Value="{Binding OnBrush, RelativeSource={RelativeSource TemplatedParent}}" />
                             <Trigger.EnterActions>
-                                <BeginStoryboard Storyboard="{StaticResource OnChecking}"
-                                                 x:Name="OnChecking_BeginStoryboard" />
+                                <BeginStoryboard Storyboard="{StaticResource OnChecking}" />
                             </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard Storyboard="{StaticResource OnUnchecking}" />
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsChecked"
+                                 Value="False">
+                            <Setter TargetName="slider"
+                                    Property="Background"
+                                    Value="{Binding OffBrush, RelativeSource={RelativeSource TemplatedParent}}" />
                         </Trigger>
                         <Trigger Property="IsEnabled"
                                  Value="False">

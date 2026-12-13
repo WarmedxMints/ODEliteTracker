@@ -29,7 +29,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Mining
             {
                 var ore = ODMVVM.Helpers.EliteCommodityHelpers.GetCommodityFromPartial(prospector.MotherlodeMaterial, prospector.MotherlodeMaterial);
                 MotherLoadContent = $"Core Detected : {ore.EnglishName}";
-            }         
+            }
         }
 
         public List<ProspectorItemVM> Items { get; }

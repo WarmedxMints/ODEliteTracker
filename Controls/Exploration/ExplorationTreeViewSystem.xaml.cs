@@ -84,7 +84,7 @@ namespace ODEliteTracker.Controls.Exploration
                     if (currentGrid == null)
                         break;
                 }
-            }     
+            }
         }
 
         private void OnChangeSelectedBody(object? sender, SystemBodyVM e)

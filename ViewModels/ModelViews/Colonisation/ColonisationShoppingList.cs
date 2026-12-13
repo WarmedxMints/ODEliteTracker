@@ -22,7 +22,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
             OnPropertyChanged(nameof(TotalRemaining));
         }
 
-        public void AddDepot(ConstructionDepotVM depot,Models.FleetCarrier.FleetCarrier? e, Dictionary<ODMVVM.Helpers.Commodity, List<CommodityPurchase>> purchases)
+        public void AddDepot(ConstructionDepotVM depot, Models.FleetCarrier.FleetCarrier? e, Dictionary<ODMVVM.Helpers.Commodity, List<CommodityPurchase>> purchases)
         {
             Depots.AddItem(depot);
             PopulateResources(e, purchases);
@@ -82,7 +82,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
             if (e == null)
                 return;
 
-            foreach(var item in Resources)
+            foreach (var item in Resources)
             {
                 var known = e.Stock.FirstOrDefault(x => x.commodity == item.commodity && x.Stolen == false);
 

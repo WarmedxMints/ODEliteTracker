@@ -32,7 +32,7 @@ namespace ODEliteTracker.Models.Spansh
         public List<ApiSystemDetails>? Via { get; set; }
 
         public override SpanshRouteType GetRouteType() => SpanshRouteType.NeutronRoute;
-        
+
     }
 
     public sealed record ApiNeutronResult

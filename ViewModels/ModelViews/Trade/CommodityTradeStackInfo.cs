@@ -10,7 +10,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Trade
             Commodity = missions.First().Commodity_Localised;
             MissionCountInt = missions.Count();
 
-            int commodityCount = 0;            
+            int commodityCount = 0;
             int deliveredCount = 0;
             int value = 0;
 
@@ -44,7 +44,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Trade
         public int CreditPerTInt { get; }
         public string CarrierStock => CarrierStockInt == 0 ? string.Empty : $"{CarrierStockInt:N0}";
 
-        private long carrierStockInt;          
+        private long carrierStockInt;
         public long CarrierStockInt
         {
             get => carrierStockInt;

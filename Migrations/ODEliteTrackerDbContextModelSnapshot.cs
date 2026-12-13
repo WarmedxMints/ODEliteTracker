@@ -109,6 +109,47 @@ namespace ODEliteTracker.Migrations
                     b.ToTable("BookMarkDTO");
                 });
 
+            modelBuilder.Entity("ODEliteTracker.Database.DTOs.BoxelBookmarkDTO", b =>
+                {
+                    b.Property<string>("BoxelId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("BoxelName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<char>("MassCode")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SeedSystemAddress")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SeedSystemName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("SeedX")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("SeedY")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("SeedZ")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("BoxelId");
+
+                    b.ToTable("BoxelBookmarks");
+                });
+
             modelBuilder.Entity("ODEliteTracker.Database.DTOs.CartoIgnoredSystemsDTO", b =>
                 {
                     b.Property<ulong>("Address")
@@ -236,6 +277,29 @@ namespace ODEliteTracker.Migrations
                     b.HasKey("MarketID", "SystemAddress", "StationName");
 
                     b.ToTable("InactiveDepots");
+                });
+
+            modelBuilder.Entity("ODEliteTracker.Database.DTOs.SpanshBoxelCacheDTO", b =>
+                {
+                    b.Property<long>("BoxelId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("CachedAtUtcTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<byte[]>("CompressedSystems")
+                        .IsRequired()
+                        .HasColumnType("BLOB");
+
+                    b.Property<bool>("IncludesNeighbours")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("LastAccessedUtcTicks")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("BoxelId");
+
+                    b.ToTable("SpanshBoxelCache");
                 });
 
             modelBuilder.Entity("ODEliteTracker.Database.DTOs.SpanshRouteDTO", b =>

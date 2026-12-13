@@ -1,5 +1,4 @@
-﻿using EliteJournalReader.Events;
-using ODEliteTracker.ViewModels;
+﻿using ODEliteTracker.ViewModels;
 using ODEliteTracker.ViewModels.ModelViews.Galaxy;
 using ODEliteTracker.WPFConverters;
 using System.Collections.ObjectModel;
@@ -48,7 +47,7 @@ namespace ODEliteTracker.Controls.Exploration
         {
             get => (IEnumerable<SortDescription>)GetValue(ItemsSortDescriptionsProperty);
             set => SetValue(ItemsSortDescriptionsProperty, value);
-        }        
+        }
 
         public static readonly DependencyProperty ItemsFilterProperty =
                                         DependencyProperty.Register(
@@ -129,7 +128,7 @@ namespace ODEliteTracker.Controls.Exploration
         }
         // Using a DependencyProperty as the backing store for HeadersVisbility.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty HeadersVisbilityProperty =
-            DependencyProperty.Register(nameof(HeadersVisbility), typeof(DataGridHeadersVisibility), typeof(BodiesGrid), new PropertyMetadata(DataGridHeadersVisibility.None));      
+            DependencyProperty.Register(nameof(HeadersVisbility), typeof(DataGridHeadersVisibility), typeof(BodiesGrid), new PropertyMetadata(DataGridHeadersVisibility.None));
 
         public DataGridGridLinesVisibility GridLineVisibilty
         {

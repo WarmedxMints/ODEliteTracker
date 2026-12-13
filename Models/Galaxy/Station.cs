@@ -43,10 +43,10 @@ namespace ODEliteTracker.Models.Galaxy
         public string StationName { get; }
         public string StationNameFDEV { get; }
         public FactionData StationFaction { get; }
-        public ulong MarketID { get;  }
+        public ulong MarketID { get; }
         public string StationType { get; }
-        public double DistanceToArrival { get;  }
-        public LandingPadSize PadSize { get;  } = LandingPadSize.Small;
+        public double DistanceToArrival { get; }
+        public LandingPadSize PadSize { get; } = LandingPadSize.Small;
 
         private static LandingPadSize GetPadSize(LandingPads landingPads)
         {

@@ -118,7 +118,7 @@ namespace ODEliteTracker.Models.Colonisation.Builds
 
         private static readonly List<AssetStats> SurfaceOutpostT1 =
             [
-                new("Civilian Surface Outpost", 
+                new("Civilian Surface Outpost",
                     [
                         new ("Atropos", 4, 2, 2),
                         new ("Clotho", 4, 4, 2),

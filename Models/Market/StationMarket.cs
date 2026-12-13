@@ -33,8 +33,8 @@ namespace ODEliteTracker.Models.Market
             StarSystem = docked.StarSystem;
             ItemsForSale = market.Commodities?.Where(x => x.BuyPrice > 0 && x.Categoryname != "NonMarketable").Select(x => new StationCommodity(x)).ToList() ?? [];
             ItemsForPurchase = market.Commodities?.Where(x => x.Demand > 0 && x.Categoryname != "NonMarketable").Select(x => new StationCommodity(x)).ToList() ?? [];
-           
-            if(market.Orders?.Commodities != null)
+
+            if (market.Orders?.Commodities != null)
             {
                 ProcessCAPIOrders(market.Orders.Commodities);
             }
@@ -68,7 +68,7 @@ namespace ODEliteTracker.Models.Market
                         continue;
 
                     ItemsForSale.Add(new StationCommodity(item));
-                }                    
+                }
             }
 
             if (commodities.Purchases == null)

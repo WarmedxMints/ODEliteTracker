@@ -8,8 +8,8 @@ using ODMVVM.Helpers.ShipModules;
 
 namespace ODEliteTracker.Models.Ship
 {
-                                
-    public record ShipStatsInfo(double BaseMass, 
+
+    public record ShipStatsInfo(double BaseMass,
                                 double Fuelmul,
                                 double FuelPower,
                                 double FuelReserve,
@@ -39,28 +39,29 @@ namespace ODEliteTracker.Models.Ship
         private double currentFuel;
         public double CurrentFuel
         {
-            get {
+            get
+            {
                 if (this.currentFuel <= 0)
                 {
                     return shipStatsInfo?.TankSize ?? FuelTankInfomation.GetFuelTankSize(MainTank.Item);
                 }
-                return currentFuel; 
+                return currentFuel;
             }
-            set => currentFuel = value; 
+            set => currentFuel = value;
         }
         private double reserveFuel;
 
         public double ReserveFuel
         {
-            get 
-            { 
+            get
+            {
                 if (reserveFuel <= 0)
                 {
                     return FuelReserve;
                 }
-                return reserveFuel; 
+                return reserveFuel;
             }
-            set => reserveFuel = value; 
+            set => reserveFuel = value;
         }
 
         public ShipInfo(LoadoutEvent.LoadoutEventArgs loadout)
@@ -72,7 +73,7 @@ namespace ODEliteTracker.Models.Ship
             Size = EliteHelpers.GetShipSize(loadout.Ship);
             Ident = loadout.ShipIdent;
             CargoCapacity = loadout.CargoCapacity;
-            FrameShiftDrive = loadout.Modules.First(x => string.Equals(x.Slot,"FrameShiftDrive", StringComparison.InvariantCultureIgnoreCase));
+            FrameShiftDrive = loadout.Modules.First(x => string.Equals(x.Slot, "FrameShiftDrive", StringComparison.InvariantCultureIgnoreCase));
             MainTank = loadout.Modules.First(x => string.Equals(x.Slot, "FuelTank", StringComparison.InvariantCultureIgnoreCase));
             AdditionalTanks = loadout.Modules.Where(x => x.Slot != "FuelTank" && x.Item.StartsWith("int_fueltank", StringComparison.OrdinalIgnoreCase));
             FSDBooster = loadout.Modules.FirstOrDefault(x => x.Item.StartsWith("int_guardianfsdbooster", StringComparison.OrdinalIgnoreCase));
@@ -103,7 +104,7 @@ namespace ODEliteTracker.Models.Ship
         }
         public string ShipType => EliteHelpers.ConvertShipName(loadout.Ship);
         public bool HasScoop => loadout.Modules.FirstOrDefault(x => x.Item.StartsWith("Int_FuelScoop", StringComparison.InvariantCultureIgnoreCase)) != null;
-             
+
         internal void Update(LoadoutEvent.LoadoutEventArgs loadout)
         {
             this.loadout = loadout;
@@ -255,7 +256,7 @@ namespace ODEliteTracker.Models.Ship
             }
             while (fuelRemaining > 1e-6)
             {
-                var fuelForJump = Math.Min(fuelRemaining, shipStatsInfo.MaxfuelPerJump);                
+                var fuelForJump = Math.Min(fuelRemaining, shipStatsInfo.MaxfuelPerJump);
                 totalRange += CalcJumpRange(shipStatsInfo, fuelRemaining, CurrentCargoCount);
                 fuelRemaining -= fuelForJump;
             }
@@ -263,13 +264,13 @@ namespace ODEliteTracker.Models.Ship
         }
 
         private double CalcJumpRange(ShipStatsInfo info, double fuel, int cargo)
-        {         
+        {
             double totalMass = UnladenMass + fuel + cargo;
             double fuelForJump = Math.Min(fuel, info.MaxfuelPerJump);
 
-            var range =  (Math.Pow(fuelForJump / info.Fuelmul, 1.0d / info.FuelPower) * info.OptimalMass / totalMass) + info.GFSDRangeBoost;
+            var range = (Math.Pow(fuelForJump / info.Fuelmul, 1.0d / info.FuelPower) * info.OptimalMass / totalMass) + info.GFSDRangeBoost;
 
-            return range; 
+            return range;
         }
         private (double OptimalMass, double MaxFuelPerJump) GetEngineeredFsdValues(ModuleInfo fsdData)
         {

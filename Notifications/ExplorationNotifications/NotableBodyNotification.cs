@@ -14,7 +14,7 @@ namespace ODEliteTracker.Notifications.ExplorationNotifications
             Options = options;
             Notification = notification;
             Header = header;
-            Messages = [body.BodyName, ..messages];
+            Messages = [body.BodyName, .. messages];
             //BodyName = body.BodyName;
 
             var thinBorder = 2;

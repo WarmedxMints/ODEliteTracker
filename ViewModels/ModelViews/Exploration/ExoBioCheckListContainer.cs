@@ -85,7 +85,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                     SelectedRegionText = regions == null ? string.Empty :
                         names is not null ? $"{names.Genus} {names.Species} Is Found In Highlighted Regions" : $"{selectedItem.Name} Is Found In Highlighted Regions";
                     OnPropertyChanged(nameof(SelectedRegionList));
-                    OnPropertyChanged(nameof(SelectedRegionText));                
+                    OnPropertyChanged(nameof(SelectedRegionText));
                     return;
                 }
 
@@ -143,7 +143,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             }
         }
 
-        public Visibility OthersVisibility { get => Other.Count > 0 ? Visibility.Visible : Visibility.Collapsed; }        
+        public Visibility OthersVisibility { get => Other.Count > 0 ? Visibility.Visible : Visibility.Collapsed; }
 
         private async Task SafeInitializeAsync()
         {
@@ -238,7 +238,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
             SelectedRegionSpeciesCount = speciesText;
             SelectedRegionVariantCount = variantText;
-            
+
             IsLive = true;
 
             OnPropertyChanged(string.Empty);
@@ -246,7 +246,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             codexStore.OnSpeciesUpdated.Subscribe(OnCodexSpeciesUpdated);
             codexStore.OnOrganicScanDetailsUpdated.Subscribe(CheckListDataStore_OnOrganicScanDetailsUpdated);
             SharedInstanceLive.Invoke(this, true);
-        }       
+        }
 
         private void RecalculateRegionTotals()
         {

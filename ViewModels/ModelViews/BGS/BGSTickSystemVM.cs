@@ -10,9 +10,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
 {
     public sealed class BGSTickSystemVM : ODObservableObject
     {
-        public BGSTickSystemVM(BGSTickSystem system, bool include) 
-        { 
-   
+        public BGSTickSystemVM(BGSTickSystem system, bool include)
+        {
+
             this.system = system;
             Factions = [.. system.Factions.OrderByDescending(x => x.Influence).Select(x => new FactionVM(x))];
 
@@ -21,7 +21,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
                 switch (voucher.VoucherType)
                 {
                     case Models.VoucherType.Bounty:
-                        var faction = Factions.FirstOrDefault(x => string.Equals(x.Name,voucher.Faction,StringComparison.OrdinalIgnoreCase));
+                        var faction = Factions.FirstOrDefault(x => string.Equals(x.Name, voucher.Faction, StringComparison.OrdinalIgnoreCase));
 
                         if (faction != null)
                             faction.Bounties += voucher.Value;
@@ -37,7 +37,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
                 }
             }
 
-            if(system.Transactions.Count > 0)
+            if (system.Transactions.Count > 0)
             {
                 foreach (var transaction in system.Transactions)
                 {
@@ -47,22 +47,22 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
                 }
             }
 
-            if(system.Crimes.Count > 0)
+            if (system.Crimes.Count > 0)
             {
                 var crimes = system.Crimes.GroupBy(x => x.TargetFaction.Name).ToDictionary(x => x.Key, x => x);
 
-                foreach(var kvp in crimes)
+                foreach (var kvp in crimes)
                 {
                     var faction = Factions.FirstOrDefault(x => string.Equals(x.Name, kvp.Key, StringComparison.OrdinalIgnoreCase));
 
-                    if(faction == null)
+                    if (faction == null)
                         continue;
 
                     faction.AddMurders(kvp.Value);
                 }
             }
 
-            if(system.Carto.Count > 0)
+            if (system.Carto.Count > 0)
             {
                 var crimes = system.Carto.GroupBy(x => x.Faction.Name).ToDictionary(x => x.Key, x => x);
 
@@ -95,13 +95,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
                 Conflicts = [.. system.Conflicts.Select(x => new SystemConflictVM(x)).OrderBy(x => x.Status)];
             }
 
-            if(system.Wars.Count > 0)
+            if (system.Wars.Count > 0)
             {
                 foreach (var item in system.Wars)
                 {
                     var faction = Factions.FirstOrDefault(x => string.Equals(item.SupportingFaction, x.Name, StringComparison.OrdinalIgnoreCase));
 
-                    if(faction == null)
+                    if (faction == null)
                         continue;
 
                     faction.Wars ??= new();
@@ -153,8 +153,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
         public Position Position => system.Position;
         public string ControllingFaction => system.ControllingFaction;
         public string? Security => system.Security;
-        public string? ControllingFactionState 
-            {
+        public string? ControllingFactionState
+        {
             get
             {
                 if (system.Factions.Count <= 0 || string.IsNullOrEmpty(system.ControllingFaction))
@@ -202,7 +202,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
         public PowerPlayConflictDataVM? PowerPlayConflictData { get; set; }
         public string? ControllingPower => system.ControllingPower;
         public List<FactionVM> Factions { get; }
-        public List<SystemConflictVM> Conflicts { get; } = [];    
+        public List<SystemConflictVM> Conflicts { get; } = [];
         public bool HasData => Factions.Any(x => x.HasData());
         public bool HasConflict => Conflicts.Count > 0;
 

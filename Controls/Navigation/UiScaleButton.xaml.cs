@@ -28,7 +28,7 @@ namespace ODEliteTracker.Controls.Navigation
 
         private void Button_Click(object sender, System.Windows.RoutedEventArgs e)
         {
-            if(DataContext is ODNavigationView view)
+            if (DataContext is ODNavigationView view)
             {
                 view.UiScale = 1;
             }

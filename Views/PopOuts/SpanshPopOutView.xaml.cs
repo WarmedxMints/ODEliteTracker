@@ -18,7 +18,7 @@ namespace ODEliteTracker.Views.PopOuts
             InitializeComponent();
             Loaded += SpanshPopOutView_Loaded;
             Unloaded += SpanshPopOutView_Unloaded;
-        }        
+        }
 
         private void SpanshPopOutView_Loaded(object sender, RoutedEventArgs e)
         {

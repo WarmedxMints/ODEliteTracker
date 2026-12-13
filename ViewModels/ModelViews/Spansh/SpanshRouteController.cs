@@ -22,7 +22,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
         public ODEventHandler<SpanshCsvErrorEventArgs> OnErrorProcessingCSV = new();
 
         #region Public Properties
-        public ObservableCollection<SpanshRouteContainerVM> RouteContainers { get; } = [];   
+        public ObservableCollection<SpanshRouteContainerVM> RouteContainers { get; } = [];
         private SpanshRouteFilterEnum contianerFilter = SpanshRouteFilterEnum.ShowAll;
         public SpanshRouteFilterEnum ContainerFilter
         {
@@ -144,10 +144,10 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
             this.notificationService = notificationService;
             this.settingsStore = settingsStore;
             this.sharedData = sharedData;
-            
+
             this.spanshStore.StoreLive += OnSpanshStoreLive;
             this.spanshStore.OnCurrentTargetChanged += (s, e) => OnCurrentTargetChanged(s, e);
-            this.spanshStore.OnCurrentContainerChanged += (s,e) => OnCurrentContainerChanged(s,e);
+            this.spanshStore.OnCurrentContainerChanged += (s, e) => OnCurrentContainerChanged(s, e);
 
             PreviousTargetCommand = new ODRelayCommand(SelectPreviousTarget, (_) => CurrentIndex > 0);
             NextTargetCommand = new ODRelayCommand(SelectNextTarget, (_) => NextTarget != null);
@@ -182,7 +182,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
             {
                 RouteContainers.AddRange(spanshStore.Containers.Select(x => new SpanshRouteContainerVM(x)));
             }
-    
+
             OnCurrentContainerChanged(null, spanshStore.CurrentContainer);
         }
 
@@ -333,7 +333,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
         public void Dispose()
         {
             this.spanshStore.StoreLive -= OnSpanshStoreLive;
-            this.spanshStore.OnCurrentTargetChanged -= (s,e) => OnCurrentTargetChanged(s, e);
+            this.spanshStore.OnCurrentTargetChanged -= (s, e) => OnCurrentTargetChanged(s, e);
             this.spanshStore.OnCurrentContainerChanged -= (s, e) => OnCurrentContainerChanged(s, e);
         }
 

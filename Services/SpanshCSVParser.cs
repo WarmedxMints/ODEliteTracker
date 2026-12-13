@@ -189,7 +189,7 @@ namespace ODEliteTracker.Services
 
                     ret.Targets.Add(target);
                 }
-               
+
                 BodiesInfo bodyInfo = new()
                 {
                     Body = GetBodyName(fields[1], target.SystemName, ref lastBodyName),
@@ -260,7 +260,7 @@ namespace ODEliteTracker.Services
 
                     ret.Targets.Add(target);
                 }
-             
+
                 BodiesInfo bodyInfo = new()
                 {
                     Body = GetBodyName(fields[1], target.SystemName, ref lastBodyname),
@@ -414,7 +414,7 @@ namespace ODEliteTracker.Services
 
                     ret.Targets.Add(target);
                 }
-               
+
                 BodiesInfo bodyInfo = new()
                 {
                     Body = GetBodyName(fields[1], target.SystemName, ref lastBodyName),

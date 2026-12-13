@@ -1,11 +1,7 @@
-﻿using EliteJournalReader;
-using NLog.Targets;
-using ODEliteTracker.Stores;
+﻿using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Exploration;
 using ODEliteTracker.ViewModels.ModelViews.Galaxy;
 using ODMVVM.SharedInstance;
-using System.ComponentModel;
-using System.IO;
 using System.Windows.Data;
 
 namespace ODEliteTracker.ViewModels.PopOuts
@@ -60,7 +56,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
                 OnPropertyChanged(nameof(SortedGenar));
             }
         }
-       
+
         private SystemBodyVM? selectedBody;
         public SystemBodyVM? SelectedBody
         {
@@ -81,7 +77,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             SortedGenar = null;
 
             if (e == null)
-            {                
+            {
                 return;
             }
 

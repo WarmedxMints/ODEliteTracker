@@ -38,7 +38,7 @@ namespace ODEliteTracker.Views.PopOuts
 
             ResourceGrid.Columns[0].Visibility = vm.Settings.NameVis;
             ResourceGrid.Columns[0].Width = vm.Settings.CategoryVis
-                                            == System.Windows.Visibility.Visible ? new DataGridLength(1, DataGridLengthUnitType.Auto) 
+                                            == System.Windows.Visibility.Visible ? new DataGridLength(1, DataGridLengthUnitType.Auto)
                                             : new DataGridLength(1, DataGridLengthUnitType.Star);
             ResourceGrid.Columns[1].Visibility = vm.Settings.CategoryVis;
             ResourceGrid.Columns[2].Visibility = vm.Settings.MarketStockVis;

@@ -60,7 +60,7 @@ namespace ODEliteTracker.Services
             while (jsonReader.Read())
             {
                 var person = serializer.Deserialize<MaterialTrader>(jsonReader);
-                if (person != null) 
+                if (person != null)
                     _traders.Add(person);
             }
         }

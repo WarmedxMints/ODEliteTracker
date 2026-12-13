@@ -36,7 +36,7 @@ namespace ODEliteTracker.ViewModels
                     return NavigationService.MenuButtons.IndexOf(button) < NavigationService.MenuButtons.Count - 1;
                 });
 
-          
+
 
             this.settingsStore = settingsStore;
             this.additionalWindowService = additionalWindowService;
@@ -55,7 +55,7 @@ namespace ODEliteTracker.ViewModels
         public EliteStyleNavigationButton? SelectedButton { get => selectedButton; set { selectedButton = value; OnPropertyChanged(nameof(SelectedButton)); } }
 
         public ICommand MoveButtonUpCommand { get; }
-        public ICommand MoveButtonDownCommand { get; }     
+        public ICommand MoveButtonDownCommand { get; }
 
         private void MoveButtonUp(EliteStyleNavigationButton button)
         {
@@ -86,9 +86,9 @@ namespace ODEliteTracker.ViewModels
         {
             settingsStore.MenuButtons.Clear();
 
-            foreach(var button in NavigationService.MenuButtons)
+            foreach (var button in NavigationService.MenuButtons)
             {
-                settingsStore.MenuButtons.Add(button.TargetView);                    
+                settingsStore.MenuButtons.Add(button.TargetView);
             }
         }
     }

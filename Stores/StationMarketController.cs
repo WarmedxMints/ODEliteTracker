@@ -90,7 +90,7 @@ namespace ODEliteTracker.Stores
             var market = journalManager.GetMarketInfo();
             //Check the market ID.  Since the Kestrel MK2 update the game has a habit of firing the market event while failing to update the market.json file
             if (market != null)
-            {      
+            {
                 stationMarket = new(market);
                 return stationMarket;
             }

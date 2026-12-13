@@ -156,8 +156,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
         public AssetFilter AssetFilter
         {
             get => assetFilter;
-            set 
-            { 
+            set
+            {
                 assetFilter = value;
                 OnPropertyChanged(nameof(assetFilter));
                 OnPropertyChanged(nameof(AllAssetStats));
@@ -172,7 +172,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
 
         private readonly ObservableCollection<AssetStatsVM> assetStats = [];
         public ObservableCollection<AssetStatsVM> AssetStats => assetStats;
-       
+
         private BuildItemSorting sorting = BuildItemSorting.Category;
 
         private ColonisationBuild selectedBuild = ColonisationBuild.OutpostP;
@@ -220,9 +220,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
         public string WishListTotal
         {
             get => wishListTotal;
-            set 
-            { 
-                wishListTotal = value; 
+            set
+            {
+                wishListTotal = value;
                 OnPropertyChanged(nameof(WishListTotal));
             }
         }
@@ -261,7 +261,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
 
         public void RemoveSelectedFromWishList()
         {
-            RemoveFromWishlist(selectedBuild); 
+            RemoveFromWishlist(selectedBuild);
         }
 
         public void AddToWishlist(ColonisationBuild build)
@@ -291,7 +291,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
             {
                 onWishList.Count--;
 
-                if(onWishList.Count <= 0)
+                if (onWishList.Count <= 0)
                 {
                     wishListBuilds.RemoveItem(onWishList);
                 }

@@ -14,7 +14,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.FleetCarrier
         private Models.FleetCarrier.FleetCarrier carrier;
         public string Name => carrier.Name;
         public string Callsign => carrier.Callsign;
-        public string Fuel =>    $"{(int)Math.Round((double)(100 * carrier.FuelLevel) / 1000)}% ({carrier.FuelLevel:N0} t)";
+        public string Fuel => $"{(int)Math.Round((double)(100 * carrier.FuelLevel) / 1000)}% ({carrier.FuelLevel:N0} t)";
         public string StarSystem => carrier.StarSystem;
         public string Balance => $"{carrier.Balance:N0} cr";
 
@@ -37,7 +37,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.FleetCarrier
 
         private string GetCrew(EliteJournalReader.CarrierCrewRole role)
         {
-            if(carrier.Crew.TryGetValue(role, out var value))
+            if (carrier.Crew.TryGetValue(role, out var value))
             {
                 var ret = value.GetEnumDescription();
                 return ret;

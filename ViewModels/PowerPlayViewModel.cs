@@ -100,7 +100,7 @@ namespace ODEliteTracker.ViewModels
         {
             get
             {
-                if(HideSystemsWithoutMerits)
+                if (HideSystemsWithoutMerits)
                 {
                     return lastCycleSystems?.Where(x => x.MeritsEarned(dataStore.PreviousCycle));
                 }
@@ -114,7 +114,7 @@ namespace ODEliteTracker.ViewModels
             {
                 if (HideSystemsWithoutMerits)
                 {
-                    return thisCycleSystems?.Where(x => x.Address == sharedData.CurrentSystem?.Address ||  x.MeritsEarned(dataStore.CurrentCycle));
+                    return thisCycleSystems?.Where(x => x.Address == sharedData.CurrentSystem?.Address || x.MeritsEarned(dataStore.CurrentCycle));
                 }
                 return thisCycleSystems;
             }
@@ -139,7 +139,7 @@ namespace ODEliteTracker.ViewModels
                 if (selectedSystem is null)
                     return null;
 
-                return selectedSystem.Data; 
+                return selectedSystem.Data;
             }
         }
 
@@ -154,7 +154,7 @@ namespace ODEliteTracker.ViewModels
             if (tabIndex == 0)
                 return dataStore.CurrentCycle;
             return dataStore.PreviousCycle;
-        } 
+        }
 
         private void OnSetSelectedSystem(PowerPlaySystemVM model)
         {
@@ -264,7 +264,7 @@ namespace ODEliteTracker.ViewModels
 
             var data = TabIndex == 0 ? thisCycleSystems?.Where(x => x.MeritsEarned(cycleDate)) : lastCycleSystems?.Where(x => x.MeritsEarned(cycleDate));
 
-            if(data == null || !data.Any())
+            if (data == null || !data.Any())
             {
                 DiscordButtonText = "No Data";
                 Task.Delay(4000).ContinueWith(e => { DiscordButtonText = "Create Post"; });
@@ -272,7 +272,7 @@ namespace ODEliteTracker.ViewModels
             }
             if (Helpers.DiscordPostCreator.CreatePowerPlayPost(data, CurrentCycle, cycleDate))
             {
-                DiscordButtonText = "Post Created"; 
+                DiscordButtonText = "Post Created";
                 notification.ShowBasicNotification(new("Clipboard", ["Powerplay Post", "Copied To Clipboard"], Models.Settings.NotificationOptions.CopyToClipboard));
                 Task.Delay(4000).ContinueWith(e => { DiscordButtonText = "Create Post"; });
             }

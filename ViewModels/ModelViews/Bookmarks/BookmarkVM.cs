@@ -143,7 +143,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Bookmarks
             set
             {
                 latString = value;
-                if(double.TryParse(value, CultureInfo.InvariantCulture, out var lat))
+                if (double.TryParse(value, CultureInfo.InvariantCulture, out var lat))
                 {
                     ValidLat = lat >= -90 && lat <= 90;
                     latitude = lat;
@@ -181,7 +181,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Bookmarks
             get => lonString;
             set
             {
-                lonString = value;               
+                lonString = value;
                 if (double.TryParse(value, CultureInfo.InvariantCulture, out var lon))
                 {
                     ValidLon = lon <= 180 && lon >= -180;

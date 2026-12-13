@@ -8,7 +8,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
 {
     public sealed class ApiTradePlannerStationVM
     {
-        public ApiTradePlannerStationVM(ApiTradePlannerStation station) 
+        public ApiTradePlannerStationVM(ApiTradePlannerStation station)
         {
             SystemName = station.System;
             StationName = station.Station;
@@ -74,7 +74,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
         public string StationName { get; set; }
         public string? Type { get; set; }
         public SystemPositionVM Position { get; set; }
-        public double DistanceToArrival { get; set; } 
+        public double DistanceToArrival { get; set; }
         public ulong MarketId { get; set; }
         public long UpdateEpoch { get; set; }
         [JsonIgnore]

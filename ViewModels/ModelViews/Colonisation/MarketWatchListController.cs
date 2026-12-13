@@ -74,7 +74,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
                     if (selectedWatchedMarket != null)
                         UpdateWatchListMarket?.Invoke(this, selectedWatchedMarket);
                 }
-               
+
                 OnPropertyChanged(nameof(SelectedWatchedMarket));
                 OnPropertyChanged(nameof(SelectedWatchedMarketCommodities));
             }

@@ -88,7 +88,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
 
         internal void UpdateStation(ulong marketId)
         {
-            if(CurrentState != MissionState.Redirected)
+            if (CurrentState != MissionState.Redirected)
             {
                 return;
             }

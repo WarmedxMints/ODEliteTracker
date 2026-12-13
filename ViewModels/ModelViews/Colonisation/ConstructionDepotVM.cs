@@ -46,7 +46,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
                 return buildType.GetEnumDescription();
             }
         }
-        public ObservableCollection<ConstructionResourceVM> Resources { get; set; } 
+        public ObservableCollection<ConstructionResourceVM> Resources { get; set; }
             = [.. depot.Resources.Select(resource => new ConstructionResourceVM(resource))];
 
         public IEnumerable<ConstructionResourceVM> FilteredResources => Resources.Where(x => x.RemainingCount > 0).OrderBy(x => x.Category).ThenBy(x => x.LocalName);
@@ -87,20 +87,20 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
 
         internal void UpdateMostRecentPurchase(Dictionary<Commodity, List<CommodityPurchase>> purchases)
         {
-            foreach(var item in purchases)
+            foreach (var item in purchases)
             {
                 var known = Resources.FirstOrDefault(x => x.commodity == item.Key);
 
                 if (known == null)
                     continue;
 
-                var purchased = item.Value.OrderByDescending(x => x.PurchaseDate).FirstOrDefault(); 
+                var purchased = item.Value.OrderByDescending(x => x.PurchaseDate).FirstOrDefault();
 
                 if (purchased == null)
                     continue;
 
-                MarketPurchaseVM purchase = new (purchased,null);
-   
+                MarketPurchaseVM purchase = new(purchased, null);
+
                 known.UpdatePurchase(purchase);
             }
         }

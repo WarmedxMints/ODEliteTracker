@@ -10,8 +10,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.PowerPlay
     {
         private readonly PowerplayCycleData data;
 
-        public PowerPlayCycleDataVM(PowerplayCycleData data) 
-        {          
+        public PowerPlayCycleDataVM(PowerplayCycleData data)
+        {
             this.data = data;
 
             foreach (var item in data.GoodsCollected)
@@ -26,7 +26,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.PowerPlay
 
             if (data.PowerConflict != null && data.PowerConflict.Count > 0)
             {
-                SetConflict(data.PowerConflict);                
+                SetConflict(data.PowerConflict);
             }
 
             if (data.MeritList.Count > 0)

@@ -7,7 +7,8 @@
                     xmlns:explorationControls="clr-namespace:ODEliteTracker.Controls.Exploration"
                     xmlns:popouts="clr-namespace:ODEliteTracker.Views.PopOuts"
                     xmlns:bookmarks="clr-namespace:ODEliteTracker.Controls.Bookmarks"
-                    xmlns:popoutsVMs="clr-namespace:ODEliteTracker.ViewModels.PopOuts">
+                    xmlns:popoutsVMs="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
+                    xmlns:boxel="clr-namespace:ODEliteTracker.Controls.Exploration.Boxel">
     <DataTemplate DataType="{x:Type viewmodels:ButtonAdderViewModel}">
         <views:ButtonAdderView />
     </DataTemplate>
@@ -65,6 +66,9 @@
     
     <DataTemplate DataType="{x:Type exploration:ExoBioCheckListContainer}">
         <explorationControls:OrganicCheckListControl />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type exploration:BoxelMapContainer}">
+        <boxel:BoxelSurveyMapView />
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type popoutsVMs:ColonisationPopOut}">

@@ -10,7 +10,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
         private readonly MiningDataStore miningData;
         private readonly SharedDataStore sharedData;
 
-        public MiningTablePopOut(MiningDataStore miningData, SharedDataStore sharedData) 
+        public MiningTablePopOut(MiningDataStore miningData, SharedDataStore sharedData)
         {
             this.miningData = miningData;
             this.sharedData = sharedData;

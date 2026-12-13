@@ -40,7 +40,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             {
                 _sharedDataStore.StoreLive.Subscribe(OnStoreLive);
             }
-        }   
+        }
 
         public override string Name => "Bio Radar";
         public override bool IsLive => _isLive;
@@ -171,7 +171,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             get => hideCompleted;
             set
             {
-                if (hideCompleted == value) 
+                if (hideCompleted == value)
                     return;
                 hideCompleted = value;
                 RebuildBlips();
@@ -270,7 +270,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
             if (_sharedDataStore.CurrentBody != null)
             {
-                RebuildBlips();            
+                RebuildBlips();
             }
         }
         private void OnRadarVehilceUpdated(object? sender, RadarVehiclePin? e)

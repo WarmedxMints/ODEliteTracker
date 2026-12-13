@@ -236,7 +236,7 @@ namespace ODEliteTracker.Stores
             {
                 return;
             }
-           
+
             if (NextTarget is not null && NextTarget.SystemName.Equals(system, StringComparison.OrdinalIgnoreCase))
             {
                 int index = CurrentContainer.Targets.IndexOf(NextTarget);
@@ -490,7 +490,7 @@ namespace ODEliteTracker.Stores
             if (string.IsNullOrEmpty(pendingAutoCopy) || currentTarget == null)
                 return;
 
-            if (e.GuiFocus == StatusGuiFocus.GalaxyMap 
+            if (e.GuiFocus == StatusGuiFocus.GalaxyMap
                 && string.Equals(currentTarget.SystemName, currentSystemName, StringComparison.InvariantCultureIgnoreCase))
             {
                 notificationService.SetClipboard(pendingAutoCopy);

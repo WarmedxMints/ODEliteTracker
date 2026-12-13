@@ -45,7 +45,7 @@ namespace ODEliteTracker.Controls.Exploration
         {
             var sb = new StringBuilder();
 
-            foreach(var item in SystemsList.Items)
+            foreach (var item in SystemsList.Items)
             {
                 if (item is not StarSystemVM vm)
                     continue;
@@ -252,7 +252,7 @@ namespace ODEliteTracker.Controls.Exploration
                 return false;
 
             if (obj is not StarSystemVM vm)
-                return false; 
+                return false;
 
             if (string.IsNullOrEmpty(FilterTextBox.Text))
                 return true;

@@ -20,12 +20,12 @@ namespace ODEliteTracker.Models.BGS
     public sealed class SettlementActivity
     {
         internal OnFootActivity Activity { get; set; }
-        internal int KillCount {  get; set; }
+        internal int KillCount { get; set; }
         internal int LowestBond { get; set; }
         internal int HighestBond { get; set; }
         internal int TotalBonds { get; set; }
         internal string SupportingFaction { get; set; } = string.Empty;
-        internal string VictimFaction {  get; set; } = string.Empty;
+        internal string VictimFaction { get; set; } = string.Empty;
         internal string SettlementName { get; set; } = string.Empty;
         internal ODEventHandler<SettlementActivity> ActivityUpdated = new();
         #region Events

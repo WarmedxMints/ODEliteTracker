@@ -25,12 +25,15 @@
         <Popup IsOpen="{Binding IsChecked, ElementName=ToggleBtn}"
                Closed="Popup_Closed"               
                x:Name="Popup"
+               Placement="{Binding ElementName=Root, Path=PopUpPlacement}"
                PlacementTarget="{Binding ElementName=ToggleBtn}"
-               VerticalOffset="5"
+               VerticalOffset="{Binding ElementName=Root, Path=PopUpVerticalOffset}"
+               HorizontalOffset="{Binding ElementName=Root, Path=PopUpHorizontalOffset}"
                StaysOpen="False">
             <Border Background="{DynamicResource ViewBackground}"
                     BorderBrush="{DynamicResource PrimaryControlBorder}"
                     Padding="5"
+                    CornerRadius="{Binding ElementName=Root, Path=PopUpBorderRadius}"
                     HorizontalAlignment="Stretch"
                     ButtonBase.Click="Popup_Click"
                     BorderThickness="1">

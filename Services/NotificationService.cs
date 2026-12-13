@@ -75,8 +75,8 @@ namespace ODEliteTracker.Services
             notificationBase.Close();
         }
 
-        private void OnNotificationClose(NotificationBase notificationBase) 
-        { 
+        private void OnNotificationClose(NotificationBase notificationBase)
+        {
             if (notificationBase is ShipScannedNotification notification)
             {
                 _ = shipScanNotifications.TryRemove(notification.Message, out _);
@@ -103,7 +103,7 @@ namespace ODEliteTracker.Services
                 return;
             }
 
-            if (ODMVVM.Helpers.OperatingSystem.SetStringToClipboard(value) && NotificationsEnabled)
+            if (ODMVVM.Helpers.OperatingSystem.SetStringToClipboard(value) && NotificationsEnabled && settingsStore.NotificationSettings.Options.HasFlag(NotificationOptions.CopyToClipboard))
             {
                 ShowBasicNotification(new("Clipboard", [value, "Copied To Clipboard"], NotificationOptions.CopyToClipboard));
             }
@@ -155,7 +155,7 @@ namespace ODEliteTracker.Services
                     return;
                 }
 
-                dockingNotification = new DockingNotification(header, messageOptions, settingsStore.NotificationSettings, reason);         
+                dockingNotification = new DockingNotification(header, messageOptions, settingsStore.NotificationSettings, reason);
                 Notify(() => dockingNotification);
             });
         }
@@ -178,7 +178,7 @@ namespace ODEliteTracker.Services
             switch (args.CrimeType)
             {
                 case "assault":
-                    notificationText.Add($"Assaulting {victim}");                    
+                    notificationText.Add($"Assaulting {victim}");
                     break;
                 case "collidedAtSpeedInNoFireZone":
                 case "collidedAtSpeedInNoFireZone_hulldamage":
@@ -338,7 +338,7 @@ namespace ODEliteTracker.Services
                                                          ], settingsStore.NotificationSettings, messageOptions));
 
             }
-            
+
             if (settings.BodyNotifications.HasFlag(BodyNotification.SmallPlanet) && body.Radius <= settings.SmallRadius)
             {
                 var radius = settingsStore.ExplorationViewSettings.DistanceUnit switch
@@ -393,12 +393,12 @@ namespace ODEliteTracker.Services
             }
 
             if (settings.BodyNotifications.HasFlag(BodyNotification.WideRings)
-               &&  body.Rings?.Count > 0)
+               && body.Rings?.Count > 0)
             {
                 if (body.Rings == null)
                     return;
                 var rings = body.Rings.Where(x => !x.Name.Contains("Belt"));
-      
+
                 foreach (var ring in rings)
                 {
                     var ringWidth = ring.OuterRad - ring.InnerRad;
@@ -607,6 +607,6 @@ namespace ODEliteTracker.Services
         internal void Dispose()
         {
             notifier?.Dispose();
-        }        
+        }
     }
 }

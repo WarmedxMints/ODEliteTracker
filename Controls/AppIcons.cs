@@ -58,6 +58,19 @@ namespace ODEliteTracker.Controls
         public static Geometry Monitor { get; } = CreateFrozen(
             "F0 M3.5,2 H20.5 C21.9,2 23,3.1 23,4.5 V15.5 C23,16.9 21.9,18 20.5,18 H13.5 V20.5 H18.2 C18.9,20.5 19.5,21.1 19.5,21.8 C19.5,22.5 18.9,23.1 18.2,23.1 H5.8 C5.1,23.1 4.5,22.5 4.5,21.8 C4.5,21.1 5.1,20.5 5.8,20.5 H10.5 V18 H3.5 C2.1,18 1,16.9 1,15.5 V4.5 C1,3.1 2.1,2 3.5,2 Z M3.5,4 C3.2,4 3,4.2 3,4.5 V15.5 C3,15.8 3.2,16 3.5,16 H20.5 C20.8,16 21,15.8 21,15.5 V4.5 C21,4.2 20.8,4 20.5,4 Z M14,10 H19.5 V14.5 H14 Z");
 
+        public static Geometry BoxelMap { get; } = CreateFrozen(
+            // Bold Outer Cube Hexagon (EvenOdd cutout)
+            "F0 M12,1.5 L21.5,7 V17 L12,22.5 L2.5,17 V7 Z " +
+            "M12,3.8 L4.5,8.1 V15.9 L12,20.2 L19.5,15.9 V8.1 Z " +
+            // Subtle Back-Corner Edges 
+            "M11.5,3.8 H12.5 V11.7 L19.5,15.7 L19,16.6 L12,12.6 L5,16.6 L4.5,15.7 L11.5,11.7 Z " +
+            // Unevenly Scattered Star Nodes of Varying Sizes
+            "M9.2,7.2 A1.3,1.3 0 1 1 9.19,7.2 Z " +
+            "M15.6,8.4 A1.0,1.0 0 1 1 15.59,8.4 Z " +
+            "M13.4,11.8 A1.4,1.4 0 1 1 13.39,11.8 Z " +
+            "M8.4,13.6 A0.9,0.9 0 1 1 8.39,13.6 Z " +
+            "M14.8,15.6 A1.1,1.1 0 1 1 14.79,15.6 Z");
+
         private static Geometry CreateFrozen(string pathData)
         {
             var geometry = Geometry.Parse(pathData);

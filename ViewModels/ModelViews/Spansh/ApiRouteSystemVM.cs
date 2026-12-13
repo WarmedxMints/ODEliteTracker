@@ -1,5 +1,4 @@
-﻿using ODCapi.Models;
-using ODEliteTracker.Models.Galaxy;
+﻿using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Models.Spansh;
 using ODEliteTracker.ViewModels.ModelViews.Shared;
@@ -17,16 +16,16 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
     {
         public ulong Id64 { get; set; }
         private string systemName = string.Empty;
-        public string SystemName 
-        { 
+        public string SystemName
+        {
             get => systemName;
             set
-            { 
+            {
                 systemName = value;
                 Status = NameCheckStatus.Unchecked;
                 Id64 = 0;
-                OnPropertyChanged(nameof(SystemName)); 
-            } 
+                OnPropertyChanged(nameof(SystemName));
+            }
         }
         public double X { get; set; }
         public double Y { get; set; }
@@ -62,7 +61,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
         {
             Id64 = starSystem.Address;
             systemName = starSystem.Name;
-        }        
+        }
 
         public bool HasValue => !string.IsNullOrEmpty(systemName);
 
@@ -75,9 +74,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
         {
             Id64 = Id64,
             Name = systemName,
-            X =X, 
-            Y =Y,
-            Z =Z,
+            X = X,
+            Y = Y,
+            Z = Z,
         };
 
         internal bool HasNameChanged(ApiSystemDetails? from)

@@ -85,7 +85,7 @@ namespace ODEliteTracker.Controls.Navigation
 
         private void NavigationBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (e.OriginalSource is Button btn && btn.DataContext is ODNavigationButton odBtn &&  odBtn.TargetView != null)
+            if (e.OriginalSource is Button btn && btn.DataContext is ODNavigationButton odBtn && odBtn.TargetView != null)
             {
                 NavigateTo(odBtn.TargetView);
             }

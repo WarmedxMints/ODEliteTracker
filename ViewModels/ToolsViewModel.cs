@@ -7,7 +7,6 @@ using ODJournalDatabase.JournalManagement;
 using ODMVVM.Commands;
 using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
-using System;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Input;
@@ -28,7 +27,7 @@ namespace ODEliteTracker.ViewModels
                               BindingsManagerService bindingsManager,
                               ScreenshotConverterService screenshotConverter)
         {
-            _containerLease = sharedInstancePool.Acquire<AppLogContainer>();            
+            _containerLease = sharedInstancePool.Acquire<AppLogContainer>();
             this.settingsStore = settingsStore;
             this.journalManager = journalManager;
             this.bindingsManager = bindingsManager;
@@ -65,7 +64,7 @@ namespace ODEliteTracker.ViewModels
 
         #region Screenshots conversion properties
         public Array AvailableFormats { get; } = Enum.GetValues<ScreenshotOutputFormat>();
-        public AppLogContainer Container => _containerLease.Instance; 
+        public AppLogContainer Container => _containerLease.Instance;
         public ICommand BrowseSourceFolderCommand { get; }
         public ICommand BrowseOutputFolderCommand { get; }
         public bool ScreenshotEnabled
@@ -160,7 +159,7 @@ namespace ODEliteTracker.ViewModels
                             ? $"{string.Join("\\", folderSegments)}\\{fileName}"
                             : fileName;
             }
-        }       
+        }
         public bool IsJpgSelected => SelectedFormat == ScreenshotOutputFormat.Jpg;
 
         public int JpegQuality
@@ -172,9 +171,9 @@ namespace ODEliteTracker.ViewModels
         public bool MarkHighRes
         {
             get => settingsStore.ScreenshotSettings.MarkHighRes;
-            set 
-            { 
-                settingsStore.ScreenshotSettings.MarkHighRes = value; 
+            set
+            {
+                settingsStore.ScreenshotSettings.MarkHighRes = value;
                 OnPropertyChanged(nameof(MarkHighRes));
                 OnPropertyChanged(nameof(SubfolderTemplate));
                 OnPropertyChanged(nameof(FilenamePreview));

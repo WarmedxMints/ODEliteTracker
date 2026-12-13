@@ -18,7 +18,7 @@ namespace ODEliteTracker.ViewModels
             return "Trade Mission Tracker";
         }
 
-        public TradeMissionViewModel(TradeMissionStore missionStore, SharedDataStore sharedDatastore, SettingsStore settings, FleetCarrierDataStore fcDataStore) 
+        public TradeMissionViewModel(TradeMissionStore missionStore, SharedDataStore sharedDatastore, SettingsStore settings, FleetCarrierDataStore fcDataStore)
         {
             this.missionStore = missionStore;
             this.sharedData = sharedDatastore;
@@ -77,7 +77,7 @@ namespace ODEliteTracker.ViewModels
 
         private void OnStoreLive(object? sender, bool e)
         {
-            if(e)
+            if (e)
             {
                 if (sharedData.IsLive)
                 {
@@ -187,7 +187,7 @@ namespace ODEliteTracker.ViewModels
             {
                 missions = ActiveMissions.ToList();
             }
-            foreach( var mission in missions)
+            foreach (var mission in missions)
             {
                 mission.UpdateExpiryTime();
             }
@@ -220,16 +220,16 @@ namespace ODEliteTracker.ViewModels
             if (e.Stock == null || e.Stock.Count == 0 || CommodityTradeStack == null || CommodityTradeStack.Stacks.Count == 0)
                 return;
 
-            foreach(var item in e.Stock)
+            foreach (var item in e.Stock)
             {
                 var stack = CommodityTradeStack.Stacks.FirstOrDefault(x => string.Equals(x.FdevCommodity, item.FdevName, StringComparison.OrdinalIgnoreCase));
-              
+
                 if (stack == null)
                     continue;
 
-                stack.CarrierStockInt = item.StockCount;               
+                stack.CarrierStockInt = item.StockCount;
                 stack.CarrierDiffInt = item.StockCount == 0 ? 0 : item.StockCount - stack.CommodityCountInt;
-            }           
+            }
         }
     }
 }

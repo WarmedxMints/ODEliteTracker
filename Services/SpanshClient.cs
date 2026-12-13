@@ -9,10 +9,45 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Web;
-using System.Windows;
 
 namespace ODEliteTracker.Services
 {
+    public sealed class SpanshSystemSearchResponse
+    {
+        [JsonProperty("count")]
+        public int Count { get; set; }
+
+        [JsonProperty("results")]
+        public List<SpanshSystemSearchResult> Results { get; set; } = [];
+    }
+
+    public sealed class SpanshSystemSearchResult
+    {
+        [JsonProperty("id64")]
+        public ulong Id64 { get; set; }
+
+        [JsonProperty("name")]
+        public string Name { get; set; } = string.Empty;
+
+        [JsonProperty("x")]
+        public double X { get; set; }
+
+        [JsonProperty("y")]
+        public double Y { get; set; }
+
+        [JsonProperty("z")]
+        public double Z { get; set; }
+
+        //[JsonProperty("estimated_mapping_value")]
+        //public int EstimatedMappingValue { get; set; }
+
+        //[JsonProperty("estimated_scan_value")]
+        //public int EstimatedScanValue { get; set; }
+
+        //[JsonProperty("bodies")]
+        //public IReadOnlyList<SpanshApiBody> Bodies { get; set; } = [];
+    }
+
     public sealed class SpanshClient(HttpClient httpClient)
     {
         private readonly HttpClient spanshClient = httpClient;
@@ -30,6 +65,7 @@ namespace ODEliteTracker.Services
         private const string SYSTEMS = "systems";
         private const string STATIONS_NAME = "stations";
         private const string SYSTEM = "system/";
+        private const string SYSTEMS_SEARCH = "systems/search";
         private const string SEARCH_SYSTEMS = "search/systems"; // / system name as parameter.  Returns a list of systems containing the string
         private const string DUMP = "dump/"; // /systemaddress after.  Returns the spansh dump of the given id64 if it exists in spansh databse
 
@@ -39,6 +75,112 @@ namespace ODEliteTracker.Services
         {
             NullValueHandling = NullValueHandling.Ignore,
         };
+
+        public async Task<SpanshSystemSearchResult?> FindSystemByNameOrPrefixAsync(string queryText, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(queryText))
+                return null;
+
+            string trimmed = queryText.Trim();
+            // If the user typed a boxel prefix like "Blae Eaec NW-V d2", append "*" for wildcard lookup
+            string searchValue = trimmed.EndsWith('*') ? trimmed : $"{trimmed}*";
+
+            try
+            {
+                var payload = new
+                {
+                    filters = new
+                    {
+                        name = new { value = searchValue }
+                    },
+                    sort = new[]
+                    {
+                new { id64 = new { direction = "asc" } }
+                },
+                    size = 1,
+                    page = 0
+                };
+
+                string requestJson = JsonConvert.SerializeObject(payload);
+                using var content = new StringContent(requestJson, Encoding.UTF8, "application/json");
+                using var response = await spanshClient.PostAsync(SYSTEMS_SEARCH, content, cancellationToken);
+                response.EnsureSuccessStatusCode();
+
+                string responseJson = await response.Content.ReadAsStringAsync(cancellationToken);
+                var searchResponse = JsonConvert.DeserializeObject<SpanshSystemSearchResponse>(responseJson);
+
+                return searchResponse?.Results.FirstOrDefault();
+            }
+            catch (OperationCanceledException)
+            {
+                return null;
+            }
+            catch (HttpRequestException httpException)
+            {
+                if (httpException.StatusCode != HttpStatusCode.NotFound)
+                    OnError?.Invoke(this, HttpErrorHelpers.GetErrorMessage(httpException, "https://spansh.co.uk"));
+                return null;
+            }
+        }
+
+        public async Task<List<SpanshSystemSearchResult>> GetSystemsInBoxelAsync(Models.Galaxy.Position minCorner, Models.Galaxy.Position maxCorner, CancellationToken cancellationToken = default)
+        {
+            List<SpanshSystemSearchResult> allResults = [];
+            const int pageSize = 500;
+            int page = 0;
+
+            try
+            {
+                while (true)
+                {
+                    var payload = new
+                    {
+                        filters = new
+                        {
+                            x = new { value = new[] { minCorner.X, maxCorner.X }, comparison = "<=>" },
+                            y = new { value = new[] { minCorner.Y, maxCorner.Y }, comparison = "<=>" },
+                            z = new { value = new[] { minCorner.Z, maxCorner.Z }, comparison = "<=>" }
+                        },
+                        sort = new[]
+                        {
+                        new { id64 = new { direction = "asc" } }
+                    },
+                        size = pageSize,
+                        page
+                    };
+
+                    string requestJson = JsonConvert.SerializeObject(payload);
+                    using var content = new StringContent(requestJson, Encoding.UTF8, "application/json");
+                    using var response = await spanshClient.PostAsync(SYSTEMS_SEARCH, content, cancellationToken);
+                    response.EnsureSuccessStatusCode();
+
+                    string responseJson = await response.Content.ReadAsStringAsync(cancellationToken);
+                    var searchResponse = JsonConvert.DeserializeObject<SpanshSystemSearchResponse>(responseJson);
+
+                    if (searchResponse?.Results is not { Count: > 0 })
+                        break;
+
+                    allResults.AddRange(searchResponse.Results);
+
+                    if (allResults.Count >= searchResponse.Count || searchResponse.Results.Count < pageSize)
+                        break;
+
+                    page++;
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // Ignore cancellation when player jumps to a new boxel mid-request
+            }
+            catch (HttpRequestException httpException)
+            {
+                if (httpException.StatusCode != HttpStatusCode.NotFound)
+                    OnError?.Invoke(this, HttpErrorHelpers.GetErrorMessage(httpException, "https://spansh.co.uk"));
+            }
+
+            return allResults;
+        }
+
         public async Task<SpanshSystemApiDump?> GetSystemDump(ulong address)
         {
             if (address == 0)
@@ -224,7 +366,7 @@ namespace ODEliteTracker.Services
 
                 using var body = new StringContent(request, Encoding.UTF8, "application/x-www-form-urlencoded");
                 await Task.Delay(500);
-           
+
                 textUpdate?.Invoke("Contacting Spansh");
 
                 var ret = await spanshClient.PostAsync(html, body);
@@ -281,7 +423,7 @@ namespace ODEliteTracker.Services
             if (token.Value.Type == JTokenType.Array)
             {
                 List<string> ret = [];
-            
+
                 foreach (var value in token.Value)
                 {
                     if (value is JObject obj && obj.TryGetValue("name", out var val))
@@ -305,7 +447,7 @@ namespace ODEliteTracker.Services
                 if (token.Value is JObject obj && obj.TryGetValue("name", out var val))
                 {
                     return $"{token.Name}={val}";
-                }                    
+                }
             }
             return string.Format(CultureInfo.InvariantCulture, "{0}={1}", token.Name, Uri.EscapeDataString(token.Value.ToString()));
         }

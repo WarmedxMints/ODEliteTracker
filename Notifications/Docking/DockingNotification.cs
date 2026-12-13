@@ -57,8 +57,8 @@ namespace ODEliteTracker.Notifications.Docking
         public string Reason
         {
             get => reason;
-            set {  reason = value; OnPropertyChanged(nameof(Reason)); }
-        }       
+            set { reason = value; OnPropertyChanged(nameof(Reason)); }
+        }
 
         internal void Update(DockingDeniedReason reason)
         {

@@ -131,7 +131,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             {
                 var shoppingList = depots.Select(x => new ConstructionDepotVM(x, buildStatsHelper));
 
-                ShoppingList.AddDepots(shoppingList, fcDataStore.SwitchableCarrierData, sharedData.MarketPurchases);                
+                ShoppingList.AddDepots(shoppingList, fcDataStore.SwitchableCarrierData, sharedData.MarketPurchases);
             }
             OnPropertyChanged(nameof(ShoppingListResources));
         }

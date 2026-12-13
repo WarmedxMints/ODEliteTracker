@@ -17,6 +17,7 @@
              xmlns:ejr="clr-namespace:EliteJournalReader;assembly=EliteJournalReader"
              xmlns:textbox="clr-namespace:ODEliteTracker.Controls.TextBox"
              xmlns:sliders="clr-namespace:ODEliteTracker.Controls.Sliders"
+             xmlns:boxel="clr-namespace:ODEliteTracker.Controls.Exploration.Boxel"
              d:DataContext="{d:DesignInstance viewmodels:ExplorationViewModel}"
              x:Name="ExView"
              mc:Ignorable="d"
@@ -2300,6 +2301,11 @@
                      Tag="{x:Static models:ExplorationSelectedTab.BookmarkManager}"
                      Style="{DynamicResource HeaderStyleTabItem}">
                 <bmContols:BookmarkControl DataContext="{Binding BookmarkManagerViewModel}" />
+            </TabItem>
+            <TabItem Header="Boxel Map"
+                     Tag="{x:Static models:ExplorationSelectedTab.BoxelMap2D}"
+                     Style="{DynamicResource HeaderStyleTabItem}">
+                <boxel:BoxelSurveyMapView DataContext="{Binding BoxelMapContainer}" />
             </TabItem>
         </TabControl>
     </Grid>

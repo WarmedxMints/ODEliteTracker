@@ -149,7 +149,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             get => targetLat;
             set
             {
-                ValidLat = double.TryParse(value, CultureInfo.InvariantCulture, out var lat ) && lat >= -90 && lat <= 90;
+                ValidLat = double.TryParse(value, CultureInfo.InvariantCulture, out var lat) && lat >= -90 && lat <= 90;
 
                 if (ValidLat)
                 {
@@ -232,7 +232,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             set
             {
                 selectedBookmark = value;
-                if(selectedBookmark != null)
+                if (selectedBookmark != null)
                 {
                     TargetLon = selectedBookmark.LonString;
                     TargetLat = selectedBookmark.LatString;
@@ -256,7 +256,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         private void OnOpenBookmarks(Window owner)
         {
-            if(sharedData.CurrentSystem == null)
+            if (sharedData.CurrentSystem == null)
             {
                 return;
             }
@@ -338,7 +338,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
             CurrentSystemBookmarks.AddRange(bookmarks);
 
-            if(SelectedBookmark != null)
+            if (SelectedBookmark != null)
             {
                 SelectedBookmark = CurrentSystemBookmarks.FirstOrDefault(x => x.Id == SelectedBookmark.Id);
                 return;
@@ -373,7 +373,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             Heading = e.Heading;
 
             CalcTarget(currentLat, currentLon, e.Altitude, e.PlanetRadius, onFoot);
-        }      
+        }
 
         private void CalcTarget(double currentLat, double currentLon, double altitude, double radius, bool onFoot)
         {
@@ -392,11 +392,11 @@ namespace ODEliteTracker.ViewModels.PopOuts
                                                                                currentTarget.Longitude,
                                                                                0,
                                                                                radius);
-            
+
             TargetHeading = CompassMath.CalculateHeading(currentLat, currentLon, currentTarget.Latitude, currentTarget.Longitude);
             TargetText = $"{targetHeading:N0}° {distance.FormatMeters()}";
         }
 
-       
+
     }
 }

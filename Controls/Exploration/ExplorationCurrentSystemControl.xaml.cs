@@ -39,7 +39,7 @@ namespace ODEliteTracker.Controls.Exploration
             if (DataContext is IExplorationView vm)
             {
                 viewSettings = vm.ViewSettings;
-                vm.ChangeSelectedBody += OnChangeSelectedBody;                
+                vm.ChangeSelectedBody += OnChangeSelectedBody;
                 var dpd = DependencyPropertyDescriptor.FromProperty(ItemsControl.ItemsSourceProperty, typeof(DataGrid));
                 dpd?.AddValueChanged(BodiesGrid, SetupDataGridCollectionView);
                 SetupDataGridCollectionView(null, EventArgs.Empty);
@@ -70,13 +70,13 @@ namespace ODEliteTracker.Controls.Exploration
                 return;
             }
 
-            List<SortDescription> sortDescriptions = [];           
+            List<SortDescription> sortDescriptions = [];
 
             if (viewSettings.ExcludeStarsFromSorting)
             {
                 sortDescriptions.Add(new SortDescription(nameof(SystemBodyVM.IsStar), ListSortDirection.Ascending));
             }
-            
+
             if (viewSettings.ExcludeNonBodies)
             {
                 sortDescriptions.Add(new SortDescription(nameof(SystemBodyVM.IsNonBody), ListSortDirection.Ascending));
@@ -84,7 +84,7 @@ namespace ODEliteTracker.Controls.Exploration
 
             //Always put api bodies below scanned ones
             sortDescriptions.Add(new SortDescription(nameof(SystemBodyVM.IsApiBody), ListSortDirection.Ascending));
-       
+
             switch (viewSettings.BodySortingOptions)
             {
                 case BodySortCategory.Gravity:

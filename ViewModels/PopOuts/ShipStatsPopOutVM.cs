@@ -16,7 +16,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         public override Uri TitleBarIcon => new("/Assets/Icons/shipstatsbtnimage.png", UriKind.Relative);
 
-        private ShipInfoVM?  currentShip;
+        private ShipInfoVM? currentShip;
         public ShipInfoVM? CurrentShip { get => currentShip; set { currentShip = value; OnPropertyChanged(nameof(CurrentShip)); } }
 
         #region Stats Display
@@ -55,7 +55,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
                 ShipChanged(null, sharedDataStore.CurrentShipInfo);
                 OnModelLive();
             }
-        }       
+        }
 
         private void ShipChanged(object? sender, ShipInfo? e)
         {
@@ -76,7 +76,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
         protected override void ParamsUpdated()
         {
             var settings = AdditionalSettings?.ToObject<ShipStatPopoutVMSave>();
-            
+
             if (settings == null || settings.Bools.Count < 8)
             {
                 return;
@@ -90,7 +90,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             ShowCargo = settings.Bools[5];
             ShowJumpLaden = settings.Bools[6];
             ShowModules = settings.Bools[7];
-             
+
         }
 
         internal override JObject? GetAdditionalSettings()

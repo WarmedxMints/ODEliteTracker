@@ -108,7 +108,7 @@ namespace ODEliteTracker.Models.Spansh
     public partial class RingSignals
     {
         [JsonProperty("signals")]
-        public IReadOnlyDictionary<string,double>? Signals { get; set; }
+        public IReadOnlyDictionary<string, double>? Signals { get; set; }
 
         [JsonProperty("updateTime")]
         public string UpdateTime { get; set; } = string.Empty;
@@ -317,7 +317,7 @@ namespace ODEliteTracker.Models.Spansh
 
         [JsonProperty("outfitting", NullValueHandling = NullValueHandling.Ignore)]
         public Outfitting? Outfitting { get; set; }
-    }    
+    }
 
     public partial class LandingPads
     {

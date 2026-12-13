@@ -213,7 +213,7 @@ namespace ODEliteTracker.Extensions
                     {
                         foreach (var parent in systemBody.Parents)
                         {
-                            if(systemBody.Owner.Bodies.TryGetValue(parent.BodyID, out var scanned))
+                            if (systemBody.Owner.Bodies.TryGetValue(parent.BodyID, out var scanned))
                             {
                                 ret.Add(scanned);
                             }
@@ -294,7 +294,7 @@ namespace ODEliteTracker.Extensions
                                         body.Owner.Address);
 
             var predictions = ExoData.GetPredictions(planet);
-            var hasPredictions = predictions.Count > 0;         
+            var hasPredictions = predictions.Count > 0;
 
             if (!hasPredictions)
             {
@@ -352,7 +352,7 @@ namespace ODEliteTracker.Extensions
                 {
                     foreach (var item in prediction)
                     {
-                        body.OrganicScanItems.Add(new(item, body) {  ScanStage = OrganicScanStage.Prediction });
+                        body.OrganicScanItems.Add(new(item, body) { ScanStage = OrganicScanStage.Prediction });
                     }
                     continue;
                 }
@@ -365,7 +365,7 @@ namespace ODEliteTracker.Extensions
                     var stage = prediction.Count == 1 ? OrganicScanStage.DSS : OrganicScanStage.MultiChoice;
                     foreach (var item in prediction)
                     {
-                        body.OrganicScanItems.Add(new(item, body) {  ScanStage = stage });
+                        body.OrganicScanItems.Add(new(item, body) { ScanStage = stage });
                     }
                     continue;
                 }
@@ -415,7 +415,7 @@ namespace ODEliteTracker.Extensions
                         continue;
                     }
                     body.OrganicScanItems.Add(new(pred, body));
-                }                              
+                }
             }
 
             if (predictions.Values.Count < body.BioSignalCount)
@@ -498,6 +498,6 @@ namespace ODEliteTracker.Extensions
                 .OrderByDescending(v => v)
                 .Take(remainingSlots)
                 .Sum();
-        }       
+        }
     }
 }

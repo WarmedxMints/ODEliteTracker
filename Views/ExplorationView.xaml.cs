@@ -1,7 +1,5 @@
 ﻿using ODEliteTracker.Extensions;
-using ODEliteTracker.Models.Bookmarks;
 using ODEliteTracker.ViewModels;
-using ODEliteTracker.ViewModels.ModelViews.Bookmarks;
 using ODEliteTracker.ViewModels.ModelViews.Galaxy;
 using ODMVVM.Services.MessageBox;
 using System.Windows;
@@ -28,7 +26,7 @@ namespace ODEliteTracker.Views
             {
                 model.BookmarkManagerViewModel.OnDataChanged.Subscribe(OnBookMarkDataChanged);
             }
-        }       
+        }
 
         private void ExplorationView_Unloaded(object sender, RoutedEventArgs e)
         {

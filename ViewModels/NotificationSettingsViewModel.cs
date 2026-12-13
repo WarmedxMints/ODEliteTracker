@@ -164,7 +164,7 @@ namespace ODEliteTracker.ViewModels
         public override void Dispose()
         {
             // If settings haven't been saved, reset back to the original settings
-            if(NotificationSettings.Modified)
+            if (NotificationSettings.Modified)
             {
                 notificationService.UpdateNotificationSettings(settings.NotificationSettings, window);
                 themeManager.SetTheme(settings.NotificationSettings.CurrentTheme);

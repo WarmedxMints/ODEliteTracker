@@ -13,15 +13,15 @@ namespace ODEliteTracker.Models.FleetCarrier
         public bool BlackMarket { get; set; } = false;
         public bool Rare { get; set; } = commodity.Rare;
         public long SalePrice { get; set; } = salePrice;
-                
+
         private long stockCount;
-        public long StockCount 
+        public long StockCount
         {
             get => stockCount;
             set
             {
                 stockCount = value;
-                if(stockCount < 0)
+                if (stockCount < 0)
                     stockCount = 0;
             }
         }

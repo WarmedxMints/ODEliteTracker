@@ -124,7 +124,7 @@ namespace ODEliteTracker.Stores
                 { JournalTypeEnum.CarrierLocation, true },
                 { JournalTypeEnum.CarrierJumpRequest, true },
                 { JournalTypeEnum.CarrierJumpCancelled, true },
-                { JournalTypeEnum.CarrierTradeOrder, false },
+                { JournalTypeEnum.CarrierTradeOrder, true },
                 { JournalTypeEnum.CarrierCrewServices, true },
                 { JournalTypeEnum.CarrierBankTransfer, true },
                 { JournalTypeEnum.CarrierDepositFuel, true },
@@ -443,6 +443,8 @@ namespace ODEliteTracker.Stores
 
             var commodity = EliteCommodityHelpers.GetCommodityFromPartial(carrierTradeOrder.Commodity, string.IsNullOrEmpty(carrierTradeOrder.Commodity_Localised) ? carrierTradeOrder.Commodity : carrierTradeOrder.Commodity_Localised);
 
+            if (commodity.Id == 0)
+                return false;
             var known = carrierData.Stock.FirstOrDefault(x => x.commodity == commodity && x.Stolen == false);
 
             if (carrierTradeOrder.CancelTrade)

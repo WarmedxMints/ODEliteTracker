@@ -7,7 +7,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
 {
     public sealed class TradeTransactionVM : ODObservableObject
     {
-        public TransactionType Type { get; private set; }    
+        public TransactionType Type { get; private set; }
         public long Value { get; private set; }
         public long Count { get; private set; }
 

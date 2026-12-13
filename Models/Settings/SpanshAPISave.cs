@@ -7,7 +7,7 @@ namespace ODEliteTracker.Models.Settings
         public ulong Id64 { get; set; }
         public string SystemName { get; set; } = string.Empty;
         public NameCheckStatus Status { get; set; }
-        public ApiRouteSystemSave() {  }
+        public ApiRouteSystemSave() { }
         public ApiRouteSystemSave(ApiRouteSystemVM vm)
         {
             Id64 = vm.Id64;

@@ -2,13 +2,13 @@
 
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
-		<TargetFramework>net9.0-windows</TargetFramework>
+		<TargetFramework>net9.0-windows7.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<UseWPF>true</UseWPF>
 		<ApplicationIcon>Assets\OD.ico</ApplicationIcon>
 		<Configurations>Debug;Release;Install</Configurations>
-		<AssemblyVersion>1.6.2</AssemblyVersion>
+		<AssemblyVersion>1.6.3</AssemblyVersion>
 	</PropertyGroup>
 
 	<Target Name="BuildInnoInstaller" AfterTargets="Publish">
@@ -180,6 +180,10 @@
 		<PackageReference Include="EFCore.BulkExtensions.Sqlite" Version="9.0.1" />
 		<PackageReference Include="FlexLabs.EntityFrameworkCore.Upsert" Version="9.103.0" />
 		<PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
+		<PackageReference Include="HelixToolkit.Wpf.SharpDX" Version="3.1.2" />
+		<PackageReference Include="Microsoft.CodeAnalysis.Common" Version="4.11.0" />
+		<PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="4.11.0" />
+		<PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="4.11.0" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.23">
 		  <PrivateAssets>all</PrivateAssets>
 		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -443,6 +447,10 @@
 	  <Page Update="Controls\Styles\ToolTipStyle.xaml">
 	    <CopyToOutputDirectory>Never</CopyToOutputDirectory>
 	  </Page>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="Stores\SharedDataStore\" />
 	</ItemGroup>
 
 </Project>

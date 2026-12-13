@@ -49,6 +49,7 @@ namespace ODEliteTracker.Stores
         public StatusBarSettings StatusBarSettings { get; set; } = new();
         public ExplorationViewSettings ExplorationViewSettings { get; set; } = new();
         public ExoViewSettings ExoViewSettings { get; set; } = new();
+        public BoxelMapSettings BoxelMapSettings { get; set; } = new();
         public ScreenshotSettings ScreenshotSettings { get; set; } = new();
         public DateTime JournalAgeDateTime
         {
@@ -56,7 +57,7 @@ namespace ODEliteTracker.Stores
             {
                 return JournalAge switch
                 {
-                    JournalLogAge.All => new DateTime(2014,12,16),
+                    JournalLogAge.All => new DateTime(2014, 12, 16),
                     JournalLogAge.SevenDays => DateTime.UtcNow.AddDays(-7),
                     JournalLogAge.ThirtyDays => DateTime.UtcNow.AddDays(-30),
                     JournalLogAge.SixtyDays => DateTime.UtcNow.AddDays(-60),
@@ -108,6 +109,7 @@ namespace ODEliteTracker.Stores
                 FleetCarrierSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(FleetCarrierSettings)), new FleetCarrierSettings());
                 ExplorationViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ExplorationViewSettings)), new ExplorationViewSettings());
                 ExoViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ExoViewSettings)), new ExoViewSettings());
+                BoxelMapSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(BoxelMapSettings)), new BoxelMapSettings());
                 ScreenshotSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ScreenshotSettings)), new ScreenshotSettings());
                 MenuButtons = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(MenuButtons)), new List<Type>());
                 MinimizeToTray = SettingsDTOHelpers.SettingsDtoToBool(settings.GetSettingDTO(nameof(MinimizeToTray)), false);
@@ -153,6 +155,7 @@ namespace ODEliteTracker.Stores
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(FleetCarrierSettings), FleetCarrierSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(ExplorationViewSettings), ExplorationViewSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(ExoViewSettings), ExoViewSettings),
+                SettingsDTOHelpers.ObjectToJsonStringDto(nameof(BoxelMapSettings), BoxelMapSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(ScreenshotSettings), ScreenshotSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(MenuButtons), MenuButtons),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(InaraRateLimitsUtc), InaraRateLimitsUtc),
@@ -258,7 +261,8 @@ namespace ODEliteTracker.Stores
             if (AdditionalWindowPositions.TryGetValue(v, out var position))
             {
                 return position;
-            };
+            }
+            ;
 
             var pos = new ODWindowPosition();
             ODWindowPosition.ResetWindowPosition(pos);

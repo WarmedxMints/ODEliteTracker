@@ -30,7 +30,7 @@ namespace ODEliteTracker.Models.Spansh
         public IReadOnlyList<ApiSystemDetails> DestinationSystems { get; set; } = [];
 
         [JsonProperty("mass")]
-        public int Mass { get; set; } 
+        public int Mass { get; set; }
 
         [JsonProperty("refuel_destinations")]
         public IReadOnlyList<ApiSystemDetails> RefuelDestinations { get; set; } = [];

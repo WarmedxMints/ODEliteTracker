@@ -89,7 +89,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
                 OnPropertyChanged(nameof(WarnAboutAFMU));
                 OnPropertyChanged(nameof(WarnAboutDSS));
             }
-        }        
+        }
 
         private string busyText = "Generating Route";
         public string BusyText
@@ -111,7 +111,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
         {
             get => selectedShip;
             set
-            {              
+            {
                 routeStore.SelectedShipName = string.Empty;
                 selectedShip = value;
                 if (selectedShip != null)
@@ -437,7 +437,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
             IsGenerating = true;
             UpdateBusyText("Checking Source System");
             await Task.Delay(1000);
-            
+
 
             if (vm.SourceSystem.Id64 == 0)
             {
@@ -560,7 +560,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
             {
                 SelectedGameRouteSystem = systemOnRoute;
             }
-            
+
             OnPropertyChanged(nameof(CurrentSystem));
         }
         #endregion
@@ -581,7 +581,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
             {
                 CurrentApiArgs.SourceSystem = new(sharedDataStore.CurrentSystem);
             }
-        }        
+        }
 
         private void ResetBusyText()
         {
@@ -623,7 +623,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
                         await Task.Delay(4000);
                         ResetBusyText();
                         return;
-                    }                 
+                    }
 
                     var parameters = CurrentApiArgs.GetRouteParameters(selectedShip);
                     if (parameters == null)

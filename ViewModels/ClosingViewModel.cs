@@ -4,7 +4,7 @@ using System.Windows.Input;
 
 namespace ODEliteTracker.ViewModels
 {
-   
+
 
     public partial class ClosingViewModel : ODViewModel
     {

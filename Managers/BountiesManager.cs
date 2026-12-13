@@ -48,7 +48,7 @@ namespace ODEliteTracker.Managers
         }
 
         public bool FactionBountiesClaimed(RedeemVoucherEvent.RedeemVoucherEventArgs.FactionAmount faction, double? brokerPercentage)
-        { 
+        {
             if (string.IsNullOrEmpty(faction.Faction))
             {
                 var known = bounties.FirstOrDefault(x => IsWithinPercentageRange(faction.Amount, x.Value.Sum(claim => claim.Value), brokerPercentage ?? 0));

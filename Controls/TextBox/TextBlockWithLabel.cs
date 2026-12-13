@@ -48,7 +48,7 @@ namespace ODEliteTracker.Controls.TextBox
         }
         // Using a DependencyProperty as the backing store for TextWidth.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty TextWidthProperty =
-            DependencyProperty.Register(nameof(TextWidth), typeof(double), typeof(TextBlockWithLabel), new PropertyMetadata(80d));       
+            DependencyProperty.Register(nameof(TextWidth), typeof(double), typeof(TextBlockWithLabel), new PropertyMetadata(80d));
 
         public HorizontalAlignment TextHorizontalAlignment
         {

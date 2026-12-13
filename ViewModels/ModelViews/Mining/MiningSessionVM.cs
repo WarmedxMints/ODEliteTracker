@@ -13,7 +13,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Mining
         {
             get
             {
-                if(Session.Started == false)
+                if (Session.Started == false)
                 {
                     return "00:00:00 │ 0 t/hr";
                 }
@@ -53,7 +53,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Mining
         public string AsteroidsCracked => Session.AsteroidsCracked.ToString("N0");
         public string ProspectorsFired => Session.ProspectorsFired.ToString("N0");
         public string CollectorsDeployed => Session.CollectorsDeployed.ToString("N0");
-        public string AsteroidMaterialContents => $"Material Contents (L | M | H): {Session.LowContent:N0} │ {Session.MedContent:N0} │ {Session.HighContent:N0}";  
+        public string AsteroidMaterialContents => $"Material Contents (L | M | H): {Session.LowContent:N0} │ {Session.MedContent:N0} │ {Session.HighContent:N0}";
         public string InfoText
         {
             get
@@ -99,7 +99,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Mining
             {
                 var known = Items.FirstOrDefault(x => x.MiningItem == item);
 
-                if(known != null)
+                if (known != null)
                 {
                     known.Update(miningSession.AsteroidsProspected);
                     continue;

@@ -11,8 +11,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Notifications
         private readonly NotificationSettings defaults = NotificationSettings.GetDefault();
 
         private int displayTime = settings.DisplayTime;
-        public int DisplayTime 
-        { 
+        public int DisplayTime
+        {
             get => displayTime;
             set
             {
@@ -24,8 +24,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Notifications
         }
 
         private Corner displayRegion = settings.DisplayRegion;
-        public Corner DisplayRegion 
-        { 
+        public Corner DisplayRegion
+        {
             get => displayRegion;
             set
             {
@@ -37,8 +37,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Notifications
         }
 
         private NotificationSize size = settings.Size;
-        public NotificationSize Size 
-        { 
+        public NotificationSize Size
+        {
             get => size;
             set
             {
@@ -76,8 +76,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Notifications
         }
 
         private int maxNotificationCount = settings.MaxNotificationCount;
-        public int MaxNotificationCount 
-        { 
+        public int MaxNotificationCount
+        {
             get => maxNotificationCount;
             set
             {
@@ -139,8 +139,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Notifications
                 OnPropertyChanged(nameof(Default));
             }
         }
-            
-        public bool Modified 
+
+        public bool Modified
         {
             get => Changed(settings);
         }

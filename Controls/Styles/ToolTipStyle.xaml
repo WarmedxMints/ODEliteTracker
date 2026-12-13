@@ -10,6 +10,6 @@
         <Setter Property="FontFamily"
                 Value="{StaticResource AppFont}" />
         <Setter Property="FontSize"
-                Value="18" />
+                Value="{DynamicResource AppFontRegular}" />
     </Style>
 </ResourceDictionary>

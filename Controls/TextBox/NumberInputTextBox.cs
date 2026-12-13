@@ -57,7 +57,7 @@ namespace ODEliteTracker.Controls.TextBox
             var parent = Window.GetWindow(this) as FrameworkElement;
             if (AllowDecimals)
             {
-                if (double.TryParse(Text, NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint, null,  out var result))
+                if (double.TryParse(Text, NumberStyles.AllowThousands | NumberStyles.AllowDecimalPoint, null, out var result))
                 {
                     SetValue(ValueProperty, Math.Clamp(result, Minimum, Maximum));
                 }
@@ -191,7 +191,7 @@ namespace ODEliteTracker.Controls.TextBox
 
             return !_numberWithOutDecimals.IsMatch(text);
         }
-       
+
         private void NumberInputTextBox_PreviewTextInput(object sender, System.Windows.Input.TextCompositionEventArgs e)
         {
             //if (sender is not NumberInputTextBox box)
@@ -227,7 +227,7 @@ namespace ODEliteTracker.Controls.TextBox
             if (e.DataObject.GetDataPresent(typeof(string)))
             {
                 var text = (string)e.DataObject.GetData(typeof(string));
-        
+
                 if (!IsTextAllowed(text))
                     e.CancelCommand();
                 return;

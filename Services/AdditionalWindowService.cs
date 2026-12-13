@@ -4,7 +4,6 @@ using ODEliteTracker.Views;
 using ODMVVM.Commands;
 using ODMVVM.Extensions;
 using ODMVVM.SharedInstance;
-using ODMVVM.ViewModels;
 using System.Windows.Input;
 
 namespace ODEliteTracker.Services
@@ -47,7 +46,7 @@ namespace ODEliteTracker.Services
                 model.Dispose();
             };
             window.Show();
-        }       
+        }
 
         public void OpenWindow(Type viewModel)
         {
@@ -80,7 +79,7 @@ namespace ODEliteTracker.Services
 
         internal void CloseWindows()
         {
-            for (int i = OpenWindows.Count - 1; i >= 0 ; i--)
+            for (int i = OpenWindows.Count - 1; i >= 0; i--)
             {
                 OpenWindows[i]?.CloseWindow.Invoke(this, EventArgs.Empty);
             }

@@ -1,13 +1,7 @@
 ﻿using EliteJournalReader;
 using EliteJournalReader.Events;
-using Newtonsoft.Json.Linq;
 using ODEliteTracker.Services;
 using ODJournalDatabase.JournalManagement;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ODEliteTracker.Stores
 {
@@ -42,7 +36,7 @@ namespace ODEliteTracker.Stores
                 return;
 
             if (evt.EventData is not ScreenshotEvent.ScreenshotEventArgs screenshot)
-                return;    
+                return;
 
             if (string.IsNullOrWhiteSpace(screenshot.Filename))
                 return;

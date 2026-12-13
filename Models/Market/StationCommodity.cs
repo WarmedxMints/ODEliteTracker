@@ -34,8 +34,8 @@ namespace ODEliteTracker.Models.Market
         }
 
         public StationCommodity(MarketCommodity item)
-        {            
-            Id = item.Id;    
+        {
+            Id = item.Id;
             BuyPrice = item.BuyPrice;
             SellPrice = item.SellPrice;
             Stock = item.Stock;
@@ -44,7 +44,7 @@ namespace ODEliteTracker.Models.Market
             var commod = EliteCommodityHelpers.GetCommodityDetailsFromID(item.Id);
             if (commod != null)
             {
-                Name = commod.FdevName;             
+                Name = commod.FdevName;
                 Category = commod.EnglishCategory;
                 return;
             }
@@ -64,7 +64,7 @@ namespace ODEliteTracker.Models.Market
                 Name = commod.FdevName;
                 Name_Localised = commod.EnglishName;
                 Category = commod.EnglishCategory;
-   
+
             }
         }
 
@@ -82,7 +82,7 @@ namespace ODEliteTracker.Models.Market
                 if (string.IsNullOrEmpty(item.LocName))
                     Name_Localised = commod.EnglishName;
                 Category = commod.EnglishCategory;
-       
+
             }
         }
 

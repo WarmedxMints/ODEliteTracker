@@ -46,7 +46,7 @@ namespace ODEliteTracker.Helpers
                 case SystemWebSite.Inara:
                     ODMVVM.Helpers.OperatingSystem.OpenInaraSystem(system.SystemName);
                     break;
-                case SystemWebSite.Spansh:                   
+                case SystemWebSite.Spansh:
                     ODMVVM.Helpers.OperatingSystem.OpenSpanshSystem(system.SystemAddress);
                     break;
                 case SystemWebSite.RavenColonial:

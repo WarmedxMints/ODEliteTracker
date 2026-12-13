@@ -18,8 +18,8 @@ namespace ODEliteTracker.Controls.Exploration
     /// Interaction logic for ExoDataStateViewControl.xaml
     /// </summary>
     public partial class ExoDataStateViewControl : UserControl
-    {       
-        private readonly DispatcherTimer _filterTimer; 
+    {
+        private readonly DispatcherTimer _filterTimer;
         public ICommand ExportSystemListCommand { get; }
         public ExoDataStateViewControl()
         {
@@ -31,7 +31,7 @@ namespace ODEliteTracker.Controls.Exploration
             };
             _filterTimer.Tick += FilterTimer_Tick;
             ExportSystemListCommand = new ODRelayCommand<bool>(ExportSystemList, (_) => SystemsList.Items.Count > 0);
-        }        
+        }
 
         public CollectionViewSource FilteredSystems
         {
@@ -78,7 +78,7 @@ namespace ODEliteTracker.Controls.Exploration
                 control.FilteredSystems.Filter += control.ViewSourceFilter;
                 control.FilteredBodies?.View?.Refresh();
             }
-        }     
+        }
 
         public StarSystemVM SelectedSystem
         {
@@ -260,7 +260,7 @@ namespace ODEliteTracker.Controls.Exploration
 
         private void ResetExoValueClick(object sender, RoutedEventArgs e)
         {
-            if(DataContext is ExplorationViewModel vm)
+            if (DataContext is ExplorationViewModel vm)
             {
                 var mb = ODDialogService.ShowWithOwner(Window.GetWindow(this), "Reset Exo Value?", "Reset : Resets Exo Value to 0\nRestore : Restores Exo Value", MessageBoxButton.YesNoCancel, "Reset", "Restore");
 

@@ -63,7 +63,7 @@ namespace ODEliteTracker.Views
                 return;
             Application.Current.Dispatcher.Invoke(() =>
             {
-                if(viewModel.PauseWindowListener)
+                if (viewModel.PauseWindowListener)
                 {
                     viewModel.OnMouseEnter_Leave(true);
                     return;
@@ -112,7 +112,7 @@ namespace ODEliteTracker.Views
         }
 
         private void SetRect()
-        {       
+        {
             Point screenCoordinates = this.PointToScreen(new Point(0, 0));
             windowRect = new(screenCoordinates.X - 20, screenCoordinates.Y - 20, this.Width + 40, this.Height + 40);
         }

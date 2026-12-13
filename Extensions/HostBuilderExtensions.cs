@@ -154,8 +154,10 @@ namespace ODEliteTracker.Extensions
         {
             services.AddScoped<ExplorationViewContainer>();
             services.AddScoped<ExoBioCheckListContainer>();
+            services.AddScoped<BoxelMapContainer>();
             services.AddScoped<AppLogContainer>();
         }
+
         public static void AddHttpClients(this IServiceCollection services, string capiAppName, string appName)
         {
             services.AddHttpClient<EdsmApiService>((httpClient) =>
@@ -290,12 +292,12 @@ namespace ODEliteTracker.Extensions
                         return jm.UseEddn;
                     },
                     sp.GetRequiredService<AppLogService>())
-                
+
                 {
                     UseTestSchemas = false
                 };
             });
-          
+
 
             services.AddHttpClient<TickInformacerApiService>((httpClient) =>
             {

@@ -16,7 +16,7 @@ namespace ODEliteTracker.Notifications.ScanNotification
 
         private void ShipScannedNotificationPart_Unloaded(object sender, System.Windows.RoutedEventArgs e)
         {
-            if(DataContext is ShipScannedNotification notification)
+            if (DataContext is ShipScannedNotification notification)
             {
                 notification.Close();
             }

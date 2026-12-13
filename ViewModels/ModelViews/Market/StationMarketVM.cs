@@ -50,7 +50,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Market
                 itemsToRemove.Add(item);
             }
 
-            if(itemsToRemove.Count > 0)
+            if (itemsToRemove.Count > 0)
             {
                 ItemsForSale.RemoveRange(itemsToRemove);
             }

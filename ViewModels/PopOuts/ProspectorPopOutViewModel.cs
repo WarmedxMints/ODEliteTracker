@@ -36,7 +36,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         private void OnStoreLive(object? sender, bool e)
         {
-            if(e)
+            if (e)
             {
                 ProspectorContainer.OnProspectorUpdated(miningData, EventArgs.Empty);
             }

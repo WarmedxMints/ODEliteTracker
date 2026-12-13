@@ -26,7 +26,7 @@ namespace ODEliteTracker.Models.FleetCarrier
 
         //We only get personal carriers from the fleetcarrier capi
         //Squadron carrier info comes from the squadevent
-        public FleetCarrier(CAPIFleetCarrier args) 
+        public FleetCarrier(CAPIFleetCarrier args)
         {
             if (args.Market != null)
                 CarrierID = args.Market.Id;
@@ -74,7 +74,7 @@ namespace ODEliteTracker.Models.FleetCarrier
         {
             Crew.Clear();
 
-            foreach(var member in crew)
+            foreach (var member in crew)
             {
                 var status = member.Activated ?
                     member.Enabled ? CrewStatus.Active : CrewStatus.Suspended : CrewStatus.Inactive;
@@ -101,7 +101,7 @@ namespace ODEliteTracker.Models.FleetCarrier
                     break;
                 case CarrierCrewOperation.Replace:
                 case CarrierCrewOperation.Unknown:
-                    return false; 
+                    return false;
             }
 
             if (Crew.ContainsKey(e.CrewRole))

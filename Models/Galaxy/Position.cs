@@ -18,7 +18,7 @@ namespace ODEliteTracker.Models.Galaxy
             Y = y;
             Z = z;
         }
-       
+
         public Position(Position starPos) : this(starPos.X, starPos.Y, starPos.Z) { }
         public Position(SystemPosition starPos) : this(starPos.X, starPos.Y, starPos.Z) { }
 
@@ -146,6 +146,12 @@ namespace ODEliteTracker.Models.Galaxy
 
             // Calculate the actual 3D coordinates
             return lineStart + lineVector * t;
+        }
+        public void Deconstruct(out double x, out double y, out double z)
+        {
+            x = X;
+            y = Y;
+            z = Z;
         }
 
         public static double SqrMagnitude(Position position) { return position.X * position.X + position.Y * position.Y + position.Z * position.Z; }

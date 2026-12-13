@@ -20,7 +20,7 @@ namespace ODEliteTracker.ViewModels
             ShowWindowCommand = new ODRelayCommand(OnShowWindow, (_) => mainWindow.WindowState == WindowState.Minimized);
             ExitAppCommand = new ODRelayCommand(OnExitApp);
             ResetWindowPositionCommand = new ODRelayCommand(OnResetWindowPosition);
-        }       
+        }
 
         public ICommand ShowWindowCommand { get; }
         public ICommand ExitAppCommand { get; }

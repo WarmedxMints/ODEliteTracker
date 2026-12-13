@@ -1,5 +1,4 @@
-﻿using ODEliteTracker.Stores;
-using ODEliteTracker.ViewModels;
+﻿using ODEliteTracker.ViewModels;
 using ODEliteTracker.Views.Dialogs;
 using System.Windows;
 
@@ -9,7 +8,7 @@ namespace ODEliteTracker.Services
     {
         public static void ShowBookmarkManager(Window? owner,
                                                BookmarkManagerViewModel vm)
-        {           
+        {
             var view = new BookmarkManagerView()
             {
                 Owner = owner,

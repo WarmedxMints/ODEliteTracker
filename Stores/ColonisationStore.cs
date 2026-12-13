@@ -82,7 +82,7 @@ namespace ODEliteTracker.Stores
         public override void RunBeforeParsingHistory(int currentCmdrId)
         {
             inactiveDepots = databaseProvider.GetInactiveDepots();
-            shoppingListDepots = databaseProvider.GetDepotShoppingList();       
+            shoppingListDepots = databaseProvider.GetDepotShoppingList();
             constructionTotals.Clear();
             currentCommanderId = currentCmdrId;
         }

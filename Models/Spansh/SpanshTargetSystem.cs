@@ -52,7 +52,7 @@
                         ret.BodiesInfo = [];
                         break;
                     }
-                    ret.BodiesInfo = [.. world.Bodies.Select(x => new BodiesInfo(x, world.Jumps)) ];
+                    ret.BodiesInfo = [.. world.Bodies.Select(x => new BodiesInfo(x, world.Jumps))];
                     break;
                 case SpanshRouteType.TouristRoute:
                     var tourist = (ApiTouristRouteSystemJump)system;

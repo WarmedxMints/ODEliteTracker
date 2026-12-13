@@ -18,4 +18,8 @@
     <wpfconverters:EnumFlagToVisibiltyConverter x:Key="EnumFlagToVisibilty" />
     <wpfconverters:EnumFlagToVisibiltyConverterHidden x:Key="EnumFlagToVisibiltyHidden" />
     <wpfconverters:BodyDisplayOptionsToWidthConverter x:Key="BodyDisplayOptionsToWidthConverter" />
+    <wpfconverters:CharCollectionContainsConverter x:Key="CharCollectionToBoolConverter" />
+    <wpfconverters:EnumToBoolConverter x:Key="EnumToBoolConverter" />
+    <wpfconverters:PercentageConverter x:Key="PercentageConverter" />
+    <wpfconverters:DrawerSlideConverter x:Key="DrawerSlideConverter" />
 </ResourceDictionary>

@@ -10,7 +10,7 @@ namespace ODEliteTracker.Models.Spansh
         [JsonProperty("updated_at")]
         public DateTime UpdateAt { get; set; }
         [JsonProperty("job")]
-        public required string Job { get; set;  }
+        public required string Job { get; set; }
         [JsonProperty("state")]
         public required string State { get; set; }
         [JsonProperty("status")]

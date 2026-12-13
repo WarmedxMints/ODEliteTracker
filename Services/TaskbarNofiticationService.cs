@@ -19,7 +19,7 @@ namespace ODEliteTracker.Services
 
         public void ShowNotification(string title, string message, BalloonIcon icon = BalloonIcon.None, bool onlyWhenMinimized = true)
         {
-            if (taskbarIcon == null) 
+            if (taskbarIcon == null)
                 return;
 
             Application.Current.Dispatcher.InvokeAsync(() =>

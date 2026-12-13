@@ -8,16 +8,16 @@ using System.ComponentModel;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
 {
-    public abstract class ApiBase : ODObservableObject 
+    public abstract class ApiBase : ODObservableObject
     {
         public abstract SpanshApiParameters ApiParameters { get; }
         public abstract ApiRouteSystemVM SourceSystem { get; set; }
         public virtual ApiRouteSystemVM? TargetSystem { get; set; }
         protected ObservableCollection<ApiRouteSystemVM> additionalSystems = [];
-        public virtual ObservableCollection<ApiRouteSystemVM> AdditionalSystems { get => additionalSystems; set {  additionalSystems = value;  OnPropertyChanged(nameof(AdditionalSystems)); } }
+        public virtual ObservableCollection<ApiRouteSystemVM> AdditionalSystems { get => additionalSystems; set { additionalSystems = value; OnPropertyChanged(nameof(AdditionalSystems)); } }
         public ApiBase()
         {
-            PropertyChanged += ApiBasePropertyChanged;           
+            PropertyChanged += ApiBasePropertyChanged;
         }
 
         protected virtual void ApiBasePropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -26,7 +26,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
             if (ApiParameters != null)
                 ApiParameters.JobId = null;
         }
-    
+
         internal SpanshRouteType RouteType => ApiParameters.GetRouteType();
         internal abstract bool CanGenerate();
         internal abstract List<ApiRouteSystemVM> GetSystemNamesToCheck();
@@ -35,7 +35,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
         internal abstract SpanshApiParameters? GetRouteParameters(ShipInfoVM? vm);
         internal virtual void ImportStats(ShipInfoVM vm) { }
         internal virtual void ImportStats(Models.FleetCarrier.FleetCarrier? vm) { }
-        internal virtual bool AddAdditonalSystem(string systemName) 
+        internal virtual bool AddAdditonalSystem(string systemName)
         {
             var known = additionalSystems.FirstOrDefault(x => string.Equals(x.SystemName, systemName, StringComparison.InvariantCultureIgnoreCase));
 

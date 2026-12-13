@@ -17,7 +17,8 @@ namespace ODEliteTracker.Database
         public DbSet<ColonisationBuildWishlistItemDTO> ColonisationWishList { get; set; }
         public DbSet<ColonisationRouteSystemDTO> ColonisationRouteSystems { get; set; }
         public DbSet<CartoIgnoredSystemsDTO> CartoIgnoredSystems { get; set; }
-
+        public DbSet<BoxelBookmarkDTO> BoxelBookmarks => Set<BoxelBookmarkDTO>();
+        public DbSet<SpanshBoxelCacheDTO> SpanshBoxelCache => Set<SpanshBoxelCacheDTO>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder
@@ -30,7 +31,7 @@ namespace ODEliteTracker.Database
                 .HasConstraintName("FK_SystemAddress");
 
             modelBuilder.Entity<ColonisationRouteSystemDTO>()
-                .Property(c => c.CommanderId)         
+                .Property(c => c.CommanderId)
                 .ValueGeneratedNever();
 
             modelBuilder.Entity<ColonisationRouteSystemDTO>()
@@ -41,6 +42,15 @@ namespace ODEliteTracker.Database
                 .HasMany(e => e.Commanders)
                 .WithMany()
                 .UsingEntity("CommanderIgnoredSystems");
+
+            modelBuilder.Entity<BoxelBookmarkDTO>(entity =>
+            {
+                entity.HasKey(e => e.BoxelId);
+
+                // Store ulong values as TEXT in SQLite to prevent signed 64-bit overflow
+                entity.Property(e => e.BoxelId).HasConversion<string>();
+                entity.Property(e => e.SeedSystemAddress).HasConversion<string>();
+            });
 
             base.OnModelCreating(modelBuilder);
         }

@@ -70,7 +70,7 @@ namespace ODEliteTracker.Models
         Sale
     }
 
-    public enum  ConflictStatus
+    public enum ConflictStatus
     {
         Active,
         Pending,
@@ -92,7 +92,7 @@ namespace ODEliteTracker.Models
         HighSpaceCZ,
         LowGroundCZ,
         MediumGroundCZ,
-        HighGroundCZ            
+        HighGroundCZ
     }
 
     public enum MissionSorting
@@ -100,7 +100,7 @@ namespace ODEliteTracker.Models
         [Description("Accepted Order")]
         AcceptedOrder,
         [Description("Origin System")]
-        System, 
+        System,
         [Description("Origin Station")]
         Station,
         [Description("Issuing Faction")]
@@ -172,7 +172,7 @@ namespace ODEliteTracker.Models
         RavenColonial
     }
 
-    public enum  ShipyardWebSite
+    public enum ShipyardWebSite
     {
         EDSY,
         Coriolis
@@ -375,7 +375,8 @@ namespace ODEliteTracker.Models
         CartoSettings,
         ExoData,
         ExoOptions,
-        BookmarkManager
+        BookmarkManager,
+        BoxelMap2D
     }
 
     public enum OrganicScanState
@@ -408,5 +409,30 @@ namespace ODEliteTracker.Models
         Distance = 1 << 3,
         BioScanned = 1 << 4,
         All = ValuableBioPlanet | NewBioCodexEntry | NewBioSpecies | Distance | BioScanned,
+    }
+
+    public enum BoxelStarFilterMode
+    {
+        All,
+        Unvisited,
+        Visited,
+        Undiscovered
+    }
+
+    public enum BoxelStarSortMode
+    {
+        Index,
+        Distance
+    }
+
+    public enum BoxelHeatmapMode
+    {
+        None,
+        [Description("Star Density")]
+        StarDensity,
+        [Description("Survey Completion")]
+        SurveyCompletion,
+        [Description("Unvisited Yield")]
+        UnvisitedYield
     }
 }

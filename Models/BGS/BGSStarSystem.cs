@@ -38,7 +38,7 @@ namespace ODEliteTracker.Models.BGS
         public List<SystemCrime> Crimes { get; } = [];
         public List<ExplorationData> CartoData { get; } = [];
         public List<SearchAndRescue> SearchAndRescueData { get; } = [];
-        public List<SystemConflict> Conflicts { get;} = [];
+        public List<SystemConflict> Conflicts { get; } = [];
         public List<SystemWarZone> Wars { get; } = [];
 
         public void AddTickData(BGSStarSystem sys, DateTime eventTime)
@@ -54,12 +54,12 @@ namespace ODEliteTracker.Models.BGS
 
             if (newData == false)
                 return;
-        
+
             TickData.Add(data);
         }
 
         public void AddMissionTick(DateTime eventTime)
-        { 
+        {
             var data = TickData.Last();
 
             if (data.VisitedTimes.Contains(eventTime))
@@ -70,11 +70,11 @@ namespace ODEliteTracker.Models.BGS
 
         public void AddConflicts(IEnumerable<Conflict> conflicts, DateTime eventTime)
         {
-            foreach(var conflict in conflicts)
+            foreach (var conflict in conflicts)
             {
                 var known = Conflicts.FirstOrDefault(x => x.Conflict.Equals(conflict));
 
-                if(known != null)
+                if (known != null)
                 {
                     known.EventTimes.Add(eventTime);
                     continue;
@@ -110,7 +110,7 @@ namespace ODEliteTracker.Models.BGS
             var tickData = TickData.Where(x => x.VisitedDuringPeriod(data.From, data.To))
                 .OrderBy(x => x.VisitedTimes.LatestTime()).LastOrDefault();
 
-            if (tickData == null) 
+            if (tickData == null)
                 return null;
 
             var claims = VoucherClaims.Where(x => data.TimeWithinTick(x.Timestamp));
@@ -125,7 +125,7 @@ namespace ODEliteTracker.Models.BGS
                 .Select(x => x.Value.OrderBy(x => x.EventTimes.LatestTime()).Last());
             var wars = Wars.Where(x => data.TimeWithinTick(x.TimeCompleted));
 
-            return new BGSTickSystem(this,  tickData, claims, transactions, crimes, carto, s_r, conflicts, wars);
+            return new BGSTickSystem(this, tickData, claims, transactions, crimes, carto, s_r, conflicts, wars);
         }
 
         internal bool GetBGSTickSystem(BGSTickData data)

@@ -4,7 +4,6 @@ using ODCapi.Services;
 using ODEliteTracker.Stores;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
-using System.IO;
 
 namespace ODEliteTracker.EDDN
 {
@@ -129,38 +128,38 @@ namespace ODEliteTracker.EDDN
             switch (evt.EventType)
             {
                 case JournalTypeEnum.Market:
-                {
-                    ulong? marketId = evt.OriginalEvent["MarketID"]?.Value<ulong>();
-                    if (marketId.HasValue && marketId.Value > 0)
-                        _ = _eddnService.EnqueueMarketFromFileAsync(journalDirectory, marketId.Value);
-                    break;
-                }
+                    {
+                        ulong? marketId = evt.OriginalEvent["MarketID"]?.Value<ulong>();
+                        if (marketId.HasValue && marketId.Value > 0)
+                            _ = _eddnService.EnqueueMarketFromFileAsync(journalDirectory, marketId.Value);
+                        break;
+                    }
                 case JournalTypeEnum.Outfitting:
-                {
-                    ulong? marketId = evt.OriginalEvent["MarketID"]?.Value<ulong>();
-                    if (marketId.HasValue && marketId.Value > 0)
-                        _ = _eddnService.EnqueueOutfittingFromFileAsync(journalDirectory, marketId.Value);
-                    break;
-                }
+                    {
+                        ulong? marketId = evt.OriginalEvent["MarketID"]?.Value<ulong>();
+                        if (marketId.HasValue && marketId.Value > 0)
+                            _ = _eddnService.EnqueueOutfittingFromFileAsync(journalDirectory, marketId.Value);
+                        break;
+                    }
                 case JournalTypeEnum.Shipyard:
-                {
-                    ulong? marketId = evt.OriginalEvent["MarketID"]?.Value<ulong>();
-                    if (marketId.HasValue && marketId.Value > 0)
-                        _ = _eddnService.EnqueueShipyardFromFileAsync(journalDirectory, marketId.Value);
-                    break;
-                }
+                    {
+                        ulong? marketId = evt.OriginalEvent["MarketID"]?.Value<ulong>();
+                        if (marketId.HasValue && marketId.Value > 0)
+                            _ = _eddnService.EnqueueShipyardFromFileAsync(journalDirectory, marketId.Value);
+                        break;
+                    }
                 case JournalTypeEnum.FCMaterials:
-                {
-                    ulong? marketId = evt.OriginalEvent["MarketID"]?.Value<ulong>();
-                    if (marketId.HasValue && marketId.Value > 0)
-                        _ = _eddnService.EnqueueFcMaterialsFromFileAsync(journalDirectory, marketId.Value);
-                    break;
-                }
+                    {
+                        ulong? marketId = evt.OriginalEvent["MarketID"]?.Value<ulong>();
+                        if (marketId.HasValue && marketId.Value > 0)
+                            _ = _eddnService.EnqueueFcMaterialsFromFileAsync(journalDirectory, marketId.Value);
+                        break;
+                    }
                 case JournalTypeEnum.NavRoute:
-                {
-                    _ = _eddnService.EnqueueNavRouteFromFileAsync(journalDirectory);
-                    break;
-                }
+                    {
+                        _ = _eddnService.EnqueueNavRouteFromFileAsync(journalDirectory);
+                        break;
+                    }
             }
         }
 

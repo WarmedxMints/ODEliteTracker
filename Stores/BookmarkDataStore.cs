@@ -12,7 +12,7 @@ namespace ODEliteTracker.Stores
     {
         public BookmarkDataStore(IODDatabaseProvider databaseProvider)
         {
-             this.databaseProvider = (ODEliteTrackerDatabaseProvider)databaseProvider;
+            this.databaseProvider = (ODEliteTrackerDatabaseProvider)databaseProvider;
 
             _initializeLazy = new Lazy<Task>(Initialise);
 
@@ -27,7 +27,7 @@ namespace ODEliteTracker.Stores
         public ODEventHandler BookmarksUpdated = new();
 
         private bool isLive = false;
-        public bool IsLive 
+        public bool IsLive
         {
             get => isLive;
             private set
@@ -62,7 +62,7 @@ namespace ODEliteTracker.Stores
 
         internal bool ExportBookmarks(IEnumerable<SystemBookmarkVM> bookmarksToSave)
         {
-            if (bookmarksToSave.Any() == false) 
+            if (bookmarksToSave.Any() == false)
                 return false;
 
             var filename = ODDialogService.SaveFileDialog("Export Bookmarks", "Json File|*.json");
@@ -79,7 +79,7 @@ namespace ODEliteTracker.Stores
         {
             var filename = ODDialogService.OpenFileDialog("Import Bookmarks", "json", "Json File|*.json", 1);
 
-            if (string.IsNullOrEmpty(filename)) 
+            if (string.IsNullOrEmpty(filename))
                 return null;
 
             var bookmarks = ODMVVM.Helpers.IO.Json.LoadJson<List<SystemBookmarkDTO>>(filename);

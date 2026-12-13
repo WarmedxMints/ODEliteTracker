@@ -24,7 +24,7 @@ namespace ODEliteTracker.Helpers
                 return new(HttpErrorResponeType._404, $"404 Error when attempting to contact {baseUrl}");
 
             if (ex == null)
-                return new(HttpErrorResponeType.Unknown, $"{Unknown} when attempting to contact {baseUrl}");            
+                return new(HttpErrorResponeType.Unknown, $"{Unknown} when attempting to contact {baseUrl}");
 
             if (ex.Message.Contains("An attempt was made to access a socket in a way forbidden by its access permissions")
                 || ex.Message.Contains("The SSL connection could not be established")

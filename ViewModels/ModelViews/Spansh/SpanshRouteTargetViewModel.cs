@@ -40,7 +40,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
                                                                                                                $"{x.Profit:N0}",
                                                                                                                $"{x.TotalProfit:N0}"))];
         public string TotalProfit => $"{result.TotalProfit:N0}";
-        public string CumulativeProfit => $"{result.CumulativeProfit:N0}";       
+        public string CumulativeProfit => $"{result.CumulativeProfit:N0}";
     }
 
     public sealed record ApiTradeCommodity(string Name, string Amount, string BuyPrice, string SellPrice, string Profit, string TotalProfit);

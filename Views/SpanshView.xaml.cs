@@ -140,7 +140,7 @@ namespace ODEliteTracker.Views
         private void CheckLineCount(SpanshViewModel vm, List<string> lines)
         {
             if (!vm.ApiController.CurrentApiArgs.CanImportDestinations)
-                return;    
+                return;
 
             if (!vm.ApiController.CurrentApiArgs.CanAddAdditional(lines))
             {

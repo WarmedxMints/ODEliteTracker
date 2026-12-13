@@ -42,7 +42,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
 
         #region Shared Properties
         public StarSystemVM Owner => owner;
-        public List<BodyParent> Parents => body.Parents ?? [];        
+        public List<BodyParent> Parents => body.Parents ?? [];
         public string SemiMajorAxis => $"{body.SemiMajorAxis / 149_597_870_700:N2} au";
         public string Eccentricity => $"{body.Eccentricity:N3}";
         public string OrbitalInclination => $"{body.OrbitalInclination:N3}°";
@@ -206,7 +206,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
         public bool LandableBool => ScanState >= ScanState.Fss && body.Landable;
         public string Landable => body.Landable.ToYesNo();
         public string PlanetClassDescription => body.PlanetClass == PlanetClass.EarthlikeBody ? "Earth-Like World" : body.PlanetClass.GetEnumDescription();
-        public PlanetClass PlanetClass => body.PlanetClass;  
+        public PlanetClass PlanetClass => body.PlanetClass;
         public bool WasFootfalled
         {
             get
@@ -228,17 +228,17 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
         public string WasMappedString => WasMapped.ToYesNo();
         public string WasDiscoveredString => WasDiscovered.ToYesNo();
         public string Volcanism => body.Volcanism.GetEnumDescription();
-        public bool Terraformable => body.Terraformable;        
+        public bool Terraformable => body.Terraformable;
         public int GeoSignals => body.GeoSignalCount;
         public int BiologicalSignals => body.BioSignalCount;
         public int PlanetaryMiningSignals => body.PlanetaryMiningSignalCount;
         public double SurfaceGravity => body.SurfaceGravity;
         public string Gravity => $"{body.SurfaceGravity:N2}";
-        public string EarthMasses => $"{body.MassEM}";       
+        public string EarthMasses => $"{body.MassEM}";
         public string AbsoluteMagnitude => $"{body.AbsoluteMagnitude:N4}";
         public string TidalLock => body.TidalLock.ToYesNo();
-        public string TerraformStatus => body.Terraformable.ToYesNo();    
-        public bool HasAtmosphere => body.AtmosphereType is not AtmosphereClass.None and not AtmosphereClass.NoAtmosphere and not AtmosphereClass.Unknown;        
+        public string TerraformStatus => body.Terraformable.ToYesNo();
+        public bool HasAtmosphere => body.AtmosphereType is not AtmosphereClass.None and not AtmosphereClass.NoAtmosphere and not AtmosphereClass.Unknown;
         public string AtmosphereDescription => body.Atmosphere.GetEnumDescription();
         public string AtmosphereType => body.AtmosphereType.GetEnumDescription();
         public List<ScanItemComponent>? AtmosphereComposition => body.AtmosphereComposition;
@@ -282,7 +282,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
                 };
                 return ret;
             }
-        }       
+        }
         public List<ShipMaterials>? Materials => body.Materials;
         public bool HasMaterials => Materials?.Count > 0;
         public Composition Composition => body.Composition;
@@ -381,7 +381,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
 
                     OrganicScanItems ??= [];
 
-                    foreach( var item in body.OrganicScanItems)
+                    foreach (var item in body.OrganicScanItems)
                     {
                         var known = OrganicScanItems.FirstOrDefault(x => x.Item == item);
 
@@ -483,14 +483,14 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
         }
 
         internal void RefreshBios()
-        {            
+        {
             if (OrganicScanItems is null)
                 return;
 
             OnPropertyChanged(nameof(IsHighValueExo));
             OnPropertyChanged(nameof(HasUnfilteredBios));
 
-            foreach(var bio in OrganicScanItems)
+            foreach (var bio in OrganicScanItems)
             {
                 bio.Refresh();
             }

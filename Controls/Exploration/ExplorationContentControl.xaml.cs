@@ -20,7 +20,7 @@ namespace ODEliteTracker.Controls.Exploration
                 if (ViewSettings == null)
                     return true;
                 return ViewSettings.CanSelectView(control, Index);
-                });
+            });
         }
 
         public ICommand ChangeControlCommand { get; }
@@ -55,14 +55,14 @@ namespace ODEliteTracker.Controls.Exploration
         // Using a DependencyProperty as the backing store for ExplorationControl.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty ExplorationControlProperty =
             DependencyProperty.Register(nameof(ExplorationControl), typeof(ExplorationControl), typeof(ExplorationContentControl),
-                new FrameworkPropertyMetadata(ExplorationControl.CurrentSystem) 
-                { 
-                    BindsTwoWayByDefault = true, 
+                new FrameworkPropertyMetadata(ExplorationControl.CurrentSystem)
+                {
+                    BindsTwoWayByDefault = true,
                     DefaultUpdateSourceTrigger = System.Windows.Data.UpdateSourceTrigger.PropertyChanged,
                 });
 
         private void ChangeControl(ExplorationControl control)
-        {           
+        {
             ViewSettings.ChangeView(control, Index);
             ControlPopup.ClosePopup();
         }

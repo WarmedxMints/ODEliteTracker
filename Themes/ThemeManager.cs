@@ -41,7 +41,7 @@ namespace ODEliteTracker.Themes
                     resources["AppFontLarge"] = 20d;
                     resources["AppFontRegular"] = 16d;
                     resources["AppFontSmall"] = 12d;
-                    break;             
+                    break;
                 case AppFont.Dosis:
                     resources["AppFont"] = new FontFamily(FontBaseUri, "./#Dosis");
                     resources["AppFontExLarge"] = 20d;

@@ -49,7 +49,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
             var t = Position.Dot(pointVector, lineVector) / lineLengthSqr;
 
             // Clamp 't' to keep the point strictly on the line segment
-            t = Math.Clamp(t, 0f, 1f); 
+            t = Math.Clamp(t, 0f, 1f);
 
             // Calculate the actual 3D coordinates
             return lineStart + lineVector * t;

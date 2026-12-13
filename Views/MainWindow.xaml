@@ -53,7 +53,6 @@
                                        IsEnabled="{Binding ElementName=Root, Path=DataContext.UiEnabled}" />
 
             <controls:StatusBar Grid.Row="2" />
-
         </Grid>
     </Border>
 </views:ODWindowBase>

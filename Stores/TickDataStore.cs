@@ -14,7 +14,7 @@ namespace ODEliteTracker.Stores
 
     public sealed class TickDataStore
     {
-        public TickDataStore(IODDatabaseProvider databaseProvider, SettingsStore settings, EliteBGSApiService eliteBGS, TickInformacerApiService tickInformacerApi) 
+        public TickDataStore(IODDatabaseProvider databaseProvider, SettingsStore settings, EliteBGSApiService eliteBGS, TickInformacerApiService tickInformacerApi)
         {
             this.databaseProvider = (ODEliteTrackerDatabaseProvider)databaseProvider;
             this.settings = settings;
@@ -110,7 +110,7 @@ namespace ODEliteTracker.Stores
 
         private async Task<List<BGSTickData>?> GetLatestTickHistory(long min)
         {
-            if(min == 0)
+            if (min == 0)
             {
                 min = DateTimeOffset.Parse("2018-01-01T00:00:00.000Z").ToUnixTimeMilliseconds();
             }

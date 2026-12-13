@@ -1,6 +1,5 @@
 ﻿using ODEliteTracker.Models.Bookmarks;
 using ODEliteTracker.Models.Galaxy;
-using ODEliteTracker.ViewModels.ModelViews.Galaxy;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
 
@@ -10,7 +9,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Bookmarks
     public sealed class SystemBookmarkVM : ODObservableObject
     {
         public SystemBookmarkVM(SystemBookmark bookmark, StarSystem? system)
-        { 
+        {
             Address = bookmark.Address;
             Name = bookmark.Name;
             X = bookmark.X;
@@ -33,7 +32,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Bookmarks
 
                 bodies.Add(new(mark.BodyId, mark.BodyName, mark.BodyNameLocal));
             }
-            bodies.Sort((x,y) => x.ID.CompareTo(y.ID));
+            bodies.Sort((x, y) => x.ID.CompareTo(y.ID));
             Bodies = [.. bodies];
         }
 
@@ -41,7 +40,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Bookmarks
         {
             Address = system.Address;
             Name = system.Name;
-            X = system.Position.X; 
+            X = system.Position.X;
             Y = system.Position.Y;
             Z = system.Position.Z;
             notes = string.Empty;

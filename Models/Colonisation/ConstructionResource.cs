@@ -7,7 +7,7 @@ namespace ODEliteTracker.Models.Colonisation
         public ConstructionResource(ColonisationResource resource)
         {
             FDEVName = resource.Name;
-            if(string.IsNullOrEmpty(resource.Name_Localised) == false)
+            if (string.IsNullOrEmpty(resource.Name_Localised) == false)
             {
                 LocalName = resource.Name_Localised;
             }

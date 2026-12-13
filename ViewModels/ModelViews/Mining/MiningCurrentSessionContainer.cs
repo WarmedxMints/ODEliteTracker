@@ -36,12 +36,12 @@ namespace ODEliteTracker.ViewModels.ModelViews.Mining
 
                 OnPropertyChanged(nameof(CurrentSession));
                 SessionUpdated?.Invoke(this, EventArgs.Empty);
-                if(currentSession == null)
+                if (currentSession == null)
                 {
                     sessionTimeUpdateTimer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
                     return;
                 }
-                sessionTimeUpdateTimer.Change(TimeSpan.Zero, new TimeSpan(0,0,1));
+                sessionTimeUpdateTimer.Change(TimeSpan.Zero, new TimeSpan(0, 0, 1));
             }
         }
 
@@ -53,13 +53,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.Mining
                 {
                     CurrentSession = new(miningData.CurrentSession);
                     return;
-                }               
+                }
                 return;
             }
 
             if (miningData.CurrentSession == null)
             {
-                if(CurrentSession != null)
+                if (CurrentSession != null)
                     CurrentSession.IsSelected = false;
                 CurrentSession = null;
                 return;

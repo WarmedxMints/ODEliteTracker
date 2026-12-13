@@ -9,7 +9,7 @@ namespace ODEliteTracker.Models.Missions
         {
             FactionName = factionEffects.Faction;
             Influence = [];
-            foreach(var inf in factionEffects.Influence)
+            foreach (var inf in factionEffects.Influence)
             {
                 var positive = inf.Trend.StartsWith("Up", StringComparison.OrdinalIgnoreCase);
                 var influence = inf.Influence.MissionPlusCount() * (positive ? 1 : -1);

@@ -17,7 +17,7 @@ namespace ODEliteTracker.Models.Galaxy
             Periapsis = e.Periapsis;
             OrbitalPeriod = e.OrbitalPeriod;
             AscendingNode = e.AscendingNode;
-            MeanAnomaly = e.MeanAnomaly;           
+            MeanAnomaly = e.MeanAnomaly;
         }
 
         public SystemBodyBase(StarSystem owner, LocationEvent.LocationEventArgs e)
@@ -34,7 +34,7 @@ namespace ODEliteTracker.Models.Galaxy
             BodyName = e.Name;
         }
 
-        public SystemBodyBase(StarSystem owner, Body e)
+        public SystemBodyBase(StarSystem owner, SpanshApiBody e)
         {
             Owner = owner;
             BodyId = e.EliteBodyId;
@@ -80,7 +80,7 @@ namespace ODEliteTracker.Models.Galaxy
             ScanDate = saaSignals.Timestamp;
         }
 
-        public StarSystem Owner { get; protected set; }        
+        public StarSystem Owner { get; protected set; }
         public double AscendingNode { get; protected set; }
         public int BodyId { get; protected set; }
         public string BodyName { get; protected set; }

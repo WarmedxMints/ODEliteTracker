@@ -73,9 +73,9 @@ namespace ODEliteTracker.Models.BGS
 
         public List<DateTime> VisitedTimes { get; }
 
-        public string ControllingFaction { get;  }
-        public string SystemAllegiance { get;  }
-        public string Security { get;  }
+        public string ControllingFaction { get; }
+        public string SystemAllegiance { get; }
+        public string Security { get; }
         public long Population { get; }
         public List<Faction> Factions { get; } = [];
         public string? ControllingPower { get; set; }
@@ -93,10 +93,10 @@ namespace ODEliteTracker.Models.BGS
             if (ret == true)
                 return true;
 
-            if(Factions.Count != other.Factions.Count) 
+            if (Factions.Count != other.Factions.Count)
                 return true;
 
-            
+
             foreach (var faction in other.Factions)
             {
                 var known = Factions.FirstOrDefault(x => x.Name == faction.Name);
@@ -106,7 +106,7 @@ namespace ODEliteTracker.Models.BGS
                     return true;
                 }
 
-                if(known.BGSDataUpdated(faction) == false)
+                if (known.BGSDataUpdated(faction) == false)
                 {
                     return true;
                 }

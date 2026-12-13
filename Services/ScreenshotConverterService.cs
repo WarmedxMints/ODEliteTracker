@@ -236,7 +236,7 @@ namespace ODEliteTracker.Services
                 .Replace("{Body}", cleanBody, StringComparison.OrdinalIgnoreCase)
                 .Replace("{Original}", originalName, StringComparison.OrdinalIgnoreCase);
 
-            // Collapse trailing/double underscores when {Body} is empty (e.g. in supercruise)
+            // Collapse trailing/double underscores when {SpanshApiBody} is empty (e.g. in supercruise)
             while (result.Contains("__", StringComparison.Ordinal))
                 result = result.Replace("__", "_", StringComparison.Ordinal);
 
@@ -530,7 +530,7 @@ namespace ODEliteTracker.Services
 //                string expanded = seg
 //                    .Replace("{Commander}", SanitizePathSegment(commander), StringComparison.OrdinalIgnoreCase)
 //                    .Replace("{System}", SanitizePathSegment(system), StringComparison.OrdinalIgnoreCase)
-//                    .Replace("{Body}", SanitizePathSegment(body), StringComparison.OrdinalIgnoreCase)
+//                    .Replace("{SpanshApiBody}", SanitizePathSegment(body), StringComparison.OrdinalIgnoreCase)
 //                    .Replace("{Date}", localDate, StringComparison.OrdinalIgnoreCase)
 //                    .Replace("{Time}", localTime.ToString("HH-mm-ss"), StringComparison.OrdinalIgnoreCase)
 //                    .Trim('_', '-', ' ', '.');
@@ -585,10 +585,10 @@ namespace ODEliteTracker.Services
 //                    .Split(Path.GetInvalidFileNameChars(), StringSplitOptions.RemoveEmptyEntries)), StringComparison.OrdinalIgnoreCase)
 //                .Replace("{Time}", localTime.ToString("HH-mm-ss"), StringComparison.OrdinalIgnoreCase)
 //                .Replace("{System}", string.IsNullOrEmpty(cleanSystem) ? "UnknownSystem" : cleanSystem, StringComparison.OrdinalIgnoreCase)
-//                .Replace("{Body}", cleanBody, StringComparison.OrdinalIgnoreCase)
+//                .Replace("{SpanshApiBody}", cleanBody, StringComparison.OrdinalIgnoreCase)
 //                .Replace("{Original}", originalName, StringComparison.OrdinalIgnoreCase);
 
-//            // Collapse trailing/double underscores when {Body} is empty (e.g. in supercruise)
+//            // Collapse trailing/double underscores when {SpanshApiBody} is empty (e.g. in supercruise)
 //            while (result.Contains("__", StringComparison.Ordinal))
 //                result = result.Replace("__", "_", StringComparison.Ordinal);
 //            var ret = result.Trim('_', '-', ' ');

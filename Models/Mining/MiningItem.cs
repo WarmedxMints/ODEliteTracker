@@ -15,7 +15,7 @@
         public int Prospected { get; set; }
         public double MinPercentage { get; set; }
         public double MaxPercentage { get; set; }
-        public int MotherLoad {  get; set; }
+        public int MotherLoad { get; set; }
         public int LowContent { get; set; }
         public int MedContent { get; set; }
         public int HighContent { get; set; }
@@ -29,15 +29,15 @@
                 return;
             }
 
-            if(string.Equals(content, "$AsteroidMaterialContent_Medium;"))
+            if (string.Equals(content, "$AsteroidMaterialContent_Medium;"))
             {
                 MedContent++;
                 return;
             }
 
-            if(string.Equals(content, "$AsteroidMaterialContent_High;"))
+            if (string.Equals(content, "$AsteroidMaterialContent_High;"))
             {
-                HighContent++; 
+                HighContent++;
                 return;
             }
         }

@@ -19,8 +19,8 @@ namespace ODEliteTracker.Models.Missions
                            string originSystemName,
                            ulong originMarketID,
                            string originStationName,
-                           bool odyssey) 
-        { 
+                           bool odyssey)
+        {
             Odyssey = odyssey;
             OriginSystemAddress = originAddress;
             OriginSystemName = originSystemName;
@@ -48,7 +48,7 @@ namespace ODEliteTracker.Models.Missions
         public ulong OriginMarketID { get; protected set; }
         public string OriginStationName { get; protected set; }
         public MissionState CurrentState { get; set; }
-        public DateTime AcceptedTime { get; protected set;}
+        public DateTime AcceptedTime { get; protected set; }
         public ulong MissionID { get; protected set; }
         public string Name { get; protected set; }
         public string LocalisedName { get; protected set; }

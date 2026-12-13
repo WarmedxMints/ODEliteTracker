@@ -17,7 +17,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
 
             Name = faction.Name;
             LSCZCount = faction.Wars.LowSpaceCZ == 0 ? string.Empty : $"{faction.Wars.LowSpaceCZ:N0}";
-            MSCZCount = faction.Wars.MediumSpaceCZ == 0 ? string.Empty: $"{faction.Wars.MediumSpaceCZ:N0}";
+            MSCZCount = faction.Wars.MediumSpaceCZ == 0 ? string.Empty : $"{faction.Wars.MediumSpaceCZ:N0}";
             HSCZCount = faction.Wars.HighSpaceCZ == 0 ? string.Empty : $"{faction.Wars.HighSpaceCZ:N0}";
 
             LGCZCount = faction.Wars.LowGroundCZ == 0 ? string.Empty : $"{faction.Wars.LowGroundCZ:N0}";

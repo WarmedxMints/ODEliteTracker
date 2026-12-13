@@ -22,7 +22,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
                 system.PropertyChanged += SourceSystem_PropertyChanged;
                 OnPropertyChanged(nameof(SourceSystem));
             }
-        }             
+        }
 
         public bool AllowPlanetary { get => apiParameters.AllowPlanetary; set { apiParameters.AllowPlanetary = value; OnPropertyChanged(nameof(AllowPlanetary)); } }
         public bool AllowPlayerOwned { get => apiParameters.AllowPlayerOwned; set { apiParameters.AllowPlayerOwned = value; OnPropertyChanged(nameof(AllowPlayerOwned)); } }
@@ -78,7 +78,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
         private void SourceSystem_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
             //clear the stations list if the name is changed
-            if(e.PropertyName == nameof(SourceSystem.SystemName))
+            if (e.PropertyName == nameof(SourceSystem.SystemName))
             {
                 ClearStations();
             }
@@ -157,13 +157,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
             SelectedStation = null;
             HideSettlements = saveData.Boolean;
             Stations.ClearCollection();
-            if(saveData.Stations?.Count > 0)
+            if (saveData.Stations?.Count > 0)
             {
                 Stations.AddRange(saveData.Stations.Select(x => new ApiTradePlannerStationVM(x)));
                 OnPropertyChanged(nameof(FilteredStations));
                 SelectedStation = FilteredStations.FirstOrDefault(x => x.MarketId == saveData.SelectedStationMarketID);
             }
-           
+
             apiParameters = parameters;
         }
 

@@ -1,7 +1,6 @@
 ﻿using EliteJournalReader;
 using EliteJournalReader.Events;
 using ODEliteTracker.Extensions;
-using ODEliteTracker.Helpers;
 using ODEliteTracker.Models.Galaxy;
 using ODExobiology;
 
@@ -325,7 +324,7 @@ namespace ODEliteTracker.Models.Exploration
                 SpeciesLocalised = codexEntry.Name_Localised;
                 Body.UpdateBioMinMaxValue();
             }
-           
+
 
             //if (scanned != null)
             //{

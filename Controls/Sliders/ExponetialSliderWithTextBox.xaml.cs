@@ -105,7 +105,7 @@ namespace ODEliteTracker.Controls.Sliders
 
             if (AllowDecimals)
             {
-                Value = newValue;                
+                Value = newValue;
                 return;
             }
             Value = Convert.ToInt32(newValue);

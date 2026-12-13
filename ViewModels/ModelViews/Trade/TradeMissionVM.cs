@@ -66,26 +66,26 @@ namespace ODEliteTracker.ViewModels.ModelViews.Trade
         public string ExpiryRelativeTime => Expiry.RelativeTime(DateTime.UtcNow);
 
         private string destinationSystem;
-        public string DestinationSystem 
+        public string DestinationSystem
         {
             get
             {
                 return destinationSystem;
             }
-            set => destinationSystem = value; 
+            set => destinationSystem = value;
         }
 
         private string destinationStation;
-        public string DestinationStation 
+        public string DestinationStation
         {
             get
             {
                 return destinationStation;
             }
-            set => destinationStation = value; 
+            set => destinationStation = value;
         }
         public string FdevCommodity { get; set; }
-        public string Commodity_Localised { get; set; } 
+        public string Commodity_Localised { get; set; }
         public int Count { get; set; }
         public int ItemsCollected { get; set; }
         public int ItemsToCollectRemaining => Count - ItemsCollected;

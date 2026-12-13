@@ -100,7 +100,7 @@ namespace ODEliteTracker.Stores
                     break;
                 case MissionRedirectedEvent.MissionRedirectedEventArgs redirected:
                     var rMission = missions.FirstOrDefault(x => x.MissionID == redirected.MissionID);
-                    if(rMission != null)
+                    if (rMission != null)
                     {
                         rMission.CurrentState = MissionState.Redirected;
                         rMission.Kills = rMission.KillCount;
@@ -137,7 +137,7 @@ namespace ODEliteTracker.Stores
                     {
                         aMission.CurrentState = MissionState.Abandoned;
                         aMission.Reward = 0;
-                        if(IsLive)
+                        if (IsLive)
                             MissionUpdatedEvent?.Invoke(this, aMission);
                     }
                     break;

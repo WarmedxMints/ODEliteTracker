@@ -6,9 +6,7 @@ using ODEliteTracker.Stores;
 using System.Collections.Concurrent;
 using System.Net.Http;
 using System.Reflection;
-using System.Runtime;
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace ODEliteTracker.Inara
 {
@@ -357,7 +355,7 @@ namespace ODEliteTracker.Inara
 
             DateTime? latestConfirmedUtc = null;
             _appLog.Activity(LogCategory, $"Starting History Upload of {events.Count:N0} events");
-        
+
             try
             {
                 _isHistoricalSyncActive = true;

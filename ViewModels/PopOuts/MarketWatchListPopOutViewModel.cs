@@ -56,7 +56,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
         public override bool IsLive => colonisationStore.IsLive;
 
         public override Uri TitleBarIcon => new("/Assets/Icons/watchlist.png", UriKind.Relative);
-                public ICommand OnToggleStationMarket { get; }
+        public ICommand OnToggleStationMarket { get; }
         public ICommand ToggleCategoryColumnCommand { get; }
         public CommoditySorting CommoditySorting
         {
@@ -113,9 +113,9 @@ namespace ODEliteTracker.ViewModels.PopOuts
                     _ => CurrentMarket.ItemsForSale.OrderBy(x => x.Name_Localised),
                 };
             }
-        }       
+        }
 
-        public Visibility CategoryColumnVisibilty { get; private set; } = Visibility.Visible;        
+        public Visibility CategoryColumnVisibilty { get; private set; } = Visibility.Visible;
 
         private void CheckMarket(object? sender, StationMarket? market)
         {
@@ -150,7 +150,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
         private void OnStoreLive(object? sender, bool e)
         {
             if (e)
-            {  
+            {
                 OnPropertyChanged(nameof(HeaderText));
                 CheckMarket(null, sharedData.CurrentMarket);
                 OnModelLive();
@@ -185,7 +185,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
         public override void OnMouseEnter_Leave(bool mouseLeave)
         {
             base.OnMouseEnter_Leave(mouseLeave);
-            OnPropertyChanged(nameof(HeaderText));  
+            OnPropertyChanged(nameof(HeaderText));
         }
 
         private void ToggleStationMarket(bool visiblt)
@@ -211,7 +211,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         private void OnWatchListPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            switch(e.PropertyName)
+            switch (e.PropertyName)
             {
                 case nameof(watchListController.SelectedWatchedMarket):
                     OnPropertyChanged(nameof(HeaderText));

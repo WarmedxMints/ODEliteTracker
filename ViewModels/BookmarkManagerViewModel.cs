@@ -1,5 +1,4 @@
-﻿using ODEliteTracker.EDSM;
-using ODEliteTracker.Models.EventArgs;
+﻿using ODEliteTracker.Models.EventArgs;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
@@ -142,7 +141,7 @@ namespace ODEliteTracker.ViewModels
         public double Longitude { get => longitude; set { longitude = value; OnPropertyChanged(nameof(Longitude)); } }
 
         private bool validLon = true;
-        public bool ValidLon { get => validLon; set { validLon = value; OnPropertyChanged(nameof(ValidLon)); }  }
+        public bool ValidLon { get => validLon; set { validLon = value; OnPropertyChanged(nameof(ValidLon)); } }
 
         private string lonString = string.Empty;
         public string LonString { get => lonString; set { lonString = value; if (double.TryParse(value, CultureInfo.InvariantCulture, out var lon)) { ValidLon = lon <= 180 && lon >= -180; longitude = lon; } OnPropertyChanged(nameof(LonString)); } }
@@ -172,15 +171,15 @@ namespace ODEliteTracker.ViewModels
             }
         }
         private bool dataChanged;
-        public bool DataChanged 
+        public bool DataChanged
         {
-            get => dataChanged; 
-            set 
-            { 
-                dataChanged = value; 
+            get => dataChanged;
+            set
+            {
+                dataChanged = value;
                 OnPropertyChanged(nameof(DataChanged));
                 SaveBookmarksCommand.RaiseCanExecuteChanged();
-            } 
+            }
         }
         #endregion
 
@@ -328,7 +327,7 @@ namespace ODEliteTracker.ViewModels
             Bookmarks.ClearCollection();
 
             List<SystemBookmarkVM> bookmarks = [];
-            foreach(var mark in bookmarkData.Bookmarks)
+            foreach (var mark in bookmarkData.Bookmarks)
             {
                 dataStore.Systems.TryGetValue(mark.Address, out var starySystem);
                 var systemBookmark = new SystemBookmarkVM(mark, starySystem);

@@ -29,7 +29,7 @@ namespace ODEliteTracker.Views
 
         private void ColonisationView_Loaded(object sender, RoutedEventArgs e)
         {
-            if(DataContext is ColonisationViewModel vm)
+            if (DataContext is ColonisationViewModel vm)
             {
                 vm.RoutePlanner.DataChangedWarning += DataChangedWarning;
             }

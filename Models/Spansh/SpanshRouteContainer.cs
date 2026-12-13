@@ -50,7 +50,7 @@ namespace ODEliteTracker.Models.Spansh
             ShipName = shipName;
         }
 
-        public string? Job { get; set; } 
+        public string? Job { get; set; }
         public string? State { get; set; }
         public string? Status { get; set; }
         public string ShipName { get; set; } = string.Empty;
@@ -84,7 +84,7 @@ namespace ODEliteTracker.Models.Spansh
             {
                 case ApiRoadToRichesRoute r2r:
                     ret.RouteType = r2r.Parameters.GetRouteType();
-                    ret.Targets = [.. r2r.Result.Select(x => SpanshTargetSystem.CreateFromApi(r2r.Parameters.GetRouteType(), x))];                    
+                    ret.Targets = [.. r2r.Result.Select(x => SpanshTargetSystem.CreateFromApi(r2r.Parameters.GetRouteType(), x))];
                     break;
                 case ApiNeutronRoute neutron:
                     if (neutron.Result == null)
@@ -126,7 +126,7 @@ namespace ODEliteTracker.Models.Spansh
                     ret.RouteType = SpanshRouteType.TouristRoute;
                     ret.Targets = [.. touristRoute.Result.SystemJumps.Select(x => SpanshTargetSystem.CreateFromApi(SpanshRouteType.TouristRoute, x))];
                     break;
-                    case ApiTradePlannerRoute tradePlannerRoute:
+                case ApiTradePlannerRoute tradePlannerRoute:
                     ret.RouteType = SpanshRouteType.TradePlanner;
                     ret.Targets = [.. tradePlannerRoute.Result.Select(x => SpanshTargetSystem.CreateFromApi(SpanshRouteType.TradePlanner, x))];
                     break;

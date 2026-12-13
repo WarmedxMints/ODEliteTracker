@@ -8,7 +8,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 {
     public sealed class SpanshPopOutViewModel : PopOutViewModel
     {
-        public SpanshPopOutViewModel(SpanshRouteStore spanshStore, SpanshRouteController routeController) 
+        public SpanshPopOutViewModel(SpanshRouteStore spanshStore, SpanshRouteController routeController)
         {
             this.spanshStore = spanshStore;
             this.routeController = routeController;

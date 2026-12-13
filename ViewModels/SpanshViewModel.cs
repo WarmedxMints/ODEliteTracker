@@ -19,7 +19,7 @@ namespace ODEliteTracker.ViewModels
                                SpanshRouteController routeController,
                                SpanshAPIController apiController,
                                PopOutService popOutService,
-                               SettingsStore settings) 
+                               SettingsStore settings)
         {
             this.spanshStore = spanshStore;
             this.routeController = routeController;

@@ -10,7 +10,7 @@ namespace ODEliteTracker.Helpers.JsonCoverters
         {
             return objectType.IsAssignableFrom(typeof(int)) || objectType.IsAssignableFrom(typeof(bool)) || objectType.IsAssignableFrom(typeof(string));
         }
-    
+
         public override void WriteJson(JsonWriter writer, object? value, JsonSerializer serializer)
         {
             if (value is bool v)
@@ -74,6 +74,6 @@ namespace ODEliteTracker.Helpers.JsonCoverters
             }
 
             throw new JsonSerializationException($"Unexpected token {reader.TokenType} when parsing.");
-        }        
+        }
     }
 }

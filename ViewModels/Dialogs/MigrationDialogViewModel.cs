@@ -19,7 +19,7 @@ namespace ODEliteTracker.ViewModels.Dialogs
         public ODEventHandler<bool> OnMigrationComplete = new();
 
         public MigrationDialogViewModel(IODDatabaseProvider databaseProvider,
-                                        JournalCommanderVM currentCommander) 
+                                        JournalCommanderVM currentCommander)
         {
             this.databaseProvider = databaseProvider;
             this.currentCommander = currentCommander;
@@ -27,7 +27,7 @@ namespace ODEliteTracker.ViewModels.Dialogs
             MigrateCommander = new ODAsyncRelayCommand(OnMigrateCommnader);
 
             _ = Initialise();
-        } 
+        }
 
         private async Task Initialise()
         {

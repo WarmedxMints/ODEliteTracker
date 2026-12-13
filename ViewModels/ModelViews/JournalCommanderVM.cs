@@ -207,7 +207,7 @@ namespace ODEliteTracker.ViewModels.ModelViews
                 UseInara,
                 InaraCommanderName,
                 InaraApiKey)
-            { 
+            {
                 LastEdsmSyncUtc = cmdr.LastEdsmSyncUtc,
                 LastInaraSyncUtc = cmdr.LastInaraSyncUtc
             };

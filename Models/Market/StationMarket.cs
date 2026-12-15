@@ -41,6 +41,21 @@ namespace ODEliteTracker.Models.Market
             TimeStamp = docked.Timestamp;
         }
 
+        public StationMarket(CapiMarket market, LocationEvent.LocationEventArgs location)
+        {
+            MarketID = location.MarketID;
+            StationName = location.StationName;
+            StarSystem = location.StarSystem;
+            ItemsForSale = market.Commodities?.Where(x => x.BuyPrice > 0 && x.Categoryname != "NonMarketable").Select(x => new StationCommodity(x)).ToList() ?? [];
+            ItemsForPurchase = market.Commodities?.Where(x => x.Demand > 0 && x.Categoryname != "NonMarketable").Select(x => new StationCommodity(x)).ToList() ?? [];
+
+            if (market.Orders?.Commodities != null)
+            {
+                ProcessCAPIOrders(market.Orders.Commodities);
+            }
+            TimeStamp = location.Timestamp;
+        }
+
         public StationMarket(StationMarket market)
         {
             MarketID = market.MarketID;
@@ -50,6 +65,8 @@ namespace ODEliteTracker.Models.Market
             ItemsForPurchase = [.. market.ItemsForPurchase];
             TimeStamp = market.TimeStamp;
         }
+
+
 
         private void ProcessCAPIOrders(MarketCommodities commodities)
         {

@@ -44,7 +44,7 @@ namespace ODEliteTracker.Stores
         private string? currentSystemName;
         public ODEventHandler<SpanshTargetSystem?> OnCurrentTargetChanged = new();
         public ODEventHandler<SpanshRouteContainer?> OnCurrentContainerChanged = new();
-
+        public override bool ShowLogParserActivity => false;
         private string? pendingAutoCopy;
         public List<SpanshRouteContainer> Containers => containers;
         public SpanshRouteContainer? CurrentContainer { get; private set; }

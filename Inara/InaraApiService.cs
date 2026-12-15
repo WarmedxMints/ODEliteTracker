@@ -74,12 +74,13 @@ namespace ODEliteTracker.Inara
         private readonly ConcurrentQueue<InaraEventItem> _batchQueue = new();
         private readonly SemaphoreSlim _flushLock = new(1, 1);
         private readonly Timer _flushTimer;
+        private List<InaraEventItem>? _pendingRetry;
 
         public string CommanderName { get; set; } = string.Empty;
         public string CommanderFrontierId { get; set; } = string.Empty;
         public string ApiKey { get; set; } = string.Empty;
         public bool IsBeingDeveloped { get; set; } = false;
-        public int PendingCount => _batchQueue.Count;
+        public int PendingCount => _batchQueue.Count + (_pendingRetry?.Count ?? 0);
         public bool IsEnabled => !string.IsNullOrWhiteSpace(CommanderName) && !string.IsNullOrWhiteSpace(ApiKey);
 
         public Action<DateTime>? OnLiveBatchUploaded { get; set; }
@@ -98,6 +99,7 @@ namespace ODEliteTracker.Inara
         public void ResetState()
         {
             _batchQueue.Clear();
+            _pendingRetry = null;
             CommanderFrontierId = string.Empty;
         }
 
@@ -114,7 +116,7 @@ namespace ODEliteTracker.Inara
 
         public async Task FlushAsync(TimeSpan? timeout = null)
         {
-            if (_batchQueue.IsEmpty || !IsEnabled || IsRateLimited || _isHistoricalSyncActive)
+            if ((_batchQueue.IsEmpty && _pendingRetry is null) || !IsEnabled || IsRateLimited || _isHistoricalSyncActive)
                 return;
 
             using var cts = timeout.HasValue ? new CancellationTokenSource(timeout.Value) : null;
@@ -123,20 +125,33 @@ namespace ODEliteTracker.Inara
             if (!await _flushLock.WaitAsync(0, ct))
                 return;
 
+            var batch = new List<InaraEventItem>();
+            bool handled = false;
+            string startCommanderKey = CurrentCommanderKey;
+
             try
             {
                 // Double-check inside the lock in case historical sync just tripped the limit
                 if (IsRateLimited || _isHistoricalSyncActive)
                     return;
 
-                var batch = new List<InaraEventItem>();
+                // Events from a failed upload go first so ordering is preserved
+                if (_pendingRetry is { } retry)
+                {
+                    batch.AddRange(retry);
+                    _pendingRetry = null;
+                }
+
                 while (batch.Count < 100 && _batchQueue.TryDequeue(out var item))
                 {
                     batch.Add(item);
                 }
 
                 if (batch.Count == 0)
+                {
+                    handled = true;
                     return;
+                }
 
                 var eventsArray = new JArray();
                 DateTime newestTimestamp = DateTime.MinValue;
@@ -153,8 +168,8 @@ namespace ODEliteTracker.Inara
                     eventsArray.Add(new JObject
                     {
                         ["eventName"] = item.EventName,
-                        ["eventTimestamp"] = item.EventTimestampUtc.ToString("yyyy-MM-ddTHH:mm:ssZ"),
-                        ["eventData"] = eventData
+                        ["eventTimestamp"] = item.EventTimestampUtc.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture),
+                        ["eventData"] = eventData.DeepClone()
                     });
                 }
 
@@ -167,23 +182,28 @@ namespace ODEliteTracker.Inara
                 using var content = new StringContent(payload.ToString(Formatting.None), Encoding.UTF8, "application/json");
                 using var response = await _httpClient.PostAsync(string.Empty, content, ct);
 
-
                 var json = await response.Content.ReadAsStringAsync(ct);
+                handled = true;
+
                 JObject? result = null;
                 try { result = JObject.Parse(json); } catch { /* Non-JSON error body */ }
 
                 int headerStatus = result?["header"]?["eventStatus"]?.Value<int>() ?? (int)response.StatusCode;
                 string headerText = result?["header"]?["eventStatusText"]?.Value<string>() ?? response.ReasonPhrase ?? string.Empty;
 
-                // If rate-limited, put the events back in the queue so they upload once the hour passes
+                // If rate-limited, hold the events so they upload once the hour passes
                 if (TryHandleRateLimit(headerStatus, headerText, requestCommanderKey, requestCommanderName))
                 {
-                    // Only re-queue if the user hasn't switched commanders while the request was in flight
-                    if (string.Equals(CurrentCommanderKey, requestCommanderKey, StringComparison.OrdinalIgnoreCase))
-                    {
-                        foreach (var item in batch)
-                            _batchQueue.Enqueue(item);
-                    }
+                    // Only keep them if the user hasn't switched commanders while the request was in flight
+                    HoldForRetry(batch, requestCommanderKey);
+                    return;
+                }
+
+                // Server side failure, try again on the next flush
+                if ((int)response.StatusCode >= 500)
+                {
+                    _appLog.Error(LogCategory, $"Upload failed with HTTP {(int)response.StatusCode}");
+                    HoldForRetry(batch, requestCommanderKey);
                     return;
                 }
 
@@ -247,10 +267,14 @@ namespace ODEliteTracker.Inara
             catch (OperationCanceledException)
             {
                 // Expected on shutdown timeout
+                if (!handled)
+                    HoldForRetry(batch, startCommanderKey);
             }
             catch (Exception ex)
             {
                 _appLog.Error(LogCategory, $"Upload error: {ex.Message}", ex);
+                if (!handled)
+                    HoldForRetry(batch, startCommanderKey);
             }
             finally
             {
@@ -258,6 +282,16 @@ namespace ODEliteTracker.Inara
             }
         }
 
+        private void HoldForRetry(List<InaraEventItem> batch, string commanderKey)
+        {
+            if (batch.Count == 0)
+                return;
+
+            if (!string.Equals(CurrentCommanderKey, commanderKey, StringComparison.OrdinalIgnoreCase))
+                return;
+
+            _pendingRetry = batch;
+        }
 
         public async Task<(bool IsValid, string Message)> VerifyCredentialsAsync(
             string commanderName,
@@ -280,7 +314,7 @@ namespace ODEliteTracker.Inara
                     new JObject
                     {
                         ["eventName"] = "getCommanderProfile",
-                        ["eventTimestamp"] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
+                        ["eventTimestamp"] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture),
                         ["eventData"] = new JObject
                         {
                             ["searchName"] = trimmedName
@@ -395,7 +429,7 @@ namespace ODEliteTracker.Inara
                         eventsArray.Add(new JObject
                         {
                             ["eventName"] = item.EventName,
-                            ["eventTimestamp"] = item.EventTimestampUtc.ToString("yyyy-MM-ddTHH:mm:ssZ"),
+                            ["eventTimestamp"] = item.EventTimestampUtc.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture),
                             ["eventData"] = eventData
                         });
                     }

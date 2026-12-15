@@ -239,6 +239,16 @@ namespace ODEliteTracker.Stores
             if (!IsLive)
                 return;
 
+            if (location.Docked)
+            {
+                Task.Run(async () =>
+                {
+                    var market = await marketController.GetMarket(location);
+
+                    UpdateMarkets(market);
+                });
+            }
+
             if (location.SystemFaction is null || location.Factions is null || location.Factions.Count == 0)
             {
                 SystemNotification(location.StarSystem,
@@ -919,7 +929,7 @@ namespace ODEliteTracker.Stores
 
                 if (knownCarto is null)
                 {
-                    //Ignore if we don't know about it, likely scanned before history age setting
+                    //Ignore if we don't know about it, likely scanned before history age settings
                     continue;
                 }
 
@@ -937,7 +947,7 @@ namespace ODEliteTracker.Stores
 
                 if (knownCarto is null)
                 {
-                    //Ignore if we don't know about it, likely scanned before history age setting
+                    //Ignore if we don't know about it, likely scanned before history age settings
                     continue;
                 }
 
@@ -1091,7 +1101,6 @@ namespace ODEliteTracker.Stores
 
         private void HandleShipTargeted(ShipTargetedEvent.ShipTargetedEventArgs shipTargeted)
         {
-
             if (shipTargeted.ScanStage != 3)
                 return;
 
@@ -1101,8 +1110,8 @@ namespace ODEliteTracker.Stores
             {
                 return;
             }
-
-            if (string.IsNullOrEmpty(shipTargeted.Power) && shipTargeted.Bounty <= 0)
+            var bounty = shipTargeted.Bounty <= 0 ? shipTargeted.GlobalBounty : shipTargeted.Bounty;
+            if (string.IsNullOrEmpty(shipTargeted.Power) && bounty <= 0)
             {
                 return;
             }
@@ -1114,7 +1123,7 @@ namespace ODEliteTracker.Stores
                 targetType |= TargetType.Enemy;
             }
 
-            if (shipTargeted.Bounty > 0)
+            if (bounty > 0)
             {
                 targetType |= TargetType.Wanted;
             }
@@ -1125,7 +1134,7 @@ namespace ODEliteTracker.Stores
             }
 
             if (IsLive)
-                notificationService.ShowShipTargetedNotification(pilotName, EliteHelpers.ConvertShipName(shipTargeted.Ship), targetType, shipTargeted.Bounty, shipTargeted.Faction, shipTargeted.Power);
+                notificationService.ShowShipTargetedNotification(pilotName, EliteHelpers.ConvertShipName(shipTargeted.Ship), targetType, bounty, shipTargeted.Faction, shipTargeted.Power);
         }
         #endregion
     }

@@ -85,6 +85,37 @@ namespace ODEliteTracker.Stores
             return null;
         }
 
+        internal async Task<StationMarket?> GetMarket(LocationEvent.LocationEventArgs location)
+        {
+            if (!location.Docked)
+                return null;
+
+            await Task.Delay(500);
+            var market = await journalManager.GetCapiMarketInfo();
+
+            //We don't care about construction depots
+            if (market == null || market.Services?.Colonisationcontribution == StationServiceState.Ok)
+            {
+#if DEBUG
+                Debug.WriteLine($"CAPI Market Ignored as it appears to be a contruction depot or null ({market == null})\nDocked Id {location.MarketID}\nCapi Id   {market?.Id ?? 0}");
+#endif
+                return null;
+            }
+            //Check we got the right market from the capi
+            if (market.Id == location.MarketID)
+            {
+#if DEBUG
+                Debug.WriteLine($"CAPI Market Matched");
+#endif
+                stationMarket = new(market, location);
+                return stationMarket;
+            }
+#if DEBUG
+            Debug.WriteLine($"CAPI MarketID doesn't match.\nDocked ID :{location.MarketID} @ {location.StationName}\nCAPI ID    :{market.Id} @ {market.Name}");
+#endif
+
+            return null;
+        }
         internal StationMarket? GetMarket()
         {
             var market = journalManager.GetMarketInfo();
@@ -128,6 +159,6 @@ namespace ODEliteTracker.Stores
                 return null;
 
             return item;
-        }
+        }  
     }
 }

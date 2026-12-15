@@ -76,12 +76,14 @@ namespace ODEliteTracker.Services
         private bool _discardListLoaded;
         private string _gameVersion = string.Empty;
         private string _gameBuild = string.Empty;
+        private List<JObject>? _pendingRetry;
+        private DateTime _retryAfterUtc = DateTime.MinValue;
 
         public ODEventHandler<Exception> OnError = new();
         public Action<DateTime>? OnLiveBatchUploaded { get; set; }
         public string CommanderName { get; set; } = string.Empty;
         public string ApiKey { get; set; } = string.Empty;
-        public int PendingCount => _batchQueue.Count;
+        public int PendingCount => _batchQueue.Count + (_pendingRetry?.Count ?? 0);
         public bool IsEnabled => !string.IsNullOrWhiteSpace(CommanderName) && !string.IsNullOrWhiteSpace(ApiKey);
 
         public EdsmApiService(HttpClient httpClient, AppLogService appLog)
@@ -95,6 +97,8 @@ namespace ODEliteTracker.Services
         public void ResetState()
         {
             _batchQueue.Clear();
+            _pendingRetry = null;
+            _retryAfterUtc = DateTime.MinValue;
             _gameVersion = string.Empty;
             _gameBuild = string.Empty;
         }
@@ -142,9 +146,36 @@ namespace ODEliteTracker.Services
             _batchQueue.Enqueue((JObject)rawEvent.DeepClone());
         }
 
+        private static bool TryGetEventTimestamp(JObject evt, out DateTime utc)
+        {
+            utc = DateTime.MinValue;
+            var token = evt["timestamp"];
+            if (token is null)
+                return false;
+
+            if (token.Type == JTokenType.Date)
+            {
+                utc = token.Value<DateTime>().ToUniversalTime();
+                return true;
+            }
+
+            if (token.Type == JTokenType.String
+                && DateTime.TryParse(token.Value<string>(), System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var parsed))
+            {
+                utc = parsed;
+                return true;
+            }
+
+            return false;
+        }
+
         public async Task FlushAsync(TimeSpan? timeout = null)
         {
-            if (_batchQueue.IsEmpty || !IsEnabled || string.IsNullOrEmpty(_gameVersion))
+            if ((_batchQueue.IsEmpty && _pendingRetry is null) || !IsEnabled || string.IsNullOrEmpty(_gameVersion))
+                return;
+
+            if (DateTime.UtcNow < _retryAfterUtc)
                 return;
 
             using var cts = timeout.HasValue ? new CancellationTokenSource(timeout.Value) : new CancellationTokenSource();
@@ -152,26 +183,41 @@ namespace ODEliteTracker.Services
             if (!await _flushLock.WaitAsync(0, cts.Token))
                 return;
 
+            var batch = new List<JObject>();
+            bool handled = false;
+
             try
             {
                 await EnsureDiscardListLoadedAsync(cts.Token);
 
-                var batch = new JArray();
-                DateTime newestTimestamp = DateTime.MinValue;
+                // Events from a failed upload go first so ordering is preserved
+                if (_pendingRetry is { } retry)
+                {
+                    batch.AddRange(retry);
+                    _pendingRetry = null;
+                }
+
                 while (batch.Count < 100 && _batchQueue.TryDequeue(out var evt))
                 {
                     var name = evt.Value<string>("event");
                     if (!string.IsNullOrEmpty(name) && !_discardedEvents.Contains(name))
-                    {
                         batch.Add(evt);
-                        var ts = evt["timestamp"]?.Type == JTokenType.Date ? evt["timestamp"]!.Value<DateTime>() : DateTime.MinValue;
-                        if (ts > newestTimestamp)
-                            newestTimestamp = ts;
-                    }
                 }
 
                 if (batch.Count == 0)
+                {
+                    handled = true;
                     return;
+                }
+
+                DateTime newestTimestamp = DateTime.MinValue;
+                var batchArray = new JArray();
+                foreach (var evt in batch)
+                {
+                    batchArray.Add(evt.DeepClone());
+                    if (TryGetEventTimestamp(evt, out var ts) && ts > newestTimestamp)
+                        newestTimestamp = ts;
+                }
 
                 var form = new Dictionary<string, string>
                 {
@@ -181,7 +227,7 @@ namespace ODEliteTracker.Services
                     ["fromSoftwareVersion"] = _softwareVersion,
                     ["fromGameVersion"] = _gameVersion,
                     ["fromGameBuild"] = _gameBuild,
-                    ["message"] = batch.ToString(Formatting.None)
+                    ["message"] = batchArray.ToString(Formatting.None)
                 };
 
                 using var content = new FormUrlEncodedContent(form);
@@ -189,9 +235,18 @@ namespace ODEliteTracker.Services
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    _appLog.Error(LogCategory, $"Upload failed with HTTP {(int)response.StatusCode}");
+                    int status = (int)response.StatusCode;
+                    _appLog.Error(LogCategory, $"Upload failed with HTTP {status}");
+
+                    // Server side / rate limit problems are worth retrying, client errors are not
+                    if (status >= 500 || status == 429)
+                        ScheduleRetry(batch);
+
+                    handled = true;
                     return;
                 }
+
+                handled = true;
 
                 var responseJson = await response.Content.ReadAsStringAsync(cts.Token);
                 var result = JObject.Parse(responseJson);
@@ -204,7 +259,7 @@ namespace ODEliteTracker.Services
                     _appLog.Activity(LogCategory, activityMessge);
                     if (newestTimestamp > DateTime.MinValue)
                     {
-                        OnLiveBatchUploaded?.Invoke(newestTimestamp.ToUniversalTime());
+                        OnLiveBatchUploaded?.Invoke(newestTimestamp);
                     }
                 }
                 else
@@ -215,16 +270,29 @@ namespace ODEliteTracker.Services
             catch (OperationCanceledException)
             {
                 // Expected during shutdown timeout
+                if (!handled)
+                    ScheduleRetry(batch);
             }
             catch (Exception ex)
             {
                 OnError.Invoke(this, ex);
                 _appLog.Error(LogCategory, $"Upload error: {ex.Message}", ex);
+                if (!handled)
+                    ScheduleRetry(batch);
             }
             finally
             {
                 _flushLock.Release();
             }
+        }
+
+        private void ScheduleRetry(List<JObject> batch)
+        {
+            if (batch.Count == 0)
+                return;
+
+            _pendingRetry = batch;
+            _retryAfterUtc = DateTime.UtcNow.AddSeconds(30);
         }
 
         public async Task<DateTime?> StreamAndUploadHistoryAsync(Func<Func<JournalEntry, Task>, Task> streamSource, Action<DateTime>? onBatchSynced = null, CancellationToken ct = default)

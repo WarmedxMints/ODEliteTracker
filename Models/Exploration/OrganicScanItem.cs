@@ -245,19 +245,28 @@ namespace ODEliteTracker.Models.Exploration
                     {
                         try
                         {
-                            var typeNeeds = codexString.Split("_")[4];
-                            var variantColour = localName.Split(" - ");
+                            var typeNeeds = codexString.Split("_");//[4];
 
-                            if (variantColour.Length > 1)
+                            if (typeNeeds.Length > 4)
                             {
-                                var colourString = variantColour[1]?.Trim();
+                                var typeneed = typeNeeds[4];
+                                var variantColour = localName.Split(" - ");
+
+                                if (variantColour.Length > 1)
+                                {
+                                    var colourString = variantColour[1]?.Trim();
 
 
-                                _ = Enum.TryParse(typeNeeds, out starType);
-                                _ = Enum.TryParse(colourString, out colour);
-                                _ = Enum.TryParse(typeNeeds.ToLower(), out material);
+                                    _ = Enum.TryParse(typeneed, out starType);
+                                    _ = Enum.TryParse(colourString, out colour);
+                                    _ = Enum.TryParse(typeneed.ToLower(), out material);
 
-                                variantInfo = new(codexString, localName, colour, starType, material);
+                                    variantInfo = new(codexString, localName, colour, starType, material);
+                                }
+                                else
+                                {
+                                    variantInfo = new(codexString, localName, colour, starType, material);
+                                }
                             }
                             else
                             {

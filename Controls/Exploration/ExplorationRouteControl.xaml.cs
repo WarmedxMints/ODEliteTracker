@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Extensions;
+using ODEliteTracker.Helpers;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.ViewModels.ModelViews.Galaxy;
 using System.Windows;
@@ -68,29 +69,7 @@ namespace ODEliteTracker.Controls.Exploration
 
         private void DataGrid_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
         {
-            if (e.Handled)
-            {
-                return;
-            }
-            var wheelArgs = new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
-            {
-                RoutedEvent = MouseWheelEvent,
-            };
-            if (sender is DependencyObject dependency)
-            {
-                wheelArgs.Source = dependency;
-                var p = dependency.FindParentByType<ScrollViewer>();
-                p?.RaiseEvent(wheelArgs);
-                e.Handled = true;
-                return;
-            }
-            if (sender is not Control control)
-            {
-                return;
-            }
-            var parent = control.Parent as UIElement;
-            parent?.RaiseEvent(wheelArgs);
-            e.Handled = true;
+            WpfUiHelpers.BubbleUpMouseWheeel(sender, e);
         }
 
         private void BodiesDataGrid_Loaded(object sender, RoutedEventArgs e)

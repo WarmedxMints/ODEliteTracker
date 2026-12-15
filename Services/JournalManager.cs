@@ -17,17 +17,19 @@ namespace ODEliteTracker.Services
         public JournalManager(JournalEventParser eventParser,
                               SettingsStore settingsStore,
                               IODDatabaseProvider oDDatabase,
-                              CAPIService cAPIService)
+                              CAPIService cAPIService,
+                              AppLogService appLog)
         {
             //Event parser
             this.eventParser = eventParser;
             this.settingsStore = settingsStore;
             this.oDDatabase = oDDatabase;
             this.capiService = cAPIService;
+            this.appLog = appLog;
             this.eventParser.OnJournalEventReceived += EventParser_OnJournalEventReceived;
             this.eventParser.LiveStatusChange += async (sender, e) => await EventParser_LiveStatusChange(sender, e);
             this.eventParser.StatusUpdated += EventParser_StatusUpdated;
-
+            this.eventParser.OnInfo += (_, msg) => appLog.Activity(appLogName, msg);
             this.capiService.ErrorException += OnCAPIErrorException;
             this.capiService.CAPILive += OnCAPILive;
             this.capiService.ErrorString += OnCAPIErrorString;
@@ -40,6 +42,7 @@ namespace ODEliteTracker.Services
         private readonly SettingsStore settingsStore;
         private readonly IODDatabaseProvider oDDatabase;
         private readonly CAPIService capiService;
+        private readonly AppLogService appLog;
         private readonly List<IProcessJournalLogs> journalLogParserList = [];
         private DateTime lastCAPICall = DateTime.MinValue;
         private readonly List<IWatchStatus> statusWatchers = [];
@@ -95,7 +98,7 @@ namespace ODEliteTracker.Services
 
         public event EventHandler<bool>? ManagerLive;
         private readonly HashSet<Tuple<string, long>> prossedEntries = [];
-
+        private const string appLogName = "Journal Parser";
         public bool IsLive
         {
             get => managerLive;
@@ -130,9 +133,33 @@ namespace ODEliteTracker.Services
 
                 foreach (var parser in journalLogParserList)
                 {
-                    parser.ParseJournalEvent(e);
+                    // A store being registered already read the flushed events from the database (see RegisterLogProcessor).
+                    if (ReferenceEquals(parser, registeringParser) && registeringFlushed!.Contains((e.Filename, e.Offset)))
+                        continue;
+
+                    try
+                    {
+                        parser.ParseJournalEvent(e);
+                    }
+                    catch (Exception ex)
+                    {
+                        HandleParsingError(parser, e, ex);
+                    }
                 }
             }
+        }
+
+        private void HandleParsingError(IProcessJournalLogs parser, JournalEntry? e, Exception ex)
+        {
+            if (e != null)
+            {
+                appLog.Error(appLogName,
+                    $"{ex.GetType().Name} parsing {e.EventType} in {parser.StoreName} ({e.Filename} @ offset {e.Offset})", ex);
+                return;
+            }
+
+            appLog.Error(appLogName,
+                   $"{ex.GetType().Name} in {parser.StoreName}", ex);
         }
 
         private void EventParser_StatusUpdated(object? sender, StatusFileEvent e)
@@ -180,7 +207,7 @@ namespace ODEliteTracker.Services
                 int commanderId = settingsStore.SelectedCommanderID;
                 var journalAge = settingsStore.JournalAgeDateTime;
 
-                await Task.Run(() => eventParser.StreamJournalHistoryOfTypeAsync(commanderId, history, journalAge));
+                await Task.Run(() => eventParser.StreamJournalHistoryOfTypeAsync(commanderId, history, journalAge, HandleParsingError));
 
                 IsLive = true;
 
@@ -198,6 +225,10 @@ namespace ODEliteTracker.Services
 
         #region IManageJournalEvents Implementation    
         private readonly Lock _liveDispatchLock = new();
+        // Set only while a newly registered store receives the events queued during its history load.
+        private IProcessJournalLogs? registeringParser;
+        private HashSet<(string Filename, long Offset)>? registeringFlushed;
+
         public async Task RegisterLogProcessor(IProcessJournalLogs logProcesser)
         {
             while (Processing)
@@ -209,28 +240,61 @@ namespace ODEliteTracker.Services
             {
                 // Hold an outer pause so events stay queued until registration is 100% done
                 eventParser.Pause();
+                HashSet<(string Filename, long Offset)> flushed = [];
                 try
                 {
+                    Processing = true;
                     logProcesser.ClearData();
                     logProcesser.RunBeforeParsingHistory(settingsStore.SelectedCommanderID);
 
                     await Task.Run(async () =>
+                    {
+                        // Live events since the app went live are only in memory until the next journal file starts.
+                        // Save them first, or this store's history (read from the database) would be missing them.
+                        try
+                        {
+                            flushed = eventParser.FlushPendingToDatabase();
+                        }
+                        catch (Exception ex)
+                        {
+                            appLog.Error(appLogName, $"Failed to save pending live events before loading {logProcesser.StoreName}", ex);
+                        }
+
                         await eventParser.StreamJournalHistoryOfTypeAsync(
-                            settingsStore.SelectedCommanderID,
-                            [logProcesser],
-                            settingsStore.JournalAgeDateTime)).ConfigureAwait(true);
+                        settingsStore.SelectedCommanderID,
+                        [logProcesser],
+                        settingsStore.JournalAgeDateTime, HandleParsingError);
+                    }).ConfigureAwait(true);
 
                     logProcesser.SetStoreLiveStatus(true);
                 }
+                catch (Exception ex)
+                {
+                    appLog.Error(appLogName, $"RegisterLogProcessor failed for {logProcesser.StoreName}", ex);
+                    if (!logProcesser.IsLive)   // if the interface lacks IsLive, just call it
+                        logProcesser.SetStoreLiveStatus(true);   // don't leave the view stuck on the loading screen
+                }
                 finally
                 {
-                    // Lock guarantees DrainPausedLiveEvents() finishes flushing to existing stores
-                    // BEFORE logProcesser is added to journalLogParserList, and no new thread-pool
-                    // event can slip between Resume() and Add().
+                    // Events queued while paused arrived during this store's history load, so the new store
+                    // needs them too: add it before Resume() drains the queue. It skips only the events the flush
+                    // above saved, which it has already read from the database. The lock stops a new
+                    // thread-pool event slipping in while registeringParser is set.
                     lock (_liveDispatchLock)
                     {
-                        eventParser.Resume();
                         journalLogParserList.Add(logProcesser);
+                        registeringParser = logProcesser;
+                        registeringFlushed = flushed;
+                        try
+                        {
+                            eventParser.Resume();
+                        }
+                        finally
+                        {
+                            registeringParser = null;
+                            registeringFlushed = null;
+                            Processing = false;
+                        }
                     }
                 }
             }

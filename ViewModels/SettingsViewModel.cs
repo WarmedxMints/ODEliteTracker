@@ -8,6 +8,7 @@ using ODEliteTracker.Themes;
 using ODEliteTracker.ViewModels.Dialogs;
 using ODEliteTracker.ViewModels.ModelViews;
 using ODEliteTracker.Views.Dialogs;
+using ODEliteTracker.WebServer;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Commands;
@@ -28,7 +29,7 @@ namespace ODEliteTracker.ViewModels
         }
 
         public SettingsViewModel(ThemeManager themeManager,
-                                 SettingsStore setting,
+                                 SettingsStore settings,
                                  NavigationService navigationService,
                                  IODDatabaseProvider databaseProvider,
                                  IManageJournalEvents journalManager,
@@ -37,10 +38,11 @@ namespace ODEliteTracker.ViewModels
                                  EdsmApiService edsmApiService,
                                  EdsmLogProcessor edsmLogProcessor,
                                  InaraLogProcessor inaraLogProcessor,
-                                 InaraApiService inaraApiService)
+                                 InaraApiService inaraApiService,
+                                 WebServerService webServer)
         {
             this.themeManager = themeManager;
-            this.setting = setting;
+            this.settings = settings;
             this.navigationService = navigationService;
             this.databaseProvider = databaseProvider;
             this.journalManager = journalManager;
@@ -50,32 +52,54 @@ namespace ODEliteTracker.ViewModels
             this.edsmLogProcessor = edsmLogProcessor;
             this.inaraLogProcessor = inaraLogProcessor;
             this.inaraApiService = inaraApiService;
+            this.webServer = webServer;
             OpenUrlCommand = new ODRelayCommand<string>(OpenUrl);
 
             MigrateComannder = new ODRelayCommand(OnMigrate);
-            ChangeJourneyDirectoryCommand = new ODRelayCommand(OnChangeJournalDirectory, (_) => SelectedCommander != null && SelectedCommander?.Id != setting.SelectedCommanderID);
+            ChangeJourneyDirectoryCommand = new ODRelayCommand(OnChangeJournalDirectory, (_) => SelectedCommander != null && SelectedCommander?.Id != settings.SelectedCommanderID);
             SaveCommanderChanges = new ODAsyncRelayCommand(OnSaveCommanderChanges, () => SelectedCommander != null);
             ReadNewDirectoryCommand = new ODAsyncRelayCommand(OnReadNewDirectory);
-            DeleteCommander = new ODAsyncRelayCommand<Window?>(OnDeleteCommander, (_) => SelectedCommander?.Id != setting.SelectedCommanderID);
+            DeleteCommander = new ODAsyncRelayCommand<Window?>(OnDeleteCommander, (_) => SelectedCommander?.Id != settings.SelectedCommanderID);
             ResetDataBaseCommand = new ODAsyncRelayCommand<Window?>(OnResetDataBase);
             CAPIButtonCommand = new ODAsyncRelayCommand(OnCAPIButtonPressed, () => CAPISate is not (State.AwaitingCallback or State.Cooldown));
             VerifyEdsmCommand = new ODAsyncRelayCommand(OnVerifyEdsm, () => SelectedCommander is { IsLegacy: false, IsVerifyingEdsm: false });
             VerifyInaraCommand = new ODAsyncRelayCommand(VerifyInaraAsync, () => SelectedCommander is { IsVerifyingInara: false });
+
+            CopyWebAddressCommand = new ODRelayCommand(OnCopyWebAddress, (_) => webServer.IsRunning);
+            OpenWebAddressCommand = new ODRelayCommand(OnOpenWebAddress, (_) => webServer.IsRunning);
+            ApplyWebServerPortCommand = new ODAsyncRelayCommand(OnApplyWebServerPort, () => WebServerPortChanged);
+            webServerPort = settings.WebServerSettings.Port.ToString();
+
+            webServer.StateChanged.Subscribe(OnWebServerStateChanged);
             this.capiService.StateChange += OnCAPIStateChange;
             _ = LoadCommanders();
 
-            ((JournalManager)journalManager).OnCommanderChanged.Subscribe((_, _) => _ = LoadCommanders());
+            ((JournalManager)journalManager).OnCommanderChanged.Subscribe(OnCommanderChanged);
             OnModelLive(true);
         }
+
+        // Named handlers so Dispose removes the same delegates it added. A new lambda would not match and the
+        // disposed view model would stay subscribed.
+        private void OnWebServerStateChanged(object? sender, EventArgs e)
+        {
+            OnPropertyChanged(nameof(WebServerEnabled));
+            OnPropertyChanged(nameof(WebServerAllowLan));
+            OnPropertyChanged(nameof(WebServerStatus));
+            // The server may have moved to another port if the saved one was unavailable.
+            WebServerPort = settings.WebServerSettings.Port.ToString();
+        }
+
+        private void OnCommanderChanged(object? sender, JournalCommander e) => _ = LoadCommanders();
 
         public override void Dispose()
         {
             this.capiService.StateChange -= OnCAPIStateChange;
-            ((JournalManager)journalManager).OnCommanderChanged.Unsubscribe((_, _) => _ = LoadCommanders());
+            ((JournalManager)journalManager).OnCommanderChanged.Unsubscribe(OnCommanderChanged);
+            webServer.StateChanged.Unsubscribe(OnWebServerStateChanged);
         }
 
         private readonly ThemeManager themeManager;
-        private readonly SettingsStore setting;
+        private readonly SettingsStore settings;
         private readonly NavigationService navigationService;
         private readonly IODDatabaseProvider databaseProvider;
         private readonly IManageJournalEvents journalManager;
@@ -85,6 +109,7 @@ namespace ODEliteTracker.ViewModels
         private readonly EdsmLogProcessor edsmLogProcessor;
         private readonly InaraLogProcessor inaraLogProcessor;
         private readonly InaraApiService inaraApiService;
+        private readonly WebServerService webServer;
 
         public override bool IsLive => true;
 
@@ -107,10 +132,10 @@ namespace ODEliteTracker.ViewModels
 
         public Theme CurrentTheme
         {
-            get => setting.CurrentTheme;
+            get => settings.CurrentTheme;
             set
             {
-                setting.CurrentTheme = value;
+                settings.CurrentTheme = value;
                 themeManager.SetTheme(value);
                 OnPropertyChanged(nameof(CurrentTheme));
             }
@@ -118,10 +143,10 @@ namespace ODEliteTracker.ViewModels
 
         public AppFont CurrentFont
         {
-            get => setting.CurrentFont;
+            get => settings.CurrentFont;
             set
             {
-                setting.CurrentFont = value;
+                settings.CurrentFont = value;
                 themeManager.ApplyFont(value);
                 OnPropertyChanged(nameof(CurrentFont));
             }
@@ -130,49 +155,49 @@ namespace ODEliteTracker.ViewModels
         {
             get
             {
-                return setting.JournalAge;
+                return settings.JournalAge;
             }
             set
             {
-                setting.JournalAge = value;
+                settings.JournalAge = value;
                 _ = ChangeJournalAge();
             }
         }
 
         public SystemWebSite SystemPreference
         {
-            get => setting.StatusBarSettings.SystemSitePreference;
+            get => settings.StatusBarSettings.SystemSitePreference;
             set
             {
-                setting.StatusBarSettings.SystemSitePreference = value;
+                settings.StatusBarSettings.SystemSitePreference = value;
                 OnPropertyChanged(nameof(SystemPreference));
             }
         }
         public SystemWebSite StationBodyPreference
         {
-            get => setting.StatusBarSettings.StationBodyPreference;
+            get => settings.StatusBarSettings.StationBodyPreference;
             set
             {
-                setting.StatusBarSettings.StationBodyPreference = value;
+                settings.StatusBarSettings.StationBodyPreference = value;
                 OnPropertyChanged(nameof(StationBodyPreference));
             }
         }
         public ShipyardWebSite ShipyardPrefence
         {
-            get => setting.StatusBarSettings.ShipyardPreference;
+            get => settings.StatusBarSettings.ShipyardPreference;
             set
             {
-                setting.StatusBarSettings.ShipyardPreference = value;
+                settings.StatusBarSettings.ShipyardPreference = value;
                 OnPropertyChanged(nameof(ShipyardPrefence));
             }
         }
 
         public bool MinimiseToTray
         {
-            get => setting.MinimizeToTray;
+            get => settings.MinimizeToTray;
             set
             {
-                setting.MinimizeToTray = value;
+                settings.MinimizeToTray = value;
                 OnPropertyChanged(nameof(MinimiseToTray));
             }
         }
@@ -195,6 +220,42 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
+        public bool WebServerEnabled
+        {
+            get => settings.WebServerSettings.Enabled;
+            set => _ = webServer.SetEnabledAsync(value);
+        }
+
+        public bool WebServerAllowLan
+        {
+            get => settings.WebServerSettings.AllowLan;
+            set => _ = webServer.SetAllowLanAsync(value);
+        }
+
+        public string WebServerStatus => webServer.Status;
+
+        private string webServerPort;
+        public string WebServerPort
+        {
+            get => webServerPort;
+            set
+            {
+                webServerPort = value;
+                OnPropertyChanged(nameof(WebServerPort));
+                ((ODAsyncRelayCommand)ApplyWebServerPortCommand).RaiseCanExecuteChanged();
+            }
+        }
+
+        private bool WebServerPortChanged => int.TryParse(webServerPort, out var port)
+                                             && WebServerService.IsValidPort(port)
+                                             && port != settings.WebServerSettings.Port;
+
+        private async Task OnApplyWebServerPort()
+        {
+            if (int.TryParse(webServerPort, out var port))
+                await webServer.SetPortAsync(port);
+        }
+
         #region Commands
         public ICommand OpenUrlCommand { get; }
         public ICommand MigrateComannder { get; }
@@ -206,6 +267,9 @@ namespace ODEliteTracker.ViewModels
         public ICommand CAPIButtonCommand { get; }
         public ICommand VerifyEdsmCommand { get; }
         public ICommand VerifyInaraCommand { get; }
+        public ICommand CopyWebAddressCommand { get; }
+        public ICommand OpenWebAddressCommand { get; }
+        public ICommand ApplyWebServerPortCommand { get; }
         #endregion
 
         #region Command Methods
@@ -235,7 +299,7 @@ namespace ODEliteTracker.ViewModels
 
         private async Task OnCAPIButtonPressed()
         {
-            var activeCommander = JournalCommanderViews.FirstOrDefault(x => x.Id == setting.SelectedCommanderID);
+            var activeCommander = JournalCommanderViews.FirstOrDefault(x => x.Id == settings.SelectedCommanderID);
 
             if (activeCommander == null)
             {
@@ -289,7 +353,7 @@ namespace ODEliteTracker.ViewModels
 
         private void OnMigrate(object? obj)
         {
-            var currentCommander = databaseProvider.GetCommander(setting.SelectedCommanderID);
+            var currentCommander = databaseProvider.GetCommander(settings.SelectedCommanderID);
 
             if (currentCommander == null)
             {
@@ -381,7 +445,7 @@ namespace ODEliteTracker.ViewModels
                     updateInara: true);
 
                 // Immediately sync active commander credentials to EdsmApiService
-                if (savedCommander.Id == setting.SelectedCommanderID)
+                if (savedCommander.Id == settings.SelectedCommanderID)
                 {
 
                     if (savedCommander.CanUseEdsm)
@@ -430,7 +494,7 @@ namespace ODEliteTracker.ViewModels
             SelectedCommander = null;
             OnPropertyChanged(nameof(JournalCommanderViews));
             OnPropertyChanged(nameof(SelectedCommander));
-            setting.SelectedCommanderID = 0;
+            settings.SelectedCommanderID = 0;
             navigationService.ShowLoadingScreen();
             if (navigationService.CurrentView is LoadingViewModel viewModel)
             {
@@ -479,7 +543,7 @@ namespace ODEliteTracker.ViewModels
                 }
 
                 // Kick off background history sync if this is the active commander
-                if (selectedId == setting.SelectedCommanderID)
+                if (selectedId == settings.SelectedCommanderID)
                 {
                     edsmLogProcessor.TriggerHistorySync(selectedId);
                 }
@@ -490,7 +554,9 @@ namespace ODEliteTracker.ViewModels
                     SelectedCommander.IsVerifyingEdsm = false;
             }
         }
+        private void OnCopyWebAddress(object? obj) => ODMVVM.Helpers.OperatingSystem.SetStringToClipboard(webServer.GetShareUrl());
 
+        private void OnOpenWebAddress(object? obj) => ODMVVM.Helpers.OperatingSystem.OpenUrl(webServer.GetShareUrl());
         #endregion
 
         private void OnCAPIStateChange(object? sender, State e)
@@ -523,7 +589,7 @@ namespace ODEliteTracker.ViewModels
                 JournalCommanderViews.AddItem(commander);
             }
 
-            SelectedCommander = JournalCommanderViews.FirstOrDefault(x => x.Id == setting.SelectedCommanderID);
+            SelectedCommander = JournalCommanderViews.FirstOrDefault(x => x.Id == settings.SelectedCommanderID);
             OnPropertyChanged(nameof(SelectedCommander));
             OnPropertyChanged(nameof(JournalCommanderViews));
         }

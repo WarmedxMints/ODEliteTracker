@@ -155,7 +155,7 @@ namespace ODEliteTracker.Stores
                     TryAddSystem(system, location.Timestamp);
 
                     if (string.IsNullOrEmpty(location.StationName)
-                        || location.StationFaction is null
+                        || string.IsNullOrEmpty(location.StationFaction?.Name)
                         || !sharedData.Factions.TryGetValue(location.StationFaction.Name, out var faction))
                     {
                         break;
@@ -200,7 +200,7 @@ namespace ODEliteTracker.Stores
                     TryAddSystem(cSystem, carrierJump.Timestamp);
 
                     if (string.IsNullOrEmpty(carrierJump.StationName)
-                        || carrierJump.StationFaction is null
+                         || string.IsNullOrEmpty(carrierJump.StationFaction?.Name)
                         || !sharedData.Factions.TryGetValue(carrierJump.StationFaction.Name, out var fctn))
                     {
                         break;
@@ -319,7 +319,7 @@ namespace ODEliteTracker.Stores
                     CheckForNewTick();
 
                     if (string.IsNullOrEmpty(docked.StationName)
-                        || docked.StationFaction is null
+                         || string.IsNullOrEmpty(docked.StationFaction?.Name)
                         || !sharedData.Factions.TryGetValue(docked.StationFaction.Name, out var statinFaction))
                     {
                         break;
@@ -384,7 +384,7 @@ namespace ODEliteTracker.Stores
                     UpdateSystemIfLive(currentSystem);
                     break;
                 case CommitCrimeEvent.CommitCrimeEventArgs commitCrime:
-                    if (currentSystem == null || commitCrime.CrimeType.Contains("murder") == false)
+                    if (currentSystem == null || commitCrime.CrimeType?.Contains("murder") != true)
                         return;
 
                     var victimFaction = GetVictimFaction(commitCrime);
@@ -516,21 +516,13 @@ namespace ODEliteTracker.Stores
         private string GetVictimFaction(CommitCrimeEvent.CommitCrimeEventArgs e)
         {
             if (string.Equals(e.CrimeType, "onFoot_murder"))
-            {
-                return e.Faction;
-            }
+                return e.Faction ?? string.Empty;
 
-            if (shipTargets.TryGetValue(e.Victim, out var value))
-            {
+            if (!string.IsNullOrEmpty(e.Victim) && shipTargets.TryGetValue(e.Victim, out var value))
                 return value;
-            }
 
-            if (string.IsNullOrEmpty(e.Faction) == false)
-                return e.Faction;
-            //Commander didn't get a level 3 scan so we don't know the faction
-            return string.Empty;
+            return e.Faction ?? string.Empty;
         }
-
 
         private void CheckForCZ(DateTime timestamp)
         {

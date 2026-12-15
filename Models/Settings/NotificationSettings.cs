@@ -29,7 +29,8 @@ namespace ODEliteTracker.Models.Settings
         Docking = 1 << 6,
         Crime = 1 << 7,
         SpanshRefuel = 1 << 8,
-        All = System | Station | ShipScanned | CopyToClipboard | FleetCarrierReady | SqaudCarrierReady | Docking | Crime | SpanshRefuel
+        WebServer = 1 << 9,
+        All = System | Station | ShipScanned | CopyToClipboard | FleetCarrierReady | SqaudCarrierReady | Docking | Crime | SpanshRefuel | WebServer
     }
 
     public sealed class NotificationSettings

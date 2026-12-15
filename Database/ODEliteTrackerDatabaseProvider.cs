@@ -19,13 +19,15 @@ using ODJournalDatabase.JournalManagement;
 using ODMVVM.Helpers.IO;
 using System.IO;
 using System.IO.Compression;
+using static System.Net.WebRequestMethods;
 using BGSIgnoredSystems = ODEliteTracker.Models.BGS.BGSIgnoredSystems;
 
 namespace ODEliteTracker.Database
 {
-    public sealed class ODEliteTrackerDatabaseProvider(ODEliteTrackerDbContextFactory contextFactory) : IODDatabaseProvider
+    public sealed class ODEliteTrackerDatabaseProvider(ODEliteTrackerDbContextFactory contextFactory, AppLogService appLog) : IODDatabaseProvider
     {
         private readonly ODEliteTrackerDbContextFactory _contextFactory = contextFactory;
+        private readonly AppLogService appLog = appLog;
         private static readonly string _bulkInsertPragmaSql =
             (GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (1024L * 1024 * 1024)) switch
             {
@@ -462,22 +464,40 @@ namespace ODEliteTracker.Database
             int processedCount = 0;
             int lastReportedPercent = -1;
             double invTotal = 100.0 / total;
+            int failed = 0;
 
             await foreach (var x in orderedQuery.AsAsyncEnumerable())
             {
-                var entry = new JournalEntry(
-                    x.Filename,
-                    x.Offset,
-                    x.CommanderID,
-                    (JournalTypeEnum)x.EventTypeId,
-                    JournalWatcher.GetEventData(x.EventData),
-                    JObject.Parse(x.EventData));
+                JournalEntry entry;
+                processedCount++;
+                try
+                {
+                    var eventData = JournalWatcher.GetEventData(x.EventData);
+                    if (eventData is null)
+                    {
+                        appLog.Warn("Journal Database", $"Skipping {(JournalTypeEnum)x.EventTypeId}: no event data ({x.Filename} @ offset {x.Offset})");
+                        continue;
+                    }
+
+                    entry = new JournalEntry(
+                        x.Filename,
+                        x.Offset,
+                        x.CommanderID,
+                        (JournalTypeEnum)x.EventTypeId,
+                        eventData,
+                        eventData.OriginalEvent);
+                }
+                catch (Exception ex)
+                {
+                    if (++failed <= 5)
+                        appLog.Error("Journal Database", $"Failed to rebuild ... ({x.Filename} @ offset {x.Offset})", ex);
+                    continue;
+                }
 
                 var task = callBack(entry);
                 if (!task.IsCompletedSuccessfully)
                     await task;
-
-                processedCount++;
+    
                 int currentPercent = (int)(processedCount * invTotal);
 
                 if (currentPercent > lastReportedPercent)
@@ -486,6 +506,9 @@ namespace ODEliteTracker.Database
                     progress?.Report(currentPercent);
                 }
             }
+
+            if (failed > 5)
+                appLog.Warn("Journal Database", $"{failed:N0} journal entries failed to rebuild in total (first 5 logged)");
         }
 
         public async Task<List<JournalEntry>> GetJournalEntriesOfType(int cmdrId, List<JournalTypeEnum> types, DateTime age)

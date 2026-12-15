@@ -63,6 +63,9 @@ namespace ODEliteTracker.Notifications
                 case NotificationOptions.SpanshRefuel:
                     ImageSource = "/Assets/Icons/refuel.png";
                     break;
+                case NotificationOptions.WebServer:
+                    ImageSource = "/Assets/Notifications/WebServer.png";
+                    break;
             }
 
             var thinBorder = 2;

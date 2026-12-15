@@ -1,6 +1,7 @@
 using EliteJournalReader;
 using Newtonsoft.Json.Linq;
 using ODCapi.Services;
+using ODEliteTracker.Extensions;
 using ODEliteTracker.Stores;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
@@ -16,7 +17,7 @@ namespace ODEliteTracker.EDDN
         private ulong _lastCapiShipyardMarketId;
         private DateTime _lastCapiShipyardFetchUtc = DateTime.MinValue;
         public override string StoreName => "EDDN";
-
+        public override bool ShowLogParserActivity => false;
         public override Dictionary<JournalTypeEnum, bool> EventsToParse => new()
         {
             // Session, location, and docking context (true = replay recent history on startup)
@@ -103,10 +104,12 @@ namespace ODEliteTracker.EDDN
             if (!isFreshLiveEvent)
                 return;
 
-            // Auto-trigger CAPI /shipyard on Docked (populates both outfitting/2 & shipyard/2)
-            if (evt.EventType == JournalTypeEnum.Docked)
+            // Auto-trigger CAPI /shipyard on Docked (populates both outfitting/2 & shipyard/2) or location
+            var shouldTrigger = evt.EventType == JournalTypeEnum.Docked
+                || (evt.EventType == JournalTypeEnum.Location && evt.OriginalEvent["Docked"].GetBool() == true);
+            if (shouldTrigger)
             {
-                ulong? marketId = evt.OriginalEvent["MarketID"]?.Value<ulong>();
+                ulong? marketId = evt.OriginalEvent["MarketID"].GetULong();
                 if (marketId.HasValue && marketId.Value > 0)
                 {
                     ScheduleCapiShipyardFetch(marketId.Value);
@@ -244,8 +247,8 @@ namespace ODEliteTracker.EDDN
                 return;
 
             // Frontier CAPI /shipyard returns both modules (outfitting/2) and ships (shipyard/2)
-            _eddnService.EnqueueRawCapiOutfitting(rawShipyardJson);
             _eddnService.EnqueueRawCapiShipyard(rawShipyardJson);
+            _eddnService.EnqueueRawCapiOutfitting(rawShipyardJson);
         }
 
 #if DEBUG

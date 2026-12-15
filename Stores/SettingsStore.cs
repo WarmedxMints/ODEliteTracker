@@ -51,6 +51,7 @@ namespace ODEliteTracker.Stores
         public ExoViewSettings ExoViewSettings { get; set; } = new();
         public BoxelMapSettings BoxelMapSettings { get; set; } = new();
         public ScreenshotSettings ScreenshotSettings { get; set; } = new();
+        public WebServerSettings WebServerSettings { get; set; } = new();
         public DateTime JournalAgeDateTime
         {
             get
@@ -110,6 +111,7 @@ namespace ODEliteTracker.Stores
                 ExplorationViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ExplorationViewSettings)), new ExplorationViewSettings());
                 ExoViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ExoViewSettings)), new ExoViewSettings());
                 BoxelMapSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(BoxelMapSettings)), new BoxelMapSettings());
+                WebServerSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(WebServerSettings)), new WebServerSettings());
                 ScreenshotSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ScreenshotSettings)), new ScreenshotSettings());
                 MenuButtons = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(MenuButtons)), new List<Type>());
                 MinimizeToTray = SettingsDTOHelpers.SettingsDtoToBool(settings.GetSettingDTO(nameof(MinimizeToTray)), false);
@@ -156,6 +158,7 @@ namespace ODEliteTracker.Stores
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(ExplorationViewSettings), ExplorationViewSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(ExoViewSettings), ExoViewSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(BoxelMapSettings), BoxelMapSettings),
+                SettingsDTOHelpers.ObjectToJsonStringDto(nameof(WebServerSettings), WebServerSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(ScreenshotSettings), ScreenshotSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(MenuButtons), MenuButtons),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(InaraRateLimitsUtc), InaraRateLimitsUtc),

@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OD Elite Tracker</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAFlElEQVR42u2Wy2tkxxXGf6eq7kstqVtSj2ZkzyjCo3getgleGG+CF4EsAgkEQxbZZpV/IAs/FvkHhszCYMhmFgkMhIQkhOyCyTokMIOxh5AxsTxKW2H0aI36ob63qk4W1WrJtmbtRebA5d5b99apc77zna8Kntkz+5pNzr788nurWroJxirWACKzHxQlRvABmkYZasXktZ/QuryJI2BECDESQiCEQIyRGCPee1Qj4/ExW1tb3LlzR84N4O6bS1rkUJSOLM+wziIIqhFUUVViiIQY8E1gPAkcVpvoyz+kvX6NqiwQY2YLxxjTnGlQdV0zGo04PDxkZ2eH27dvyyyA3/xoSefnM+Y7i+RFAdOJMQY0nDiLaIxoVFTT2GR0TK/u0n/xTa6++jrd7grWuhQwoNPAU/CBSV3T7/fp9Xr0ej1u3bol9lffn9fO8hwra6uUc9UUb53dp65mgClAVBCwWYar+/zzXzvsNBUX19YoyhIR+WKdRRARMudotVo45xiNRhhjfu7KMtJevUA1P4+fTAAYD0aMhyO8D8SYGCAC1gplVVJ2Vhgf7iNEqirjkt3nHx/fZ31jA2ttQnHKHBCMMRhjUFVEhOXlZVZWVrh+/TqubC3QWr4A4RixhjgJbG/t8WjPEXAgghFwArmLdBfGvLT5LUIzph4MsNbSzmvCwQEPPvqIx3u7lGWJtRZjLNZa5uYq1r+xQavVoq5rnHO0220WFxdxeVWSVfPEwXEiUQgMhspWf5G/jF7g4affAd4VuKs3n/81P7vxV3xdk1UVk8EAEaG0EefHHOzv0aiys/M5RZ5TlhVlVdHtrtBpd2i329R1DUBVVZRliTM2wziHGkGiIcbUbgI8/PQDgQ+mcP5YPv4PLLyMqm8QkycGi+As5DQMxmO6lwp+/4c/foEE777zjjZNMyuBqpJlGXmWYZBUI0QQY1CFEIWAOVc4oiZ2I2kOIlgDTiLB+/TtS/bgwQNCCKhGTvhpjME6iznJQow5Za9yhvlPU7DTJI2AAWJi7Fds69FnxGk7nkhP6gyTEBAx6TLyNJGcWUowZT71dMp41XMDf/jJJ+mbnvl96sykQUGMzO5nYDg/e5HUmlMclJl/wjkoXOh2ZyufSowSVTEJFTMTCzEGRJ+SPxhDClL9DCSNEFUwYjiHAlx78TrmTIlFJCltCJgQPKogYgDBWoMxJGjOK4GAGIvGejbmFRo1GGuQcyL/5tUXyDI3RSH59d7TNA3O13WKxFokeKxzZE6whHMDsFmBsZbowyyTxkODI8tzRAxvv/WW5lmGGEOWZVRVRVGU000t+WnqOolSPTikmRxTZRlBJ7i8YGnJ8QoH3Flv6QnfRQRnFVMYYjPG1x6mPT0JlsbkdFeWubp5lU5nCTOFwhhDXhTMLyzgg5/xazgcMhwOccdPBoyPBsxd7KAckeUZG9eusHo0oJnUhBBm7BbAOsvo8SNi8IAQfKA/yYl5i2s3bnLz5ksUeT7t5JSumKQpMSYhOj4+pt/vc7C/j3uyrxz2PmNxeQHjHDFE8rmKLM8JviH4QAyBGAMxRHR62Dih9HA44dFwns76ZZ6/coWqLNPG86Xt+KRlfdPw350d9nZ3+fD+PdxP/4b89nJPrYHOhSWcs7P9/ETpkGkhZgRTgg8Mj4b8uz+Hf+4VXvv2G6x0uxhrzywciTE9e+8Zj0bs7j6mt71Nb3ubv9+7f8rZuz+Y03Iuo5gryPI8nYhEUHR6EIkEH/A+0EwaxuPA5+ESuxdfZ/XGq6w9t0ZZVqhqOpbFSAie6AM+BOrJhMHgiMN+nw/v3+N3f/qzfEXu3n+jo1VZY6yATdmLgGhSOR/SPlE3wrjO2LryXaqNTdpVQV7kOOeIUdPCIR3FfAh43/Dk8Am/eO+9p0vsM3tm/7f2P01Y8iu/i8nMAAAAAElFTkSuQmCC">
+    <script>
+        // Apply the saved text size before the page is drawn, so it does not jump.
+        try { document.documentElement.style.fontSize = (localStorage.getItem("od_textSize") || "100") + "%"; } catch { }
+        // Same for the chosen font (FONTS in the main script lists the choices).
+        try { const f = localStorage.getItem("od_font"); if (f) document.documentElement.style.setProperty("--font", f); } catch { }
+    </script>
+    <style>
+        :root {
+            --bg: #0e0f12;
+            --panel: #171a1f;
+            --panel2: #1e2229;
+            --line: #2b313a;
+            --text: #e8e8e8;
+            --dim: #9aa3ad;
+            --accent: #ff7100;
+            --good: #4cc38a;
+            --warn: #e5b94b;
+            --bad: #e5604b;
+            /* exploration row colours, similar (adjusted slight for web) values as Themes/ExplorationColours.xaml */
+            --ex-known-bg: #333333;
+            --ex-known-fg: #8a999f;
+            --ex-unknown-bg: #370c03;
+            --ex-unknown-fg: #eab80e;
+            /* Highlighted rows: a dark tint of the colour, text in the colour, and a stripe of it down the left edge.
+               Dark text on bright colours showed Windows ClearType's coloured fringes; light text on dark does not.
+               -accent is the stripe, -bg the row, -fg the text. */
+            --ex-high-accent: #cc9f05;
+            --ex-high-bg: #3d3005;
+            --ex-high-fg: #ffcf33;
+            --ex-mapped-accent: #0075d4;
+            --ex-mapped-bg: #0b2d4d;
+            --ex-mapped-fg: #7cc4ff;
+            --ex-sold-accent: #4f86b3;
+            --ex-sold-bg: #18283a;
+            --ex-sold-fg: #a8c4de;
+            --ex-notable-accent: #1acb11;
+            --ex-notable-bg: #0c3a10;
+            --ex-notable-fg: #6ef068;
+            --ex-stripe: 4px;
+            --ex-bio-analysed: #5da6e0;
+            --ex-card-bg: #2d2d2d;
+            --ex-disabled: gray;
+            /* Default font: the system UI font (Segoe UI on Windows) is hinted for ClearType, so it is the sharpest. */
+            --font: system-ui;
+        }
+        /* Fonts from Assets\Fonts, served by the app at /fonts/<file>. Only the selected one is downloaded. */
+       /* @font-face { font-family: 'Exo 2'; src: url('/fonts/Exo2-VariableFont_wght.ttf') format('truetype'); font-weight: 100 900; font-style: normal; font-display: swap; }
+        @font-face { font-family: 'Exo 2'; src: url('/fonts/Exo2-Italic-VariableFont_wght.ttf') format('truetype'); font-weight: 100 900; font-style: italic; font-display: swap; }*/
+        /* Hinted fixed-weight copies of Exo 2 (Assets\Fonts\Web\make_hinted_exo2.py), sharper on Windows. */
+        @font-face { font-family: 'Exo 2 Hinted'; src: url('/fonts/Exo2Hinted-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+        @font-face { font-family: 'Exo 2 Hinted'; src: url('/fonts/Exo2Hinted-Medium.ttf') format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
+        @font-face { font-family: 'Exo 2 Hinted'; src: url('/fonts/Exo2Hinted-SemiBold.ttf') format('truetype'); font-weight: 600; font-style: normal; font-display: swap; }
+        @font-face { font-family: 'Exo 2 Hinted'; src: url('/fonts/Exo2Hinted-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+        @font-face { font-family: 'Exo 2 Hinted'; src: url('/fonts/Exo2Hinted-Italic.ttf') format('truetype'); font-weight: 400; font-style: italic; font-display: swap; }
+        @font-face { font-family: 'Jura'; src: url('/fonts/Jura-VariableFont_wght.ttf') format('truetype'); font-weight: 300 700; font-display: swap; }
+        @font-face { font-family: 'Dosis'; src: url('/fonts/Dosis-VariableFont_wght.ttf') format('truetype'); font-weight: 200 800; font-display: swap; }
+        @font-face { font-family: 'Eurostile'; src: url('/fonts/EUROSTILE.TTF') format('truetype'); font-display: swap; }
+        @font-face { font-family: 'Sintony'; src: url('/fonts/Sintony-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+        @font-face { font-family: 'Sintony'; src: url('/fonts/Sintony-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+        * {
+            box-sizing: border-box
+        }
+
+        /* Text size setting: every size on the page is in rem/em, so scaling the root scales the whole page. */
+        html {
+            font-size: 100%
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font: .9375rem/1.4 var(--font), 'Trebuchet MS','Segoe UI',Roboto,system-ui,sans-serif;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: var(--panel);
+            border-bottom: 1px solid var(--line);
+            padding: .5rem 1rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap
+        }
+
+            header h1 {
+                font-size: 1rem;
+                margin: 0;
+                color: var(--accent);
+                letter-spacing: .04em
+            }
+
+        #status {
+            margin-left: auto;
+            color: var(--dim);
+            font-size: .85rem;
+            display: flex;
+            gap: .75rem;
+            align-items: center
+        }
+
+        .dot {
+            width: .6rem;
+            height: .6rem;
+            border-radius: 50%;
+            background: var(--bad);
+            display: inline-block
+        }
+
+            .dot.ok {
+                background: var(--good)
+            }
+
+        nav {
+            display: flex;
+            gap: .25rem;
+            padding: .5rem 1rem 0;
+            flex-wrap: wrap;   /* at large text sizes the options drop to a second line instead of going off screen */
+            border-bottom: 1px solid var(--line);
+            background: var(--bg)
+        }
+
+            nav button {
+                background: none;
+                border: 0;
+                color: var(--dim);
+                padding: .5rem .9rem;
+                cursor: pointer;
+                border-bottom: 2px solid transparent;
+                font: inherit;
+                white-space: nowrap
+            }
+
+                nav button.active {
+                    color: var(--text);
+                    border-bottom-color: var(--accent)
+                }
+
+            nav .navopts {
+                margin-left: auto;
+                display: flex;
+                gap: .75rem;
+                align-items: center
+            }
+
+            nav label {
+                align-self: center;
+                padding: 0 .5rem;
+                white-space: nowrap;
+                color: var(--dim);
+                font-size: .9rem;
+                cursor: pointer
+            }
+
+        main {
+            padding: 1rem
+        }
+        /*<!-- main { padding: 1rem; max-width: 1200px; margin: 0 auto } -->*/
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            margin: 0 0 .75rem;
+            padding: .75rem 1rem
+        }
+
+            .card h3 {
+                margin: 0 0 .4rem;
+                font-size: 1rem
+            }
+
+        .row {
+            display: flex;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+            color: var(--dim);
+            font-size: .9rem
+        }
+
+            .row b {
+                color: var(--text);
+                font-weight: 600
+            }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: .88rem;
+            margin-top: .4rem
+        }
+
+        th, td {
+            text-align: left;
+            padding: .25rem .5rem;
+            border-bottom: 1px solid var(--line);
+            white-space: nowrap
+        }
+
+        th {
+            color: var(--dim);
+            font-weight: 500
+        }
+
+            td.n, th.n {
+                text-align: right
+            }
+
+        .tablewrap {
+            overflow-x: auto
+        }
+
+        details {
+            margin-top: .4rem
+        }
+
+        summary {
+            cursor: pointer;
+            color: var(--dim)
+        }
+
+        .bar {
+            height: .5rem;
+            background: var(--panel2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: .4rem 0
+        }
+
+            .bar > i {
+                display: block;
+                height: 100%;
+                background: var(--accent)
+            }
+
+        .good {
+            color: var(--good)
+        }
+
+        .warn {
+            color: var(--warn)
+        }
+
+        .bad {
+            color: var(--bad)
+        }
+
+        .dim {
+            color: var(--dim)
+        }
+
+        .tools {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: .75rem;
+            color: var(--dim)
+        }
+
+        select, label {
+            font: inherit;
+            color: var(--text)
+        }
+
+        select {
+            background: var(--panel2);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            padding: .3rem
+        }
+
+        .empty {
+            color: var(--dim);
+            padding: 2rem;
+            text-align: center
+        }
+
+        .bio {
+            margin-top: .75rem;
+            border-top: 1px solid var(--line);
+            padding-top: .4rem
+        }
+
+        .biohead b {
+            color: var(--accent)
+        }
+
+        .split {
+            display: grid;
+            grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+            gap: .75rem;
+            margin-bottom: .75rem
+        }
+
+        @media(max-width:850px) {
+            .split {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .pane {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            min-width: 0
+        }
+
+        .panehead {
+            padding: .5rem 1rem;
+            border-bottom: 1px solid var(--line);
+            font-weight: 600
+        }
+
+        .panebody {
+            overflow: auto;
+            max-height: 65vh;
+            padding: 0 1rem .5rem
+        }
+
+            .panebody .tablewrap {
+                overflow: visible
+            }
+
+            .panebody thead th {
+                position: sticky;
+                top: 0;
+                z-index: 1;
+                background: var(--panel);
+                box-shadow: 0 1px 0 var(--line)
+            }
+
+            .panebody .bio:first-of-type {
+                border-top: 0;
+                margin-top: .25rem
+            }
+        /* checkboxes styled like the app: corner brackets, filled square when checked */
+        input[type=checkbox] {
+            -webkit-appearance: none;
+            appearance: none;
+            position: relative;
+            flex: none;
+            width: 1.15em;
+            height: 1.15em;
+            margin: 0 .45rem 0 0;
+            vertical-align: -.25em;
+            cursor: pointer;
+            --c: var(--dim);
+            background: linear-gradient(var(--c),var(--c)) 0 0/6px 2px no-repeat, linear-gradient(var(--c),var(--c)) 0 0/2px 6px no-repeat, linear-gradient(var(--c),var(--c)) 100% 0/6px 2px no-repeat, linear-gradient(var(--c),var(--c)) 100% 0/2px 6px no-repeat, linear-gradient(var(--c),var(--c)) 0 100%/6px 2px no-repeat, linear-gradient(var(--c),var(--c)) 0 100%/2px 6px no-repeat, linear-gradient(var(--c),var(--c)) 100% 100%/6px 2px no-repeat, linear-gradient(var(--c),var(--c)) 100% 100%/2px 6px no-repeat;
+        }
+
+            input[type=checkbox]:hover {
+                --c: var(--text)
+            }
+
+            input[type=checkbox]:checked {
+                --c: var(--accent)
+            }
+
+                input[type=checkbox]:checked::after {
+                    content: "";
+                    position: absolute;
+                    inset: 28%;
+                    background: var(--accent)
+                }
+
+            input[type=checkbox]:focus-visible {
+                outline: 1px solid var(--accent);
+                outline-offset: 2px
+            }
+
+            input[type=checkbox]:disabled {
+                opacity: .4;
+                cursor: default
+            }
+
+        /* ---------- exploration rows ---------- */
+        /* rows are separated by a strip of the panel colour, like the 2px row margin in the app */
+        tr.ex td {
+            border-bottom: 2px solid var(--panel)
+        }
+
+        .ex-Discovered, .ex-known {
+            background: var(--ex-known-bg);
+            color: var(--ex-known-fg)
+        }
+
+        .ex-UnDiscovered, .ex-unknown {
+            background: var(--ex-unknown-bg);
+            color: var(--ex-unknown-fg)
+        }
+
+        /* Highlighted rows (see the colour notes in :root). Each sets --ex-accent for the left stripe.
+           600 rather than 700: at this size 700 strokes run together. */
+        .ex-WorthMapping, .ex-high {
+            --ex-accent: var(--ex-high-accent);
+            background: var(--ex-high-bg);
+            color: var(--ex-high-fg);
+            font-weight: 600
+        }
+
+        .ex-MappedByUser {
+            --ex-accent: var(--ex-mapped-accent);
+            background: var(--ex-mapped-bg);
+            color: var(--ex-mapped-fg);
+            font-weight: 600
+        }
+
+        .ex-MappedAndSold {
+            --ex-accent: var(--ex-sold-accent);
+            background: var(--ex-sold-bg);
+            color: var(--ex-sold-fg);
+            font-weight: 600
+        }
+
+        .ex-Notable {
+            --ex-accent: var(--ex-notable-accent);
+            background: var(--ex-notable-bg);
+            color: var(--ex-notable-fg);
+            font-weight: 600
+        }
+
+        /* The stripe: on the first cell for table rows (table rows cannot draw their own shadow reliably),
+           on the element itself for the bio card headers. Rows without --ex-accent get no stripe. */
+        tr.ex > td:first-child, .biohead.ex, h3.ex {
+            box-shadow: inset var(--ex-stripe) 0 0 var(--ex-accent, transparent)
+        }
+
+        /* coloured text inside a coloured row inherits the row colour */
+        tr.ex b, .biohead.ex b, h3.ex b {
+            color: inherit
+        }
+
+        h2.ex, h3.ex, .biohead.ex {
+            padding: .25rem .5rem;
+            border-radius: 3px
+        }
+
+        .bio .biohead {
+            margin-bottom: .25rem
+        }
+
+        tr.bio-row td {
+            color: var(--text)
+        }
+
+        tr.bio-row.alt0 td {
+            background: var(--ex-known-bg)
+        }
+
+        tr.bio-row.alt1 td {
+            background: var(--ex-card-bg)
+        }
+
+        tr.bio-row.unconfirmed td {
+            color: var(--ex-disabled);
+            font-style: italic
+        }
+
+        tr.bio-row.analysed td {
+            color: var(--ex-bio-analysed)
+        }
+
+        h2 {
+            font-size: 1.05rem;
+            margin: 1.25rem 0 .5rem;
+            color: var(--accent)
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1 id="header">OD Elite Tracker</h1>
+        <div id="status"><span id="sys"></span><span><span id="dot" class="dot"></span> <span id="conn">connecting</span></span></div>
+    </header>
+    <nav id="tabs"></nav>
+    <main id="view"><div class="empty">Loading…</div></main>
+
+    <script>
+"use strict";
+const POLL_MS = 2500;
+const tabs = [
+          {id:"massacre",   label:"Massacre Missions", url:()=>"/api/massacre",   render:renderMassacre},
+          {id:"trade",      label:"Trade Missions",    url:()=>"/api/trade",      render:renderTrade},
+          {id:"colonisation",label:"Colonisation",     url:()=>"/api/colonisation",render:renderColonisation},
+          {id:"bgs",        label:"BGS",               url:()=>"/api/bgs?tick="+encodeURIComponent(ui.bgsTick||"")+"&all="+(ui.bgsAll?1:0), render:renderBgs},
+          {id:"exploration",label:"Exploration",       url:()=>"/api/exploration", render:renderExploration},
+];
+// Font choices. v is the CSS font-family, which must match an @font-face above (or be a system font).
+// The first entry is the default and must match --font in :root.
+const FONTS = [{v:"system-ui",t:"System"},{v:"'Exo 2 Hinted'",t:"Exo 2 (hinted)"}/* ,{v:"'Exo 2'",t:"Exo 2"} */,{v:"'Jura'",t:"Jura"},{v:"'Dosis'",t:"Dosis"},{v:"'Eurostile'",t:"Eurostile"},{v:"'Sintony'",t:"Sintony"}];
+const TEXT_SIZES = [{v:"100",t:"Normal"},{v:"115",t:"Large"},{v:"130",t:"Larger"},{v:"150",t:"Largest"}];
+const ui = { tab: load("tab","massacre"), textSize: load("textSize","100"), font: load("font",FONTS[0].v), bgsTick:"", bgsAll:false, hideDone:true, open:new Map(), expandAll: load("expandAll","1")==="1", showPredictions: load("showPredictions","1")==="1" };
+let lastText = {}, timer = null, inflight = false;
+
+function load(k,d){ try{ return localStorage.getItem("od_"+k) || d; }catch{ return d; } }
+function save(k,v){ try{ localStorage.setItem("od_"+k,v); }catch{} }
+
+/* ---------- helpers ---------- */
+function h(tag, attrs, ...kids){
+          const e = document.createElement(tag);
+          if (attrs) for (const [k,v] of Object.entries(attrs)){
+            if (v==null || v===false) continue;
+            if (k==="class") e.className=v; else if (k.startsWith("on")) e[k]=v; else e.setAttribute(k,v===true?"":v);
+          }
+          for (const c of kids.flat()) if (c!=null && c!==false) e.append(c.nodeType? c : document.createTextNode(String(c)));
+          return e;
+}
+const num = n => (n??0).toLocaleString();
+const cr  = n => num(n)+" cr";
+function utc(s){ if(!s) return null; return new Date(/[zZ]|[+-]\d\d:\d\d$/.test(s)? s : s+"Z"); }
+function remaining(s){
+          const d = utc(s); if(!d) return ""; let ms = d - Date.now();
+          if (d.getFullYear() < 2000) return "";
+          if (ms <= 0) return h("span",{class:"bad"},"Expired");
+          const m = Math.floor(ms/60000), dd = Math.floor(m/1440), hh = Math.floor(m%1440/60), mm = m%60;
+          const t = dd? `${dd}d ${hh}h` : hh? `${hh}h ${mm}m` : `${mm}m`;
+          return h("span",{class: m<60? "bad": m<360? "warn":""}, t);
+}
+// keys: optional data-key per row; rowClasses: optional class per row
+function table(cols, rows, keys, rowClasses){
+          return h("div",{class:"tablewrap"}, h("table",null,
+            h("thead",null,h("tr",null,cols.map(c=>h("th",{class:c.n?"n":""},c.t)))),
+            h("tbody",null,rows.map((r,ri)=>h("tr",{"data-key":keys?keys[ri]:null,class:rowClasses?rowClasses[ri]:null},cols.map((c,i)=>h("td",{class:c.n?"n":""},r[i])))))));
+}
+// ui.open remembers what the user toggled; sections never toggled follow the "Auto-expand" setting.
+function det(key, title, body){
+          const d = h("details",{ "data-k":key }, h("summary",null,title), body);
+          d.open = ui.open.has(key) ? ui.open.get(key) : ui.expandAll;
+          d.addEventListener("toggle",()=>{ ui.open.set(key, d.open); });
+          return d;
+}
+const empty = t => h("div",{class:"empty"},t);
+
+/* ---------- Massacre ---------- */
+function renderMassacre(d){
+          const stacks = d.stacks.filter(s=>!ui.hideDone || s.killsRemaining>0);
+          const out = [ h("div",{class:"tools"},
+              h("label",null,h("input",{type:"checkbox",checked:ui.hideDone,onchange:e=>{ui.hideDone=e.target.checked;refresh(true);}})," Hide stacks with no kills remaining"),
+              h("span",null,`${d.totalActiveMissions} active missions · `,h("b",null,cr(d.totalReward)))) ];
+          if (!stacks.length) return [...out, empty("No active massacre missions")];
+          out.push(h("h2",null,"Targets"));
+          out.push(table([{t:"Target system"},{t:"Target faction"},{t:"Missions",n:1},{t:"Most kills needed",n:1},{t:"Reward",n:1}],
+            d.factions.map(f=>[f.targetSystem,f.targetFaction,f.activeMissions,num(f.maxKillsRemaining),cr(f.reward)])));
+          out.push(h("h2",null,"Stacks"));
+          for (const s of stacks){
+            const key = `m|${s.issuer}|${s.targetFaction}|${s.targetSystem}`;
+            out.push(h("div",{class:"card"},
+              h("h3",null,s.issuer),
+              h("div",{class:"row"},
+                h("span",null,"Target: ",h("b",null,s.targetFaction)," in ",h("b",null,s.targetSystem)),
+                h("span",null,"Missions: ",h("b",null,s.activeMissions)),
+                h("span",null,"Kills remaining: ",h("b",null,num(s.killsRemaining))),
+                s.killDifference>0 && h("span",{class:"warn"},"Behind best stack by ",s.killDifference),
+                h("span",null,"Reward: ",h("b",null,cr(s.reward)))),
+              det(key,`Missions (${s.missions.length})`,
+                table([{t:"Target"},{t:"Kills",n:1},{t:"Reward",n:1},{t:"Wing"},{t:"Origin"},{t:"Expires"}],
+                  s.missions.map(m=>[m.target||m.targetType,`${m.kills}/${m.killCount}`,cr(m.reward),m.wing?"Yes":"",`${m.originStation}, ${m.originSystem}`,remaining(m.expiry)])))));
+          }
+          return out;
+}
+
+/* ---------- Trade ---------- */
+function tradeMissionTable(ms){
+          return table([{t:"Commodity"},{t:"Type"},{t:"Collected",n:1},{t:"Delivered",n:1},{t:"Reward",n:1},{t:"Destination"},{t:"Expires"},{t:""}],
+            ms.map(m=>[m.commodity,m.type,`${m.collected}/${m.count}`,`${m.delivered}/${m.count}`,cr(m.reward),
+              [m.destinationStation,m.destinationSystem].filter(Boolean).join(", "),remaining(m.expiry),
+              m.readyToTurnIn? h("span",{class:"good"},"Ready"):""]));
+}
+function renderTrade(d){
+          const out = [ h("div",{class:"tools"},h("span",null,"Active reward: ",h("b",null,cr(d.totalReward)))) ];
+          if (!d.commodities.length && !d.completed.length) return [...out, empty("No trade missions")];
+          if (d.commodities.length){
+            out.push(h("h2",null,"By commodity"));
+            out.push(table([{t:"Commodity"},{t:"Missions",n:1},{t:"Total",n:1},{t:"Delivered",n:1},{t:"Remaining",n:1},{t:"Value",n:1},{t:"Per tonne",n:1}],
+              d.commodities.map(c=>[c.commodity,c.missions,num(c.count),num(c.delivered),num(c.remaining),cr(c.value),cr(c.creditsPerTon)])));
+            out.push(h("h2",null,"By station"));
+            for (const s of d.stations)
+              out.push(h("div",{class:"card"},h("h3",null,`${s.station} — ${s.system}`),
+                h("div",{class:"row"},h("span",null,"Missions: ",h("b",null,s.activeMissions)),h("span",null,"Reward: ",h("b",null,cr(s.reward)))),
+                det(`t|${s.system}|${s.station}`,"Missions",tradeMissionTable(s.missions))));
+          }
+          if (d.completed.length){
+            out.push(h("h2",null,"Recently completed"));
+            out.push(det("t|done",`Completed (${d.completed.length})`,tradeMissionTable(d.completed)));
+          }
+          return out;
+}
+
+/* ---------- Colonisation ---------- */
+function resTable(rs){
+          return table([{t:"Commodity"},{t:"Category"},{t:"Required",n:1},{t:"Provided",n:1},{t:"Remaining",n:1}],
+            rs.map(r=>[r.name,r.category,num(r.required),num(r.provided),h("b",null,num(r.remaining))]));
+}
+function renderColonisation(d){
+          if (!d.depots.length) return [empty("No construction depots")];
+          const out = [];
+          if (d.shoppingList.length){
+            out.push(h("h2",null,"Shopping list"));
+            out.push(h("div",{class:"card"},
+              h("div",{class:"row"},h("span",null,"Total remaining: ",h("b",null,num(d.shoppingList.reduce((a,r)=>a+r.remaining,0))+" t"))),
+              resTable(d.shoppingList)));
+          }
+          out.push(h("h2",null,"Depots"));
+          for (const p of d.depots){
+            const pct = Math.min(100,Math.round(p.progress*1000)/10);
+            out.push(h("div",{class:"card"},
+              h("h3",null,`${p.station} — ${p.system}`),
+              h("div",{class:"bar"},h("i",{style:`width:${pct}%`})),
+              h("div",{class:"row"},
+                h("span",null,"Progress: ",h("b",null,pct+" %")),
+                h("span",null,"Remaining: ",h("b",null,num(p.remainingTonnage)+" t")),
+                p.complete && h("span",{class:"good"},"Complete"),
+                p.failed && h("span",{class:"bad"},"Failed"),
+                p.inactive && h("span",{class:"dim"},"Inactive"),
+                p.inShoppingList && h("span",{class:"warn"},"In shopping list")),
+              p.resources.length? det(`c|${p.marketId}`,`Outstanding (${p.resources.length})`,resTable(p.resources)) : null));
+          }
+          return out;
+}
+
+/* ---------- BGS ---------- */
+function renderBgs(d){
+          if (!ui.bgsTick && d.selectedTick) ui.bgsTick = d.selectedTick;
+          const sel = h("select",{onchange:e=>{ui.bgsTick=e.target.value;refresh(true);}},
+            d.ticks.map(t=>h("option",{value:t.id,selected:t.id===d.selectedTick},t.time+(t.manual?" (manual)":""))));
+          const out = [ h("div",{class:"tools"},
+            h("label",null,"Tick ",sel),
+            h("label",null,h("input",{type:"checkbox",checked:ui.bgsAll,onchange:e=>{ui.bgsAll=e.target.checked;refresh(true);}})," Show systems without data"))];
+          if (!d.systems.length) return [...out, empty("No BGS data for this tick")];
+          for (const s of d.systems){
+            out.push(h("div",{class:"card"},
+              h("h3",null,s.name,s.isCurrent&&h("span",{class:"warn"}," ● current"),!s.included&&h("span",{class:"dim"}," (ignored)")),
+              h("div",{class:"row"},
+                h("span",null,"Controlling: ",h("b",null,s.controllingFaction||"—")),
+                h("span",null,"Population: ",h("b",null,s.population)),
+                s.security&&h("span",null,s.security),
+                s.allegiance&&h("span",null,s.allegiance),
+                s.power&&s.power!=="None"&&h("span",null,"Power: ",s.power),
+                s.hasConflict&&h("span",{class:"bad"},`${s.conflictCount} conflict${s.conflictCount>1?"s":""}`)),
+              table([{t:"Faction"},{t:"State"},{t:"Influence",n:1},{t:"Inf +",n:1},{t:"Bounties",n:1},{t:"Bonds",n:1},{t:"Failed",n:1},{t:"Murders",n:1},{t:"Carto",n:1},{t:"Sales",n:1},{t:"Purchases",n:1},{t:"S&R",n:1},{t:"CZ",n:1}],
+                s.factions.map(f=>[ f.squadron? h("b",{class:"warn"},f.name): f.name, f.state, f.influence, f.infPlus, f.bounties, f.bonds, f.missionsFailed, f.murders, f.cartography,
+                  f.salesCount? `${num(f.salesCount)} t / ${cr(f.salesValue)}`:"", f.purchasesCount? `${num(f.purchasesCount)} t / ${cr(f.purchasesValue)}`:"",
+                  f.searchAndRescue||"", f.wars||"" ]))));
+          }
+          return out;
+}
+
+/* ---------- Exploration ---------- */
+function bodyTable(bodies){
+          return table([{t:"Body"},{t:"Type"},{t:"Ls",n:1},{t:"Value",n:1},{t:"Data"},{t:"Signals"}],
+            bodies.map(b=>[b.name,b.kind,num(Math.round(b.distanceLs)),cr(b.value),b.state,
+              [b.bio?`${b.bio} bio`:"",b.geo?`${b.geo} geo`:""].filter(Boolean).join(" · ")]),
+            bodies.map(b=>"b|"+b.name),
+            bodies.map(b=>"ex ex-"+b.status));
+}
+// Exobiology body header: same rule as the app's ExoBodyGrid cell style (high value wins over mapped/unmapped).
+const exoBodyClass = b => "ex " + (b.highValueExo ? "ex-high" : b.wasMapped ? "ex-known" : "ex-unknown");
+const sysClass = s => "ex " + (s.knownToApi ? "ex-known" : "ex-unknown");
+function organicTable(os, bodyName){
+          return table([{t:"Genus"},{t:"Species"},{t:"Variant"},{t:"Range",n:1},{t:"Value",n:1},{t:"Status"}],
+            os.map(o=>{
+              const pred = o.stage==="Prediction";
+              const status = pred ? "" : [o.stage, o.state.toLowerCase()!=="unsold"?o.state:""].filter(Boolean).join(", ");
+              return [o.genus, o.species, o.variantConfirmed? h("b",null,o.variant) : o.variant, o.range,
+                      o.value? cr(o.value):"", status];
+            }), os.map(o=>`o|${bodyName}|${o.genus}|${o.species}`),
+            // Same as the app's ExoBioRowStyle: alternating backgrounds, unconfirmed greyed and italic, analysed in blue.
+            os.map((o,i)=>["ex bio-row", "alt"+(i%2), o.unconfirmed&&"unconfirmed", o.stage==="Analyse"&&"analysed"].filter(Boolean).join(" ")));
+}
+function organicBlocks(bodies, includeEmpty){
+          const withBio = bodies.filter(b=>b.organics.length || (includeEmpty && b.bio>0));
+          return withBio.map(b=>{
+            const os = ui.showPredictions? b.organics : b.organics.filter(o=>o.stage!=="Prediction");
+            if (!os.length && !includeEmpty) return null;
+            return h("div",{class:"bio","data-key":"bb|"+b.name},
+              h("div",{class:"row biohead "+exoBodyClass(b)},h("b",null,b.name),h("span",null,b.kind),
+                h("span",null,b.bioValueRange? b.bioValueRange+" cr":""),h("span",null,`${b.bio} bio`),h("span",null,num(Math.round(b.distanceLs))+" Ls")),
+              os.length? organicTable(os, b.name) : h("div",{class:"dim"},"No species data yet"));
+          });
+}
+function sysCard(s,prefix){
+          return h("div",{class:"card"},h("h3",{class:sysClass(s)},s.name),
+            h("div",{class:"row"},h("span",null,"Unsold bodies: ",h("b",null,s.unsoldBodies)),
+              h("span",null,"Carto: ",h("b",null,cr(s.cartoValue))),h("span",null,"Exobiology: ",h("b",null,cr(s.exoValue)))),
+            s.bodies.length? det(`${prefix}|${s.address}`,`Bodies (${s.bodies.length})`,h("div",null,bodyTable(s.bodies),...organicBlocks(s.bodies,false).filter(Boolean))) : null);
+}
+function pane(id, sys, title, kids){
+          return h("div",{class:"pane"},h("div",{class:"panehead"},title),
+            h("div",{class:"panebody","data-pane":id,"data-sys":String(sys)},...kids));
+}
+function renderExploration(d){
+          const out = [ h("div",{class:"tools"},
+            h("label",null,h("input",{type:"checkbox",checked:ui.showPredictions,onchange:e=>{ui.showPredictions=e.target.checked;save("showPredictions",e.target.checked?"1":"0");refresh(true);}})," Show predictions")),
+          h("div",{class:"card"},h("div",{class:"row"},
+            h("span",null,"Cartographic total: ",h("b",null,cr(d.cartoTotal))),
+            h("span",null,"Exobiology total: ",h("b",null,cr(d.exoTotal))),
+            h("span",null,"Combined: ",h("b",null,cr(d.cartoTotal+d.exoTotal))))) ];
+          if (d.current){
+            const c = d.current;
+            out.push(h("h2",{class:sysClass(c)},"Current system: "+c.name));
+            out.push(h("div",{class:"split"},
+              pane("sys", c.address, "Bodies ("+c.bodies.length+")",
+                [h("div",{class:"row"},h("span",null,"Unsold bodies: ",h("b",null,c.unsoldBodies)),h("span",null,"Carto: ",h("b",null,cr(c.cartoValue)))),
+                 c.bodies.length? bodyTable(c.bodies) : empty("No bodies scanned yet")]),
+              pane("bio", c.address, "Exobiology",
+                [h("div",{class:"row"},h("span",null,"Exobiology: ",h("b",null,cr(c.exoValue)))),
+                 ...(organicBlocks(c.bodies,true).filter(Boolean).length? organicBlocks(c.bodies,true).filter(Boolean) : [empty("No biological signals")])])));
+          }
+          out.push(h("h2",null,`Unsold cartographic data (${d.unsold.length})`));
+          out.push(...(d.unsold.length? d.unsold.map(s=>sysCard(s,"eu")) : [empty("Nothing unsold")]));
+          return out;
+}
+
+/* ---------- scroll handling for panes ---------- */
+const seenKeys = {};   // pane id -> { sys, keys:Set }
+let savedScroll = {};
+function savePaneScroll(){
+          savedScroll = {};
+          document.querySelectorAll(".panebody[data-pane]").forEach(pb=>{ savedScroll[pb.dataset.pane]=pb.scrollTop; });
+}
+// After a re-render: keep the user's scroll position, but bring the newest added row/block into view.
+function afterRender(){
+          document.querySelectorAll(".panebody[data-pane]").forEach(pb=>{
+            const id=pb.dataset.pane, sys=pb.dataset.sys;
+            const els=[...pb.querySelectorAll("[data-key]")];
+            const prev=seenKeys[id];
+            if (prev && prev.sys===sys){
+              const fresh=els.filter(e=>!prev.keys.has(e.dataset.key));
+              if (fresh.length){
+                pb.scrollTop = savedScroll[id] ?? 0;
+                const el=fresh[fresh.length-1], pr=pb.getBoundingClientRect(), er=el.getBoundingClientRect();
+                if (er.bottom>pr.bottom) pb.scrollTop += er.bottom-pr.bottom+8;
+                else if (er.top<pr.top) pb.scrollTop -= pr.top-er.top+8;
+              } else pb.scrollTop = savedScroll[id] ?? 0;
+            } else pb.scrollTop = 0;   // first view, or the system changed
+            seenKeys[id]={sys, keys:new Set(els.map(e=>e.dataset.key))};
+          });
+}
+
+/* ---------- plumbing ---------- */
+function setConn(ok,msg){ document.getElementById("dot").className="dot"+(ok?" ok":""); document.getElementById("conn").textContent=msg; }
+
+async function refresh(force){
+          if (inflight) return; inflight = true;
+          const tab = tabs.find(t=>t.id===ui.tab) || tabs[0];
+          try{
+            const st = await fetch("/api/status",{cache:"no-cache",credentials:"same-origin"});
+            if (st.status===401){ location.reload(); return; }
+            if (!st.ok) throw new Error("HTTP "+st.status);
+              const status = await st.json();
+              document.getElementById("header").textContent = "OD Elite Tracker v" + status.version;
+              document.getElementById("sys").textContent = status.statusText ? status.statusText : "";
+            if (!status.isLive){
+              // Stores are still reading journal history. Show nothing until they are live.
+              setConn(true, "loading journals");
+              lastText = {};
+              document.getElementById("view").replaceChildren(empty("Loading journal data… this page will fill in when the app is live."));
+              return;
+            }
+            setConn(true, "live");
+            const res = await fetch(tab.url(),{cache:"no-cache",credentials:"same-origin"});
+            if (res.status===401){ location.reload(); return; }
+            if (res.status===503) return; // went offline between the two requests; try again next poll
+            if (!res.ok) throw new Error("HTTP "+res.status);
+            const text = await res.text();
+            const key = tab.id+"|"+tab.url();
+            if (force || lastText[key] !== text){
+              lastText[key] = text;
+              const view = document.getElementById("view");
+              const y = window.scrollY;
+              savePaneScroll();
+              view.replaceChildren(...tab.render(JSON.parse(text)));
+              window.scrollTo(0,y);
+              afterRender();
+            }
+          }catch(e){ setConn(false,"disconnected"); }
+          finally{ inflight = false; }
+}
+
+function buildTabs(){
+          const nav = document.getElementById("tabs"); nav.replaceChildren();
+          for (const t of tabs)
+            nav.append(h("button",{class:t.id===ui.tab?"active":"",onclick:()=>{ui.tab=t.id;save("tab",t.id);buildTabs();document.getElementById("view").replaceChildren(empty("Loading…"));refresh(true);}},t.label));
+          nav.append(h("div",{class:"navopts"},
+            h("label",{title:"Font for this page. Saved in this browser."},"Font ",
+              h("select",{onchange:e=>{ui.font=e.target.value;save("font",ui.font);document.documentElement.style.setProperty("--font",ui.font);}},
+                FONTS.map(f=>h("option",{value:f.v,selected:f.v===ui.font},f.t)))),
+            h("label",{title:"Text size for this page. Saved in this browser."},"Text size ",
+              h("select",{onchange:e=>{ui.textSize=e.target.value;save("textSize",ui.textSize);document.documentElement.style.fontSize=ui.textSize+"%";}},
+                TEXT_SIZES.map(s=>h("option",{value:s.v,selected:s.v===ui.textSize},s.t)))),
+            h("label",{title:"Open every expandable section by default on all tabs"},
+              h("input",{type:"checkbox",checked:ui.expandAll,onchange:e=>{ui.expandAll=e.target.checked;save("expandAll",e.target.checked?"1":"0");ui.open.clear();refresh(true);}})," Auto-expand sections")));
+}
+buildTabs(); refresh(true);
+let ticks = 0;
+// Re-render every 30s even when data is unchanged so expiry countdowns stay current.
+timer = setInterval(()=>{ if(!document.hidden) refresh(++ticks % 12 === 0); }, POLL_MS);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh(false); });
+    </script>
+</body>
+</html>

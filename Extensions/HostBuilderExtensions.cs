@@ -19,6 +19,7 @@ using ODEliteTracker.ViewModels.ModelViews.Exploration;
 using ODEliteTracker.ViewModels.ModelViews.Spansh;
 using ODEliteTracker.ViewModels.PopOuts;
 using ODEliteTracker.Views;
+using ODEliteTracker.WebServer;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.SharedInstance;
@@ -119,9 +120,11 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton<ScreenshotConverterService>();
             services.AddSingleton(provider => new CAPIService(provider.GetRequiredService<OAuthService>(), basePath));
             services.AddSingleton<BindingsManagerService>();
+            services.AddSingleton<WebSnapshotBuilder>();
+            services.AddSingleton<WebServerService>();
         }
 
-        public static void AddControllers(this IServiceCollection services)
+        public static void AddODControllers(this IServiceCollection services)
         {
             services.AddTransient<MarketWatchListController>();
             services.AddTransient<SpanshRouteController>();

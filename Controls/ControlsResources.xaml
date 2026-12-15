@@ -32,6 +32,22 @@
                   Style="{DynamicResource EliteContextMenuItemStyleCheckBox}"
                   IsChecked="{Binding MinimizeToTray, Mode=TwoWay}" />
         <Separator Style="{DynamicResource EliteSeparatorStyle}" />
+        <MenuItem Header="{Binding WebServerHeader}"
+                  IsCheckable="True"
+                  IsEnabled="{Binding CanToggleWebServer}"
+                  Style="{DynamicResource EliteContextMenuItemStyleCheckBox}"
+                  IsChecked="{Binding WebServerEnabled, Mode=TwoWay}" />
+        <MenuItem Header="Allow Network Access"
+                  IsCheckable="True"
+                  Style="{DynamicResource EliteContextMenuItemStyleCheckBox}"
+                  IsChecked="{Binding WebServerAllowLan, Mode=TwoWay}" />
+        <MenuItem Header="Copy Web Address"
+                  Style="{DynamicResource EliteContextMenuItemStyle}"
+                  Command="{Binding CopyWebAddressCommand}" />
+        <MenuItem Header="Open Web Page"
+                  Style="{DynamicResource EliteContextMenuItemStyle}"
+                  Command="{Binding OpenWebAddressCommand}" />
+        <Separator Style="{DynamicResource EliteSeparatorStyle}" />
         <MenuItem Header="Reset Window Position"
                   Style="{DynamicResource EliteContextMenuItemStyle}"
                   Command="{Binding ResetWindowPositionCommand}" />

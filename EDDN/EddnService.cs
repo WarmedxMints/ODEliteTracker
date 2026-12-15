@@ -71,7 +71,8 @@ namespace ODEliteTracker.EDDN
 
 
         private static bool IsValidOutfittingModule(string sku) => sku.StartsWith("Hpt_", StringComparison.OrdinalIgnoreCase)
-                                                                   || sku.StartsWith("Int_", StringComparison.OrdinalIgnoreCase)
+                                                                   || (sku.StartsWith("Int_", StringComparison.OrdinalIgnoreCase)
+                                                                       && !sku.Equals("Int_PlanetApproachSuite", StringComparison.OrdinalIgnoreCase))
                                                                    || sku.StartsWith("Armour_", StringComparison.OrdinalIgnoreCase)
                                                                    || sku.Contains("_Armour_", StringComparison.OrdinalIgnoreCase);
         private readonly HttpClient _httpClient;
@@ -487,11 +488,13 @@ namespace ODEliteTracker.EDDN
             }
 
             var message = (JObject)raw.DeepClone();
-            SanitizeObject(message, stripDisallowedJournalKeys: true);
+            // codexentry/1 allows Latitude, Longitude, VoucherAmount and Traits,
+            // so the generic journal key stripping must not be applied here.
+            SanitizeObject(message, stripDisallowedJournalKeys: false);
 
-            // Strip CodexEntry-specific personal/unaccepted keys
+            // Only these two are forbidden by the schema
+            message.Remove("IsNewEntry");
             message.Remove("NewTraitsDiscovered");
-            message.Remove("Traits");
 
             ulong? eventSysAddr = message["SystemAddress"].GetULong();
             if (eventSysAddr.HasValue && eventSysAddr.Value != systemAddress.Value)
@@ -789,7 +792,9 @@ namespace ODEliteTracker.EDDN
             if (string.IsNullOrWhiteSpace(message["BodyName"]?.Value<string>()))
                 message.Remove("BodyName");
 
-            if (message["Latitude"] is null || message["Longitude"] is null)
+            // Drop missing or unset (0,0) coordinates, Status.json had no position
+            if (message["Latitude"] is null || message["Longitude"] is null
+                || (message["Latitude"]!.Value<double>() == 0 && message["Longitude"]!.Value<double>() == 0))
             {
                 message.Remove("Latitude");
                 message.Remove("Longitude");
@@ -852,8 +857,13 @@ namespace ODEliteTracker.EDDN
                     ["demandBracket"] = item["DemandBracket"]?.GetInt() ?? 0
                 };
 
-                if (item["StatusFlags"] is JArray flags && flags.Count > 0)
-                    entry["statusFlags"] = flags.DeepClone();
+                // Market.json has no StatusFlags array, only Producer/Consumer/Rare booleans
+                var statusFlags = new JArray();
+                if (item["Producer"].GetBool() == true) statusFlags.Add("producer");
+                if (item["Consumer"].GetBool() == true) statusFlags.Add("consumer");
+                if (item["Rare"].GetBool() == true) statusFlags.Add("rare");
+                if (statusFlags.Count > 0)
+                    entry["statusFlags"] = statusFlags;
 
                 commodities.Add(entry);
             }
@@ -1217,7 +1227,7 @@ namespace ODEliteTracker.EDDN
             if (TryMarkPayloadUnique("fcmaterials_capi/1", marketId, cleanItems))
             {
                 string capiVersion = isLegacy ? "CAPI-Legacy-market" : "CAPI-Live-market";
-                EnqueueEnvelope(BuildSchemaUrl("fcmaterials_capi/1"), message, capiVersion, "", $"{capiVersion} (FC Material) | {carrierId}");
+                EnqueueEnvelope(BuildSchemaUrl("fcmaterials_capi/1"), message, capiVersion, "", $"{capiVersion} (FC Materials) | {carrierId}");
             }
         }
 
@@ -1315,7 +1325,7 @@ namespace ODEliteTracker.EDDN
             if (TryMarkPayloadUnique("outfitting/2", marketId, modules))
             {
                 string capiVersion = isLegacy ? "CAPI-Legacy-shipyard" : "CAPI-Live-shipyard";
-                EnqueueEnvelope(BuildSchemaUrl("outfitting/2"), message, capiVersion, "", $"{capiVersion} | {message["stationName"]}");
+                EnqueueEnvelope(BuildSchemaUrl("outfitting/2"), message, capiVersion, "", $"{capiVersion} (Outfitting) | {message["stationName"]}");
                 MarkCapiUploaded("outfitting/2", marketId);
             }
         }

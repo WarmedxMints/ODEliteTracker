@@ -20,6 +20,8 @@ namespace ODEliteTracker.Models.Missions
         internal void ApplyFactionEffects(IReadOnlyList<MissionCompletedEvent.MissionCompletedEventArgs.FactionEffectsDesc> factionEffects)
         {
             FactionEffects = [];
+            if (factionEffects is null)
+                return;
 
             foreach (var factionEffect in factionEffects)
             {

@@ -1,4 +1,7 @@
-﻿using System.Windows.Controls;
+﻿using ODEliteTracker.Helpers;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace ODEliteTracker.Views
 {
@@ -10,6 +13,11 @@ namespace ODEliteTracker.Views
         public SettingsView()
         {
             InitializeComponent();
+        }
+
+        private void CommandersGridMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            WpfUiHelpers.BubbleUpMouseWheeel(sender, e);
         }
     }
 }

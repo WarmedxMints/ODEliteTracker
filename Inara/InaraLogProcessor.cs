@@ -118,6 +118,7 @@ namespace ODEliteTracker.Inara
             { JournalTypeEnum.DropshipDeploy, true },
         };
 
+        public override bool ShowLogParserActivity => false;
         public InaraLogProcessor(IManageJournalEvents journalManager, InaraApiService inaraService, IODDatabaseProvider database, AppLogService appLog)
         {
             this.journalManager = journalManager;
@@ -126,7 +127,12 @@ namespace ODEliteTracker.Inara
             this.appLog = appLog;
             _inaraService.OnLiveBatchUploaded = syncedUtc =>
             {
-                if (_currentCommander is not { CanUseInara: true })
+                // While a history sync runs it owns the watermark, otherwise a failed sync would leave a gap
+                if (_isHistorySyncRunning || _currentCommander is not { CanUseInara: true })
+                    return;
+
+                // Only ever move the watermark forward
+                if (syncedUtc <= _currentCommander.LastInaraSyncUtc)
                     return;
 
                 _database.UpdateCommanderInaraSync(_currentCommander.Id, syncedUtc);
@@ -190,8 +196,6 @@ namespace ODEliteTracker.Inara
 
         public override void RunBeforeParsingHistory(int currentCmdrId)
         {
-            base.RunBeforeParsingHistory(currentCmdrId);
-
             if (_activeHistoryCmdrId != 0 && _activeHistoryCmdrId != currentCmdrId)
             {
                 _historySyncCts?.Cancel();
@@ -220,9 +224,19 @@ namespace ODEliteTracker.Inara
             _inaraService.ApiKey = string.Empty;
         }
 
-        public override void SaveData() => _ = _inaraService.FlushAsync(TimeSpan.FromSeconds(3));
+        public override void SaveData()
+        {
+            if (_inaraService.PendingCount > 0)
+            {
+                Task.Run(() => _inaraService.FlushAsync(TimeSpan.FromSeconds(3)))
+                    .GetAwaiter()
+                    .GetResult();
+            }
+        }
+
         public async ValueTask DisposeAsync()
         {
+            await _inaraService.FlushAsync(TimeSpan.FromSeconds(3));
             _historySyncCts?.Cancel();
             _historySyncCts?.Dispose();
             _historySyncCts = null;
@@ -339,9 +353,6 @@ namespace ODEliteTracker.Inara
                 shipType.Contains("nomad", StringComparison.OrdinalIgnoreCase) ||
                 shipType.Contains("lander", StringComparison.OrdinalIgnoreCase) ||
                 shipType.Contains("taxi", StringComparison.OrdinalIgnoreCase) ||
-                shipType.StartsWith("independent_", StringComparison.OrdinalIgnoreCase) ||
-                shipType.StartsWith("empire_", StringComparison.OrdinalIgnoreCase) ||
-                shipType.StartsWith("federation_", StringComparison.OrdinalIgnoreCase) ||
                 shipType.StartsWith("combat_multicrew_service", StringComparison.OrdinalIgnoreCase) ||
                 shipType.StartsWith("gdn_", StringComparison.OrdinalIgnoreCase))
             {
@@ -1501,7 +1512,7 @@ namespace ODEliteTracker.Inara
                         out expiryUtc);
 
                 if (hasExpiry)
-                    data["missionExpiry"] = expiryUtc.ToString("yyyy-MM-ddTHH:mm:ssZ");
+                    data["missionExpiry"] = expiryUtc.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
             }
             if (!string.IsNullOrEmpty(ctx.Station)) data["stationNameOrigin"] = ctx.Station;
             if (raw["Commodity"]?.Value<string>() is string commodity && !string.IsNullOrEmpty(commodity))
@@ -1689,7 +1700,7 @@ namespace ODEliteTracker.Inara
                 if (cg["Expiry"] is { Type: not JTokenType.Null } cgExp)
                 {
                     data["goalExpiry"] = cgExp.Type == JTokenType.Date
-                        ? cgExp.Value<DateTime>().ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+                        ? cgExp.Value<DateTime>().ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture)
                         : cgExp?.Value<string>() ?? string.Empty;
                 }
                 data["tierReached"] = int.TryParse(
@@ -1842,9 +1853,16 @@ namespace ODEliteTracker.Inara
         private List<InaraEventItem> BuildHistoricalEvents(List<JournalEntry> orderedEntries)
         {
             var collector = new List<InaraEventItem>();
+            // Seed from the live context so a sync that starts mid-session still knows the ship and ranks
+            var live = _liveContext;
             var histContext = new SessionContext
             {
-                KnownRanks = new(StringComparer.OrdinalIgnoreCase)
+                KnownRanks = live.KnownRanks is null
+                    ? new(StringComparer.OrdinalIgnoreCase)
+                    : new(live.KnownRanks, StringComparer.OrdinalIgnoreCase),
+                ShipType = live.ShipType,
+                ShipId = live.ShipId,
+                GameVersion = live.GameVersion
             };
             // Temporarily capture mapped events into collector without touching live _batchQueue
             foreach (var entry in orderedEntries)

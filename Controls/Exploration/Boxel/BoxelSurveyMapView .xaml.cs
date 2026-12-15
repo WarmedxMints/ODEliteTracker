@@ -51,31 +51,31 @@ namespace ODEliteTracker.Controls.Exploration.Boxel
             • Rear-Right 3/4: ResetCamera(yawDegrees: -142, pitchDegrees: 24, distanceMultiplier: 4.6)*/
         private void RearRightCam(object sender, RoutedEventArgs e)
         {
-            SurveyMap3D.ResetCamera(-142, 25, 4.6);
+            SurveyMap3D.ResetCamera(-142, 25, 3);
             ResetViewToggle.ClosePopup();
         }
 
         private void LeftSideCam(object sender, RoutedEventArgs e)
         {
-            SurveyMap3D.ResetCamera(90, 0, 4.0);
+            SurveyMap3D.ResetCamera(90, 0, 2.5);
             ResetViewToggle.ClosePopup();
         }
 
         private void RightSideCam(object sender, RoutedEventArgs e)
         {
-            SurveyMap3D.ResetCamera(-90, 0, 4.0);
+            SurveyMap3D.ResetCamera(-90, 0, 2.5);
             ResetViewToggle.ClosePopup();
         }
 
         private void FrontCam(object sender, RoutedEventArgs e)
         {
-            SurveyMap3D.ResetCamera(0, 0, 4.0);
+            SurveyMap3D.ResetCamera(0, 0, 2.5);
             ResetViewToggle.ClosePopup();
         }
 
         private void TopDownCam(object sender, RoutedEventArgs e)
         {
-            SurveyMap3D.ResetCamera(0, 89.9, 4.2);
+            SurveyMap3D.ResetCamera(0, 89.9, 2.5);
             ResetViewToggle.ClosePopup();
         }
 

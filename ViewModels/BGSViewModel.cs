@@ -26,13 +26,15 @@ namespace ODEliteTracker.ViewModels
                             SharedDataStore sharedDataStore,
                             SettingsStore settings,
                             NotificationService notification,
-                            PopOutService popOutService)
+                            PopOutService popOutService,
+                            AppLogService appLogger)
         {
             this.dataStore = dataStore;
             this.sharedDataStore = sharedDataStore;
             this.settings = settings;
             this.notification = notification;
             this.popOutService = popOutService;
+            this.appLogger = appLogger;
             this.dataStore.StoreLive += OnStoreLive;
             this.dataStore.MissionAddedEvent += OnMissionAdded;
             this.dataStore.MissionUpdatedEvent += OnMissionUpdated;
@@ -95,6 +97,7 @@ namespace ODEliteTracker.ViewModels
         private readonly SettingsStore settings;
         private readonly NotificationService notification;
         private readonly PopOutService popOutService;
+        private readonly AppLogService appLogger;
 
         public override bool IsLive => dataStore.IsLive;
         public SettingsStore Settings => settings;
@@ -219,19 +222,30 @@ namespace ODEliteTracker.ViewModels
         {
             if (e)
             {
+                try
+                {
 
-                var ticks = dataStore.TickData.OrderByDescending(x => x.Time).Select(x => new TickDataVM(x));
-                Ticks.AddRange(ticks);
+                    var ticks = dataStore.TickData.OrderByDescending(x => x.Time).Select(x => new TickDataVM(x));
+                    Ticks.AddRange(ticks);
 
-                //SelectedTick = Ticks.FirstOrDefault(x => string.Equals(x.ID, dataStore.SelectedTick?.ID)) ?? Ticks.FirstOrDefault();
-                SelectedTick = Ticks.FirstOrDefault();
-                PopulateSystems();
-                PopulateMegaships();
-                PopulateMissions();
-                OnPropertyChanged(nameof(Ticks));
-                missionExpiryUpdateTimer.Change(new TimeSpan(0, 1, 0), new TimeSpan(0, 1, 0));
-                OnModelLive(true);
-                SettlementActivityVM = new(dataStore.SettlementActivity);
+                    //SelectedTick = Ticks.FirstOrDefault(x => string.Equals(x.ID, dataStore.SelectedTick?.ID)) ?? Ticks.FirstOrDefault();
+                    SelectedTick = Ticks.FirstOrDefault();
+                    PopulateSystems();
+                    PopulateMegaships();
+                    PopulateMissions();
+                    OnPropertyChanged(nameof(Ticks));
+                    missionExpiryUpdateTimer.Change(new TimeSpan(0, 1, 0), new TimeSpan(0, 1, 0));
+                    SettlementActivityVM = new(dataStore.SettlementActivity);
+                }
+                catch (Exception ex)
+                {
+                    appLogger.Error("BGS ViewModel", "BGSViewModel failed to populate when the store went live", ex);
+                    
+                }
+                finally
+                {
+                    OnModelLive(true);   // drop the loading screen even if some data failed
+                }
             }
         }
 
@@ -336,6 +350,8 @@ namespace ODEliteTracker.ViewModels
 
                         foreach (var effect in mission.FactionEffects)
                         {
+                            if (effect.Influence is null)
+                                continue;
                             foreach (var inf in effect.Influence)
                             {
                                 var faction = systems.FirstOrDefault(x => x.Address == inf.SystemAddress)?

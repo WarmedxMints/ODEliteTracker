@@ -239,7 +239,9 @@ namespace ODEliteTracker.Models
     {
         Unsold,
         Lost,
+        [Description("Sold FSS")]
         SoldFSS,
+        [Description("Sold DSS")]
         SoldDSS,
     }
 

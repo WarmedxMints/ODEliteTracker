@@ -1834,7 +1834,7 @@ namespace ODEliteTracker.Controls.Exploration.Boxel
             RebuildOverlay();
         }
 
-        public void ResetCamera(double yawDegrees = 42.0, double pitchDegrees = 20.0, double distanceMultiplier = 4.6, double animationTimeMs = 300.0)
+        public void ResetCamera(double yawDegrees = 42.0, double pitchDegrees = 20.0, double distanceMultiplier = 3, double animationTimeMs = 300.0)
         {
             if (DesignerProperties.GetIsInDesignMode(this) || _viewport is null || _overlayCanvas is null)
                 return;

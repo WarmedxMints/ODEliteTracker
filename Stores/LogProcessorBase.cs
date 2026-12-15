@@ -22,6 +22,7 @@ namespace ODEliteTracker.Stores
             }
         }
 
+        public virtual bool ShowLogParserActivity { get; } = true;
         public ODEventHandler<bool> StoreLive = new();
 
         public virtual void ClearData() { }

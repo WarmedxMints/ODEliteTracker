@@ -15,7 +15,8 @@ namespace ODEliteTracker.EDSM
 
         private CancellationTokenSource? _historySyncCts;
         private JournalCommander? _currentCommander;
-
+        private volatile bool _historySyncRunning;
+        public override bool ShowLogParserActivity => false;
         public override string StoreName => "EDSM";
 
         // During startup loading, only stream Fileheader & LoadGame to hydrate gameversion/build;
@@ -34,7 +35,12 @@ namespace ODEliteTracker.EDSM
 
             _edsmService.OnLiveBatchUploaded = syncedUtc =>
             {
-                if (_currentCommander is not { CanUseEdsm: true })
+                // While a history sync runs it owns the watermark, otherwise a failed sync would leave a gap
+                if (_historySyncRunning || _currentCommander is not { CanUseEdsm: true })
+                    return;
+
+                // Only ever move the watermark forward
+                if (syncedUtc <= _currentCommander.LastEdsmSyncUtc)
                     return;
 
                 var cmdrId = _currentCommander.Id;
@@ -99,8 +105,10 @@ namespace ODEliteTracker.EDSM
             // Stream all event types from SQLite in constant O(1) memory
             var allEventTypes = Enum.GetValues<JournalTypeEnum>().ToList();
 
-            _historySyncCts = new CancellationTokenSource();
-            var ct = _historySyncCts.Token;
+            var syncCts = new CancellationTokenSource();
+            _historySyncCts = syncCts;
+            var ct = syncCts.Token;
+            _historySyncRunning = true;
 
             _ = Task.Run(async () =>
             {
@@ -121,17 +129,26 @@ namespace ODEliteTracker.EDSM
                             progress: null),
                         onBatchSynced: syncedUtc =>
                         {
-                            _database.UpdateCommanderEdsmSync(commanderId, syncedUtc);
                             if (_currentCommander?.Id == commanderId)
                             {
+                                // Only ever move the watermark forward
+                                if (syncedUtc <= _currentCommander.LastEdsmSyncUtc)
+                                    return;
+
                                 _currentCommander = _currentCommander with { LastEdsmSyncUtc = syncedUtc };
                             }
+                            _database.UpdateCommanderEdsmSync(commanderId, syncedUtc);
                         },
                         ct);
                 }
                 catch (OperationCanceledException)
                 {
                     // Expected when switching commanders or shutting down
+                }
+                finally
+                {
+                    if (ReferenceEquals(_historySyncCts, syncCts))
+                        _historySyncRunning = false;
                 }
             }, ct);
         }
@@ -171,6 +188,7 @@ namespace ODEliteTracker.EDSM
             _historySyncCts.Cancel();
             _historySyncCts.Dispose();
             _historySyncCts = null;
+            _historySyncRunning = false;
         }
 
         public async ValueTask DisposeAsync()

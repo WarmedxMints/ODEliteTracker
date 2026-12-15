@@ -11,6 +11,7 @@ namespace ODEliteTracker.Models.Colonisation
         public string SystemName => StarSystem.Name;
         public ulong MarketID { get; set; } = args.MarketID;
         public string StationName { get; set; } = stationName;
+        public string StationNameSplit => StationName.Split([':', ';'], StringSplitOptions.TrimEntries).Last().Trim();
         public double Progress { get; set; } = args.ConstructionProgress;
         public bool Complete { get; set; } = args.ConstructionComplete;
         public bool Failed { get; set; } = args.ConstructionFailed;

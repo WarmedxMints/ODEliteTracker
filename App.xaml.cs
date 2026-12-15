@@ -9,6 +9,7 @@ using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels;
 using ODEliteTracker.Views;
+using ODEliteTracker.WebServer;
 using ODJournalDatabase.JournalManagement;
 using System.Diagnostics;
 using System.IO;
@@ -67,7 +68,7 @@ namespace ODEliteTracker
                 //http clients
                 services.AddHttpClients(CAPIAppName, "OD Elite Tracker");
                 //controllers
-                services.AddControllers();
+                services.AddODControllers();
                 //conatiners
                 services.AddContainers();
             }).Build();
@@ -97,7 +98,6 @@ namespace ODEliteTracker
             //TestCapiCallback();
 #endif
             await _host.StartAsync();
-
             WireExternalLoggers();
             //Disable shutdown when the dialog closes
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -116,10 +116,19 @@ namespace ODEliteTracker
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             var settings = _host.Services.GetRequiredService<SettingsStore>();
             settings.LoadSettings();
+
+ 
             var mainWindow = _host.Services.GetRequiredService<MainWindow>();
             Current.MainWindow = mainWindow;
 
             mainWindow.Show();
+
+            if (settings.WebServerSettings.Enabled)
+            {
+                var server = _host.Services.GetRequiredService<WebServerService>();
+     
+                _ = server.ApplyAsync();
+            }
 
             trayIcon = TryFindResource("TrayIcon") as TaskbarIcon;
             if (trayIcon != null)
@@ -146,7 +155,7 @@ namespace ODEliteTracker
 
             // Journal watcher / parser errors -> NLog + UI feed
             journalParser.OnError += (_, message) =>
-                appLog.Error("Journal", message);
+                appLog.Error("Journal Watcher", message);
 
             // CAPI errors / status -> NLog + UI feed
             capiService.ErrorException += (_, ex) =>
@@ -175,7 +184,7 @@ namespace ODEliteTracker
             };
             //  UI-only activity messages (won't clutter Error.txt)
             journalParser.LiveStatusChange += (_, isLive) =>
-                appLog.Activity("Journal", isLive ? "Journal watcher is live" : "Journal watcher paused/scanning");
+                appLog.Activity("Journal Watcher", isLive ? "Journal watcher is live" : "Journal watcher paused/scanning");
         }
 
         private static void TestCapiCallback()

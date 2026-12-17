@@ -239,12 +239,15 @@ namespace ODEliteTracker.Stores
                     }
                     break;
                 case CarrierJumpRequestEvent.CarrierJumpRequestEventArgs jumpRequest:
-                    if (!GetCarrier(jumpRequest.CarrierID, out var jumpCar, out var jumpType) || !IsLive)
+                    if (!GetCarrier(jumpRequest.CarrierID, out var jumpCar, out var jumpType))
+                        break;
+                    var timespan = (jumpRequest.DepartureTime - DateTime.UtcNow) + TimeSpan.FromMinutes(5);
+
+                    if (timespan <= TimeSpan.Zero)
                         break;
 
                     jumpCar.Destination = new(jumpRequest.SystemName, jumpRequest.Body, jumpRequest.SystemAddress, jumpRequest.DepartureTime);
 
-                    var timespan = (jumpRequest.DepartureTime - DateTime.UtcNow) + TimeSpan.FromMinutes(5);
 
                     switch (jumpType)
                     {

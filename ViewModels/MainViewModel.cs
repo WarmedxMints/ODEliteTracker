@@ -274,6 +274,8 @@ namespace ODEliteTracker.ViewModels
 
         private void OnRefreshCommander(object? obj)
         {
+            popOutService.CloseViews(selectedCommander?.Id ?? 0);
+            additionalWindowService.CloseWindows();
             _ = ChangeCommander();
         }
 

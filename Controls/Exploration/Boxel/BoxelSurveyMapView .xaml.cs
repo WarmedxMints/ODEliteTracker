@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using ODEliteTracker.ViewModels.ModelViews.Exploration;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -22,6 +23,14 @@ namespace ODEliteTracker.Controls.Exploration.Boxel
             {
                 if (RightDrawerToggle.IsChecked != true)
                     AnimateRightDrawer(false, animate: false);
+            };
+
+            // DirectX renderer couldn't start (typically Wine/Proton missing native d3dcompiler_47): fall back to 2D.
+            // The 3D control keeps showing an explanation if the user switches back to 3D.
+            SurveyMap3D.RenderFailed += (_, _) =>
+            {
+                if (DataContext is BoxelMapContainer { ThreeDMap: true } vm)
+                    vm.ThreeDMap = false;
             };
         }
 

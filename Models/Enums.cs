@@ -357,7 +357,8 @@ namespace ODEliteTracker.Models
         LargeRocky = 1 << 14,
         WorthMapping = 1 << 15,
         MiningSignals = 1 << 16,
-        All = ~(-1 << 17)
+        GreenGasGiant = 1 << 17,
+        All = ~(-1 << 18)
     }
 
     public enum AutoCopyMode
@@ -436,5 +437,12 @@ namespace ODEliteTracker.Models
         SurveyCompletion,
         [Description("Unvisited Yield")]
         UnvisitedYield
+    }
+
+    public enum BoxelAutoCopyMode
+    {
+        Unvisited,
+        Undiscovered,
+        Both
     }
 }

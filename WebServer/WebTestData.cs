@@ -9,7 +9,7 @@ namespace ODEliteTracker.WebServer
     {
         private static DateTime In(double hours) => DateTime.UtcNow.AddHours(hours);
 
-        public static StatusDto Status() => new("1.3.4", "Sol | CMDR Test Data", true, DateTime.UtcNow);
+        public static StatusDto Status() => new(App.AppVersion.ToString(), "Sol | CMDR Test Data", true, DateTime.UtcNow);
 
         // ---------------------------------------------------------------- massacre
         public static MassacreDto Massacre()

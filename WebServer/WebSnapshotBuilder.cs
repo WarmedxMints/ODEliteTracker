@@ -1,46 +1,140 @@
 ﻿using EliteJournalReader;
-using ODEliteTracker.Models.Exploration;
-using ODExobiology;
-using ODEliteTracker.Models;
+using Microsoft.Extensions.DependencyInjection;
 using ODEliteTracker.Database.DTOs;
+using ODEliteTracker.Models;
 using ODEliteTracker.Models.BGS;
 using ODEliteTracker.Models.Colonisation;
+using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Missions;
+using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
+using ODEliteTracker.ViewModels;
 using ODEliteTracker.ViewModels.ModelViews.BGS;
-using ODMVVM.Helpers;
+using ODExobiology;
 using ODJournalDatabase.JournalManagement;
+using ODMVVM.Helpers;
 using System.ComponentModel;
 using System.Text.RegularExpressions;
 
 namespace ODEliteTracker.WebServer
 {
+    public enum ServiceTypes
+    {
+        Massacre,
+        Trade,
+        Colonisation,
+        Bgs
+    }
     /// <summary>
     /// Builds read-only snapshots of store data for the web UI.
     /// Every method must be called on the UI thread, which is the thread the existing view models
     /// read the stores from. Nothing here mutates a store.
     /// </summary>
     public sealed class WebSnapshotBuilder(SharedDataStore shared,
-                                             MassacreMissionStore massacre,
-                                             TradeMissionStore trade,
-                                             ColonisationStore colonisation,
-                                             BGSDataStore bgs,
+                                             IServiceProvider services,
                                              SettingsStore settings,
-                                             IManageJournalEvents journalManager)
+                                             IManageJournalEvents journalManager,
+                                             MainViewModel mainView,
+                                             LoadingViewModel loadingView,
+                                             AppLogService log)
     {
+        private readonly AppLogService log = log;
+        private readonly IServiceProvider services = services;
         private readonly IManageJournalEvents journalManager = journalManager;
+        private readonly MainViewModel mainView = mainView;
+        private readonly LoadingViewModel loadingView = loadingView;
+        private MassacreMissionStore? massacre;
+        private TradeMissionStore? trade;
+        private ColonisationStore? colonisation;
+        private BGSDataStore? bgs;
         private string? CurrentCommander => journalManager.SelectedCommander?.Name;
         // ---------------------------------------------------------------- status
-        /// <summary>True once every store the web UI reads from has finished loading journal history.</summary>
-        public bool IsLive => shared.IsLive && massacre.IsLive && trade.IsLive && colonisation.IsLive && bgs.IsLive;
+        /// <summary>
+        /// True once the shared store has finished loading journal history. The per-tab stores are loaded on demand
+        /// the first time their tab is requested, and their endpoints return 503 until they are live.
+        /// </summary>
+        public bool IsLive => shared.IsLive;
 
         public StatusDto Status() =>
             new(App.AppVersion.ToString(), IsLive ? $"{shared.CurrentSystem?.Name} | {CurrentCommander}" : null, IsLive, DateTime.UtcNow);
 
-        // ---------------------------------------------------------------- massacre
-        public MassacreDto Massacre()
+        private static readonly TimeSpan StoreLoadTimeout = TimeSpan.FromSeconds(60);
+
+        // Number of stores currently being loaded for the web UI. The app's loading screen is shown while this
+        // is above zero, so overlapping loads (two browsers on different tabs) close it only when the last one ends.
+        private int activeLoads;
+
+        /// <summary>
+        /// Creates the store for <paramref name="type"/> (which registers it with the journal manager and starts
+        /// its history load) and shows the app's loading screen until it is live.
+        /// Called fire-and-forget on the UI thread; continuations stay on the UI thread.
+        /// </summary>
+        private async Task LoadService(ServiceTypes type)
         {
+            try
+            {
+                LogProcessorBase logProcessor;
+
+                switch (type)
+                {
+                    case ServiceTypes.Massacre:
+                        massacre = services.GetRequiredService<MassacreMissionStore>();
+                        logProcessor = massacre;
+                        break;
+                    case ServiceTypes.Trade:
+                        trade = services.GetRequiredService<TradeMissionStore>();
+                        logProcessor = trade;
+                        break;
+                    case ServiceTypes.Colonisation:
+                        colonisation = services.GetRequiredService<ColonisationStore>();
+                        logProcessor = colonisation;
+                        break;
+                    case ServiceTypes.Bgs:
+                        bgs = services.GetRequiredService<BGSDataStore>();
+                        logProcessor = bgs;
+                        break;
+                    default:
+                        return;
+                }
+
+                // Already live: the app created it earlier (its tab was opened in the app), so there is nothing to wait for.
+                // UI disabled: the app is on its own loading screen and the store joins that load.
+                if (logProcessor.IsLive || mainView.UiEnabled == false)
+                    return;
+
+                if (activeLoads++ == 0)
+                    loadingView.StartLoading(this);
+                try
+                {
+                    var timeout = DateTime.UtcNow + StoreLoadTimeout;
+                    while (!logProcessor.IsLive && DateTime.UtcNow < timeout)
+                        await Task.Delay(100);
+                }
+                finally
+                {
+                    if (--activeLoads == 0)
+                        loadingView.FinishLoading(this);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Fire-and-forget caller: log here so a failure isn't silently swallowed.
+                log.Error("Web Server", $"Failed to load {type} store: {ex.Message}", ex);
+            }
+        }
+        // ---------------------------------------------------------------- massacre
+        public MassacreDto? Massacre()
+        {
+            if (massacre == null)
+            {
+                _= LoadService(ServiceTypes.Massacre);
+                return null;
+            }
+
+            if (massacre.IsLive == false)
+                return null;
+
             var active = massacre.Missions.Where(x => x.CurrentState < MissionState.Completed).ToList();
 
             var stacks = active
@@ -99,8 +193,17 @@ namespace ODEliteTracker.WebServer
                 ready, m.CurrentState.ToString());
         }
 
-        public TradeDto Trade()
+        public TradeDto? Trade()
         {
+            if (trade == null)
+            {
+                _ = LoadService(ServiceTypes.Trade);
+                return null;
+            }
+
+            if (trade.IsLive == false)
+                return null;
+
             var all = trade.Missions.ToList();
             var active = all.Where(x => x.CurrentState < MissionState.Completed).ToList();
 
@@ -141,8 +244,17 @@ namespace ODEliteTracker.WebServer
                 r.RequiredAmount, r.ProvidedAmount, r.RequiredAmount - r.ProvidedAmount, r.Payment);
         }
 
-        public ColonisationDto Colonisation()
+        public ColonisationDto? Colonisation()
         {
+            if (colonisation == null)
+            {
+                _ = LoadService(ServiceTypes.Colonisation);
+                return null;
+            }
+
+            if (colonisation.IsLive == false)
+                return null;
+
             var shoppingKeys = colonisation.ShoppingList.ToList();
             var depots = colonisation.Depots.Where(x => !x.Inactive).Where(x => !x.Complete).ToList();
 
@@ -188,8 +300,17 @@ namespace ODEliteTracker.WebServer
         }
 
         // ---------------------------------------------------------------- BGS
-        public BgsDto Bgs(string? tickId, bool showAll)
+        public BgsDto? Bgs(string? tickId, bool showAll)
         {
+            if (bgs == null)
+            {
+                _ = LoadService(ServiceTypes.Bgs);
+                return null;
+            }
+
+            if (bgs.IsLive == false)
+                return null;
+
             var ticks = bgs.TickData.OrderByDescending(x => x.Time).ToList();
             var tickDtos = ticks.Select(t =>
             {

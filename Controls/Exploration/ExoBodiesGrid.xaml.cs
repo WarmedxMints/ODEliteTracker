@@ -50,8 +50,36 @@ namespace ODEliteTracker.Controls.Exploration
         {
             if (d is ExoBodiesGrid grid && e.NewValue is SystemBodyVM vm)
             {
-                grid.BodiesGrid.ScrollIntoView(vm);
+                grid.ScrollBodyIntoView(vm);
             }
+        }
+
+        private void ScrollBodyIntoView(SystemBodyVM vm)
+        {
+            // Realise the row (it may be virtualised) and get it roughly on screen
+            BodiesGrid.ScrollIntoView(vm);
+
+            // Row details (and the nested genus grid) are measured after this point,
+            // so wait for layout to settle, then bring the whole row - details included - into view
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (!ReferenceEquals(SelectedBody, vm))
+                    return;
+
+                var row = BodiesGrid.ItemContainerGenerator.ContainerFromItem(vm) as DataGridRow;
+                if (row == null)
+                {
+                    // Row was recycled/virtualised away while we waited - realise it again
+                    BodiesGrid.ScrollIntoView(vm);
+                    BodiesGrid.UpdateLayout();
+                    row = BodiesGrid.ItemContainerGenerator.ContainerFromItem(vm) as DataGridRow;
+                    if (row == null)
+                        return;
+                }
+
+                row.UpdateLayout();
+                row.BringIntoView(new Rect(0, 0, row.ActualWidth, row.ActualHeight));
+            }, System.Windows.Threading.DispatcherPriority.ContextIdle);
         }
 
         private void OnCvsViewChanged(object? sender, EventArgs e)
@@ -109,7 +137,7 @@ namespace ODEliteTracker.Controls.Exploration
                     source.IsLiveSortingRequested = true;
                     source?.View?.Refresh();
                     if (SelectedBody != null)
-                        BodiesGrid.ScrollIntoView(SelectedBody);
+                        ScrollBodyIntoView(SelectedBody);
 
                 }
             }, System.Windows.Threading.DispatcherPriority.ContextIdle);

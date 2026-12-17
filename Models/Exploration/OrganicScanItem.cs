@@ -206,6 +206,9 @@ namespace ODEliteTracker.Models.Exploration
             }
             if (ScanStage < scanOrganic.ScanType)
                 ScanStage = scanOrganic.ScanType;
+            //must be something we rescanned after death
+            if (DataState == DataState.Lost)
+                DataState = DataState.Unsold;
             //Should never happen but just in case the journal writes the same event twice
             var scanned = ScanLocations.FirstOrDefault(x => x.ScanStage == ScanStage);
             if (scanned != null)
@@ -317,8 +320,8 @@ namespace ODEliteTracker.Models.Exploration
                 SpeciesCodex = names.SpeciesCodex;
             }
 
-            if (WasLogged == false && ScanStage < OrganicScanStage.Codex)
-                WasLogged = Body.WasFootfalled;
+            //if (WasLogged == false && ScanStage < OrganicScanStage.Codex)
+            //    WasLogged = Body.WasFootfalled;
 
             ScanTime = codexEntry.Timestamp;
             CheckForVariant(codexEntry.Name, codexEntry.Name_Localised);

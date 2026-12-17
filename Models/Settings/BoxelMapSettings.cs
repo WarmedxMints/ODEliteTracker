@@ -27,5 +27,6 @@ namespace ODEliteTracker.Models.Settings
         public RegionMapZoomMode RegionZoomMode { get; set; } = RegionMapZoomMode.Galaxy;
         public bool OnlyShowContainedNeighbourBoxels { get; set; }
         public BoxelHeatmapMode HeatmapMode { get; set; }
+        public BoxelAutoCopyMode BoxelAutoCopyMode { get; set; }
     }
 }

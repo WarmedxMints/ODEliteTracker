@@ -80,7 +80,7 @@ namespace ODEliteTracker.Stores
                 }
             }
 
-            var unSoldExo = systems.Values.Where(x => x.HasSoldExo);
+            var unSoldExo = systems.Values.Where(x => x.HasUnsoldExo(DateTime.MinValue));
 
             foreach (var unSold in unSoldExo)
             {

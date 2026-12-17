@@ -911,6 +911,16 @@
                                       CommandParameter="{x:Static models:BodyNotification.MiningSignals}"
                                       IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.MiningSignals}, Mode=OneWay}"
                                       Content="Mining Signals" />
+
+                            <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                      IsThreeState="False"
+                                      Margin="{StaticResource NotificationsMargin}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center"
+                                      Command="{Binding SetBodyNotificationsCommand}"
+                                      CommandParameter="{x:Static models:BodyNotification.GreenGasGiant}"
+                                      IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.GreenGasGiant}, Mode=OneWay}"
+                                      Content="Potential Green Gas Giant" />
                         </StackPanel>
                     </TabItem>
 
@@ -990,7 +1000,7 @@
                     CornerRadius="5"
                     Margin="5"
                     Padding="5">
-                <Grid Margin="10">
+                <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition />
                         <ColumnDefinition Width="Auto" />
@@ -1009,25 +1019,22 @@
                                 Grid.Column="1">
                         <Button Content="Test"
                                 Style="{DynamicResource EliteStyleButton}"
-                                Margin="10"
-                               
-                                Height="40"
+                                Margin="10"                               
+                                Height="30"
                                 Width="120"
                                 Command="{Binding TestNotificationCommand}" />
 
                         <Button Content="Set Defaults"
                                 Style="{DynamicResource EliteStyleButton}"
-                                Margin="10"
-                               
-                                Height="40"
+                                Margin="10"                               
+                                Height="30"
                                 Width="120"
                                 Command="{Binding SetNotificationDefaults}" />
 
                         <Button Content="Save Settings"
                                 Style="{DynamicResource EliteStyleButton}"
-                                Margin="10"
-                               
-                                Height="40"
+                                Margin="10"                               
+                                Height="30"
                                 Width="120"
                                 Command="{Binding SaveSettings}" />
                     </StackPanel>

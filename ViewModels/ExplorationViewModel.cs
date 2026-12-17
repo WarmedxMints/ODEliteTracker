@@ -189,6 +189,63 @@ namespace ODEliteTracker.ViewModels
         }
 
         public ObservableCollection<StarSystemVM> ExoSystems { get; set; } = [];
+
+        public Predicate<object> UnsoldExoFilter => obj =>
+        {
+            if (obj is not StarSystemVM vm)
+                return false;
+
+            return vm.HasUnsoldExo;
+        };
+
+        public Predicate<object> SoldExoFilter => obj =>
+        {
+            if (obj is not StarSystemVM vm)
+                return false;
+
+            return vm.StarSystem.HasSoldExo;
+        };
+
+        public Predicate<object> SoldExoBodiesFilter => obj =>
+        {
+            if (obj is not SystemBodyVM vm)
+                return false;
+
+            return vm.Body.HasSoldExo;
+        };
+
+        public Predicate<object> SoldExoOrganicFilter => obj =>
+        {
+            if (obj is not OrganicScanItemViewModel vm)
+                return false;
+
+            return vm.Item.DataState >= DataState.SoldFSS;
+        };
+
+        public Predicate<object> LostExoFilter => obj =>
+        {
+            if (obj is not StarSystemVM vm)
+                return false;
+
+            return vm.StarSystem.HasLostExo;
+        };
+
+        public Predicate<object> LostExoBodiesFilter => obj =>
+        {
+            if (obj is not SystemBodyVM vm)
+                return false;
+
+            return vm.Body.HasLostExo;
+        };
+
+        public Predicate<object> LostExoOrganicFilter => obj =>
+        {
+            if (obj is not OrganicScanItemViewModel vm)
+                return false;
+
+            return vm.Item.DataState == DataState.Lost;
+        };
+
         public ObservableCollection<IgnoredSystemVM> IgnoredSystems { get; set; } = [];
 
         public ExplorationSelectedTab SelectedTab

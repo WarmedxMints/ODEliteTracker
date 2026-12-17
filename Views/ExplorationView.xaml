@@ -533,7 +533,7 @@
                 <TabControl SelectedIndex="{Binding ExoDataSelectedTab}">
                     <TabItem Header="Unsold">
                         <exploration:ExoDataStateViewControl StarSystems="{Binding ExoSystems}"
-                                                             SystemFilter="{Binding ElementName=ExView, Path=UnsoldExoFilter}"
+                                                             SystemFilter="{Binding UnsoldExoFilter}"
                                                              LeftColumnLength="{Binding ExoDataGridSize[0], Mode=TwoWay}"
                                                              RightColumnLength="{Binding ExoDataGridSize[1], Mode=TwoWay}"
                                                              OpenSpanshCommand="{Binding ExplorationViewContainer.OpenSpanshCommand}"
@@ -541,7 +541,9 @@
                     </TabItem>
                     <TabItem Header="Sold">
                         <exploration:ExoDataStateViewControl StarSystems="{Binding ExoSystems}"
-                                                             SystemFilter="{Binding ElementName=ExView, Path=SoldExoFilter}"
+                                                             SystemFilter="{Binding SoldExoFilter}"
+                                                             BodiesFilter="{Binding SoldExoBodiesFilter}"
+                                                             OrganicFilter="{Binding SoldExoOrganicFilter}"
                                                              LeftColumnLength="{Binding ExoDataGridSize[2], Mode=TwoWay}"
                                                              RightColumnLength="{Binding ExoDataGridSize[3], Mode=TwoWay}"
                                                              OpenSpanshCommand="{Binding ExplorationViewContainer.OpenSpanshCommand}"
@@ -549,7 +551,9 @@
                     </TabItem>
                     <TabItem Header="Lost">
                         <exploration:ExoDataStateViewControl StarSystems="{Binding ExoSystems}"
-                                                             SystemFilter="{Binding ElementName=ExView, Path=LostExoFilter}"
+                                                             SystemFilter="{Binding LostExoFilter}"
+                                                             BodiesFilter="{Binding LostExoBodiesFilter}"
+                                                             OrganicFilter="{Binding LostExoOrganicFilter}"
                                                              LeftColumnLength="{Binding ExoDataGridSize[4], Mode=TwoWay}"
                                                              RightColumnLength="{Binding ExoDataGridSize[5], Mode=TwoWay}"
                                                              OpenSpanshCommand="{Binding ExplorationViewContainer.OpenSpanshCommand}"
@@ -2058,6 +2062,16 @@
                                               CommandParameter="{x:Static models:BodyNotification.MiningSignals}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.MiningSignals}, Mode=OneWay}"
                                               Content="Mining Signals" />
+
+                                    <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                              IsThreeState="False"
+                                              Margin="{StaticResource NotificationsMargin}"
+                                              HorizontalAlignment="Left"
+                                              VerticalAlignment="Center"
+                                              Command="{Binding SetBodyNotificationsCommand}"
+                                              CommandParameter="{x:Static models:BodyNotification.GreenGasGiant}"
+                                              IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.GreenGasGiant}, Mode=OneWay}"
+                                              Content="Potential Green Gas Giant" />
                                 </StackPanel>
                             </Grid>
                         </Border>

@@ -81,6 +81,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
         private bool isLive;
         public bool IsLive { get => isLive; set { isLive = value; OnPropertyChanged(nameof(IsLive)); } }
+
         #region Events
         public ODEventHandler<SystemBodyVM> ChangeSelectedBody { get; set; } = new();
         public ODEventHandler<TreeViewBodyVM> ChangedTvSelectedBody { get; set; } = new();

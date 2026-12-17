@@ -55,6 +55,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         public string ScanStage => Item.ScanStage.GetEnumDescription();
         public string SpeciesCodex => item.SpeciesCodex;
         public bool WasLogged => Item.WasLogged;
+        public DataState DataState => item.DataState;
         public OrganicScanStage ScanStageEnum
         {
             get

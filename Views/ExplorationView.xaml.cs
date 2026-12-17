@@ -50,29 +50,6 @@ namespace ODEliteTracker.Views
             }
         }
 
-        public Predicate<object> UnsoldExoFilter => obj =>
-        {
-            if (obj is not StarSystemVM vm)
-                return false;
-
-            return vm.HasUnsoldExo;
-        };
-
-        public Predicate<object> SoldExoFilter => obj =>
-        {
-            if (obj is not StarSystemVM vm)
-                return false;
-
-            return vm.StarSystem.HasSoldExo;
-        };
-
-        public Predicate<object> LostExoFilter => obj =>
-        {
-            if (obj is not StarSystemVM vm)
-                return false;
-
-            return vm.StarSystem.HasLostExo;
-        };
         private void DataGrid_Loaded(object sender, RoutedEventArgs e)
         {
             if (sender is DataGrid dataGrid)

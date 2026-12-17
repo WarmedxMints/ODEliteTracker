@@ -64,15 +64,15 @@ namespace ODEliteTracker.Models.Galaxy
         public uint MappedValue { get; private set; }
         public ulong EstimatedValue { get; set; }
         public ulong EstimatedScanValue { get; set; }
-        public int ScannedExoCount => OrganicScanItems?.Count(x => x.ScanStage == OrganicScanStage.Analyse) ?? 0;
+        public int ScannedExoCount => OrganicScanItems?.Count(x => x.ScanStage == OrganicScanStage.Analyse || (x.ScanStage == OrganicScanStage.DSS && x.DataState == DataState.Lost)) ?? 0;
         public long MinExoValue { get; set; }
         public long MaxExoValue { get; set; }
         public bool NonBody => PlanetClass == PlanetClass.Unknown && StarType == StarType.Unknown;
         public bool CheckedForPredictions { get; internal set; }
-        public bool HasScannedExo => OrganicScanItems?.Any(x => x.ScanStage == OrganicScanStage.Analyse) ?? false;
-        public bool HasUnsoldExo(DateTime dateTime) => OrganicScanItems?.Any(x => x.ScanTime >= dateTime && x.ScanStage == OrganicScanStage.Analyse && x.DataState == DataState.Unsold) ?? false;
-        public bool HasSoldExo => OrganicScanItems?.Any(x => x.ScanStage == OrganicScanStage.Analyse && x.DataState >= DataState.SoldFSS) ?? false;
-        public bool HasLostExo => OrganicScanItems?.Any(x => x.ScanStage == OrganicScanStage.Analyse && x.DataState == DataState.Lost) ?? false;
+        public bool HasScannedExo => OrganicScanItems?.Any(x => x.ScanStage == OrganicScanStage.Analyse || (x.ScanStage == OrganicScanStage.DSS && x.DataState == DataState.Lost)) == true;
+        public bool HasUnsoldExo(DateTime dateTime) => OrganicScanItems?.Any(x => x.ScanTime >= dateTime && x.ScanStage == OrganicScanStage.Analyse && x.DataState == DataState.Unsold) == true;
+        public bool HasSoldExo => OrganicScanItems?.Any(x => x.DataState >= DataState.SoldFSS) == true;
+        public bool HasLostExo => OrganicScanItems?.Any(x => x.DataState == DataState.Lost) == true;
         public List<OrganicScanItem>? OrganicScanItems { get; internal set; }
 
         public SystemBody(ScanEvent.ScanEventArgs e, StarSystem owner, bool odyssey) : base(owner, e)
@@ -415,8 +415,16 @@ namespace ODEliteTracker.Models.Galaxy
 
             foreach (var item in OrganicScanItems)
             {
-                if (item.DataState == DataState.Unsold)
+                if (item.ScanStage == OrganicScanStage.Analyse && item.DataState == DataState.Unsold)
+                {
+                    foreach (var location in item.ScanLocations)
+                    {
+                        //Keep the scan location so they can still be found on the map if need be
+                        location.ScanStage = OrganicScanStage.Codex;
+                    }
+                    item.ScanStage = OrganicScanStage.DSS;
                     item.DataState = DataState.Lost;
+                }
             }
         }
     }

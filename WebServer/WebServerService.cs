@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using NAudio.CoreAudioApi;
@@ -29,8 +28,8 @@ namespace ODEliteTracker.WebServer
     /// </summary>
     public sealed class WebServerService(SettingsStore settings, IServiceProvider services, AppLogService log, NotificationService notificationService, LoadingViewModel loadingViewModel, MainViewModel mainViewModel) : IDisposable
     {
-        // Resolved the first time the server starts. WebSnapshotBuilder needs most of the stores, so
-        // resolving it any earlier would create them even when the web server is never used.
+        // Resolved the first time the server starts. WebSnapshotBuilder only needs the shared store up front;
+        // the per-tab stores are created on demand the first time a browser requests that tab.
         // They are singletons so there is nothing to release when the server is turned off again.
         private WebSnapshotBuilder snapshots = null!;
 
@@ -39,7 +38,7 @@ namespace ODEliteTracker.WebServer
         /// Debug builds only: set to true to serve made-up data from <see cref="WebTestData"/> instead of the stores,
         /// so the page's styles and colours can be worked on without game data. Restart the web server after changing it.
         /// </summary>
-        public static bool UseTestData = true;
+        public static bool UseTestData = false;
 #else
         public static readonly bool UseTestData = false;
 #endif
@@ -212,7 +211,6 @@ namespace ODEliteTracker.WebServer
             }
         }
 
-        IFileProvider? fileProvider;
         /// <summary>Builds and starts a server on one port. A server that fails to start is disposed before the error is rethrown.</summary>
         private async Task<WebApplication> StartOnPortAsync(int port, bool lan)
         {
@@ -232,9 +230,6 @@ namespace ODEliteTracker.WebServer
 
             var web = builder.Build();
             web.Use(AccessMiddleware);
-
-            web.UseDefaultFiles(new DefaultFilesOptions { FileProvider = fileProvider });
-            web.UseStaticFiles(new StaticFileOptions { FileProvider = fileProvider });
 
             MapRoutes(web);
 
@@ -472,7 +467,7 @@ namespace ODEliteTracker.WebServer
             return ms.ToArray();
         }
 
-        private async Task ServeJsonAsync(HttpContext ctx, string cacheKey, Func<object> build)
+        private async Task ServeJsonAsync(HttpContext ctx, string cacheKey, Func<object?> build)
         {
             var entry = await GetOrBuildAsync(cacheKey, build);
             if (entry is null)
@@ -498,7 +493,7 @@ namespace ODEliteTracker.WebServer
         /// Snapshots are built on the WPF UI thread, the same thread the view models read the stores on.
         /// Results are cached briefly so several browsers polling together cost one build.
         /// </summary>
-        private async Task<CacheEntry?> GetOrBuildAsync(string key, Func<object> build)
+        private async Task<CacheEntry?> GetOrBuildAsync(string key, Func<object?> build)
         {
             lock (cache)
             {
@@ -519,7 +514,7 @@ namespace ODEliteTracker.WebServer
                 if (dispatcher is null || dispatcher.HasShutdownStarted)
                     return null;
 
-                object snapshot;
+                object? snapshot;
                 try
                 {
                     snapshot = await dispatcher.InvokeAsync(build, DispatcherPriority.Background);
@@ -529,6 +524,9 @@ namespace ODEliteTracker.WebServer
                     log.Error("WebServer", $"Failed to build web snapshot '{key.Split('|')[0]}': {ex.Message}", ex);
                     return null;
                 }
+
+                if (snapshot == null)
+                    return null;
 
                 var json = JsonSerializer.SerializeToUtf8Bytes(snapshot, snapshot.GetType(), JsonOptions);
                 var etag = $"\"{Convert.ToHexString(SHA1.HashData(json))}\"";

@@ -1,5 +1,6 @@
 ﻿using EliteJournalReader;
 using EliteJournalReader.Events;
+using ODEliteTracker.Helpers;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Models.Galaxy;
@@ -429,35 +430,55 @@ namespace ODEliteTracker.Services
             }
 
             if (settings.BodyNotifications.HasFlag(BodyNotification.ShepherdMoon)
-                && body.Parents is not null && body.Parents?.Count > 0
-                && body.Parents?.First().Type != ParentType.Null)
+                && body.Parents is { Count: > 0 }
+                && body.Parents.First().Type != ParentType.Null)
             {
                 var parent = GetParent(body);
 
-                var parentRings = parent?.Rings?.Where(x => !x.Name.Contains("Belt"))?.LastOrDefault();
+                var parentRings = parent?.Rings?.Where(x => !x.Name.Contains("Belt")).LastOrDefault();
 
-                if (parentRings != null && parentRings?.OuterRad > body.SemiMajorAxis)
+                // Closest approach to the parent: periapsis = a * (1 - e)
+                var periapsis = body.SemiMajorAxis * (1 - body.Eccentricity);
+
+                if (parentRings is { } rings && rings.OuterRad > periapsis)
                 {
-                    var ringRadius = parentRings?.OuterRad;
-                    var ringRadiusLs = $"{ringRadius * 3.3356e-9:N2} ls";
-                    var ringRadiusUser = settingsStore.ExplorationViewSettings.DistanceUnit switch
+                    var unit = settingsStore.ExplorationViewSettings.DistanceUnit;
+                    string Format(double metres)
                     {
-                        Distance.Miles => $"{ringRadius * 0.00062137:N0} mi",
-                        _ => $"{ringRadius / 1000:N0} km"
-                    };
+                        var user = unit switch
+                        {
+                            Distance.Miles => $"{metres / 1609.344:N0} mi",
+                            _ => $"{metres / 1000:N0} km"
+                        };
+                        return $"{metres / 299_792_458:N2} ls | {user}";
+                    }
 
-                    var bodyOrbitLs = $"{body.SemiMajorAxis * 3.3356e-9:N2} ls";
-                    var bodyOrbitUser = settingsStore.ExplorationViewSettings.DistanceUnit switch
-                    {
-                        Distance.Miles => $"{body.SemiMajorAxis * 0.00062137:N0} mi",
-                        _ => $"{body.SemiMajorAxis / 1000:N0} km"
-                    };
+                    var message = $"Moon Orbit: {Format(body.SemiMajorAxis)}";
+
+                    // Only worth showing periapsis separately if the orbit is noticeably eccentric
+                    if (body.Eccentricity >= 0.01)
+                        message += $"\nPeriapsis: {Format(periapsis)}";
+
+                    message += $"\nRing Radius: {Format(rings.OuterRad)}";
 
                     Notify(() => new NotableBodyNotification(BodyNotification.ShepherdMoon, body,
                                                                           "Shepherd Moon",
-                                                                          [$"Moon Orbit: {bodyOrbitLs} | {bodyOrbitUser}\nRing Radius: {ringRadiusLs} | {ringRadiusUser}"],
+                                                                          [message],
                                                                           settingsStore.NotificationSettings, messageOptions));
                 }
+            }
+
+            if (settings.BodyNotifications.HasFlag(BodyNotification.GreenGasGiant)
+                && GreenGasGiantHelper.Predict(body.PlanetClass, body.SurfaceTemp, body.MassEM, body.Radius) is { } ggg)
+            {
+                Notify(() => new NotableBodyNotification(BodyNotification.GreenGasGiant, body,
+                                                         "Potential Green Gas Giant",
+                                                         [
+                                                             body.PlanetClass.GetEnumDescription(),
+                                                             $"Surface Temp: {body.SurfaceTemp:N2} K",
+                                                             $"Cloud layer {ggg.Layer} on {ggg.Crack:N0} K boundary"
+                                                         ],
+                                                         settingsStore.NotificationSettings, messageOptions));
             }
 
             if (body.Landable == false)

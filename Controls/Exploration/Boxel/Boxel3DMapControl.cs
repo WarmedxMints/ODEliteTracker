@@ -19,7 +19,7 @@ using Rect3D = System.Windows.Media.Media3D.Rect3D;
 using Vector3D = System.Windows.Media.Media3D.Vector3D;
 using Vector3 = System.Numerics.Vector3;
 using Color4 = HelixToolkit.Maths.Color4;
-// Aliased individually (rather than importing the namespaces) so HelixToolkit's own Color / HitTestResult
+// Aliased individually (rather than importing the namespaces) so HelixToolkit's own Colour / HitTestResult
 // types can't become ambiguous with System.Windows.Media.
 using Vector3Collection = HelixToolkit.Vector3Collection;
 using IntCollection = HelixToolkit.IntCollection;
@@ -505,6 +505,8 @@ namespace ODEliteTracker.Controls.Exploration.Boxel
         private DateTime _lastRenderTime = DateTime.UtcNow;
         private bool _isMovementLoopHooked;
         private readonly Viewport3DX? _viewport;
+        private readonly Grid? _rootGrid;
+        private bool _renderFailed;
         private readonly Canvas? _overlayCanvas;
         private bool _sceneRebuildQueued;
         private bool _pendingCameraReset;
@@ -627,6 +629,7 @@ namespace ODEliteTracker.Controls.Exploration.Boxel
             {
                 Background = new SolidColorBrush(Color.FromRgb(7, 9, 13))
             };
+            _rootGrid = root;
 
             _viewport = new Viewport3DX
             {
@@ -718,6 +721,10 @@ namespace ODEliteTracker.Controls.Exploration.Boxel
             };
 
             _viewport.AddHandler(Viewport3DX.CameraChangedEvent, new RoutedEventHandler((_, _) => OnViewportCameraChanged()));
+
+            // DirectX start-up/render failures (e.g. Wine/Proton's d3dcompiler_47 not implementing shader reflection)
+            // are relayed here instead of crashing; Helix would otherwise paint the raw stack trace over the map.
+            _viewport.RenderExceptionOccurred += OnViewportRenderException;
 
             // Everything is flat-shaded (translucent cells + lines + points), so a single full-strength
             // ambient light replaces WPF's DefaultLights.
@@ -846,6 +853,105 @@ namespace ODEliteTracker.Controls.Exploration.Boxel
             };
         }
 
+        #endregion
+
+        #region Renderer Failure Fallback
+        /// <summary>
+        /// Raised (on the UI thread, once) when the DirectX renderer fails. The host should switch to the 2D map.
+        /// </summary>
+        public event EventHandler<Exception>? RenderFailed;
+
+        public bool IsRendererFailed => _renderFailed;
+
+        private void OnViewportRenderException(object? sender, HelixToolkit.SharpDX.Utilities.RelayExceptionEventArgs e)
+        {
+            e.Handled = true;
+            var exception = e.Exception;
+            // May be raised from Helix's render thread, so marshal to the UI thread.
+            Dispatcher.BeginInvoke(() => HandleRenderFailure(exception));
+        }
+
+        private void HandleRenderFailure(Exception exception)
+        {
+            if (_renderFailed)
+                return;
+            _renderFailed = true;
+
+            System.Diagnostics.Debug.WriteLine($"Boxel 3D renderer failed: {exception}");
+
+            StopMovementLoop();
+            if (_viewport != null)
+            {
+                _viewport.Visibility = Visibility.Collapsed;
+                _viewport.IsHitTestVisible = false;
+            }
+            if (_overlayCanvas != null)
+                _overlayCanvas.Visibility = Visibility.Collapsed;
+
+            _rootGrid?.Children.Add(BuildRenderFailedMessage(exception));
+
+            RenderFailed?.Invoke(this, exception);
+        }
+
+        private UIElement BuildRenderFailedMessage(Exception exception)
+        {
+            const string fixCommand = "protontricks 359320 d3dcompiler_47";
+
+            var panel = new StackPanel { MaxWidth = 640 };
+
+            var title = new TextBlock
+            {
+                Text = "3D map unavailable",
+                FontSize = 20,
+                FontWeight = FontWeights.SemiBold,
+                Margin = new Thickness(0, 0, 0, 8)
+            };
+            title.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding(nameof(HudTextBrush)) { Source = this });
+            panel.Children.Add(title);
+
+            var body = new TextBlock
+            {
+                TextWrapping = TextWrapping.Wrap,
+                Text = "The DirectX 11 renderer could not start, so the map has switched to 2D.\n\n" +
+                       "If you are running on Linux via Proton/Wine, install Microsoft's shader compiler into the prefix " +
+                       "Elite Tracker runs in, then restart OD Elite Tracker:",
+                Margin = new Thickness(0, 0, 0, 8)
+            };
+            body.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding(nameof(HudTextBrush)) { Source = this });
+            panel.Children.Add(body);
+
+            // Read-only TextBox so the command can be selected and copied.
+            panel.Children.Add(new System.Windows.Controls.TextBox
+            {
+                Text = fixCommand,
+                IsReadOnly = true,
+                FontFamily = new FontFamily("Consolas"),
+                Margin = new Thickness(0, 0, 0, 8),
+                Padding = new Thickness(4)
+            });
+
+            var detail = new TextBlock
+            {
+                TextWrapping = TextWrapping.Wrap,
+                Opacity = 0.6,
+                FontSize = 11,
+                Text = $"{exception.GetType().Name}: {exception.Message}"
+            };
+            detail.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding(nameof(HudTextBrush)) { Source = this });
+            panel.Children.Add(detail);
+
+            var border = new Border
+            {
+                Child = panel,
+                Padding = new Thickness(20),
+                BorderThickness = new Thickness(1),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            border.SetBinding(Border.BackgroundProperty, new System.Windows.Data.Binding(nameof(HudBgBrush)) { Source = this });
+            border.SetBinding(Border.BorderBrushProperty, new System.Windows.Data.Binding(nameof(BoxelBorderBrush)) { Source = this });
+            return border;
+        }
         #endregion
 
         #region Heatmap and Scene Geometry

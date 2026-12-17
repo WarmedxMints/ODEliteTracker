@@ -19,16 +19,21 @@ namespace ODEliteTracker.Controls.Exploration
             OrganicGrid.Loaded += OrganicGrid_Loaded;
         }
 
-        public bool FilterUnscanned
+        public Predicate<object> OrganicFilter
         {
-            get { return (bool)GetValue(FilterUnscannedProperty); }
-            set { SetValue(FilterUnscannedProperty, value); }
+            get { return (Predicate<object>)GetValue(OrganicFilterProperty); }
+            set { SetValue(OrganicFilterProperty, value); }
         }
 
-        // Using a DependencyProperty as the backing store for FilterUnscanned.  This enables animation, styling, binding, etc...
-        public static readonly DependencyProperty FilterUnscannedProperty =
-            DependencyProperty.Register(nameof(FilterUnscanned), typeof(bool), typeof(ExoGenusDataGridControl), new PropertyMetadata(false));
+        // Using a DependencyProperty as the backing store for OrganicFilter.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty OrganicFilterProperty =
+            DependencyProperty.Register(nameof(OrganicFilter), typeof(Predicate<object>), typeof(ExoGenusDataGridControl), new PropertyMetadata(null, OnOrganicFilterChanged));
 
+        private static void OnOrganicFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is ExoGenusDataGridControl control && control.TryFindResource("SortedGenar") is CollectionViewSource source)
+                source.View?.Refresh();
+        }
 
         private void OrganicGrid_Loaded(object sender, RoutedEventArgs e)
         {
@@ -55,9 +60,9 @@ namespace ODEliteTracker.Controls.Exploration
                 return;
             }
 
-            if (FilterUnscanned)
+            if (OrganicFilter != null)
             {
-                e.Accepted = !vm.Filter && vm.ScanStageEnum == OrganicScanStage.Analyse;
+                e.Accepted = OrganicFilter.Invoke(vm);
                 return;
             }
             e.Accepted = !vm.Filter;

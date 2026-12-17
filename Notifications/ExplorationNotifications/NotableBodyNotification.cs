@@ -54,7 +54,8 @@ namespace ODEliteTracker.Notifications.ExplorationNotifications
 
             ImageSource = notification switch
             {
-                BodyNotification.WideRings or BodyNotification.LandableWithRings => "/Assets/Exploration/NotificationIcons/saturn.png",
+                BodyNotification.GreenGasGiant => "/Assets/Exploration/NotificationIcons/saturn.png",
+                BodyNotification.WideRings or BodyNotification.LandableWithRings =>"/Assets/Exploration/NotificationIcons/saturn.png",
                 BodyNotification.NestedMoon => "/Assets/Exploration/NotificationIcons/nestedmoon.png",
                 BodyNotification.ShepherdMoon => "/Assets/Exploration/NotificationIcons/shepherdmoon.png",
                 BodyNotification.BioSignals => "/Assets/Exploration/NotificationIcons/exobtn.png",

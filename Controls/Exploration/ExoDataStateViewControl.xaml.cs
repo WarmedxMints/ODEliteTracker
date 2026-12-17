@@ -91,32 +91,32 @@ namespace ODEliteTracker.Controls.Exploration
 
         private static void OnStarSystemChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            if (d is ExoDataStateViewControl control && e.NewValue is StarSystemVM vm)
-            {
-                if (control.SystemFilter == null)
-                    return;
-                var valid = control.SystemFilter.Invoke(vm);
+            if (d is ExoDataStateViewControl control)
+                control.UpdateBodies();
+        }
 
-                if (!valid)
+        private void UpdateBodies()
+        {
+            if (SelectedSystem is not StarSystemVM vm || (SystemFilter != null && !SystemFilter.Invoke(vm)))
+            {
+                if (FilteredBodies != null)
                 {
-                    if (control.FilteredBodies != null)
-                    {
-                        control.FilteredBodies.Source = null;
-                        control.FilteredBodies.View?.Refresh();
-                    }
-                    return;
+                    FilteredBodies.Source = null;
+                    FilteredBodies.View?.Refresh();
                 }
-                control.FilteredBodies = new CollectionViewSource
-                {
-                    Source = vm.Bodies,
-                };
-                control.FilteredBodies.SortDescriptions.Add(new SortDescription(nameof(SystemBodyVM.BodyID), ListSortDirection.Ascending));
-                control.FilteredBodies.LiveSortingProperties.Add(nameof(SystemBodyVM.BodyID));
-                control.FilteredBodies.IsLiveSortingRequested = true;
-                control.FilteredBodies.IsLiveFilteringRequested = true;
-                control.FilteredBodies.Filter += control.BodiesFilter;
-                control.FilteredBodies.View.Refresh();
+                return;
             }
+
+            FilteredBodies = new CollectionViewSource
+            {
+                Source = vm.Bodies,
+            };
+            FilteredBodies.SortDescriptions.Add(new SortDescription(nameof(SystemBodyVM.BodyID), ListSortDirection.Ascending));
+            FilteredBodies.LiveSortingProperties.Add(nameof(SystemBodyVM.BodyID));
+            FilteredBodies.IsLiveSortingRequested = true;
+            FilteredBodies.IsLiveFilteringRequested = true;
+            FilteredBodies.Filter += DefaultBodiesFilter;
+            FilteredBodies.View.Refresh();
         }
 
         public Predicate<object> SystemFilter
@@ -126,7 +126,43 @@ namespace ODEliteTracker.Controls.Exploration
         }
         // Using a DependencyProperty as the backing store for SystemFilter.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty SystemFilterProperty =
-            DependencyProperty.Register(nameof(SystemFilter), typeof(Predicate<object>), typeof(ExoDataStateViewControl), new PropertyMetadata(null));
+            DependencyProperty.Register(nameof(SystemFilter), typeof(Predicate<object>), typeof(ExoDataStateViewControl), new PropertyMetadata(null, OnSystemFilterChanged));
+
+        private static void OnSystemFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is ExoDataStateViewControl control)
+            {
+                control.FilteredSystems?.View?.Refresh();
+                control.UpdateBodies();
+            }
+        }
+
+        public Predicate<object> BodiesFilter
+        {
+            get { return (Predicate<object>)GetValue(BodiesFilterProperty); }
+            set { SetValue(BodiesFilterProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for BodiesFilter.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty BodiesFilterProperty =
+            DependencyProperty.Register(nameof(BodiesFilter), typeof(Predicate<object>), typeof(ExoDataStateViewControl), new PropertyMetadata(null, OnBodiesFilterChanged));
+
+        private static void OnBodiesFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is ExoDataStateViewControl control)
+                control.FilteredBodies?.View?.Refresh();
+        }
+
+        public Predicate<object> OrganicFilter
+        {
+            get { return (Predicate<object>)GetValue(OrganicFilterProperty); }
+            set { SetValue(OrganicFilterProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for OrganicFilter.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty OrganicFilterProperty =
+            DependencyProperty.Register(nameof(OrganicFilter), typeof(Predicate<object>), typeof(ExoDataStateViewControl), new PropertyMetadata(null));
+
 
         public GridLength LeftColumnLength
         {
@@ -187,7 +223,7 @@ namespace ODEliteTracker.Controls.Exploration
             e.Accepted = true;
         }
 
-        private void BodiesFilter(object sender, FilterEventArgs e)
+        private void DefaultBodiesFilter(object sender, FilterEventArgs e)
         {
             if (e.Item is not SystemBodyVM vm)
             {
@@ -199,6 +235,13 @@ namespace ODEliteTracker.Controls.Exploration
                 e.Accepted = false;
                 return;
             }
+
+            if (BodiesFilter != null)
+            {
+                e.Accepted = BodiesFilter.Invoke(vm);
+                return;
+            }
+
             e.Accepted = vm.HasUnsoldExo;
         }
 

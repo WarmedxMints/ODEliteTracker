@@ -42,6 +42,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
 
         #region Shared Properties
         public StarSystemVM Owner => owner;
+        public SystemBody Body => body;
         public List<BodyParent> Parents => body.Parents ?? [];
         public string SemiMajorAxis => $"{body.SemiMajorAxis / 149_597_870_700:N2} au";
         public string Eccentricity => $"{body.Eccentricity:N3}";
@@ -294,7 +295,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
         #endregion
 
         #region UI Properties
-        public bool HasUnsoldExo => OrganicScanItems?.Any(x => x.ScanStageEnum == OrganicScanStage.Analyse) ?? false;
+        public bool HasUnsoldExo => OrganicScanItems?.Any(x => x.ScanStageEnum == OrganicScanStage.Analyse && x.DataState == DataState.Unsold) == true;
         public string OrganicValues
         {
             get

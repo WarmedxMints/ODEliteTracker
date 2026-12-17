@@ -566,19 +566,34 @@
                                                        VerticalAlignment="Center"
                                                        Margin="0 5" />
 
-                                            <ComboBox SelectedValue="{Binding AutoCopyMode, Mode=TwoWay}"
-                                                      SelectedValuePath="Tag"
-                                                      Width="160"
-                                                      Margin="{StaticResource CheckBoxMargin}"
-                                                      HorizontalAlignment="Left"
-                                                      VerticalAlignment="Center">
-                                                <ComboBoxItem Content="OFF"
-                                                              Tag="{x:Static models:AutoCopyMode.None}" />
-                                                <ComboBoxItem Content="ON ARRIVAL"
-                                                              Tag="{x:Static models:AutoCopyMode.Arrive}" />
-                                                <ComboBoxItem Content="ON GALAXY MAP"
-                                                              Tag="{x:Static models:AutoCopyMode.GalaxyMap}" />
-                                            </ComboBox>                                          
+                                            <StackPanel Orientation="Horizontal">
+                                                <ComboBox SelectedValue="{Binding BoxelAutoCopyMode, Mode=TwoWay}"
+                                                          SelectedValuePath="Tag"
+                                                          Width="170"
+                                                          Margin="{StaticResource CheckBoxMargin}"
+                                                          HorizontalAlignment="Left"
+                                                          VerticalAlignment="Center">
+                                                    <ComboBoxItem Content="UNVISTED"
+                                                                  Tag="{x:Static models:BoxelAutoCopyMode.Unvisited}" />
+                                                    <ComboBoxItem Content="UNDISCOVERD"
+                                                                  Tag="{x:Static models:BoxelAutoCopyMode.Undiscovered}" />
+                                                    <ComboBoxItem Content="BOTH"
+                                                                  Tag="{x:Static models:BoxelAutoCopyMode.Both}" />
+                                                </ComboBox>
+                                                <ComboBox SelectedValue="{Binding AutoCopyMode, Mode=TwoWay}"
+                                                          SelectedValuePath="Tag"
+                                                          Width="170"
+                                                          Margin="{StaticResource CheckBoxMargin}"
+                                                          HorizontalAlignment="Left"
+                                                          VerticalAlignment="Center">
+                                                    <ComboBoxItem Content="OFF"
+                                                                  Tag="{x:Static models:AutoCopyMode.None}" />
+                                                    <ComboBoxItem Content="ON ARRIVAL"
+                                                                  Tag="{x:Static models:AutoCopyMode.Arrive}" />
+                                                    <ComboBoxItem Content="ON GALAXY MAP"
+                                                                  Tag="{x:Static models:AutoCopyMode.GalaxyMap}" />
+                                                </ComboBox>
+                                            </StackPanel>
                                         </StackPanel>
 
                                         <StackPanel Orientation="Vertical"

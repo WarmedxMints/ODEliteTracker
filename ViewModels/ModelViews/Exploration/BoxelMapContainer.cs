@@ -196,6 +196,16 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             }
         }
 
+        public BoxelAutoCopyMode BoxelAutoCopyMode
+        {
+            get => BoxelSettings.BoxelAutoCopyMode;
+            set
+            {
+                BoxelSettings.BoxelAutoCopyMode = value;
+                OnPropertyChanged(nameof(BoxelAutoCopyMode));
+            }
+        }
+
         public BoxelStarFilterMode StarFilterMode
         {
             get => BoxelSettings.StarFilterMode;
@@ -921,38 +931,59 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             if (CurrentBoxel is not { } boxel)
                 return;
 
+            switch (BoxelAutoCopyMode)
+            {
+                case BoxelAutoCopyMode.Unvisited:
+                    _ = TryCopyNextUnvisited(boxel);
+                    break;
+                case BoxelAutoCopyMode.Undiscovered:
+                    _ = TryCopyNextUndiscovered(boxel);
+                    break;
+                default:
+                case BoxelAutoCopyMode.Both:
+                    if (!TryCopyNextUnvisited(boxel))
+                        _ = TryCopyNextUndiscovered(boxel);
+                    break;
+            }
+        }
+
+        private bool TryCopyNextUnvisited(BoxelProgress boxel)
+        {
             BoxelStar? current = boxel.VisitedStars.Values.FirstOrDefault(s => s.IsCurrent);
             if (current is null)
-                return;
+                return false;
 
-            // Primary target: closest known unvisited star from Spansh/EDSM
             BoxelStar? nextKnown = boxel.KnownUnvisitedStars.Values
-                .OrderBy(s => s.StarPos.DistanceFrom(current.StarPos))
-                .ThenBy(s => s.SystemIndex)
-                .FirstOrDefault();
+                                    .OrderBy(s => s.StarPos.DistanceFrom(current.StarPos))
+                                    .ThenBy(s => s.SystemIndex)
+                                    .FirstOrDefault();
 
             if (nextKnown is not null)
             {
                 if (string.Equals(_lastAutoCopiedName, nextKnown.Name, StringComparison.OrdinalIgnoreCase))
-                    return;
+                    return false;
 
                 _lastAutoCopiedName = nextKnown.Name;
                 //SelectedStarAddress = nextKnown.SystemAddress;
                 CopySystemName(nextKnown.Name);
-                return;
+                return true;
             }
+            return false;
+        }
 
-            // Fallback: lowest-index undiscovered gap (#0..#N) when all Spansh stars are visited
+        private bool TryCopyNextUndiscovered(BoxelProgress boxel)
+        {
             var firstGap = BoxelTracker.GetUndiscoveredGaps(boxel).FirstOrDefault();
             if (string.IsNullOrEmpty(firstGap.Name) ||
                 string.Equals(_lastAutoCopiedName, firstGap.Name, StringComparison.OrdinalIgnoreCase))
             {
-                return;
+                return false;
             }
 
             _lastAutoCopiedName = firstGap.Name;
             //SelectedStarAddress = null; // No coordinates yet for undiscovered systems
             CopySystemName(firstGap.Name);
+            return true;
         }
 
         public async Task SelectNeighbourAsync(BoxelProgress? neighbour)

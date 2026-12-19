@@ -39,8 +39,10 @@ namespace ODEliteTracker.ViewModels
                                  EdsmLogProcessor edsmLogProcessor,
                                  InaraLogProcessor inaraLogProcessor,
                                  InaraApiService inaraApiService,
-                                 WebServerService webServer)
+                                 WebServerService webServer,
+                                 NotificationService notificationService)
         {
+            this.notificationService = notificationService;
             this.themeManager = themeManager;
             this.settings = settings;
             this.navigationService = navigationService;
@@ -99,6 +101,7 @@ namespace ODEliteTracker.ViewModels
         }
 
         private readonly ThemeManager themeManager;
+        private readonly NotificationService notificationService;
         private readonly SettingsStore settings;
         private readonly NavigationService navigationService;
         private readonly IODDatabaseProvider databaseProvider;
@@ -148,6 +151,7 @@ namespace ODEliteTracker.ViewModels
             {
                 settings.CurrentFont = value;
                 themeManager.ApplyFont(value);
+                notificationService.UpdateFontSize();
                 OnPropertyChanged(nameof(CurrentFont));
             }
         }
@@ -444,21 +448,10 @@ namespace ODEliteTracker.ViewModels
                     updateEDSM: true,
                     updateInara: true);
 
-                // Immediately sync active commander credentials to EdsmApiService
+                // Apply changes to the active commander immediately
                 if (savedCommander.Id == settings.SelectedCommanderID)
                 {
-
-                    if (savedCommander.CanUseEdsm)
-                    {
-                        edsmApiService.CommanderName = savedCommander.EdsmCommanderName.Trim();
-                        edsmApiService.ApiKey = savedCommander.EdsmApiKey.Trim();
-                    }
-                    else
-                    {
-                        edsmApiService.CommanderName = string.Empty;
-                        edsmApiService.ApiKey = string.Empty;
-                        edsmApiService.ResetState();
-                    }
+                    edsmLogProcessor.ApplySettings(savedCommander);
 
                     bool wasInaraEnabled = ((JournalManager)journalManager).SelectedCommander?.CanUseInara ?? false;
 

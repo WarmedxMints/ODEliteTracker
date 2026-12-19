@@ -34,6 +34,7 @@ namespace ODEliteTracker.Inara
         private JournalCommander? _currentCommander;
         private CancellationTokenSource? _historySyncCts;
         private int _activeHistoryCmdrId;
+        private int _commanderId;
         private SessionContext _liveContext;
         private static readonly HashSet<string> SnapshotEventNames = new(StringComparer.Ordinal)
         {
@@ -136,7 +137,8 @@ namespace ODEliteTracker.Inara
                     return;
 
                 _database.UpdateCommanderInaraSync(_currentCommander.Id, syncedUtc);
-                _currentCommander = _currentCommander with { LastInaraSyncUtc = syncedUtc };
+                // Not a copy, the journal manager hands the same object back when switching back to this commander
+                _currentCommander.LastInaraSyncUtc = syncedUtc;
             };
 
             journalManager.RegisterLogProcessor(this);
@@ -153,7 +155,8 @@ namespace ODEliteTracker.Inara
 
         public override void ParseJournalEvent(JournalEntry evt)
         {
-            if (evt.OriginalEvent is null)
+            // The selected commander changes before our state is reset, so ignore the new one's events until then
+            if (evt.OriginalEvent is null || evt.CommanderID != _commanderId)
                 return;
 
             var raw = evt.OriginalEvent;
@@ -196,6 +199,12 @@ namespace ODEliteTracker.Inara
 
         public override void RunBeforeParsingHistory(int currentCmdrId)
         {
+            _commanderId = currentCmdrId;
+            CancelOtherHistorySync(currentCmdrId);
+        }
+
+        private void CancelOtherHistorySync(int currentCmdrId)
+        {
             if (_activeHistoryCmdrId != 0 && _activeHistoryCmdrId != currentCmdrId)
             {
                 _historySyncCts?.Cancel();
@@ -213,6 +222,8 @@ namespace ODEliteTracker.Inara
             };
             _inaraService.ResetState();
             _currentCommander = journalManager.SelectedCommander;
+            // Stop the previous commander's sync before the account it uploads to is changed
+            CancelOtherHistorySync(_currentCommander?.Id ?? 0);
             if (_currentCommander is { CanUseInara: true })
             {
                 _inaraService.CommanderName = _currentCommander.EffectiveInaraCommanderName;

@@ -14,6 +14,7 @@ namespace ODEliteTracker.EDDN
         private readonly CAPIService _capiService;
         private readonly IManageJournalEvents journalManager;
         private CancellationTokenSource? _capiDockCts;
+        private int _commanderId;
         private ulong _lastCapiShipyardMarketId;
         private DateTime _lastCapiShipyardFetchUtc = DateTime.MinValue;
         public override string StoreName => "EDDN";
@@ -91,15 +92,21 @@ namespace ODEliteTracker.EDDN
             _eddnService.ResetFullState();
         }
 
+        public override void RunBeforeParsingHistory(int currentCmdrId)
+        {
+            _commanderId = currentCmdrId;
+        }
+
         private readonly TimeSpan _eventAgeLimit = TimeSpan.FromMinutes(5);
         public override void ParseJournalEvent(JournalEntry evt)
         {
-            if (evt.OriginalEvent is null)
+            // The selected commander changes before our state is reset, so ignore the new one's events until then
+            if (evt.OriginalEvent is null || evt.CommanderID != _commanderId)
                 return;
 
             bool isFreshLiveEvent = IsLive && (DateTime.UtcNow - evt.TimeStamp.ToUniversalTime()) <= _eventAgeLimit;
-            // Always update state; upload to EDDN only when IsLive == true
-            _eddnService.ProcessJournalEvent(evt.OriginalEvent, isLive: IsLive);
+            // Always update state; upload to EDDN only when the event is live and recent
+            _eddnService.ProcessJournalEvent(evt.OriginalEvent, isLive: isFreshLiveEvent);
 
             if (!isFreshLiveEvent)
                 return;
@@ -155,7 +162,7 @@ namespace ODEliteTracker.EDDN
                     {
                         ulong? marketId = evt.OriginalEvent["MarketID"]?.Value<ulong>();
                         if (marketId.HasValue && marketId.Value > 0)
-                            _ = _eddnService.EnqueueFcMaterialsFromFileAsync(journalDirectory, marketId.Value);
+                            _ = _eddnService.EnqueueFcMaterialsFromFileAsync(journalDirectory, marketId.Value, evt.TimeStamp.ToUniversalTime());
                         break;
                     }
                 case JournalTypeEnum.NavRoute:

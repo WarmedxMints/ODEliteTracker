@@ -163,7 +163,7 @@ namespace ODEliteTracker.Extensions
 
         public static void AddHttpClients(this IServiceCollection services, string capiAppName, string appName)
         {
-            services.AddHttpClient<EdsmApiService>((httpClient) =>
+            services.AddHttpClient("EDSM", (httpClient) =>
             {
                 httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                 httpClient.BaseAddress = new Uri("https://www.edsm.net/");
@@ -176,6 +176,13 @@ namespace ODEliteTracker.Extensions
                         ConnectTimeout = TimeSpan.FromSeconds(10),
                     };
                 });
+
+            // One shared instance, the settings view and log processor must use the same credentials and queue
+            services.AddSingleton<EdsmApiService>(sp =>
+            {
+                var factory = sp.GetRequiredService<IHttpClientFactory>();
+                return new EdsmApiService(factory.CreateClient("EDSM"), sp.GetRequiredService<AppLogService>());
+            });
 
             services.AddHttpClient<EliteBGSApiService>((httpClient) =>
             {
@@ -297,7 +304,11 @@ namespace ODEliteTracker.Extensions
                     sp.GetRequiredService<AppLogService>())
 
                 {
+#if DEBUG
+                    UseTestSchemas = true
+#else
                     UseTestSchemas = false
+#endif
                 };
             });
 

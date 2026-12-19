@@ -18,7 +18,8 @@ namespace ODEliteTracker.EDDN
     {
         private const string LogCategory = "EDDN";
         private readonly AppLogService _appLog;
-        private readonly record struct EddnQueueItem(string Description, string Payload);
+        private readonly record struct EddnQueueItem(string Description, string Payload, int Attempt = 1);
+        private const int MaxUploadAttempts = 5;
         private const string EddnUploadUrl = "https://eddn.edcd.io:4430/upload/";
 
         // Strict allowlist for https://eddn.edcd.io/schemas/journal/1
@@ -41,7 +42,6 @@ namespace ODEliteTracker.EDDN
             "FuelLevel",
             "FuelUsed",
             "HappiestSystem",
-            "Happiness",
             "HomeSystem",
             "IsNewEntry",
             "JumpDist",
@@ -88,9 +88,12 @@ namespace ODEliteTracker.EDDN
         // Recent payload SHA-256 hashes to deduplicate CAPI vs companion JSON files
         private readonly ConcurrentDictionary<string, DateTime> _recentPayloadHashes = new();
         private readonly ConcurrentDictionary<string, DateTime> _recentCapiUploads = new();
+        // Hashes of queued messages, so an event the game logs twice is only sent once
+        private readonly ConcurrentDictionary<string, DateTime> _recentMessageHashes = new();
         private int _pendingCount;
 
         // Tracked session & system state
+        private int _sessionId;
         private string? _commanderName;
         private string? _gameVersion;
         private string? _gameBuild;
@@ -103,6 +106,10 @@ namespace ODEliteTracker.EDDN
         private JArray? _starPos;
         private ulong? _systemAddress;
 
+        // Odyssey logs the arrival signals before the FSDJump/Location event, so they are held until it arrives
+        private static readonly TimeSpan HeldFssSignalsMaxAge = TimeSpan.FromMinutes(5);
+        private readonly List<(DateTime HeldAtUtc, JObject Event)> _heldFssSignals = [];
+
         // Tracked docking state for Market / Outfitting / Shipyard / FCMaterials validation
         private bool _isDocked;
         private ulong? _dockedMarketId;
@@ -111,6 +118,12 @@ namespace ODEliteTracker.EDDN
 
         public bool UseTestSchemas { get; set; }
         public TimeSpan CompanionFileReadDelay { get; set; } = TimeSpan.FromMilliseconds(500);
+
+        // EDDN requires at least 1 minute before retrying a failed message
+        public TimeSpan RetryDelay { get; set; } = TimeSpan.FromMinutes(1);
+
+        // Debug builds append every upload and its result to a daily file in this folder
+        public string PayloadLogDirectory { get; set; } = @"C:\Temp";
 
         public int PendingCount => Math.Max(0, Volatile.Read(ref _pendingCount));
 
@@ -138,7 +151,7 @@ namespace ODEliteTracker.EDDN
                 FullMode = BoundedChannelFullMode.DropOldest,
                 SingleReader = true,
                 SingleWriter = false
-            });
+            }, _ => Interlocked.Decrement(ref _pendingCount));
 
             _workerTask = Task.Run(() => ProcessQueueAsync(_cts.Token));
         }
@@ -147,6 +160,7 @@ namespace ODEliteTracker.EDDN
         {
             lock (_stateLock)
             {
+                _sessionId++;
                 _commanderName = null;
                 _gameVersion = null;
                 _gameBuild = null;
@@ -160,6 +174,7 @@ namespace ODEliteTracker.EDDN
                 _dockedStationName = null;
                 _dockedStarSystem = null;
                 _isNonMainGame = false;
+                _heldFssSignals.Clear();
             }
         }
 
@@ -247,6 +262,9 @@ namespace ODEliteTracker.EDDN
             {
                 EnqueueJournalEvent(eventName, rawEvent);
             }
+
+            if (eventName is "FSDJump" or "Location" or "CarrierJump")
+                SendHeldFssSignals();
         }
 
 
@@ -263,6 +281,14 @@ namespace ODEliteTracker.EDDN
                     && !string.IsNullOrEmpty(_gameVersion);
             }
         }
+
+        private int CurrentSessionId
+        {
+            get { lock (_stateLock) return _sessionId; }
+        }
+
+        /// <summary>Checks the commander hasn't been changed while a companion file was being read.</summary>
+        private bool CanStillUpload(int sessionId) => CurrentSessionId == sessionId && CanUpload();
 
         private void UpdateSessionState(string eventName, JObject raw)
         {
@@ -338,7 +364,13 @@ namespace ODEliteTracker.EDDN
                         _dockedStationName = raw["StationName"]?.Value<string>();
                         if (raw["StarSystem"]?.Type == JTokenType.String)
                             _starSystem = raw["StarSystem"]!.Value<string>();
-                        _systemAddress = raw["SystemAddress"].GetULong() ?? _systemAddress;
+                        ulong? dockedAddress = raw["SystemAddress"].GetULong();
+                        if (dockedAddress.HasValue && dockedAddress != _systemAddress)
+                        {
+                            // Docked has no StarPos, so a missed jump would leave us with the previous system's position
+                            _systemAddress = dockedAddress;
+                            _starPos = null;
+                        }
                         _dockedStarSystem = _starSystem;
                         break;
 
@@ -512,6 +544,23 @@ namespace ODEliteTracker.EDDN
             EnqueueEnvelope(BuildSchemaUrl("codexentry/1"), message, null, null, $"Codex Entry | {message["System"]}");
         }
 
+        private void SendHeldFssSignals()
+        {
+            List<JObject> toSend;
+            lock (_stateLock)
+            {
+                // Signals for any other system can't be given a position, so they are dropped
+                var oldest = DateTime.UtcNow - HeldFssSignalsMaxAge;
+                toSend = [.. _heldFssSignals
+                    .Where(x => x.HeldAtUtc >= oldest && x.Event["SystemAddress"].GetULong() == _systemAddress)
+                    .Select(x => x.Event)];
+                _heldFssSignals.Clear();
+            }
+
+            foreach (var held in toSend)
+                EnqueueFssSignalsDiscovered(held);
+        }
+
         private void EnqueueFssSignalsDiscovered(JObject mergedFssEvent)
         {
             string? starSystem;
@@ -519,10 +568,19 @@ namespace ODEliteTracker.EDDN
             ulong? trackedSysAddr;
             bool horizons, odyssey;
 
+            ulong? signalSysAddr = mergedFssEvent["SystemAddress"].GetULong();
+
             lock (_stateLock)
             {
-                if (string.IsNullOrEmpty(_starSystem) || _starPos is null || !_systemAddress.HasValue)
+                if (string.IsNullOrEmpty(_starSystem) || _starPos is null || !_systemAddress.HasValue
+                    || (signalSysAddr.HasValue && signalSysAddr != _systemAddress))
+                {
+                    var oldest = DateTime.UtcNow - HeldFssSignalsMaxAge;
+                    _heldFssSignals.RemoveAll(x => x.HeldAtUtc < oldest);
+                    if (signalSysAddr is > 0)
+                        _heldFssSignals.Add((DateTime.UtcNow, mergedFssEvent));
                     return;
+                }
 
                 starSystem = _starSystem;
                 starPos = (JArray)_starPos.DeepClone();
@@ -534,11 +592,11 @@ namespace ODEliteTracker.EDDN
             if ((mergedFssEvent["Signals"] ?? mergedFssEvent["signals"]) is not JArray rawSignals || rawSignals.Count == 0)
                 return;
 
-            ulong sysAddr = mergedFssEvent["SystemAddress"].GetULong() ?? trackedSysAddr.Value;
-            if (sysAddr == 0 || sysAddr != trackedSysAddr.Value)
+            ulong sysAddr = signalSysAddr ?? trackedSysAddr.Value;
+            if (sysAddr == 0)
                 return;
 
-            var seenSignals = new HashSet<string>(StringComparer.Ordinal);
+            // Identical signals are kept, a system can have several resource sites of the same type
             var cleanSignals = new JArray();
             foreach (var item in rawSignals.OfType<JObject>())
             {
@@ -571,7 +629,7 @@ namespace ODEliteTracker.EDDN
                 {
                     continue;
                 }
-                if (sig.Count > 0 && seenSignals.Add(sig.ToString(Formatting.None)))
+                if (sig.Count > 0)
                 {
                     cleanSignals.Add(sig);
                 }
@@ -816,6 +874,7 @@ namespace ODEliteTracker.EDDN
 
         public async Task EnqueueMarketFromFileAsync(string journalDirectory, ulong expectedMarketId, CancellationToken ct = default)
         {
+            int sessionId = CurrentSessionId;
             if (!CanUpload()
                 || !ValidateDockedMarket(expectedMarketId)
                 || WasRecentlyUploadedByCapi("commodity/3", expectedMarketId, TimeSpan.FromMinutes(1)))
@@ -828,7 +887,11 @@ namespace ODEliteTracker.EDDN
 
             string filePath = Path.Combine(journalDirectory, "Market.json");
             var json = await ReadCompanionJsonValidatedAsync(filePath, expectedMarketId, ct);
-            if (json is null || json["Items"] is not JArray items || items.Count == 0)
+            if (!CanStillUpload(sessionId))
+                return;
+
+            // An empty list is still sent, it tells listeners a carrier no longer has any orders
+            if (json is null || json["Items"] is not JArray items)
                 return;
 
             if (!ValidateDockedMarket(expectedMarketId, out string? systemName, out string? stationName, out bool horizons, out bool odyssey))
@@ -837,12 +900,13 @@ namespace ODEliteTracker.EDDN
             var commodities = new JArray();
             foreach (var item in items.OfType<JObject>())
             {
-                if (item["Producer"].GetBool() == false && item["Consumer"].GetBool() == false)
+                // Limpets
+                if (item["Category"]?.Value<string>()?.Contains("NonMarketable", StringComparison.OrdinalIgnoreCase) == true)
                     continue;
 
                 string rawName = item["Name"]?.Value<string>() ?? string.Empty;
                 string cleanName = StripCommodityAffixes(rawName);
-                if (string.IsNullOrEmpty(cleanName))
+                if (string.IsNullOrEmpty(cleanName) || string.Equals(cleanName, "drones", StringComparison.OrdinalIgnoreCase))
                     continue;
 
                 var entry = new JObject
@@ -868,9 +932,6 @@ namespace ODEliteTracker.EDDN
                 commodities.Add(entry);
             }
 
-            if (commodities.Count == 0)
-                return;
-
             var message = new JObject
             {
                 ["timestamp"] = ExtractIsoTimestamp(json),
@@ -890,6 +951,7 @@ namespace ODEliteTracker.EDDN
 
         public async Task EnqueueOutfittingFromFileAsync(string journalDirectory, ulong expectedMarketId, CancellationToken ct = default)
         {
+            int sessionId = CurrentSessionId;
             if (!CanUpload()
                 || !ValidateDockedMarket(expectedMarketId)
                 || WasRecentlyUploadedByCapi("outfitting/2", expectedMarketId, TimeSpan.FromMinutes(10)))
@@ -902,6 +964,9 @@ namespace ODEliteTracker.EDDN
 
             string filePath = Path.Combine(journalDirectory, "Outfitting.json");
             var json = await ReadCompanionJsonValidatedAsync(filePath, expectedMarketId, ct);
+            if (!CanStillUpload(sessionId))
+                return;
+
             if (json is null || json["Items"] is not JArray items || items.Count == 0)
                 return;
 
@@ -946,6 +1011,7 @@ namespace ODEliteTracker.EDDN
 
         public async Task EnqueueShipyardFromFileAsync(string journalDirectory, ulong expectedMarketId, CancellationToken ct = default)
         {
+            int sessionId = CurrentSessionId;
             if (!CanUpload()
                 || !ValidateDockedMarket(expectedMarketId)
                 || WasRecentlyUploadedByCapi("shipyard/2", expectedMarketId, TimeSpan.FromMinutes(10)))
@@ -958,6 +1024,9 @@ namespace ODEliteTracker.EDDN
 
             string filePath = Path.Combine(journalDirectory, "Shipyard.json");
             var json = await ReadCompanionJsonValidatedAsync(filePath, expectedMarketId, ct);
+            if (!CanStillUpload(sessionId))
+                return;
+
             if (json is null || json["PriceList"] is not JArray priceList || priceList.Count == 0)
                 return;
 
@@ -999,18 +1068,19 @@ namespace ODEliteTracker.EDDN
 
         /// <summary>
         /// Reads FCMaterials.json after the FCMaterials journal event fires and uploads to fcmaterials_journal/1.
-        /// Note: CarrierName is intentionally omitted per fcmaterials_journal/1 schema rules.
+        /// Note: CarrierName is required by fcmaterials_journal/1, but must not be sent on fcmaterials_capi/1.
         /// </summary>
-        public async Task EnqueueFcMaterialsFromFileAsync(string journalDirectory, ulong expectedMarketId, CancellationToken ct = default)
+        public async Task EnqueueFcMaterialsFromFileAsync(string journalDirectory, ulong expectedMarketId, DateTime eventTimeUtc, CancellationToken ct = default)
         {
+            int sessionId = CurrentSessionId;
             if (!CanUpload())
                 return;
 
             string filePath = Path.Combine(journalDirectory, "FCMaterials.json");
-            if (!File.Exists(filePath))
+            JObject? json = await ReadFcMaterialsJsonAsync(filePath, expectedMarketId, eventTimeUtc, ct).ConfigureAwait(false);
+            if (!CanStillUpload(sessionId))
                 return;
 
-            JObject? json = await ReadJsonFileWithRetryAsync(filePath, ct).ConfigureAwait(false);
             if (json is null)
                 return;
 
@@ -1031,8 +1101,7 @@ namespace ODEliteTracker.EDDN
                                ?? (dockedMarketId == marketId ? dockedStation : null)
                                ?? carrierId;
 
-            if (marketId == 0 || marketId != expectedMarketId ||
-                string.IsNullOrWhiteSpace(carrierId) || string.IsNullOrWhiteSpace(carrierName))
+            if (string.IsNullOrWhiteSpace(carrierId) || string.IsNullOrWhiteSpace(carrierName))
             {
                 return;
             }
@@ -1066,6 +1135,7 @@ namespace ODEliteTracker.EDDN
 
         public async Task EnqueueNavRouteFromFileAsync(string journalDirectory, CancellationToken ct = default)
         {
+            int sessionId = CurrentSessionId;
             if (!CanUpload())
                 return;
 
@@ -1073,6 +1143,9 @@ namespace ODEliteTracker.EDDN
 
             string filePath = Path.Combine(journalDirectory, "NavRoute.json");
             var json = await ReadJsonFileWithRetryAsync(filePath, ct);
+            if (!CanStillUpload(sessionId))
+                return;
+
             if (json is null || json["Route"] is not JArray route || route.Count == 0)
                 return;
 
@@ -1114,7 +1187,9 @@ namespace ODEliteTracker.EDDN
             if (marketId == 0 || !ValidateDockedMarket(marketId, out string? dockedSystem, out string? dockedStation, out bool horizons, out bool odyssey))
                 return;
 
-            if (starport["commodities"] is not JArray rawCommodities || rawCommodities.Count == 0)
+            // Only carriers have "orders". Their markets can be emptied, other stations may just not have a market
+            if (starport["commodities"] is not JArray rawCommodities
+                || (rawCommodities.Count == 0 && starport["orders"] is not JObject))
                 return;
 
             string systemName = lastSystem?["name"]?.Value<string>() ?? dockedSystem ?? string.Empty;
@@ -1152,7 +1227,7 @@ namespace ODEliteTracker.EDDN
                 };
 
                 if (item["statusFlags"] is JArray flags && flags.Count > 0)
-                    entry["statusFlags"] = flags.DeepClone();
+                    entry["statusFlags"] = new JArray(flags.Distinct(JToken.EqualityComparer));
 
                 commodities.Add(entry);
             }
@@ -1352,13 +1427,14 @@ namespace ODEliteTracker.EDDN
                 return;
 
             var ships = new JArray();
+            var seenShips = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             if (shipsObj["shipyard_list"] is JObject availableList)
             {
                 foreach (var prop in availableList.Properties())
                 {
                     string? shipName = prop.Value["name"]?.Value<string>();
-                    if (!string.IsNullOrEmpty(shipName))
+                    if (!string.IsNullOrEmpty(shipName) && seenShips.Add(shipName))
                         ships.Add(shipName);
                 }
             }
@@ -1368,7 +1444,7 @@ namespace ODEliteTracker.EDDN
                 foreach (var item in unavailableList.OfType<JObject>())
                 {
                     string? shipName = item["name"]?.Value<string>();
-                    if (!string.IsNullOrEmpty(shipName))
+                    if (!string.IsNullOrEmpty(shipName) && seenShips.Add(shipName))
                         ships.Add(shipName);
                 }
             }
@@ -1477,6 +1553,34 @@ namespace ODEliteTracker.EDDN
             return null;
         }
 
+        /// <summary>
+        /// Waits for the game to write the file belonging to this journal event. Checking the market id alone
+        /// would accept the previous contents when the same carrier's bartender is opened again.
+        /// </summary>
+        private async Task<JObject?> ReadFcMaterialsJsonAsync(
+            string filePath,
+            ulong expectedMarketId,
+            DateTime eventTimeUtc,
+            CancellationToken ct)
+        {
+            for (int attempt = 0; attempt < 10; attempt++)
+            {
+                if (attempt > 0)
+                    await Task.Delay(CompanionFileReadDelay, ct).ConfigureAwait(false);
+
+                var json = await ReadJsonFileWithRetryAsync(filePath, ct).ConfigureAwait(false);
+                if (json != null
+                    && json["MarketID"].GetULong() == expectedMarketId
+                    && TryGetTimestampUtc(json, out DateTime fileTimeUtc)
+                    && fileTimeUtc >= eventTimeUtc)
+                {
+                    return json;
+                }
+            }
+
+            return null;
+        }
+
         private static async Task<JObject?> ReadJsonFileWithRetryAsync(string filePath, CancellationToken ct)
         {
             if (!File.Exists(filePath))
@@ -1564,6 +1668,19 @@ namespace ODEliteTracker.EDDN
 
         #region Queue & HTTP Worker
 
+        private bool TryMarkMessageUnique(string schemaRef, JObject message)
+        {
+            var now = DateTime.UtcNow;
+            foreach (var kvp in _recentMessageHashes)
+            {
+                if (now - kvp.Value > TimeSpan.FromHours(1))
+                    _recentMessageHashes.TryRemove(kvp.Key, out _);
+            }
+
+            string raw = $"{schemaRef}:{message.ToString(Formatting.None)}";
+            return _recentMessageHashes.TryAdd(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(raw))), now);
+        }
+
         private void EnqueueEnvelope(string schemaRef, JObject message, string? gameVersionOverride = null, string? gameBuildOverride = null, string? messageOverride = null)
         {
             string uploaderId;
@@ -1572,10 +1689,17 @@ namespace ODEliteTracker.EDDN
 
             lock (_stateLock)
             {
-                uploaderId = _commanderName ?? "Unknown";
+                // State was reset by a commander change
+                if (string.IsNullOrEmpty(_commanderName))
+                    return;
+
+                uploaderId = _commanderName;
                 gameVersion = gameVersionOverride ?? _gameVersion ?? string.Empty;
                 gameBuild = gameBuildOverride ?? _gameBuild ?? string.Empty;
             }
+
+            if (!TryMarkMessageUnique(schemaRef, message))
+                return;
 
             var header = new JObject
             {
@@ -1621,9 +1745,11 @@ namespace ODEliteTracker.EDDN
             System.Diagnostics.Debug.WriteLine($"[EDDN PAYLOAD] {envelope.ToString(Formatting.Indented)}");
 #endif
 
-            if (_uploadQueue.Writer.TryWrite(new EddnQueueItem(eventName, json)))
+            // Count first, the worker could finish the item before TryWrite returns
+            Interlocked.Increment(ref _pendingCount);
+            if (!_uploadQueue.Writer.TryWrite(new EddnQueueItem(eventName, json)))
             {
-                Interlocked.Increment(ref _pendingCount);
+                Interlocked.Decrement(ref _pendingCount);
             }
         }
 
@@ -1679,64 +1805,118 @@ namespace ODEliteTracker.EDDN
 
         private async Task ProcessQueueAsync(CancellationToken ct)
         {
-            int retryDelayMs = 2000;
-
             await foreach (var item in _uploadQueue.Reader.ReadAllAsync(ct))
             {
+                bool retry = false;
                 try
                 {
-                    while (!ct.IsCancellationRequested)
-                    {
-                        try
-                        {
-                            using var request = new HttpRequestMessage(HttpMethod.Post, EddnUploadUrl);
-                            request.Content = CreateGzipContent(item.Payload);
-                            using var response = await _httpClient.SendAsync(request, ct);
-
-                            if (response.IsSuccessStatusCode)
-                            {
-                                retryDelayMs = 2000;
-                                _appLog.Activity(LogCategory, $"Sent {item.Description}");
-                                break;
-                            }
-                            if (response.StatusCode is System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.RequestEntityTooLarge)
-                            {
-                                string errorBody = await response.Content.ReadAsStringAsync(ct);
-                                _appLog.Error(LogCategory, $"Gateway rejected {item.Description} ({(int)response.StatusCode}): {errorBody}");
-                                break;
-                            }
-                            int statusCode = (int)response.StatusCode;
-                            if (statusCode is >= 400 and < 500 and not 408 and not 429)
-                            {
-                                string errorBody = await response.Content.ReadAsStringAsync(ct);
-                                if (errorBody.Length > 300)
-                                    errorBody = errorBody[..300] + "...";
-
-                                _appLog.Error(LogCategory, $"Gateway rejected {item.Description} ({statusCode}): {errorBody}");
-                                break;
-                            }
-
-                            _appLog.Warn(LogCategory, $"Gateway returned HTTP {(int)response.StatusCode} for {item.Description}, retrying in {retryDelayMs / 1000}s...");
-                            await Task.Delay(retryDelayMs, ct);
-                            retryDelayMs = Math.Min(retryDelayMs * 2, 60_000);
-                        }
-                        catch (OperationCanceledException) when (ct.IsCancellationRequested)
-                        {
-                            return;
-                        }
-                        catch (Exception ex)
-                        {
-                            _appLog.Warn(LogCategory, $"Upload error for {item.Description} ({ex.Message}), retrying in {retryDelayMs / 1000}s...");
-                            await Task.Delay(retryDelayMs, ct);
-                            retryDelayMs = Math.Min(retryDelayMs * 2, 60_000);
-                        }
-                    }
+                    retry = !await TryUploadAsync(item, ct);
                 }
                 finally
                 {
-                    Interlocked.Decrement(ref _pendingCount);
+                    if (!retry)
+                        Interlocked.Decrement(ref _pendingCount);
                 }
+
+                // Retried in the background so one failing message doesn't hold up the others
+                if (retry)
+                    _ = RequeueAfterDelayAsync(item, ct);
             }
+        }
+
+        /// <returns>False if the upload should be retried later.</returns>
+        private async Task<bool> TryUploadAsync(EddnQueueItem item, CancellationToken ct)
+        {
+            string failure;
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Post, EddnUploadUrl);
+                request.Content = CreateGzipContent(item.Payload);
+                using var response = await _httpClient.SendAsync(request, ct);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    _appLog.Activity(LogCategory, $"Sent {item.Description}");
+                    LogPayload(item, "Sent");
+                    return true;
+                }
+
+                int statusCode = (int)response.StatusCode;
+                if (statusCode is >= 400 and < 500 and not 408 and not 429)
+                {
+                    string errorBody = await response.Content.ReadAsStringAsync(ct);
+                    if (errorBody.Length > 1000)
+                        errorBody = errorBody[..1000] + "...";
+
+                    _appLog.Error(LogCategory, $"Gateway rejected {item.Description} ({statusCode}): {errorBody}");
+                    LogPayload(item, $"Rejected ({statusCode}): {errorBody}");
+                    return true;
+                }
+
+                failure = $"Gateway returned HTTP {statusCode}";
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                return true;
+            }
+            catch (Exception ex)
+            {
+                failure = $"Upload error ({ex.Message})";
+            }
+
+            LogPayload(item, $"Failed: {failure}");
+
+            if (item.Attempt >= MaxUploadAttempts)
+            {
+                _appLog.Error(LogCategory, $"{failure} for {item.Description}, giving up after {item.Attempt} attempts");
+                return true;
+            }
+
+            _appLog.Warn(LogCategory, $"{failure} for {item.Description}, retrying in {RetryDelay.TotalSeconds:0}s...");
+            return false;
+        }
+
+        [System.Diagnostics.Conditional("DEBUG")]
+        private void LogPayload(EddnQueueItem item, string result)
+        {
+            try
+            {
+                // One JSON object per line
+                var now = DateTime.UtcNow;
+                var line = new JObject
+                {
+                    ["loggedAt"] = now.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", System.Globalization.CultureInfo.InvariantCulture),
+                    ["result"] = result,
+                    ["attempt"] = item.Attempt,
+                    ["description"] = item.Description,
+                    ["payload"] = new JRaw(item.Payload)
+                };
+
+                Directory.CreateDirectory(PayloadLogDirectory);
+                File.AppendAllText(Path.Combine(PayloadLogDirectory, $"eddn-{now:yyyy-MM-dd}.jsonl"),
+                    line.ToString(Formatting.None) + Environment.NewLine);
+            }
+            catch (Exception ex)
+            {
+                // Never let debug logging affect uploads
+                System.Diagnostics.Debug.WriteLine($"[EDDN PAYLOAD LOG] {ex.Message}");
+            }
+        }
+
+        private async Task RequeueAfterDelayAsync(EddnQueueItem item, CancellationToken ct)
+        {
+            try
+            {
+                await Task.Delay(RetryDelay, ct).ConfigureAwait(false);
+                if (_uploadQueue.Writer.TryWrite(item with { Attempt = item.Attempt + 1 }))
+                    return;
+            }
+            catch (OperationCanceledException)
+            {
+                // Shutting down
+            }
+
+            Interlocked.Decrement(ref _pendingCount);
         }
 
 
@@ -1788,24 +1968,28 @@ namespace ODEliteTracker.EDDN
         }
         #endregion
 
-        private static string ExtractIsoTimestamp(JObject json)
+        private static bool TryGetTimestampUtc(JObject json, out DateTime timestampUtc)
         {
             var token = json["timestamp"];
             if (token?.Type == JTokenType.Date)
             {
-                return token.Value<DateTime>().ToUniversalTime()
-                    .ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
+                timestampUtc = token.Value<DateTime>().ToUniversalTime();
+                return true;
             }
 
-            if (token?.Type == JTokenType.String &&
-                DateTime.TryParse(token.Value<string>(), System.Globalization.CultureInfo.InvariantCulture,
+            timestampUtc = default;
+            return token?.Type == JTokenType.String
+                && DateTime.TryParse(token.Value<string>(), System.Globalization.CultureInfo.InvariantCulture,
                     System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal,
-                    out var parsed))
-            {
-                return parsed.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
-            }
+                    out timestampUtc);
+        }
 
-            return DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
+        private static string ExtractIsoTimestamp(JObject json)
+        {
+            if (!TryGetTimestampUtc(json, out DateTime timestampUtc))
+                timestampUtc = DateTime.UtcNow;
+
+            return timestampUtc.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
         }
 
     }

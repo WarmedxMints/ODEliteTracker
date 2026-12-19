@@ -15,6 +15,7 @@ namespace ODEliteTracker.EDSM
 
         private CancellationTokenSource? _historySyncCts;
         private JournalCommander? _currentCommander;
+        private int _commanderId;
         private volatile bool _historySyncRunning;
         public override bool ShowLogParserActivity => false;
         public override string StoreName => "EDSM";
@@ -52,6 +53,7 @@ namespace ODEliteTracker.EDSM
         public override void RunBeforeParsingHistory(int currentCmdrId)
         {
             CancelPendingHistorySync();
+            _commanderId = currentCmdrId;
             _currentCommander = _database.GetCommander(currentCmdrId);
 
             if (_currentCommander is null || !_currentCommander.CanUseEdsm)
@@ -84,6 +86,22 @@ namespace ODEliteTracker.EDSM
             {
                 TriggerHistorySync(_currentCommander.Id);
             }
+        }
+
+        /// <summary>Applies saved settings for the active commander without needing a reload.</summary>
+        public void ApplySettings(JournalCommander commander)
+        {
+            if (!commander.CanUseEdsm)
+            {
+                CancelPendingHistorySync();
+                _currentCommander = commander;
+                _edsmService.Disable();
+                return;
+            }
+
+            // Only catch up if EDSM was just turned on or the account changed
+            if (_edsmService.CommanderName != commander.EffectiveEdsmCommanderName || _edsmService.ApiKey != commander.EdsmApiKey)
+                TriggerHistorySync(commander.Id);
         }
 
         public void TriggerHistorySync(int commanderId)
@@ -155,7 +173,8 @@ namespace ODEliteTracker.EDSM
 
         public override void ParseJournalEvent(JournalEntry evt)
         {
-            if (evt.OriginalEvent is null)
+            // The selected commander changes before our state is reset, so ignore the new one's events until then
+            if (evt.OriginalEvent is null || evt.CommanderID != _commanderId)
                 return;
 
             bool isFreshLiveEvent = IsLive && (DateTime.UtcNow - evt.TimeStamp) <= _eventAgeLimit;

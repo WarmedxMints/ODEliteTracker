@@ -75,6 +75,9 @@ namespace ODEliteTracker.Inara
         private readonly SemaphoreSlim _flushLock = new(1, 1);
         private readonly Timer _flushTimer;
         private List<InaraEventItem>? _pendingRetry;
+        // Goes up on every reset, so an upload still in flight can tell the commander was changed
+        private readonly Lock _sessionLock = new();
+        private int _sessionId;
 
         public string CommanderName { get; set; } = string.Empty;
         public string CommanderFrontierId { get; set; } = string.Empty;
@@ -98,9 +101,13 @@ namespace ODEliteTracker.Inara
 
         public void ResetState()
         {
-            _batchQueue.Clear();
-            _pendingRetry = null;
-            CommanderFrontierId = string.Empty;
+            lock (_sessionLock)
+            {
+                _sessionId++;
+                _batchQueue.Clear();
+                _pendingRetry = null;
+                CommanderFrontierId = string.Empty;
+            }
         }
 
         public void EnqueueEvent(string eventName, DateTime eventTimestampUtc, JObject eventData)
@@ -128,6 +135,7 @@ namespace ODEliteTracker.Inara
             var batch = new List<InaraEventItem>();
             bool handled = false;
             string startCommanderKey = CurrentCommanderKey;
+            int sessionId = 0;
 
             try
             {
@@ -135,16 +143,28 @@ namespace ODEliteTracker.Inara
                 if (IsRateLimited || _isHistoricalSyncActive)
                     return;
 
-                // Events from a failed upload go first so ordering is preserved
-                if (_pendingRetry is { } retry)
-                {
-                    batch.AddRange(retry);
-                    _pendingRetry = null;
-                }
+                string requestCommanderKey, requestCommanderName, requestApiKey, requestFrontierId;
 
-                while (batch.Count < 100 && _batchQueue.TryDequeue(out var item))
+                // Take the events and the account they belong to together
+                lock (_sessionLock)
                 {
-                    batch.Add(item);
+                    sessionId = _sessionId;
+                    requestCommanderKey = CurrentCommanderKey;
+                    requestCommanderName = CommanderName;
+                    requestApiKey = ApiKey;
+                    requestFrontierId = CommanderFrontierId;
+
+                    // Events from a failed upload go first so ordering is preserved
+                    if (_pendingRetry is { } retry)
+                    {
+                        batch.AddRange(retry);
+                        _pendingRetry = null;
+                    }
+
+                    while (batch.Count < 100 && _batchQueue.TryDequeue(out var item))
+                    {
+                        batch.Add(item);
+                    }
                 }
 
                 if (batch.Count == 0)
@@ -173,11 +193,6 @@ namespace ODEliteTracker.Inara
                     });
                 }
 
-                string requestCommanderKey = CurrentCommanderKey;
-                string requestCommanderName = CommanderName;
-                string requestApiKey = ApiKey;
-                string requestFrontierId = CommanderFrontierId;
-
                 var payload = BuildEnvelope(requestCommanderName, requestApiKey, requestFrontierId, eventsArray);
                 using var content = new StringContent(payload.ToString(Formatting.None), Encoding.UTF8, "application/json");
                 using var response = await _httpClient.PostAsync(string.Empty, content, ct);
@@ -195,7 +210,7 @@ namespace ODEliteTracker.Inara
                 if (TryHandleRateLimit(headerStatus, headerText, requestCommanderKey, requestCommanderName))
                 {
                     // Only keep them if the user hasn't switched commanders while the request was in flight
-                    HoldForRetry(batch, requestCommanderKey);
+                    HoldForRetry(batch, requestCommanderKey, sessionId);
                     return;
                 }
 
@@ -203,7 +218,7 @@ namespace ODEliteTracker.Inara
                 if ((int)response.StatusCode >= 500)
                 {
                     _appLog.Error(LogCategory, $"Upload failed with HTTP {(int)response.StatusCode}");
-                    HoldForRetry(batch, requestCommanderKey);
+                    HoldForRetry(batch, requestCommanderKey, sessionId);
                     return;
                 }
 
@@ -258,7 +273,7 @@ namespace ODEliteTracker.Inara
                 {
                     var eventString = succeeded == 1 ? "event" : "events";
                     _appLog.Activity(LogCategory, $"Uploaded {succeeded} {eventString}");
-                    if (newestTimestamp > DateTime.MinValue)
+                    if (newestTimestamp > DateTime.MinValue && IsCurrentSession(sessionId))
                     {
                         OnLiveBatchUploaded?.Invoke(newestTimestamp);
                     }
@@ -268,13 +283,13 @@ namespace ODEliteTracker.Inara
             {
                 // Expected on shutdown timeout
                 if (!handled)
-                    HoldForRetry(batch, startCommanderKey);
+                    HoldForRetry(batch, startCommanderKey, sessionId);
             }
             catch (Exception ex)
             {
                 _appLog.Error(LogCategory, $"Upload error: {ex.Message}", ex);
                 if (!handled)
-                    HoldForRetry(batch, startCommanderKey);
+                    HoldForRetry(batch, startCommanderKey, sessionId);
             }
             finally
             {
@@ -282,15 +297,26 @@ namespace ODEliteTracker.Inara
             }
         }
 
-        private void HoldForRetry(List<InaraEventItem> batch, string commanderKey)
+        private bool IsCurrentSession(int sessionId)
+        {
+            lock (_sessionLock)
+                return _sessionId == sessionId;
+        }
+
+        private void HoldForRetry(List<InaraEventItem> batch, string commanderKey, int sessionId)
         {
             if (batch.Count == 0)
                 return;
 
-            if (!string.Equals(CurrentCommanderKey, commanderKey, StringComparison.OrdinalIgnoreCase))
-                return;
+            lock (_sessionLock)
+            {
+                // The commander was changed, the history sync sends these the next time they are selected
+                if (_sessionId != sessionId
+                    || !string.Equals(CurrentCommanderKey, commanderKey, StringComparison.OrdinalIgnoreCase))
+                    return;
 
-            _pendingRetry = batch;
+                _pendingRetry = batch;
+            }
         }
 
         public async Task<(bool IsValid, string Message)> VerifyCredentialsAsync(

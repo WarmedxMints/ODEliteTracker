@@ -77,6 +77,9 @@ namespace ODEliteTracker.Services
         private string _gameVersion = string.Empty;
         private string _gameBuild = string.Empty;
         private List<JObject>? _pendingRetry;
+        // Goes up on every reset, so an upload still in flight can tell the commander was changed
+        private readonly Lock _sessionLock = new();
+        private int _sessionId;
         private DateTime _retryAfterUtc = DateTime.MinValue;
 
         public ODEventHandler<Exception> OnError = new();
@@ -96,11 +99,31 @@ namespace ODEliteTracker.Services
 
         public void ResetState()
         {
+            lock (_sessionLock)
+            {
+                ClearPending();
+                _gameVersion = string.Empty;
+                _gameBuild = string.Empty;
+            }
+        }
+
+        /// <summary>Stops uploads, but keeps the game version so they can be turned back on mid-game.</summary>
+        public void Disable()
+        {
+            lock (_sessionLock)
+            {
+                CommanderName = string.Empty;
+                ApiKey = string.Empty;
+                ClearPending();
+            }
+        }
+
+        private void ClearPending()
+        {
+            _sessionId++;
             _batchQueue.Clear();
             _pendingRetry = null;
             _retryAfterUtc = DateTime.MinValue;
-            _gameVersion = string.Empty;
-            _gameBuild = string.Empty;
         }
 
         public async Task EnsureDiscardListLoadedAsync(CancellationToken ct = default)
@@ -185,23 +208,36 @@ namespace ODEliteTracker.Services
 
             var batch = new List<JObject>();
             bool handled = false;
+            int sessionId = 0;
 
             try
             {
                 await EnsureDiscardListLoadedAsync(cts.Token);
 
-                // Events from a failed upload go first so ordering is preserved
-                if (_pendingRetry is { } retry)
-                {
-                    batch.AddRange(retry);
-                    _pendingRetry = null;
-                }
+                string commanderName, apiKey, gameVersion, gameBuild;
 
-                while (batch.Count < 100 && _batchQueue.TryDequeue(out var evt))
+                // Take the events and the account they belong to together
+                lock (_sessionLock)
                 {
-                    var name = evt.Value<string>("event");
-                    if (!string.IsNullOrEmpty(name) && !_discardedEvents.Contains(name))
-                        batch.Add(evt);
+                    sessionId = _sessionId;
+                    commanderName = CommanderName;
+                    apiKey = ApiKey;
+                    gameVersion = _gameVersion;
+                    gameBuild = _gameBuild;
+
+                    // Events from a failed upload go first so ordering is preserved
+                    if (_pendingRetry is { } retry)
+                    {
+                        batch.AddRange(retry);
+                        _pendingRetry = null;
+                    }
+
+                    while (batch.Count < 100 && _batchQueue.TryDequeue(out var evt))
+                    {
+                        var name = evt.Value<string>("event");
+                        if (!string.IsNullOrEmpty(name) && !_discardedEvents.Contains(name))
+                            batch.Add(evt);
+                    }
                 }
 
                 if (batch.Count == 0)
@@ -221,12 +257,12 @@ namespace ODEliteTracker.Services
 
                 var form = new Dictionary<string, string>
                 {
-                    ["commanderName"] = CommanderName,
-                    ["apiKey"] = ApiKey,
+                    ["commanderName"] = commanderName,
+                    ["apiKey"] = apiKey,
                     ["fromSoftware"] = SoftwareName,
                     ["fromSoftwareVersion"] = _softwareVersion,
-                    ["fromGameVersion"] = _gameVersion,
-                    ["fromGameBuild"] = _gameBuild,
+                    ["fromGameVersion"] = gameVersion,
+                    ["fromGameBuild"] = gameBuild,
                     ["message"] = batchArray.ToString(Formatting.None)
                 };
 
@@ -240,7 +276,7 @@ namespace ODEliteTracker.Services
 
                     // Server side / rate limit problems are worth retrying, client errors are not
                     if (status >= 500 || status == 429)
-                        ScheduleRetry(batch);
+                        ScheduleRetry(batch, sessionId);
 
                     handled = true;
                     return;
@@ -257,7 +293,7 @@ namespace ODEliteTracker.Services
                 {
                     var activityMessge = batch.Count == 1 ? "Sent 1 event" : $"Sent {batch.Count} events";
                     _appLog.Activity(LogCategory, activityMessge);
-                    if (newestTimestamp > DateTime.MinValue)
+                    if (newestTimestamp > DateTime.MinValue && IsCurrentSession(sessionId))
                     {
                         OnLiveBatchUploaded?.Invoke(newestTimestamp);
                     }
@@ -271,14 +307,14 @@ namespace ODEliteTracker.Services
             {
                 // Expected during shutdown timeout
                 if (!handled)
-                    ScheduleRetry(batch);
+                    ScheduleRetry(batch, sessionId);
             }
             catch (Exception ex)
             {
                 OnError.Invoke(this, ex);
                 _appLog.Error(LogCategory, $"Upload error: {ex.Message}", ex);
                 if (!handled)
-                    ScheduleRetry(batch);
+                    ScheduleRetry(batch, sessionId);
             }
             finally
             {
@@ -286,13 +322,26 @@ namespace ODEliteTracker.Services
             }
         }
 
-        private void ScheduleRetry(List<JObject> batch)
+        private bool IsCurrentSession(int sessionId)
+        {
+            lock (_sessionLock)
+                return _sessionId == sessionId;
+        }
+
+        private void ScheduleRetry(List<JObject> batch, int sessionId)
         {
             if (batch.Count == 0)
                 return;
 
-            _pendingRetry = batch;
-            _retryAfterUtc = DateTime.UtcNow.AddSeconds(30);
+            lock (_sessionLock)
+            {
+                // The commander was changed, the history sync sends these the next time they are selected
+                if (_sessionId != sessionId)
+                    return;
+
+                _pendingRetry = batch;
+                _retryAfterUtc = DateTime.UtcNow.AddSeconds(30);
+            }
         }
 
         public async Task<DateTime?> StreamAndUploadHistoryAsync(Func<Func<JournalEntry, Task>, Task> streamSource, Action<DateTime>? onBatchSynced = null, CancellationToken ct = default)

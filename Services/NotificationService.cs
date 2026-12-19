@@ -67,6 +67,13 @@ namespace ODEliteTracker.Services
             };
         }
 
+        /// <summary>Call after the app font changes, each font has its own sizes.</summary>
+        internal void UpdateFontSize()
+        {
+            if (messageOptions != null)
+                messageOptions.FontSize = GetFontSize(settingsStore.NotificationSettings.Size);
+        }
+
         private void OnNotificationClick(NotificationBase notificationBase)
         {
             if (notificationBase is TestNotification)

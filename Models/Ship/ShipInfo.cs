@@ -89,7 +89,16 @@ namespace ODEliteTracker.Models.Ship
                 return CalcJumpRange(shipStatsInfo, shipStatsInfo.FuelReserve + shipStatsInfo.TankSize, 0);
             }
         }
+        /// <summary>The full tank range if the drive's optimal mass was this many times the standard one, or 0 if the drive isn't known.</summary>
+        public double GetJumpRangeFullTank(double optimalMassMultiplier)
+        {
+            if (shipStatsInfo is not { } stats || FrameShiftDriveIno.GetFsd(FrameShiftDrive.Item) is not { } drive)
+                return 0;
+
+            return CalcJumpRange(stats with { OptimalMass = drive.OptMass * optimalMassMultiplier }, stats.FuelReserve + stats.TankSize, 0);
+        }
         public string ShipType => EliteHelpers.ConvertShipName(loadout.Ship);
+        public string ShipTypeFDEVName => loadout.Ship;
         public bool HasScoop => Modules.FirstOrDefault(x => x.Item.StartsWith("Int_FuelScoop", StringComparison.InvariantCultureIgnoreCase)) != null;
 
         [MemberNotNull(nameof(loadout), nameof(Modules), nameof(Name), nameof(Ident), nameof(ShipJson), nameof(FrameShiftDrive), nameof(MainTank))]

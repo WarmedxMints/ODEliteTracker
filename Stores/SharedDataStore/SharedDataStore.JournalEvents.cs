@@ -1048,7 +1048,7 @@ namespace ODEliteTracker.Stores
         private void HandleSellShipOnRebuy(SellShipOnRebuyEvent.SellShipOnRebuyEventArgs sellOnRebuy)
         {
             var soldrebuyShip = commandersShips.FirstOrDefault(x => x.Value.ShipId == sellOnRebuy.SellShipID);
-            var removed = commandersShips.Remove(sellOnRebuy.SellShipID);
+            var removed = commandersShips.TryRemove(sellOnRebuy.SellShipID, out _);
             if (IsLive && removed)
             {
                 ShipChangedEvent?.Invoke(this, soldrebuyShip.Value);
@@ -1058,7 +1058,7 @@ namespace ODEliteTracker.Stores
         private void HandleShipyardSell(ShipyardSellEvent.ShipyardSellEventArgs shipyardSell)
         {
             var soldShip = commandersShips.FirstOrDefault(x => x.Value.ShipId == shipyardSell.SellShipID);
-            var shipRemoved = commandersShips.Remove(shipyardSell.SellShipID);
+            var shipRemoved = commandersShips.TryRemove(shipyardSell.SellShipID, out _);
             if (IsLive && shipRemoved)
             {
                 ShipChangedEvent?.Invoke(this, soldShip.Value);

@@ -361,6 +361,13 @@ namespace ODEliteTracker.Services
                     toolTip = "History";
                     label = "History";
                     break;
+                case nameof(EngineeringViewModel):
+                    buttonImage = new DrawingImage(new GeometryDrawing(Brushes.White, null, AppIcons.Engineering));
+                    btnGeometry = AppIcons.Engineering;
+                    targetView = typeof(EngineeringViewModel);
+                    toolTip = "Engineering Wishlist";
+                    label = "Engineering Wishlist";
+                    break;
                 default:
                     button = new();
                     return false;

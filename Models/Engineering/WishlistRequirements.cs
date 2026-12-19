@@ -1,0 +1,83 @@
+﻿using ODMVVM.Helpers;
+using ODMVVM.Helpers.Engineering;
+
+namespace ODEliteTracker.Models.Engineering
+{
+    /// <summary>Why a material is needed, and how many for it.</summary>
+    public sealed record WishlistUse(EngineeringWishlistItem Item, int Count);
+
+    public sealed record WishlistMaterial(ShipMaterial Material, int Needed, int Owned, IReadOnlyList<WishlistUse> Uses,
+                                          IReadOnlyList<MaterialTradeStep> Trades, int StillShort)
+    {
+        public int Short => Math.Max(0, Needed - Owned);
+    }
+
+    /// <summary>What a wishlist takes, compared with what the commander has.</summary>
+    public sealed record WishlistRequirements(IReadOnlyList<WishlistMaterial> Materials, int MercCoins)
+    {
+        /// <param name="progress">What the chosen ship already has, from <see cref="WishlistMatcher"/>.</param>
+        public static WishlistRequirements Create(EngineeringWishlist wishlist, Func<string, int> owned, Func<string, EngineerStanding?> getStanding,
+                                                  IReadOnlyDictionary<EngineeringWishlistItem, IReadOnlyList<ModuleProgress>> progress)
+        {
+            var uses = new Dictionary<string, List<WishlistUse>>(StringComparer.OrdinalIgnoreCase);
+            var mercCoins = 0;
+
+            foreach (var item in wishlist.Items)
+            {
+                var cost = GetCost(item, progress[item], EngineerChoice.Find(item.Module, item.Grade, getStanding).Rank);
+                mercCoins += cost.MercCoins;
+
+                foreach (var (name, count) in cost.Materials)
+                {
+                    if (!uses.TryGetValue(name, out var known))
+                        uses[name] = known = [];
+
+                    known.Add(new(item, count));
+                }
+            }
+
+            var needed = uses.ToDictionary(x => x.Key, x => x.Value.Sum(y => y.Count), StringComparer.OrdinalIgnoreCase);
+            var plan = MaterialTradePlanner.Plan(needed, owned);
+
+            var materials = needed.Select(x => new WishlistMaterial(EliteShipMaterialHelper.GetMaterial(x.Key), x.Value, owned(x.Key), uses[x.Key],
+                                                                    [.. plan.TradesFor(x.Key)], plan.StillShort.GetValueOrDefault(x.Key)))
+                                  //Ones to go and find, then ones to trade for, then ones already held
+                                  .OrderByDescending(x => x.StillShort > 0)
+                                  .ThenByDescending(x => x.Short > 0)
+                                  .ThenBy(x => x.Material.Type)
+                                  .ThenByDescending(x => x.Material.Grade)
+                                  .ThenBy(x => x.Material.EnglishName, StringComparer.CurrentCulture);
+
+            return new([.. materials], mercCoins);
+        }
+
+        /// <summary>What is left for all of an item's modules. Includes the price of merc coin modules that still have to be bought.</summary>
+        public static EngineeringCost GetCost(EngineeringWishlistItem item, IEnumerable<ModuleProgress> progress, int engineerRank)
+        {
+            var materials = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            var mercCoins = 0;
+
+            if (EngineeringRecipes.GetBlueprint(item.Blueprint) is not { } blueprint)
+                return new(materials, 0);
+
+            foreach (var module in progress)
+            {
+                var cost = EngineeringRecipes.GetCost(blueprint, item.Grade, module.Grade, module.Quality, engineerRank);
+                mercCoins += cost.MercCoins + (module.Grade == 0 ? blueprint.MercModulePrice ?? 0 : 0);
+
+                foreach (var (name, count) in cost.Materials)
+                    Add(name, count);
+
+                if (module.HasEffect)
+                    continue;
+
+                foreach (var material in EngineeringRecipes.GetEffect(item.Effect)?.Materials ?? [])
+                    Add(material.FDEVName, material.Count);
+            }
+
+            return new(materials, mercCoins);
+
+            void Add(string name, int count) => materials[name] = materials.GetValueOrDefault(name) + count;
+        }
+    }
+}

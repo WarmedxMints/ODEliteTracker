@@ -462,6 +462,17 @@ namespace ODEliteTracker.Database
             return entries;
         }
 
+        /// <summary>When the commander last had an event of this type, or null if never.</summary>
+        public DateTime? GetLatestEventTime(int cmdrId, JournalTypeEnum type)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            return context.JournalEntries
+                .AsNoTracking()
+                .Where(x => x.CommanderID == cmdrId && x.EventTypeId == (int)type)
+                .Max(x => (DateTime?)x.TimeStamp);
+        }
+
         public async Task<List<JournalEntry>> GetJournalEntriesOfType(int cmdrId, List<JournalTypeEnum> types)
         {
             return await GetJournalEntriesOfType(cmdrId, types, DateTime.MinValue);

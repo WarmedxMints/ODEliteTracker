@@ -16,6 +16,7 @@ namespace ODEliteTracker.Stores
         //The day before odyssey release
         private readonly DateTime historicAge = new(2021, 05, 18);
         private GalacticRegions currentRegion;
+        private bool inOperation;
         public readonly Dictionary<string, List<OrganicChecklistItem>> OrganicScanItems = [];
         private readonly IManageJournalEvents journalManager;
         private readonly SettingsStore settings;
@@ -42,6 +43,7 @@ namespace ODEliteTracker.Stores
                 { JournalTypeEnum.FSDJump, true },
                 { JournalTypeEnum.CodexEntry, true },
                 { JournalTypeEnum.Died, true },
+                { JournalTypeEnum.GameModeChange, true },
             };
         }
 
@@ -116,7 +118,11 @@ namespace ODEliteTracker.Stores
                         MarkBioSold(organic);
                     }
                     break;
-                case DiedEvent.DiedEventArgs:
+                case GameModeChangeEvent.GameModeChangeEventArgs mode:
+                    inOperation = string.Equals(mode.GameMode, "Operation", StringComparison.OrdinalIgnoreCase);
+                    break;
+                //Nothing is lost by dying in an operation
+                case DiedEvent.DiedEventArgs when !inOperation:
                     MarkUnsoldLost();
                     break;
             }
@@ -127,6 +133,7 @@ namespace ODEliteTracker.Stores
             OrganicScanItems.Clear();
             speciesEntries.Clear();
             codexEntries.Clear();
+            inOperation = false;
             BuildDictionary();
         }
 

@@ -109,6 +109,11 @@
                                           ButtonIconGeometry="{x:Static controls:AppIcons.History}"
                                           CommandParameter="{x:Type viewmodels:HistoryViewModel}"
                                           Margin="5" />
+
+                    <btns:ViewAdderButton Text="Engineering&#x0a;Wishlist"
+                                          ButtonIconGeometry="{x:Static controls:AppIcons.Engineering}"
+                                          CommandParameter="{x:Type viewmodels:EngineeringViewModel}"
+                                          Margin="5" />
                 </WrapPanel>               
             </Grid>
         </Border>

@@ -97,6 +97,7 @@ namespace ODEliteTracker.Extensions
             services.AddScoped<BookmarkManagerViewModel>();
             services.AddScoped<ToolsViewModel>();
             services.AddScoped<HistoryViewModel>();
+            services.AddScoped<EngineeringViewModel>();
 
             services.AddSingleton<PopOutControlViewModel>();
             services.AddSingleton<NotificationSettingsViewModel>();
@@ -157,6 +158,8 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton<InaraLogProcessor>();
             services.AddSingleton<ScreenshotLogProcessor>();
             services.AddSingleton<HistoryStore>();
+            services.AddSingleton<EngineeringDataStore>();
+            services.AddSingleton<EngineeringWishlistStore>();
         }
 
         public static void AddContainers(this IServiceCollection services)

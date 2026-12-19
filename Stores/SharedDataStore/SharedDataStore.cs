@@ -81,7 +81,8 @@ namespace ODEliteTracker.Stores
         private readonly Dictionary<string, string> stationTypes = new(StringComparer.InvariantCultureIgnoreCase);
         private readonly Dictionary<string, string> carrierNames = new(StringComparer.InvariantCultureIgnoreCase);
         private readonly Dictionary<ulong, string> carrierNamesByMarketID = [];
-        private readonly Dictionary<int, ShipInfo> commandersShips = [];
+        //Views list the ships while journal events change them
+        private readonly ConcurrentDictionary<int, ShipInfo> commandersShips = [];
         private List<StarSystem> currentRoute = [];
         private bool inMainGame = true;
         private bool onFoot;

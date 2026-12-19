@@ -22,9 +22,10 @@ using ToastNotifications.Position;
 
 namespace ODEliteTracker.Services
 {
-    public sealed class NotificationService(SettingsStore settingsStore)
+    public sealed class NotificationService(SettingsStore settingsStore, NotificationHistoryService history)
     {
         private readonly SettingsStore settingsStore = settingsStore;
+        private readonly NotificationHistoryService history = history;
         private Notifier? notifier;
         private MessageOptions? messageOptions;
 
@@ -138,7 +139,10 @@ namespace ODEliteTracker.Services
             {
                 if (shipScanNotifications.TryGetValue(name, out var notification))
                 {
+                    var oldBounty = notification.BountyString;
                     notification.UpdateBountyString(bounty, settingsStore.NotificationSettings.DisplayTime);
+                    if (notification.BountyString != oldBounty)
+                        AddToHistory(notification);
                     return;
                 }
 
@@ -159,7 +163,10 @@ namespace ODEliteTracker.Services
             {
                 if (dockingNotification != null)
                 {
+                    var oldReason = dockingNotification.Reason;
                     dockingNotification.Update(reason);
+                    if (dockingNotification.Reason != oldReason)
+                        AddToHistory(dockingNotification);
                     return;
                 }
 
@@ -608,9 +615,51 @@ namespace ODEliteTracker.Services
                 return;
             Application.Current.Dispatcher.InvokeAsync(() =>
             {
-                notifier.Notify(createNotificationFunc);
+                var notification = createNotificationFunc();
+                notifier.Notify(() => notification);
+                AddToHistory(notification);
             });
         }
+
+        private void AddToHistory(INotification notification)
+        {
+            switch (notification)
+            {
+                case BasicNotification basic:
+                    history.Add(GetCategory(basic.Args.Type), basic.Args.Header, basic.Args.Text);
+                    break;
+                case ShipScannedNotification ship:
+                    history.Add("Ship Scan", ship.Message,
+                        [ship.ShipType, ship.TargetType, ship.Faction,
+                         ship.BountyVis == Visibility.Visible ? ship.BountyString : null,
+                         ship.PowerVis == Visibility.Visible ? ship.PowerString : null]);
+                    break;
+                case DockingNotification docking:
+                    history.Add("Docking", docking.Message, [docking.Reason]);
+                    break;
+                case NotableBodyNotification body:
+                    history.Add("Exploration", body.Header, body.Messages);
+                    break;
+                case ExoBioNotification bio:
+                    history.Add("Exobiology", bio.Header.Replace("\n", " - "), [bio.ScanStage, bio.EstimatedValue, bio.ColonyRange]);
+                    break;
+                case ExoValuableBodyNotification valuable:
+                    history.Add("Exobiology", valuable.Message, [valuable.BodyName, valuable.Value, valuable.BioCount]);
+                    break;
+                case NewCodexEntriesNotification codex:
+                    history.Add("Exobiology", codex.Message, [codex.BodyName, codex.Region, .. codex.NewEntries.Select(x => x.Name)]);
+                    break;
+            }
+        }
+
+        private static string GetCategory(NotificationOptions type) => type switch
+        {
+            NotificationOptions.CopyToClipboard => "Clipboard",
+            NotificationOptions.FleetCarrierReady or NotificationOptions.SqaudCarrierReady => "Carrier",
+            NotificationOptions.SpanshRefuel => "Spansh",
+            NotificationOptions.WebServer => "Web Server",
+            _ => type.ToString()
+        };
 
         private static double GetNotificationWidth(NotificationSize size)
         {

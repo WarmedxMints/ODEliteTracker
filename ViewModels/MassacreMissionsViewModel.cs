@@ -3,7 +3,7 @@ using ODEliteTracker.Models.Missions;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Massacre;
-using ODMVVM.Extensions;
+using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
 
@@ -18,16 +18,17 @@ namespace ODEliteTracker.ViewModels
 
         public MassacreMissionsViewModel(MassacreMissionStore massacreStore,
                                          SharedDataStore sharedData,
-                                         SettingsStore settings)
+                                         SettingsStore settings,
+                                         ISharedInstancePool pool)
         {
             this.massacreStore = massacreStore;
             this.sharedDataStore = sharedData;
             this.settings = settings;
 
+            //Leased before subscribing to the store so the stacks are built when we are told it is live
+            stacksLease = pool.Acquire<MassacreStacksContainer>();
+            StacksContainer.StacksUpdated.Subscribe(OnStacksUpdated);
             this.massacreStore.StoreLive += OnStoreLive;
-            this.massacreStore.MissionAddedEvent += OnMissionAdded;
-            this.massacreStore.MissionUpdatedEvent += OnMissionUpdated;
-            this.massacreStore.MissionsUpdatedEvent += OnMissionsUpdated;
 
             this.sharedDataStore.CurrentBody_StationChanged += OnCurrentStationChanged;
             //Timer to update expiry time every minute
@@ -51,17 +52,26 @@ namespace ODEliteTracker.ViewModels
         public override void Dispose()
         {
             massacreStore.StoreLive -= OnStoreLive;
-            massacreStore.MissionAddedEvent -= OnMissionAdded;
-            massacreStore.MissionUpdatedEvent -= OnMissionUpdated;
-            massacreStore.MissionsUpdatedEvent -= OnMissionsUpdated;
+            StacksContainer.StacksUpdated.Unsubscribe(OnStacksUpdated);
             sharedDataStore.CurrentBody_StationChanged -= OnCurrentStationChanged;
             expiryTimeUpdateTimer.Dispose();
+
+            //The overlay can keep the stacks alive, so don't leave anything highlighted from a mouse over
+            foreach (var stack in StacksContainer.Stacks)
+            {
+                stack.Highlight = false;
+                foreach (var mission in stack.Missions)
+                    mission.Highlight = false;
+            }
+            stacksLease.Dispose();
         }
 
         private readonly MassacreMissionStore massacreStore;
         private readonly SharedDataStore sharedDataStore;
         private readonly SettingsStore settings;
         private readonly Timer expiryTimeUpdateTimer;
+        private readonly InstanceLease<MassacreStacksContainer> stacksLease;
+        private MassacreStacksContainer StacksContainer => stacksLease.Instance;
 
         public MassacreStackSorting StackSorting
         {
@@ -76,11 +86,11 @@ namespace ODEliteTracker.ViewModels
 
         public GridSize ActiveMissionsGridSize => settings.MassacreSettings.ActiveMissionsGridSize;
 
-        private readonly List<MassacreStackVM> stacks = [];
         public IEnumerable<MassacreStackVM> Stacks
         {
             get
             {
+                var stacks = StacksContainer.Stacks;
                 var massacreStacks = HideCompletedStacks ? stacks.Where(x => x.ActiveMissionCount > 0 && x.KillsRemaining > 0)
                     : stacks.Where(x => x.ActiveMissionCount > 0);
 
@@ -97,7 +107,7 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        private IEnumerable<MassacreMissionVM> activeMissions = [];
+        private List<MassacreMissionVM> activeMissions = [];
         public IEnumerable<MassacreMissionVM> ActiveMissions
         {
             get
@@ -117,7 +127,7 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        private IEnumerable<MassacreMissionVM> completedMissions = [];
+        private List<MassacreMissionVM> completedMissions = [];
         public IEnumerable<MassacreMissionVM> CompletedMissions
         {
             get
@@ -137,7 +147,7 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        public ObservableCollection<FactionStackVM> FactionStacks { get; private set; } = [];
+        public ObservableCollection<FactionStackVM> FactionStacks => StacksContainer.FactionStacks;
         public int ActiveMissionCount => activeMissions.Where(x => x.CurrentState == MissionState.Active).Count();
         public int RedirectedMissionCount => activeMissions.Where(x => x.CurrentState == MissionState.Redirected).Count();
 
@@ -168,160 +178,40 @@ namespace ODEliteTracker.ViewModels
         {
             if (e)
             {
-                BuildStacks();
+                OnStacksUpdated(null, EventArgs.Empty);
                 expiryTimeUpdateTimer.Change(new TimeSpan(0, 5, 0), new TimeSpan(0, 5, 0));
                 OnModelLive(true);
             }
         }
 
-        private void BuildStacks()
+        private void OnStacksUpdated(object? sender, EventArgs e)
         {
-            foreach (var mission in massacreStore.Missions)
-            {
-                AddMissionToStack(mission);
-            }
+            var stacks = StacksContainer.Stacks;
 
-            var factionMissions = stacks.Where(x => x.ActiveMissionCount > 0)
-                                        .SelectMany(x => x.Missions)
-                                        .Where(x => x.CurrentState <= MissionState.Completed)
-                                        .GroupBy(x => new { x.TargetFaction, x.TargetSystem })
-                                        .ToDictionary(x => x.Key, x => x.ToList());
+            activeMissions = [.. stacks.Where(x => x.ActiveMissionCount > 0)
+                                       .SelectMany(x => x.Missions)
+                                       .Where(x => x.CurrentState < MissionState.Completed)
+                                       .OrderBy(x => x.IssuingFaction)
+                                       .ThenBy(m => m.AcceptedTime)];
 
+            completedMissions = [.. stacks.SelectMany(x => x.Missions)
+                                          .Where(x => x.CurrentState == MissionState.Completed)
+                                          .OrderByDescending(x => x.CompletionTime)];
 
-            FactionStacks = factionMissions.Count != 0 ? [.. factionMissions.Select(x => new FactionStackVM(x.Key.TargetFaction, x.Key.TargetSystem, x.Value))] : [];
-
-            SetMissionCollections();
-            OnPropertyChanged(nameof(FactionStacks));
-            OnPropertyChanged(nameof(Stacks));
             OnCurrentStationChanged(null, null);
-        }
-
-        private void SetMissionCollections()
-        {
-            activeMissions = stacks.Where(x => x.ActiveMissionCount > 0)
-                                   .SelectMany(x => x.Missions)
-                                   .Where(x => x.CurrentState < MissionState.Completed)
-                                   .OrderBy(x => x.IssuingFaction)
-                                   .ThenBy(m => m.AcceptedTime);
-
-            completedMissions = stacks.SelectMany(x => x.Missions)
-                                      .Where(x => x.CurrentState == MissionState.Completed)
-                                      .OrderByDescending(x => x.CompletionTime);
-
-            if (stacks.Count != 0)
-            {
-                var targets = stacks.GroupBy(x => new { x.TargetFaction, x.TargetSystem }).ToDictionary(x => x.Key, x => x.ToList());
-
-                foreach (var target in targets)
-                {
-                    var maxKills = target.Value.Max(x => x.Kills);
-
-                    foreach (var stack in target.Value)
-                    {
-                        stack.KillDifference = maxKills - stack.Kills;
-                    }
-                }
-            }
+            OnPropertyChanged(nameof(Stacks));
             OnPropertyChanged(nameof(ActiveMissions));
             OnPropertyChanged(nameof(CompletedMissions));
             OnPropertyChanged(nameof(ActiveMissionCount));
             OnPropertyChanged(nameof(RedirectedMissionCount));
-        }
-
-        private void OnMissionAdded(object? sender, MassacreMission e)
-        {
-            var mission = AddMissionToStack(e);
-            SetMissionCollections();
-            OnPropertyChanged(nameof(FactionStacks));
-            OnPropertyChanged(nameof(Stacks));
-
-            if (mission is null)
-                return;
-
-            var knownFactionStack = FactionStacks.FirstOrDefault(x => string.Equals(x.TargetFaction, e.TargetFaction));
-
-            if (knownFactionStack != null)
-            {
-                knownFactionStack.AddMission(mission);
-                return;
-            }
-
-            FactionStacks.AddItem(new(e.TargetFaction, e.TargetSystem, [mission]));
-        }
-
-        private void OnMissionUpdated(object? sender, MassacreMission e)
-        {
-            var mission = stacks.SelectMany(x => x.Missions).FirstOrDefault(x => x.MissionID == e.MissionID);
-
-            if (mission == null)
-                return;
-
-            mission.Update(e);
-
-            var stack = stacks.FirstOrDefault(x => string.Equals(x.IssuingFaction, mission.IssuingFaction));
-            stack?.UpdateKills();
-
-            if (e.CurrentState >= MissionState.Completed)
-            {
-
-                if (stack != null && stack.UpdateMission(e))
-                {
-                    stacks.Remove(stack);
-                }
-                SetMissionCollections();
-            }
-
-            var factionStack = FactionStacks.FirstOrDefault(x => string.Equals(x.TargetFaction, e.TargetFaction));
-
-            if (factionStack == null)
-            {
-                return;
-            }
-
-            if (factionStack.Update(mission) && factionStack.CurrentMissionCount == 0)
-            {
-                FactionStacks.RemoveItem(factionStack);
-            }
-
-            OnPropertyChanged(nameof(ActiveMissionCount));
-            OnPropertyChanged(nameof(RedirectedMissionCount));
-            OnPropertyChanged(nameof(Stacks));
-            OnPropertyChanged(nameof(ActiveMissions));
-            OnPropertyChanged(nameof(CompletedMissions));
-        }
-
-        private void OnMissionsUpdated(object? sender, EventArgs e)
-        {
-            stacks.Clear();
-            FactionStacks.ClearCollection();
-            BuildStacks();
-        }
-
-        private MassacreMissionVM? AddMissionToStack(MassacreMission mission)
-        {
-            var stack = stacks.FirstOrDefault(x => string.Equals(x.IssuingFaction, mission.IssuingFaction)
-                                                && string.Equals(x.TargetFaction, mission.TargetFaction)
-                                                && string.Equals(x.TargetSystem, mission.TargetSystem));
-
-            if (stack is null)
-            {
-                stack = new MassacreStackVM(mission.IssuingFaction, mission.TargetFaction, mission.OriginSystemName, mission.TargetSystem);
-                stacks.Add(stack);
-            }
-            return stack.AddMission(mission);
         }
 
         private void OnUpdateExpiry(object? state)
         {
-            if (activeMissions.Any() == false)
-                return;
-
-            lock (activeMissions)
+            //Runs on a timer thread. The list is replaced rather than changed so is safe to loop through
+            foreach (var mission in activeMissions)
             {
-                foreach (var mission in activeMissions)
-                {
-                    mission.UpdateExpiryTime();
-                }
+                mission.UpdateExpiryTime();
             }
         }
     }

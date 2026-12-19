@@ -6,20 +6,19 @@ using ODMVVM.Commands;
 using ODMVVM.Events;
 using ODMVVM.Extensions;
 using ODMVVM.Helpers;
+using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Spansh
 {
-    public sealed class SpanshRouteController : ODObservableObject, IDisposable
+    public sealed class SpanshRouteController : ODObservableObject, ISharedInstance
     {
         private readonly SpanshRouteStore spanshStore;
         private readonly NotificationService notificationService;
         private readonly SettingsStore settingsStore;
         private readonly SharedDataStore sharedData;
-
-        public ODEventHandler<SpanshCsvErrorEventArgs> OnErrorProcessingCSV = new();
 
         #region Public Properties
         public ObservableCollection<SpanshRouteContainerVM> RouteContainers { get; } = [];
@@ -146,8 +145,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
             this.sharedData = sharedData;
 
             this.spanshStore.StoreLive += OnSpanshStoreLive;
-            this.spanshStore.OnCurrentTargetChanged += (s, e) => OnCurrentTargetChanged(s, e);
-            this.spanshStore.OnCurrentContainerChanged += (s, e) => OnCurrentContainerChanged(s, e);
+            this.spanshStore.OnCurrentTargetChanged += Store_CurrentTargetChanged;
+            this.spanshStore.OnCurrentContainerChanged += Store_CurrentContainerChanged;
 
             PreviousTargetCommand = new ODRelayCommand(SelectPreviousTarget, (_) => CurrentIndex > 0);
             NextTargetCommand = new ODRelayCommand(SelectNextTarget, (_) => NextTarget != null);
@@ -184,7 +183,12 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
             }
 
             OnCurrentContainerChanged(null, spanshStore.CurrentContainer);
+            SharedInstanceLive.Invoke(this, e);
         }
+
+        private void Store_CurrentTargetChanged(object? sender, SpanshTargetSystem? e) => OnCurrentTargetChanged(sender, e);
+
+        private void Store_CurrentContainerChanged(object? sender, SpanshRouteContainer? e) => OnCurrentContainerChanged(sender, e);
 
         private void OnCurrentTargetChanged(object? sender, SpanshTargetSystem? e, bool notification = false)
         {
@@ -294,47 +298,24 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
 
             notificationService.SetClipboard(systemName);
         }
-
-        internal void ImportCSV(string? filename)
-        {
-            if (string.IsNullOrEmpty(filename))
-                return;
-
-            ParseCSV(filename);
-        }
         #endregion
 
         #region CSV Parsing
-        public void ParseCSV(string fileName)
-        {
-            var newContainer = spanshStore.ParseCSV(fileName);
+        /// <returns>False if the file isn't a route type we recognise</returns>
+        internal bool ParseCSV(string fileName) => spanshStore.ParseCSV(fileName) != null;
 
-            if (newContainer != null)
-            {
-                return;
-            }
-
-            OnErrorProcessingCSV?.Invoke(this, new(fileName, SpanshCSVError.Parse));
-        }
-
-        public void ForceParseCSV(string fileName, SpanshRouteType csvType)
-        {
-            var newContainer = spanshStore.ForceParseCSV(fileName, csvType);
-
-            if (newContainer != null)
-            {
-                return;
-            }
-
-            OnErrorProcessingCSV?.Invoke(this, new(fileName, SpanshCSVError.ForcePass));
-        }
+        /// <returns>False if the file couldn't be read as the given route type</returns>
+        internal bool ForceParseCSV(string fileName, SpanshRouteType csvType) => spanshStore.ForceParseCSV(fileName, csvType) != null;
         #endregion
+
+        public bool SharedIsLive => spanshStore.IsLive;
+        public ODEventHandler<bool> SharedInstanceLive { get; } = new();
 
         public void Dispose()
         {
             this.spanshStore.StoreLive -= OnSpanshStoreLive;
-            this.spanshStore.OnCurrentTargetChanged -= (s, e) => OnCurrentTargetChanged(s, e);
-            this.spanshStore.OnCurrentContainerChanged -= (s, e) => OnCurrentContainerChanged(s, e);
+            this.spanshStore.OnCurrentTargetChanged -= Store_CurrentTargetChanged;
+            this.spanshStore.OnCurrentContainerChanged -= Store_CurrentContainerChanged;
         }
 
         internal void MoveToSystem(SpanshRouteTargetViewModel target)

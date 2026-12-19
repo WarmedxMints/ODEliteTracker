@@ -40,6 +40,10 @@ namespace ODEliteTracker.Stores
         public Dictionary<string, ulong> ConstructionTotals => constructionTotals;
         public IEnumerable<ColonisationRouteSystem> RouteSystems => routeSystems.OrderBy(x => x.HopNumber);
         public ulong LastDockedDepotID { get; private set; }
+        /// <summary>
+        /// Market IDs of finished depots get reused in other systems, so the ID alone doesn't identify a depot
+        /// </summary>
+        public ulong LastDockedDepotSystemAddress { get; private set; }
         public override Dictionary<JournalTypeEnum, bool> EventsToParse
         {
             get => new()
@@ -109,6 +113,8 @@ namespace ODEliteTracker.Stores
             {
                 case LocationEvent.LocationEventArgs location:
                     currentSystem = new(location);
+                    if (location.Docked)
+                        ActivateDepotOnDocking(location.MarketID, location.SystemAddress);
                     break;
                 case FSDJumpEvent.FSDJumpEventArgs fsdJump:
                     currentSystem = new(fsdJump);
@@ -147,16 +153,21 @@ namespace ODEliteTracker.Stores
                         break;
 
                     LastDockedDepotID = depot.MarketID;
+                    LastDockedDepotSystemAddress = currentSystem.Address;
                     var key = Tuple.Create(depot.MarketID, currentSystem.Address);
                     if (depots.TryGetValue(key, out ConstructionDepot? value))
                     {
                         if (value.Update(depot, currentSystem, CurrentStationName))
+                        {
+                            ActivateDepotIfLive(value);
                             TriggerDepotUpdateIfLive(value);
+                        }
                         break;
                     }
                     var newDepot = new ConstructionDepot(depot, currentSystem, CurrentStationName, inactiveDepots.Contains(key));
                     if (depots.TryAdd(key, newDepot))
                     {
+                        ActivateDepotIfLive(newDepot);
                         TriggerNewDepotIfLive(newDepot);
                     }
                     break;
@@ -179,11 +190,34 @@ namespace ODEliteTracker.Stores
                     break;
                 case DockedEvent.DockedEventArgs docked:
                     CurrentStationName = string.IsNullOrEmpty(docked.StationName_Localised) ? docked.StationName : docked.StationName_Localised;
+                    ActivateDepotOnDocking(docked.MarketID, docked.SystemAddress);
                     break;
                 case UndockedEvent.UndockedEventArgs:
                     CurrentStationName = string.Empty;
                     break;
             }
+        }
+
+        /// <summary>
+        /// Docking at an unfinished depot means it was set inactive by mistake.
+        /// Done on docking as the depot event repeats while docked, which would undo setting it inactive
+        /// </summary>
+        private void ActivateDepotOnDocking(ulong marketID, ulong systemAddress)
+        {
+            if (depots.TryGetValue(Tuple.Create(marketID, systemAddress), out var depot) && ActivateDepotIfLive(depot))
+                TriggerDepotUpdateIfLive(depot);
+        }
+
+        private bool ActivateDepotIfLive(ConstructionDepot depot)
+        {
+            //Only when live, or reading old journals would undo every depot set inactive
+            if (IsLive == false || depot.Inactive == false || depot.Complete || depot.Progress >= 1)
+                return false;
+
+            depot.Inactive = false;
+            databaseProvider.RemoveInactiveDepot(depot.MarketID, depot.SystemAddress);
+            inactiveDepots = databaseProvider.GetInactiveDepots();
+            return true;
         }
 
         private void TriggerNewCommanderSystemIfLive(CommanderSystem newClaim)
@@ -229,7 +263,7 @@ namespace ODEliteTracker.Stores
                 return;
             }
 
-            databaseProvider.RemoveInactiveDepot(vM.MarketID, vM.SystemAddress, vM.StationName);
+            databaseProvider.RemoveInactiveDepot(vM.MarketID, vM.SystemAddress);
         }
 
         internal bool SetDepotShoppingState(ConstructionDepotVM vM)

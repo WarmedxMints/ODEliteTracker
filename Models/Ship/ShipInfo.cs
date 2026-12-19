@@ -5,6 +5,7 @@ using Newtonsoft.Json.Linq;
 using ODEliteTracker.Models.EDSY;
 using ODMVVM.Helpers;
 using ODMVVM.Helpers.ShipModules;
+using System.Diagnostics.CodeAnalysis;
 
 namespace ODEliteTracker.Models.Ship
 {
@@ -16,11 +17,10 @@ namespace ODEliteTracker.Models.Ship
                                 double MaxfuelPerJump,
                                 double OptimalMass,
                                 double GFSDRangeBoost,
-                                string ShipBuild,
                                 double SuperChargeMultipler,
                                 int InjectionMultipler,
                                 int TankSize);
-    public sealed class ShipInfo
+    public sealed partial class ShipInfo
     {
         private ShipStatsInfo? shipStatsInfo;
         public List<EDModule> Modules { get; private set; }
@@ -66,21 +66,8 @@ namespace ODEliteTracker.Models.Ship
 
         public ShipInfo(LoadoutEvent.LoadoutEventArgs loadout)
         {
-            this.loadout = loadout;
-            Modules = [.. loadout.Modules];
-            ShipId = loadout.ShipID;
-            Name = string.IsNullOrEmpty(loadout.ShipName.Trim()) ? loadout.Ship.ConvertShipName() : loadout.ShipName.Trim();
             Size = EliteHelpers.GetShipSize(loadout.Ship);
-            Ident = loadout.ShipIdent;
-            CargoCapacity = loadout.CargoCapacity;
-            FrameShiftDrive = loadout.Modules.First(x => string.Equals(x.Slot, "FrameShiftDrive", StringComparison.InvariantCultureIgnoreCase));
-            MainTank = loadout.Modules.First(x => string.Equals(x.Slot, "FuelTank", StringComparison.InvariantCultureIgnoreCase));
-            AdditionalTanks = loadout.Modules.Where(x => x.Slot != "FuelTank" && x.Item.StartsWith("int_fueltank", StringComparison.OrdinalIgnoreCase));
-            FSDBooster = loadout.Modules.FirstOrDefault(x => x.Item.StartsWith("int_guardianfsdbooster", StringComparison.OrdinalIgnoreCase));
-            UnladenMass = loadout.UnladenMass;
-            FuelReserve = loadout.FuelCapacity.Reserve;
-            ShipJson = (JObject)loadout.OriginalEvent.DeepClone();
-            shipStatsInfo = GetStats().Item1;
+            Update(loadout);
         }
 
         public JObject ShipJson { get; set; }
@@ -103,26 +90,36 @@ namespace ODEliteTracker.Models.Ship
             }
         }
         public string ShipType => EliteHelpers.ConvertShipName(loadout.Ship);
-        public bool HasScoop => loadout.Modules.FirstOrDefault(x => x.Item.StartsWith("Int_FuelScoop", StringComparison.InvariantCultureIgnoreCase)) != null;
+        public bool HasScoop => Modules.FirstOrDefault(x => x.Item.StartsWith("Int_FuelScoop", StringComparison.InvariantCultureIgnoreCase)) != null;
 
+        [MemberNotNull(nameof(loadout), nameof(Modules), nameof(Name), nameof(Ident), nameof(ShipJson), nameof(FrameShiftDrive), nameof(MainTank))]
         internal void Update(LoadoutEvent.LoadoutEventArgs loadout)
         {
             this.loadout = loadout;
-            Modules = [.. loadout.Modules];
             ShipId = loadout.ShipID;
-            Name = string.IsNullOrEmpty(loadout.ShipName.Trim()) ? EliteHelpers.ConvertShipName(loadout.Ship) : loadout.ShipName;
+            Name = string.IsNullOrEmpty(loadout.ShipName.Trim()) ? EliteHelpers.ConvertShipName(loadout.Ship) : loadout.ShipName.Trim();
             Ident = loadout.ShipIdent;
             CargoCapacity = loadout.CargoCapacity;
-            FrameShiftDrive = loadout.Modules.First(x => string.Equals(x.Slot, "FrameShiftDrive", StringComparison.InvariantCultureIgnoreCase));
-            MainTank = loadout.Modules.First(x => string.Equals(x.Slot, "FuelTank", StringComparison.InvariantCultureIgnoreCase));
-            AdditionalTanks = loadout.Modules.Where(x => x.Slot != "FuelTank" && x.Item.StartsWith("int_fueltank", StringComparison.OrdinalIgnoreCase));
-            FSDBooster = loadout.Modules.FirstOrDefault(x => x.Item.StartsWith("int_guardianfsdbooster", StringComparison.OrdinalIgnoreCase));
             UnladenMass = loadout.UnladenMass;
             FuelReserve = loadout.FuelCapacity.Reserve;
             ShipJson = (JObject)loadout.OriginalEvent.DeepClone();
+            SetModules([.. loadout.Modules]);
+        }
+
+        [MemberNotNull(nameof(Modules), nameof(FrameShiftDrive), nameof(MainTank))]
+        private void SetModules(List<EDModule> modules)
+        {
+            Modules = modules;
+            //A core slot can be empty for a moment in outfitting, so keep the last one until it is filled
+            FrameShiftDrive = FindModule("FrameShiftDrive") ?? FrameShiftDrive ?? throw new InvalidOperationException("Ship has no frame shift drive");
+            MainTank = FindModule("FuelTank") ?? MainTank ?? throw new InvalidOperationException("Ship has no fuel tank");
+            AdditionalTanks = [.. modules.Where(x => x.Slot != "FuelTank" && x.Item.StartsWith("int_fueltank", StringComparison.OrdinalIgnoreCase))];
+            //A booster that is switched off adds nothing
+            FSDBooster = modules.FirstOrDefault(x => x.On && x.Item.StartsWith("int_guardianfsdbooster", StringComparison.OrdinalIgnoreCase));
             shipStatsInfo = GetStats().Item1;
         }
 
+        private EDModule? FindModule(string slot) => Modules.FirstOrDefault(x => string.Equals(x.Slot, slot, StringComparison.OrdinalIgnoreCase));
 
         internal void OpenShipyard(ShipyardWebSite shipyardPreference)
         {
@@ -211,7 +208,7 @@ namespace ODEliteTracker.Models.Ship
             if (fsdData == null)
                 return (null, "Data for FSD missing");
 
-            var optimalMass = GetOptimalMass(fsdData);
+            var (optimalMass, maxFuelPerJump) = GetEngineeredFsdValues(fsdData);
             var mk2Fsd = OverchargedBoost;
             var superchargeMultipler = mk2Fsd ? 6 : 4;
             InjectionMultipler = mk2Fsd ? 2 : 1;
@@ -230,10 +227,9 @@ namespace ODEliteTracker.Models.Ship
                                            fsdData.FuelMul,
                                            fsdData.FuelPower,
                                            FuelReserve,
-                                           fsdData.MaxFuelPerJump,
+                                           maxFuelPerJump,
                                            optimalMass,
                                            rangeBoost,
-                                           GetSelf(),
                                            superchargeMultipler,
                                            InjectionMultipler,
                                            totalFuelCapacity);
@@ -293,22 +289,6 @@ namespace ODEliteTracker.Models.Ship
             }
 
             return (optMass, maxFuel);
-        }
-
-        private double GetOptimalMass(ModuleInfo fsdData)
-        {
-            if (FrameShiftDrive?.Engineering?.Modifiers == null)
-                return fsdData.OptMass;
-
-            foreach (var modification in FrameShiftDrive.Engineering.Modifiers)
-            {
-                if (modification.Label == "FSDOptimalMass")
-                {
-                    return modification.Value;
-                }
-            }
-
-            return fsdData.OptMass;
         }
 
         internal bool UpdateFromStatus(StatusFileEvent status)

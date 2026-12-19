@@ -106,6 +106,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Trade
             CurrentState = mission.CurrentState;
             Influence = mission.Influence;
             Reputation = mission.Reputation;
+            Reward = mission.Reward;
             DestinationSystem = mission.DestinationSystem;
             DestinationStation = mission.DestinationStation ?? string.Empty;
             Count = mission.Count;
@@ -120,6 +121,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Trade
             OnPropertyChanged(nameof(CurrentState));
             OnPropertyChanged(nameof(Influence));
             OnPropertyChanged(nameof(Reputation));
+            OnPropertyChanged(nameof(Reward));
             OnPropertyChanged(nameof(ExpiryRelativeTime));
             OnPropertyChanged(nameof(DestinationSystem));
             OnPropertyChanged(nameof(DestinationStation));

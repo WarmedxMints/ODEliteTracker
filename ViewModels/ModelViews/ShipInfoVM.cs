@@ -33,7 +33,7 @@ namespace ODEliteTracker.ViewModels.ModelViews
         public string HasAFMU => HasAFMUBool ? "Yes" : "No";
         public bool HasDSSBool => info.Modules.FirstOrDefault(x => x.Item.StartsWith("Int_DetailedSurfaceScanner", StringComparison.OrdinalIgnoreCase)) != null;
         public string HasDSS => HasDSSBool ? "Yes" : "No";
-        public int CargoCapacity { get; } = info.CargoCapacity;
+        public int CargoCapacity => info.CargoCapacity;
         public double CurrentCargo => info.CurrentCargoCount;
         public double TotalRange => info.CalcTotalRange();
         public string TotalRangeText => $"{TotalRange:N2} ly";
@@ -97,6 +97,17 @@ namespace ODEliteTracker.ViewModels.ModelViews
 
         internal void UpdateStats()
         {
+            OnPropertyChanged(nameof(Name));
+            OnPropertyChanged(nameof(Ident));
+            OnPropertyChanged(nameof(HasScoop));
+            OnPropertyChanged(nameof(HasScoopYesNo));
+            OnPropertyChanged(nameof(HasAFMU));
+            OnPropertyChanged(nameof(HasDSS));
+            OnPropertyChanged(nameof(JumpRangeFullTank));
+            OnPropertyChanged(nameof(JumpRangeLaden));
+            OnPropertyChanged(nameof(CargoText));
+            OnPropertyChanged(nameof(CargoRemaining));
+            OnPropertyChanged(nameof(CargoRemainingValue));
             OnPropertyChanged(nameof(JumpRangeValue));
             OnPropertyChanged(nameof(JumpRangeString));
             OnPropertyChanged(nameof(CargoCapacity));

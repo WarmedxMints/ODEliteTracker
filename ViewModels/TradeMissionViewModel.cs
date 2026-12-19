@@ -6,6 +6,7 @@ using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews;
 using ODEliteTracker.ViewModels.ModelViews.Trade;
 using ODMVVM.Extensions;
+using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
 
@@ -18,17 +19,16 @@ namespace ODEliteTracker.ViewModels
             return "Trade Mission Tracker";
         }
 
-        public TradeMissionViewModel(TradeMissionStore missionStore, SharedDataStore sharedDatastore, SettingsStore settings, FleetCarrierDataStore fcDataStore)
+        public TradeMissionViewModel(TradeMissionStore missionStore, SharedDataStore sharedDatastore, SettingsStore settings, FleetCarrierDataStore fcDataStore, ISharedInstancePool pool)
         {
             this.missionStore = missionStore;
             this.sharedData = sharedDatastore;
             this.settings = settings;
             this.fcDataStore = fcDataStore;
+            //Leased before subscribing to the store so the missions are built when we are told it is live
+            missionsLease = pool.Acquire<TradeMissionsContainer>();
+            MissionsContainer.MissionsUpdated.Subscribe(OnMissionsUpdated);
             this.missionStore.StoreLive += OnStoreLive;
-            this.missionStore.OnMissionAddedEvent += OnMissionAdded;
-            this.missionStore.OnMissionUpdatedEvent += OnMissionUpdated;
-            this.missionStore.OnMissionsUpdatedEvent += OnMissionsUpdated;
-            this.missionStore.OnCargoDepot += OnCargoDepot;
             this.sharedData.ShipChangedEvent += OnShipChanged;
             this.sharedData.ShipCargoUpdatedEvent += OnCargoUpdated;
 
@@ -54,15 +54,15 @@ namespace ODEliteTracker.ViewModels
         private readonly SettingsStore settings;
         private readonly FleetCarrierDataStore fcDataStore;
         private readonly Timer expiryTimeUpdateTimer;
+        private readonly InstanceLease<TradeMissionsContainer> missionsLease;
+        private TradeMissionsContainer MissionsContainer => missionsLease.Instance;
 
         public override bool IsLive => missionStore.IsLive;
         public GridSize ActiveMissionsGridSize => settings.TradeSettings.ActiveMissionsGridSize;
-        private object _missionLock = new();
-        public List<TradeMissionVM> Missions { get; } = [];
-        public IEnumerable<TradeMissionVM> ActiveMissions { get; private set; } = [];
+        public IEnumerable<TradeMissionVM> ActiveMissions => MissionsContainer.ActiveMissions;
         public IEnumerable<TradeMissionVM> CompletedMissions { get; private set; } = [];
         public ObservableCollection<StationTradeStackVM> StationStacks { get; private set; } = [];
-        public CommodityTradeStackVM? CommodityTradeStack { get; private set; }
+        public CommodityTradeStackVM? CommodityTradeStack => MissionsContainer.CommodityTradeStack;
 
         private ShipInfoVM? currentShip;
         public ShipInfoVM? CurrentShip
@@ -87,50 +87,9 @@ namespace ODEliteTracker.ViewModels
                         OnCargoUpdated(null, sharedData.CurrentShipInfo);
                 }
 
-                Missions.Clear();
-                Missions.AddRange(missionStore.Missions.Select(x => new TradeMissionVM(x)));
-                BuildStacks();
+                OnMissionsUpdated(null, EventArgs.Empty);
                 OnModelLive(true);
             }
-        }
-
-        private void OnMissionAdded(object? sender, TradeMission e)
-        {
-            var known = Missions.FirstOrDefault(x => x.MissionID == e.MissionID);
-
-            if (known != null)
-                return;
-            Missions.Add(new(e));
-            BuildStacks();
-        }
-
-        private void OnMissionUpdated(object? sender, TradeMission e)
-        {
-            var known = Missions.FirstOrDefault(x => x.MissionID == e.MissionID);
-
-            if (known == null)
-                return;
-
-            known.Update(e);
-            BuildStacks();
-        }
-
-        private void OnMissionsUpdated(object? sender, EventArgs e)
-        {
-            Missions.Clear();
-            Missions.AddRange(missionStore.Missions.Select(x => new TradeMissionVM(x)));
-            BuildStacks();
-        }
-
-        private void OnCargoDepot(object? sender, TradeMission e)
-        {
-            var known = Missions.FirstOrDefault(x => x.MissionID == e.MissionID);
-
-            if (known == null)
-                return;
-
-            known.Update(e);
-            BuildStacks();
         }
 
         private void OnShipChanged(object? sender, ShipInfo? e)
@@ -150,21 +109,15 @@ namespace ODEliteTracker.ViewModels
             CurrentShip?.OnCargoUpdated(e.Cargo);
         }
 
-        private void BuildStacks()
+        private void OnMissionsUpdated(object? sender, EventArgs e)
         {
-            lock (_missionLock)
-            {
-                ActiveMissions = Missions.Where(x => x.CurrentState < MissionState.Completed);
-            }
-            CompletedMissions = Missions.Where(x => x.CurrentState == MissionState.Completed).OrderByDescending(x => x.CompletionTime);
+            CompletedMissions = [.. MissionsContainer.Missions.Where(x => x.CurrentState == MissionState.Completed).OrderByDescending(x => x.CompletionTime)];
             OnPropertyChanged(nameof(ActiveMissions));
             OnPropertyChanged(nameof(CompletedMissions));
 
-            CommodityTradeStack = new(ActiveMissions);
-
             StationStacks.ClearCollection();
 
-            var stations = ActiveMissions.OrderBy(x => x.OriginSystemName).ThenBy(x => x.OriginStationName).GroupBy(x => x.OriginStationName);
+            var stations = ActiveMissions.OrderBy(x => x.OriginSystemName).ThenBy(x => x.OriginStationName).GroupBy(x => new { x.OriginSystemName, x.OriginStationName });
 
             foreach (var station in stations)
             {
@@ -174,20 +127,14 @@ namespace ODEliteTracker.ViewModels
             }
 
             OnPropertyChanged(nameof(CommodityTradeStack));
+
+            //The commodity stacks are new so need the carrier stock adding again
+            OnFcStoreLive(null, fcDataStore.IsLive);
         }
 
         private void OnUpdateTimes(object? state)
         {
-            if (ActiveMissions.Any() == false)
-                return;
-
-            List<TradeMissionVM> missions;
-
-            lock (_missionLock)
-            {
-                missions = ActiveMissions.ToList();
-            }
-            foreach (var mission in missions)
+            foreach (var mission in ActiveMissions)
             {
                 mission.UpdateExpiryTime();
             }
@@ -196,15 +143,13 @@ namespace ODEliteTracker.ViewModels
         public override void Dispose()
         {
             missionStore.StoreLive -= OnStoreLive;
-            missionStore.OnMissionAddedEvent -= OnMissionAdded;
-            missionStore.OnMissionUpdatedEvent -= OnMissionUpdated;
-            missionStore.OnMissionsUpdatedEvent -= OnMissionsUpdated;
-            missionStore.OnCargoDepot -= OnCargoDepot;
+            MissionsContainer.MissionsUpdated.Unsubscribe(OnMissionsUpdated);
             sharedData.ShipChangedEvent -= OnShipChanged;
             sharedData.ShipCargoUpdatedEvent -= OnCargoUpdated;
             fcDataStore.SwitchableCarrierStockUpdated -= OnCarrierStockUpdated;
             fcDataStore.StoreLive -= OnFcStoreLive;
             expiryTimeUpdateTimer.Dispose();
+            missionsLease.Dispose();
         }
 
         private void OnFcStoreLive(object? sender, bool e)

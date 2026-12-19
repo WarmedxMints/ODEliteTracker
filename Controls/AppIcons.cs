@@ -52,6 +52,9 @@ namespace ODEliteTracker.Controls
         public static Geometry PopOut { get; } = CreateFrozen(
             "F0 M8,2 H22 V16 H16 V22 H2 V8 H8 Z M10,4 V14 H20 V4 Z M4,10 V20 H14 V16 H8 V10 Z M13.5,6 H18 V10.5 H16.3 V7.7 H13.5 Z");
 
+        public static Geometry History { get; } = CreateFrozen(
+            "M13.5,8H12V13L16.28,15.54L17,14.33L13.5,12.25V8M13,3A9,9 0 0,0 4,12H1L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3");
+
         public static Geometry Zoom { get; } = CreateFrozen(
             "F0 M10.5,2.5 A8,8 0 1 1 10.49,2.5 Z M10.5,4.7 A5.8,5.8 0 1 0 10.51,4.7 Z M16.4,15.1 C17.1,14.4 18.2,14.4 18.9,15.1 L21.7,17.9 C22.4,18.6 22.4,19.7 21.7,20.4 C21,21.1 19.9,21.1 19.2,20.4 L16.4,17.6 C15.7,16.9 15.7,15.8 16.4,15.1 Z");
 

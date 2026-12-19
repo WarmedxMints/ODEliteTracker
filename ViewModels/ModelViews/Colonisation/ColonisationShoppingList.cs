@@ -42,7 +42,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
 
         public void PopulateResources(Models.FleetCarrier.FleetCarrier? e, Dictionary<ODMVVM.Helpers.Commodity, List<CommodityPurchase>>? purchases)
         {
-            Resources.Clear();
+            //A new list so anything bound directly to it refreshes
+            Resources = [];
 
             if (Depots.Count == 0)
             {
@@ -107,18 +108,6 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
                 MarketPurchaseVM purchase = new(purchased, null);
 
                 known.UpdatePurchase(purchase);
-            }
-        }
-
-        internal void UpdateDepot(ConstructionDepot e, Models.FleetCarrier.FleetCarrier? carrier)
-        {
-            var known = Depots.FirstOrDefault(x => x.MarketID == e.MarketID);
-
-            if (known != null)
-            {
-                known.Update(e);
-                PopulateResources(carrier, null);
-                OnPropertyChanged(nameof(TotalRemaining));
             }
         }
     }

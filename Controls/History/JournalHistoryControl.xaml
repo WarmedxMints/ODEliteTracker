@@ -1,0 +1,286 @@
+<UserControl x:Class="ODEliteTracker.Controls.History.JournalHistoryControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:buttons="clr-namespace:ODEliteTracker.Controls.Buttons"
+             xmlns:odmvvm="clr-namespace:ODMVVM.Helpers;assembly=ODMVVM"
+             xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewmodels:HistoryViewModel}"
+             d:DesignHeight="450"
+             d:DesignWidth="800">
+    <UserControl.Resources>
+        <!-- Dimmed when only some of a group is shown -->
+        <Style x:Key="FilterCheckBox"
+               TargetType="{x:Type CheckBox}"
+               BasedOn="{StaticResource CheckBoxStyle}">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource PrimaryForeground}" />
+            <Setter Property="HorizontalAlignment"
+                    Value="Left" />
+            <Setter Property="Margin"
+                    Value="5,3" />
+            <Style.Triggers>
+                <Trigger Property="IsChecked"
+                         Value="{x:Null}">
+                    <Setter Property="Opacity"
+                            Value="0.5" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <DataTemplate x:Key="FilterItem">
+            <CheckBox Content="{Binding Name}"
+                      IsChecked="{Binding IsShown}"
+                      Style="{StaticResource FilterCheckBox}" />
+        </DataTemplate>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Filters -->
+        <Grid Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="140" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Text="Time:"
+                       VerticalAlignment="Center"
+                       Margin="0,0,8,0" />
+            <ComboBox Grid.Column="1"
+                      ItemsSource="{Binding TimeOptions}"
+                      DisplayMemberPath="Name"
+                      SelectedValuePath="Value"
+                      SelectedValue="{Binding SelectedTime}"
+                      Height="25"
+                      VerticalContentAlignment="Center"
+                      Margin="0,0,15,0" />
+
+            <TextBlock Grid.Column="2"
+                       Text="Search:"
+                       VerticalAlignment="Center"
+                       Margin="0,0,8,0" />
+            <TextBox Grid.Column="3"
+                     x:Name="SearchBox"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="Searches the event names and information of the loaded events"
+                     Style="{DynamicResource EliteTextBox}"
+                     Height="30"
+                     VerticalContentAlignment="Center"
+                     Margin="0,0,15,0" />
+
+            <buttons:ToggleButonWithPopup Grid.Column="4"
+                                          x:Name="EventsButton"
+                                          ToggleButtonContent="Events"
+                                          Width="100"
+                                          Height="30"
+                                          CloseOnClick="False"
+                                          BorderThickness="0">
+                <buttons:ToggleButonWithPopup.PopupContent>
+                    <Grid DataContext="{Binding EventFilter}"
+                          Width="880"
+                          MaxHeight="600"
+                          TextElement.FontSize="{DynamicResource AppFontRegular}"
+                          TextElement.Foreground="{DynamicResource PrimaryForeground}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="5">
+                            <Button Content="All"
+                                    Command="{Binding ShowAllCommand}"
+                                    Style="{DynamicResource EliteStyleButton}"
+                                    Height="30"
+                                    Width="100" />
+                            <Button Content="None"
+                                    Command="{Binding HideAllCommand}"
+                                    Style="{DynamicResource EliteStyleButton}"
+                                    Height="30"
+                                    Width="100"
+                                    Margin="5,0" />
+                            <Button Content="Default"
+                                    Command="{Binding ResetCommand}"
+                                    ToolTip="Show everything except the most frequent events"
+                                    Style="{DynamicResource EliteStyleButton}"
+                                    Height="30"
+                                    Width="100" />
+                        </StackPanel>
+
+                        <Border Grid.Row="1"
+                                BorderBrush="{DynamicResource PrimaryControlBorder}"
+                                BorderThickness="0,1"
+                                Margin="5"
+                                Padding="0,5">
+                            <ItemsControl ItemsSource="{Binding Groups}"
+                                          ItemTemplate="{StaticResource FilterItem}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel ItemWidth="140" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </Border>
+
+                        <ScrollViewer Grid.Row="2"
+                                      VerticalScrollBarVisibility="Auto"
+                                      Margin="5,0">
+                            <ItemsControl ItemsSource="{Binding Events}"
+                                          ItemTemplate="{StaticResource FilterItem}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="3" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </buttons:ToggleButonWithPopup.PopupContent>
+            </buttons:ToggleButonWithPopup>
+        </Grid>
+
+        <!-- Events. The row height has to be fixed, see the code behind -->
+        <Border Grid.Row="1"
+                BorderBrush="{DynamicResource PrimaryControlBorder}"
+                BorderThickness="1">
+            <DataGrid x:Name="EntriesGrid"
+                      ItemsSource="{Binding EntriesView}"
+                      Style="{StaticResource BaseDataGridStyle}"
+                      HeadersVisibility="Column"
+                      RowHeight="24"
+                      CanUserResizeColumns="True"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto"
+                      ScrollViewer.ScrollChanged="EntriesGrid_ScrollChanged">
+                <DataGrid.Resources>
+                    <odmvvm:WpfBindingProxy x:Key="proxy"
+                                            Data="{Binding}" />
+                    <Style x:Key="CellText"
+                           TargetType="{x:Type TextBlock}">
+                        <Setter Property="VerticalAlignment"
+                                Value="Center" />
+                        <Setter Property="Margin"
+                                Value="5,0" />
+                        <Setter Property="TextTrimming"
+                                Value="CharacterEllipsis" />
+                    </Style>
+                </DataGrid.Resources>
+                <DataGrid.RowStyle>
+                    <Style TargetType="{x:Type DataGridRow}">
+                        <Setter Property="Background"
+                                Value="Transparent" />
+                        <Setter Property="Foreground"
+                                Value="{DynamicResource PrimaryForeground}" />
+                        <Setter Property="ContextMenu">
+                            <Setter.Value>
+                                <ContextMenu>
+                                    <MenuItem Header="Copy Event To Clipboard"
+                                              Command="{Binding Data.CopySummaryCommand, Source={StaticResource proxy}}"
+                                              CommandParameter="{Binding}"
+                                              Style="{StaticResource EliteContextMenuItemStyle}" />
+                                    <MenuItem Header="Copy Journal JSON To Clipboard"
+                                              Command="{Binding Data.CopyJsonCommand, Source={StaticResource proxy}}"
+                                              CommandParameter="{Binding}"
+                                              Style="{StaticResource EliteContextMenuItemStyle}" />
+                                    <MenuItem Header="Copy System Name To Clipboard"
+                                              Command="{Binding Data.CopySystemCommand, Source={StaticResource proxy}}"
+                                              CommandParameter="{Binding}"
+                                              IsEnabled="{Binding HasSystem}"
+                                              Style="{StaticResource EliteContextMenuItemStyle}" />
+                                </ContextMenu>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+                                <Setter Property="Background"
+                                        Value="{DynamicResource ViewBackground}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected"
+                                     Value="True">
+                                <Setter Property="Background"
+                                        Value="{DynamicResource ViewBackground}" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.RowStyle>
+                <DataGrid.CellStyle>
+                    <Style TargetType="{x:Type DataGridCell}">
+                        <!-- Otherwise the text of the selected row goes black -->
+                        <Setter Property="Foreground"
+                                Value="{DynamicResource PrimaryForeground}" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="{x:Type DataGridCell}">
+                                    <Border Background="Transparent">
+                                        <ContentPresenter VerticalAlignment="Center" />
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </DataGrid.CellStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Time"
+                                        Width="180"
+                                        Binding="{Binding DisplayTime, Mode=OneWay}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderLeft}">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="{x:Type TextBlock}"
+                                   BasedOn="{StaticResource CellText}">
+                                <Setter Property="ToolTip"
+                                        Value="{Binding GameTime}" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="Event"
+                                        Width="220"
+                                        Binding="{Binding EventName, Mode=OneWay}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                        ElementStyle="{StaticResource CellText}" />
+                    <DataGridTextColumn Header="Information"
+                                        Width="*"
+                                        Binding="{Binding Information, Mode=OneWay}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderLeft}">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="{x:Type TextBlock}"
+                                   BasedOn="{StaticResource CellText}">
+                                <Setter Property="ToolTip"
+                                        Value="{Binding Information}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Information}"
+                                                 Value="">
+                                        <Setter Property="ToolTip"
+                                                Value="{x:Null}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <DockPanel Grid.Row="2"
+                   Margin="0,8,0,0">
+            <Button DockPanel.Dock="Right"
+                    Content="Load Older"
+                    Command="{Binding LoadOlderCommand}"
+                    Style="{DynamicResource EliteStyleButton}"
+                    Height="30"
+                    Width="120" />
+            <TextBlock Text="{Binding Status}"
+                       VerticalAlignment="Center" />
+        </DockPanel>
+    </Grid>
+</UserControl>

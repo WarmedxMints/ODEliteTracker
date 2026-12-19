@@ -28,7 +28,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             _sharedDataStore.OnBioDataUpdated.Subscribe(OnBioDataUpdated);
             //Exploration.CurrentSystemChanged.Subscribe(OnCurrentSystemChanged);
             _sharedDataStore.RadarVehiclePinUpdated.Subscribe(OnRadarVehilceUpdated);
-            settings.ExplorationViewSettings.DistanceUnitChanged.Subscribe((_, _) => OnPropertyChanged(nameof(UseImperialUnits)));
+            settings.ExplorationViewSettings.DistanceUnitChanged.Subscribe(OnDistanceUnitChanged);
             if (_sharedDataStore.IsLive)
             {
                 _isLive = true;
@@ -230,6 +230,8 @@ namespace ODEliteTracker.ViewModels.PopOuts
                 OnPropertyChanged(nameof(RadarVisibilty));
             }
         }
+        private void OnDistanceUnitChanged(object? sender, Distance e) => OnPropertyChanged(nameof(UseImperialUnits));
+
         private void OnStoreLive(object? sender, bool e)
         {
             if (!e)
@@ -431,6 +433,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             _sharedDataStore.OnBioDataUpdated -= OnBioDataUpdated;
             _sharedDataStore.RadarVehiclePinUpdated.Unsubscribe(OnRadarVehilceUpdated);
             //Exploration.CurrentSystemChanged -= OnCurrentSystemChanged;
+            settings.ExplorationViewSettings.DistanceUnitChanged.Unsubscribe(OnDistanceUnitChanged);
             //_explorationLease.Dispose();
             base.Dispose();
         }

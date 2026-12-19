@@ -97,13 +97,6 @@
                             Width="150"
                             Height="30"
                             Margin="10" />
-                    <Button Content="Neutron Plotter"
-                            Command="{Binding ElementName=Root, Path=SetCSVType}"
-                            Style="{DynamicResource EliteStyleButton}"
-                            CommandParameter="{x:Static models:SpanshRouteType.NeutronRoute}"
-                            Width="150"
-                            Height="30"
-                            Margin="10" />
                     <Button Content="World Type Route"
                             Command="{Binding ElementName=Root, Path=SetCSVType}"
                             Style="{DynamicResource EliteStyleButton}"

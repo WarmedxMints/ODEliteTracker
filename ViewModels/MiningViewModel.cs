@@ -5,6 +5,7 @@ using ODEliteTracker.ViewModels.ModelViews;
 using ODEliteTracker.ViewModels.ModelViews.Mining;
 using ODMVVM.Commands;
 using ODMVVM.Extensions;
+using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
@@ -18,15 +19,16 @@ namespace ODEliteTracker.ViewModels
             return "Mining Tracker";
         }
 
-        public MiningViewModel(MiningDataStore miningData, SharedDataStore sharedData, PopOutService popOutService, SettingsStore settings)
+        public MiningViewModel(MiningDataStore miningData, SharedDataStore sharedData, PopOutService popOutService, SettingsStore settings, ISharedInstancePool pool)
         {
             this.miningData = miningData;
             this.sharedData = sharedData;
             this.popOutService = popOutService;
             this.settings = settings;
-            CurrentContainer = new(miningData);
+            //Leased before subscribing to the store so the containers are up to date when we are told it is live
+            sessionLease = pool.Acquire<MiningCurrentSessionContainer>();
+            prospectorLease = pool.Acquire<MiningProspectorContainer>();
             CurrentContainer.SessionUpdated += OnCurrentSessionUpdated;
-            ProspectorContainer = new(miningData);
 
             SelectSession = new ODRelayCommand<MiningSessionVM>(OnSelectSession,
                 (obj) =>
@@ -54,19 +56,23 @@ namespace ODEliteTracker.ViewModels
             miningData.StoreLive -= OnStoreLive;
             miningData.SessionsUpdated -= OnPreviousSessionsUpdated;
             CurrentContainer.SessionUpdated -= OnCurrentSessionUpdated;
-            CurrentContainer.Dispose();
-            ProspectorContainer.Dispose();
+            sharedData.ShipChangedEvent -= OnShipChanged;
+            sharedData.ShipCargoUpdatedEvent -= OnCargoUpdated;
+            sessionLease.Dispose();
+            prospectorLease.Dispose();
         }
 
         private readonly MiningDataStore miningData;
         private readonly SharedDataStore sharedData;
         private readonly PopOutService popOutService;
         private readonly SettingsStore settings;
+        private readonly InstanceLease<MiningCurrentSessionContainer> sessionLease;
+        private readonly InstanceLease<MiningProspectorContainer> prospectorLease;
 
         public override bool IsLive => miningData.IsLive;
 
-        public MiningCurrentSessionContainer CurrentContainer { get; }
-        public MiningProspectorContainer ProspectorContainer { get; }
+        public MiningCurrentSessionContainer CurrentContainer => sessionLease.Instance;
+        public MiningProspectorContainer ProspectorContainer => prospectorLease.Instance;
 
         private MiningSessionVM? selectedSession;
         public MiningSessionVM? SelectedSession
@@ -125,8 +131,6 @@ namespace ODEliteTracker.ViewModels
         {
             if (e)
             {
-                CurrentContainer.OnCurrentSessionUpdated(miningData, EventArgs.Empty);
-                ProspectorContainer.OnProspectorUpdated(miningData, EventArgs.Empty);
                 OnPreviousSessionsUpdated(miningData, EventArgs.Empty);
                 OnShipChanged(sharedData, sharedData.CurrentShipInfo);
                 OnCargoUpdated(sharedData, sharedData.CurrentShipInfo);

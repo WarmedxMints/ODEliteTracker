@@ -61,7 +61,7 @@ namespace ODEliteTracker.ViewModels
             this.popOutService = popOutService;
             this.spanshClient = spanshClient;
             this.journalManager = (JournalManager)journalManager;
-            store.StoreLive += async (s, e) => await OnStoreLive(s, e);
+            store.StoreLive += Store_StoreLive;
 
             sharedData.CurrentSystemChanged += OnCurrentSystemChanged;
             sharedData.SystemUpdated += OnSystemUpdated;
@@ -267,6 +267,8 @@ namespace ODEliteTracker.ViewModels
             private set
             {
                 dataChanged = value;
+                if (value)
+                    unsavedWarningShown = false;
                 ApplyRouteFilter();
             }
         }
@@ -303,6 +305,8 @@ namespace ODEliteTracker.ViewModels
         internal ODEventHandler DataChangedWarning = new();
         internal ODEventHandler OnViewModelLive = new();
         internal ODEventHandler<ColonisationRouteSystemVM> SelectedSystemChanged = new();
+        private async void Store_StoreLive(object? sender, bool e) => await OnStoreLive(sender, e);
+
         private async Task OnStoreLive(object? sender, bool e)
         {
             if (e)
@@ -313,6 +317,8 @@ namespace ODEliteTracker.ViewModels
                 LiveCommanders.ClearCollection();
                 LiveCommanders.AddRange(cmdrs);
                 OnPropertyChanged(nameof(HaveCommders));
+                // The straight line tool doesn't need a route
+                CalcLineValues();
                 if (store.RouteSystems.Any() == false)
                 {
                     IsBusy = false;
@@ -322,7 +328,6 @@ namespace ODEliteTracker.ViewModels
                 {
                     await LoadFromDatabase();
 
-                    CalcLineValues();
                     IsBusy = false;
                     ApplyRouteFilter();
                     OnViewModelLive?.Invoke(this, EventArgs.Empty);
@@ -399,6 +404,20 @@ namespace ODEliteTracker.ViewModels
             return true;
         }
 
+        private bool unsavedWarningShown;
+        /// <summary>
+        /// Asks to save any unsaved changes. Views call this when they close, as another window or overlay
+        /// sharing this instance can keep it alive, and by the time it is disposed no view is left to ask.
+        /// </summary>
+        internal void WarnIfUnsaved()
+        {
+            if (!DataChanged || IsBusy || unsavedWarningShown)
+                return;
+
+            unsavedWarningShown = true;
+            DataChangedWarning?.Invoke(this, EventArgs.Empty);
+        }
+
         private bool isDisposing;
         public void Dispose()
         {
@@ -408,15 +427,13 @@ namespace ODEliteTracker.ViewModels
             }
 
             isDisposing = true;
+            store.StoreLive -= Store_StoreLive;
             sharedData.CurrentSystemChanged -= OnCurrentSystemChanged;
             sharedData.SystemUpdated -= OnSystemUpdated;
             settings.ColonisationSettings.StraightLineStarPosChanged -= ColonisationSettings_StraightLineStarPosChanged;
             settings.ColonisationSettings.StraightLineEndPosChanged -= ColonisationSettings_StraightLineEndPosChanged;
 
-            if (DataChanged && !IsBusy)
-            {
-                DataChangedWarning?.Invoke(this, EventArgs.Empty);
-            }
+            WarnIfUnsaved();
         }
 
         internal bool GetEliteNavRoute(bool addToRoute)

@@ -89,7 +89,7 @@ namespace ODEliteTracker.Models.EDSY
         public long? Level { get; set; }
 
         [JsonProperty("Quality", NullValueHandling = NullValueHandling.Ignore)]
-        public long? Quality { get; set; }
+        public double? Quality { get; set; }
 
         [JsonProperty("Modifiers")]
         public List<Modifier>? Modifiers { get; set; }

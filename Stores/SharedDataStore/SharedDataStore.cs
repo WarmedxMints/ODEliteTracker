@@ -111,6 +111,7 @@ namespace ODEliteTracker.Stores
                 { JournalTypeEnum.DockSRV, true },
                 { JournalTypeEnum.Disembark, true },
                 { JournalTypeEnum.Embark, true },
+                { JournalTypeEnum.EngineerCraft, true },
                 { JournalTypeEnum.FSDJump, true},
                 { JournalTypeEnum.FSDTarget, false },
                 { JournalTypeEnum.FSSAllBodiesFound, true },
@@ -128,6 +129,12 @@ namespace ODEliteTracker.Stores
                 { JournalTypeEnum.Market, false },
                 { JournalTypeEnum.MarketBuy, true},
                 { JournalTypeEnum.MarketSell, true},
+                { JournalTypeEnum.MassModuleStore, true },
+                { JournalTypeEnum.ModuleBuy, true },
+                { JournalTypeEnum.ModuleRetrieve, true },
+                { JournalTypeEnum.ModuleSell, true },
+                { JournalTypeEnum.ModuleStore, true },
+                { JournalTypeEnum.ModuleSwap, true },
                 { JournalTypeEnum.NavRoute, false},
                 { JournalTypeEnum.NavRouteClear, false},
                 { JournalTypeEnum.Powerplay, true },
@@ -299,6 +306,7 @@ namespace ODEliteTracker.Stores
                 case DockedEvent.DockedEventArgs docked: HandleDocked(docked); break;
                 case DockingDeniedEvent.DockingDeniedEventArgs dockingDenied: HandleDockingDenied(dockingDenied); break;
                 case DockSRVEvent.DockSRVEventArgs dockSRV: HandleDockSRV(dockSRV); break;
+                case EngineerCraftEvent.EngineerCraftEventArgs craft: HandleEngineerCraft(craft); break;
                 case FSSAllBodiesFoundEvent.FSSAllBodiesFoundEventArgs fssAll: HandleFSSAllBodiesFound(fssAll); break;
                 case FSSBodySignalsEvent.FSSBodySignalsEventArgs fssBodySignals: HandleFSSBodySignals(fssBodySignals, evt); break;
                 case FSSDiscoveryScanEvent.FSSDiscoveryScanEventArgs fssScan: HandleFSSDiscoveryScan(fssScan); break;
@@ -316,6 +324,12 @@ namespace ODEliteTracker.Stores
                 case MarketEvent.MarketEventArgs marketArgs: HandleMarket(marketArgs); break;
                 case MarketBuyEvent.MarketBuyEventArgs marketBuy: HandleMarketBuy(marketBuy); break;
                 case MarketSellEvent.MarketSellEventArgs sell: HandleMarketSell(sell); break;
+                case MassModuleStoreEvent.MassModuleStoreEventArgs stored: UpdateShipModules(stored.ShipID, ship => ship.ModuleRemoved(stored)); break;
+                case ModuleBuyEvent.ModuleBuyEventArgs bought: UpdateShipModules(bought.ShipID, ship => ship.ModuleFitted(bought)); break;
+                case ModuleRetrieveEvent.ModuleRetrieveEventArgs retrieved: UpdateShipModules(retrieved.ShipID, ship => ship.ModuleFitted(retrieved)); break;
+                case ModuleSellEvent.ModuleSellEventArgs sold: UpdateShipModules(sold.ShipID, ship => ship.ModuleRemoved(sold)); break;
+                case ModuleStoreEvent.ModuleStoreEventArgs stored: UpdateShipModules(stored.ShipID, ship => ship.ModuleRemoved(stored)); break;
+                case ModuleSwapEvent.ModuleSwapEventArgs swap: UpdateShipModules(swap.ShipID, ship => ship.ModulesSwapped(swap)); break;
                 case NavRouteEvent.NavRouteEventArgs: HandleNavRoute(); break;
                 case NavRouteClearEvent.NavRoutClearEventArgs: HandleNavRouteClear(); break;
                 case PowerplayEvent.PowerplayEventArgs powerPlay: HandlePowerplay(powerPlay); break;

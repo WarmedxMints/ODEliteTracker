@@ -78,24 +78,22 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
             return newMission;
         }
 
-        public bool UpdateMission(MassacreMission mission)
+        public void UpdateMission(MassacreMission mission)
         {
             //Nothing to do if the mission is still active
             if (mission.CurrentState < MissionState.Completed)
-                return false;
+                return;
 
             var known = Missions.FirstOrDefault(x => x.MissionID == mission.MissionID);
 
             if (known == null)
-                return false;
+                return;
 
             OnPropertyChanged(nameof(ActiveMissionCount));
             OnPropertyChanged(nameof(RewardString));
             OnPropertyChanged(nameof(Kills));
             OnPropertyChanged(nameof(ActiveMissions));
             OnPropertyChanged(nameof(KillsRemaining));
-            var ret = !ActiveMissions.Any();
-            return ret;
         }
 
         internal void UpdateKills()

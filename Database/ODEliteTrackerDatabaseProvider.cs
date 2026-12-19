@@ -421,6 +421,47 @@ namespace ODEliteTracker.Database
             return ret;
         }
 
+        public async Task<List<JournalEntryDTO>> GetJournalPage(int cmdrId, IReadOnlyCollection<JournalTypeEnum> types, DateTime from, DateTime before, int count, CancellationToken ct = default)
+        {
+            var typeIds = types.Select(x => (int)x).Distinct().ToList();
+            if (typeIds.Count == 0 || count < 1)
+                return [];
+
+            // SQLite can choose the (CommanderID, TimeStamp) index, which is slow when the wanted types are rare
+            const string source = "\"JournalEntries\" INDEXED BY \"IX_JournalEntries_CommanderID_EventTypeId_TimeStamp\"";
+
+            await using var context = _contextFactory.CreateDbContext();
+            await context.Database.OpenConnectionAsync(ct);
+            await using var command = context.Database.GetDbConnection().CreateCommand();
+            command.Parameters.Add(new Microsoft.Data.Sqlite.SqliteParameter("@cmdr", cmdrId));
+            command.Parameters.Add(new Microsoft.Data.Sqlite.SqliteParameter("@before", before));
+            var fromParameter = new Microsoft.Data.Sqlite.SqliteParameter("@from", from);
+            command.Parameters.Add(fromParameter);
+
+            // Find where the page ends from the index alone: the newest few times of each type, merged
+            command.CommandText = "SELECT TimeStamp FROM ("
+                + string.Join(" UNION ALL ", typeIds.Select(id =>
+                    $"SELECT * FROM (SELECT TimeStamp FROM {source} WHERE CommanderID = @cmdr AND EventTypeId = {id} "
+                    + $"AND TimeStamp < @before AND TimeStamp >= @from ORDER BY TimeStamp DESC LIMIT {count})"))
+                + $") ORDER BY TimeStamp DESC LIMIT 1 OFFSET {count - 1}";
+
+            if (await command.ExecuteScalarAsync(ct) is string pageEnd)
+                fromParameter.Value = pageEnd;
+
+            command.CommandText = $"SELECT Filename, Offset, TimeStamp, EventTypeId, EventData FROM {source} "
+                + $"WHERE CommanderID = @cmdr AND EventTypeId IN ({string.Join(",", typeIds)}) "
+                + "AND TimeStamp < @before AND TimeStamp >= @from ORDER BY TimeStamp DESC, Filename DESC, Offset DESC";
+
+            var entries = new List<JournalEntryDTO>();
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                entries.Add(new JournalEntryDTO(reader.GetString(0), reader.GetInt64(1), reader.GetDateTime(2),
+                                                cmdrId, reader.GetInt32(3), reader.GetString(4)));
+            }
+            return entries;
+        }
+
         public async Task<List<JournalEntry>> GetJournalEntriesOfType(int cmdrId, List<JournalTypeEnum> types)
         {
             return await GetJournalEntriesOfType(cmdrId, types, DateTime.MinValue);
@@ -779,15 +820,16 @@ namespace ODEliteTracker.Database
             context.SaveChanges();
         }
 
-        public void RemoveInactiveDepot(ulong marketID, ulong systemAddress, string stationName)
+        public void RemoveInactiveDepot(ulong marketID, ulong systemAddress)
         {
             using var context = _contextFactory.CreateDbContext();
 
-            var knownDepot = context.InactiveDepots.FirstOrDefault(x => x.MarketID == marketID && x.SystemAddress == systemAddress && x.StationName == stationName);
+            //The station name can change after the depot was set inactive so is not checked
+            var knownDepots = context.InactiveDepots.Where(x => x.MarketID == marketID && x.SystemAddress == systemAddress).ToList();
 
-            if (knownDepot != null)
+            if (knownDepots.Count > 0)
             {
-                context.InactiveDepots.Remove(knownDepot);
+                context.InactiveDepots.RemoveRange(knownDepots);
                 context.SaveChanges();
             }
         }

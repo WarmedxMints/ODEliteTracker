@@ -14,12 +14,13 @@ namespace ODEliteTracker.ViewModels.PopOuts
 {
     public sealed class MarketWatchListPopOutViewModel : PopOutViewModel
     {
-        public MarketWatchListPopOutViewModel(ColonisationStore store, SharedDataStore sharedData, SettingsStore settings, MarketWatchListController watchListController)
+        public MarketWatchListPopOutViewModel(ColonisationStore store, SharedDataStore sharedData, SettingsStore settings)
         {
             this.colonisationStore = store;
             this.sharedData = sharedData;
             this.settings = settings;
-            this.watchListController = watchListController;
+            //Created here as the overlay keeps its own selected market and disposes the controller when it closes
+            watchListController = new(sharedData, settings, store);
             this.colonisationStore.StoreLive += OnStoreLive;
             this.sharedData.MarketEvent += CheckMarket;
 
@@ -42,8 +43,10 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
             this.sharedData.MarketEvent -= CheckMarket;
 
-            this.watchListController.RecheckMarket += OnWatchlistRecheckMarket;
-            this.watchListController.UpdateWatchListMarket += OnUpdateWatchlistMarket;
+            this.watchListController.RecheckMarket -= OnWatchlistRecheckMarket;
+            this.watchListController.UpdateWatchListMarket -= OnUpdateWatchlistMarket;
+            this.watchListController.PropertyChanged -= OnWatchListPropertyChanged;
+            this.watchListController.Dispose();
         }
 
         private readonly ColonisationStore colonisationStore;

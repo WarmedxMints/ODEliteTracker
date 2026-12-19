@@ -104,6 +104,11 @@
                                           ButtonIconGeometry="{x:Static controls:AppIcons.Tools}"
                                           CommandParameter="{x:Type viewmodels:ToolsViewModel}"
                                           Margin="5" />
+
+                    <btns:ViewAdderButton Text="History"
+                                          ButtonIconGeometry="{x:Static controls:AppIcons.History}"
+                                          CommandParameter="{x:Type viewmodels:HistoryViewModel}"
+                                          Margin="5" />
                 </WrapPanel>               
             </Grid>
         </Border>

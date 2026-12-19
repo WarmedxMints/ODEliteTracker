@@ -142,7 +142,7 @@ namespace ODEliteTracker.Stores
 
             if (this.journalManager != null)
             {
-                this.journalManager.CAPILive -= async (s, e) => await OnCAPILive(s, e).ConfigureAwait(false);
+                this.journalManager.CAPILive -= JournalManager_CAPILive;
             }
         }
 
@@ -150,7 +150,7 @@ namespace ODEliteTracker.Stores
         {
             if (this.journalManager != null)
             {
-                this.journalManager.CAPILive -= async (s, e) => await OnCAPILive(s, e);
+                this.journalManager.CAPILive -= JournalManager_CAPILive;
             }
             this.sharedData.MarketEvent -= OnMarketEvent;
         }
@@ -493,11 +493,13 @@ namespace ODEliteTracker.Stores
             carrier.FreeSpace = eventData.SpaceUsage.FreeSpace;
         }
 
+        private async void JournalManager_CAPILive(object? sender, bool e) => await OnCAPILive(sender, e).ConfigureAwait(false);
+
         public override void RunAfterParsingHistory()
         {
             if (this.journalManager != null)
             {
-                this.journalManager.CAPILive += async (s, e) => await OnCAPILive(s, e).ConfigureAwait(false);
+                this.journalManager.CAPILive += JournalManager_CAPILive;
 
                 if (this.journalManager.CAPIIsLive)
                 {

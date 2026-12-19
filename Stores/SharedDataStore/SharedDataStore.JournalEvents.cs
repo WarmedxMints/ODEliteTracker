@@ -1004,6 +1004,23 @@ namespace ODEliteTracker.Stores
                 ShipChangedEvent?.Invoke(this, CurrentShipInfo);
         }
 
+        private void HandleEngineerCraft(EngineerCraftEvent.EngineerCraftEventArgs craft)
+        {
+            //The event doesn't say which ship, but it can only be the one being flown
+            if (CurrentShipInfo?.ApplyEngineering(craft) == true && IsLive)
+                ShipChangedEvent?.Invoke(this, CurrentShipInfo);
+        }
+
+        private void UpdateShipModules(long shipId, Action<ShipInfo> update)
+        {
+            if (!commandersShips.TryGetValue((int)shipId, out var ship))
+                return;
+
+            update(ship);
+            if (IsLive)
+                ShipChangedEvent?.Invoke(this, CurrentShipInfo);
+        }
+
         private void HandleJetConeBoost(JetConeBoostEvent.JetConeBoostEventArgs jetConeBoost)
         {
             CurrentShipInfo?.UpdateCurrentBoost(jetConeBoost);

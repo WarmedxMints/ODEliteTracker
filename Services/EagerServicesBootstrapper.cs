@@ -19,6 +19,7 @@ namespace ODEliteTracker.Services
             typeof(InaraLogProcessor),
             typeof(ScreenshotLogProcessor),
             typeof(SharedDataStore),
+            typeof(HistoryStore),
         ];
 
         public Task StartAsync(CancellationToken cancellationToken)

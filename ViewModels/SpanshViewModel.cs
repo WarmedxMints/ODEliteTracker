@@ -2,6 +2,7 @@
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Spansh;
 using ODMVVM.Commands;
+using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
 using System.Windows.Input;
 
@@ -16,13 +17,13 @@ namespace ODEliteTracker.ViewModels
 
         public ICommand OpenPopOut { get; }
         public SpanshViewModel(SpanshRouteStore spanshStore,
-                               SpanshRouteController routeController,
+                               ISharedInstancePool pool,
                                SpanshAPIController apiController,
                                PopOutService popOutService,
                                SettingsStore settings)
         {
             this.spanshStore = spanshStore;
-            this.routeController = routeController;
+            routeControllerLease = pool.Acquire<SpanshRouteController>();
             ApiController = apiController;
             this.popOutService = popOutService;
             this.settings = settings;
@@ -48,16 +49,17 @@ namespace ODEliteTracker.ViewModels
         {
             this.spanshStore.StoreLive -= OnCSVStoreLive;
             ApiController.SaveAPIData();
+            routeControllerLease.Dispose();
         }
 
         private readonly SpanshRouteStore spanshStore;
-        private readonly SpanshRouteController routeController;
+        private readonly InstanceLease<SpanshRouteController> routeControllerLease;
         private readonly PopOutService popOutService;
         private readonly SettingsStore settings;
 
         public override bool IsLive => spanshStore.IsLive;
 
-        public SpanshRouteController RouteController => routeController;
+        public SpanshRouteController RouteController => routeControllerLease.Instance;
 
         public SpanshAPIController ApiController { get; }
     }

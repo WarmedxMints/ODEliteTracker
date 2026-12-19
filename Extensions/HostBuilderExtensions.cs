@@ -16,7 +16,10 @@ using ODEliteTracker.ViewModels;
 using ODEliteTracker.ViewModels.ModelViews;
 using ODEliteTracker.ViewModels.ModelViews.Colonisation;
 using ODEliteTracker.ViewModels.ModelViews.Exploration;
+using ODEliteTracker.ViewModels.ModelViews.Massacre;
+using ODEliteTracker.ViewModels.ModelViews.Mining;
 using ODEliteTracker.ViewModels.ModelViews.Spansh;
+using ODEliteTracker.ViewModels.ModelViews.Trade;
 using ODEliteTracker.ViewModels.PopOuts;
 using ODEliteTracker.Views;
 using ODEliteTracker.WebServer;
@@ -93,6 +96,7 @@ namespace ODEliteTracker.Extensions
 
             services.AddScoped<BookmarkManagerViewModel>();
             services.AddScoped<ToolsViewModel>();
+            services.AddScoped<HistoryViewModel>();
 
             services.AddSingleton<PopOutControlViewModel>();
             services.AddSingleton<NotificationSettingsViewModel>();
@@ -113,6 +117,7 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton<NotificationThemeManager>();
             services.AddSingleton<OverlayThemeManager>();
             services.AddSingleton<JournalEventParser>();
+            services.AddSingleton<NotificationHistoryService>();
             services.AddSingleton<NotificationService>();
             services.AddSingleton<TaskbarNofiticationService>();
             services.AddSingleton<AppLogService>();
@@ -127,7 +132,7 @@ namespace ODEliteTracker.Extensions
         public static void AddODControllers(this IServiceCollection services)
         {
             services.AddTransient<MarketWatchListController>();
-            services.AddTransient<SpanshRouteController>();
+            services.AddScoped<SpanshRouteController>();
             services.AddSingleton<SpanshAPIController>();
             services.AddSingleton<StationMarketController>();
         }
@@ -151,6 +156,7 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton<EdsmLogProcessor>();
             services.AddSingleton<InaraLogProcessor>();
             services.AddSingleton<ScreenshotLogProcessor>();
+            services.AddSingleton<HistoryStore>();
         }
 
         public static void AddContainers(this IServiceCollection services)
@@ -159,6 +165,11 @@ namespace ODEliteTracker.Extensions
             services.AddScoped<ExoBioCheckListContainer>();
             services.AddScoped<BoxelMapContainer>();
             services.AddScoped<AppLogContainer>();
+            services.AddScoped<MiningCurrentSessionContainer>();
+            services.AddScoped<MiningProspectorContainer>();
+            services.AddScoped<MassacreStacksContainer>();
+            services.AddScoped<TradeMissionsContainer>();
+            services.AddScoped<ColonisationDepotsContainer>();
         }
 
         public static void AddHttpClients(this IServiceCollection services, string capiAppName, string appName)
@@ -305,7 +316,7 @@ namespace ODEliteTracker.Extensions
 
                 {
 #if DEBUG
-                    UseTestSchemas = true
+                    UseTestSchemas = false
 #else
                     UseTestSchemas = false
 #endif

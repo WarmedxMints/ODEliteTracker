@@ -37,6 +37,14 @@ namespace ODEliteTracker
 
         private static readonly string CAPIAppName = $"OD Elite Tracker v{AppVersion}";
 
+#if DEBUG
+        //So a debug build can run next to a released one
+        private const string InstanceName = "ODEliteTracker.Debug";
+#else
+        private const string InstanceName = "ODEliteTracker";
+#endif
+
+        private SingleInstance? singleInstance;
         private TaskbarIcon? trayIcon;
         private IHost? _host;
 
@@ -45,6 +53,13 @@ namespace ODEliteTracker
         /// </summary>
         private async void OnStartup(object sender, StartupEventArgs e)
         {
+            //Must come first, before anything touches the settings or database
+            if (AcquireSingleInstance() == false)
+            {
+                Shutdown(1);
+                return;
+            }
+
             Directory.CreateDirectory(BaseDirectory);
 
             _host = Host
@@ -120,6 +135,7 @@ namespace ODEliteTracker
  
             var mainWindow = _host.Services.GetRequiredService<MainWindow>();
             Current.MainWindow = mainWindow;
+            mainWindow.Closing += (_, _) => singleInstance?.StopListening();
 
             mainWindow.Show();
 
@@ -144,6 +160,38 @@ namespace ODEliteTracker
             tbNotifiaction.Initilise(trayIcon);
         }
 
+        private bool AcquireSingleInstance()
+        {
+            var result = SingleInstance.TryAcquire(InstanceName,
+                                                   () => Dispatcher.BeginInvoke(ShowRunningWindow),
+                                                   TimeSpan.FromSeconds(10),
+                                                   out singleInstance);
+
+            if (result == SingleInstanceResult.ExistingNotResponding)
+            {
+                MessageBox.Show("OD Elite Tracker is already running but its window could not be shown.\n\nIf you can't find it, end ODEliteTracker.exe in Task Manager and try again.",
+                                "OD Elite Tracker",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Information);
+            }
+
+            return result == SingleInstanceResult.Acquired;
+        }
+
+        /// <summary>
+        /// Another copy was started, so show this one instead. This is the loader window if still starting up
+        /// </summary>
+        private void ShowRunningWindow()
+        {
+            if (MainWindow is not Window window)
+                return;
+
+            window.Show();
+            if (window.WindowState == WindowState.Minimized)
+                window.WindowState = WindowState.Normal;
+            window.Activate();
+        }
+
         private void WireExternalLoggers()
         {
             if (_host == null)
@@ -156,6 +204,10 @@ namespace ODEliteTracker
             // Journal watcher / parser errors -> NLog + UI feed
             journalParser.OnError += (_, message) =>
                 appLog.Error("Journal Watcher", message);
+
+            // Events or properties Frontier have added that we don't know yet
+            journalParser.OnUnknownData += (_, message) =>
+                appLog.Info("Journal Watcher", message);
 
             // CAPI errors / status -> NLog + UI feed
             capiService.ErrorException += (_, ex) =>
@@ -232,6 +284,7 @@ namespace ODEliteTracker
         /// </summary>
         private void OnExit(object sender, ExitEventArgs e)
         {
+            singleInstance?.StopListening();
             trayIcon?.Dispose();
             if (_host != null)
             {
@@ -242,6 +295,7 @@ namespace ODEliteTracker
                 }).GetAwaiter().GetResult();
             }
             LogManager.Shutdown();
+            singleInstance?.Dispose();
         }
 
 

@@ -71,6 +71,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
             CurrentState = mission.CurrentState;
             Influence = mission.Influence;
             Reputation = mission.Reputation;
+            Reward = mission.Reward;
             DestinationSystem = mission.DestinationSystem;
             Kills = mission.Kills;
 
@@ -81,6 +82,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
             OnPropertyChanged(nameof(CurrentState));
             OnPropertyChanged(nameof(Influence));
             OnPropertyChanged(nameof(Reputation));
+            OnPropertyChanged(nameof(Reward));
             OnPropertyChanged(nameof(ExpiryRelativeTime));
             OnPropertyChanged(nameof(DestinationSystem));
             OnPropertyChanged(nameof(Kills));

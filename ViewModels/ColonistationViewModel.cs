@@ -63,18 +63,21 @@ namespace ODEliteTracker.ViewModels
             this.popOutService = popOutService;
             routePlannerLease = pool.Acquire<ColonisationRoutePlannerViewModel>();
             routePlanner = routePlannerLease.Instance;
-            this.buildStatsHelper = buildStatsHelper;
+            //Must come before subscribing to the stores so the shared depots are updated first
+            depotsLease = pool.Acquire<ColonisationDepotsContainer>();
+            depotsContainer = depotsLease.Instance;
             this.watchlistController = watchlistController;
             this.colonisationStore.StoreLive += OnStoreLive;
-            this.colonisationStore.DepotUpdated += OnDepotUpdated;
-            this.colonisationStore.NewDepot += OnNewDepot;
+            depotsContainer.DepotsChanged.Subscribe(OnDepotsChanged);
+            depotsContainer.DepotAdded.Subscribe(OnDepotAdded);
+            depotsContainer.DepotUpdated.Subscribe(OnDepotUpdated);
+            depotsContainer.ShoppingListUpdated.Subscribe(OnShoppingListUpdated);
             this.colonisationStore.NewCommanderSystem += OnNewCommanderSystem;
             this.colonisationStore.ReleaseCommanderSystem += OnReleaseCommandSystem;
 
             this.sharedData.MarketEvent += OnMarketEvent;
             this.sharedData.ShipChangedEvent += OnShipChanged;
             this.sharedData.ShipCargoUpdatedEvent += OnCargoUpdated;
-            this.sharedData.PurchasesUpdated += OnPurchasesUpdated;
             this.sharedData.CurrentSystemChanged += OnCurrentSystemChanged;
 
             this.sharedData.StoreLive += OnSharedDataLive;
@@ -101,8 +104,6 @@ namespace ODEliteTracker.ViewModels
             AddBuildToWishList = new ODRelayCommand<ColonisationBuild>(OnAddBuildToWishList);
             RemoveBuildFromWishList = new ODRelayCommand<ColonisationBuild>(OnRemoveBuildFromWishList);
             AssetFilterCommand = new ODRelayCommand<AssetFilter>(OnSetAssetFilter);
-
-            Depots.CollectionChanged += Depots_CollectionChanged;
 
             if (colonisationStore.IsLive)
             {
@@ -137,15 +138,16 @@ namespace ODEliteTracker.ViewModels
         public override void Dispose()
         {
             this.colonisationStore.StoreLive -= OnStoreLive;
-            this.colonisationStore.DepotUpdated -= OnDepotUpdated;
-            this.colonisationStore.NewDepot -= OnNewDepot;
+            depotsContainer.DepotsChanged.Unsubscribe(OnDepotsChanged);
+            depotsContainer.DepotAdded.Unsubscribe(OnDepotAdded);
+            depotsContainer.DepotUpdated.Unsubscribe(OnDepotUpdated);
+            depotsContainer.ShoppingListUpdated.Unsubscribe(OnShoppingListUpdated);
             this.colonisationStore.NewCommanderSystem -= OnNewCommanderSystem;
             this.colonisationStore.ReleaseCommanderSystem -= OnReleaseCommandSystem;
 
             this.sharedData.MarketEvent -= OnMarketEvent;
             this.sharedData.ShipChangedEvent -= OnShipChanged;
             this.sharedData.ShipCargoUpdatedEvent -= OnCargoUpdated;
-            this.sharedData.PurchasesUpdated -= OnPurchasesUpdated;
             this.sharedData.CurrentSystemChanged -= OnCurrentSystemChanged;
             this.sharedData.StoreLive -= OnSharedDataLive;
 
@@ -157,7 +159,9 @@ namespace ODEliteTracker.ViewModels
             this.watchlistController.RecheckMarket -= OnWatchlistRecheckMarket;
             this.watchlistController.UpdateWatchListMarket -= OnUpdateWatchlistMarket;
 
+            routePlanner.WarnIfUnsaved();
             routePlannerLease.Dispose();
+            depotsLease.Dispose();
         }
 
         #region Private fields
@@ -169,7 +173,8 @@ namespace ODEliteTracker.ViewModels
         private readonly PopOutService popOutService;
         private readonly InstanceLease<ColonisationRoutePlannerViewModel> routePlannerLease;
         private readonly ColonisationRoutePlannerViewModel routePlanner;
-        private readonly BuildStatsHelper buildStatsHelper;
+        private readonly InstanceLease<ColonisationDepotsContainer> depotsLease;
+        private readonly ColonisationDepotsContainer depotsContainer;
         private readonly MarketWatchListController watchlistController;
         #endregion
 
@@ -261,8 +266,8 @@ namespace ODEliteTracker.ViewModels
             set => settings.ColonisationSettings.SelectedBuild = value;
         }
 
-        private ulong activeSelectedDepot = 0;
-        private ulong inactiveSelectedDepot = 0;
+        private ConstructionDepotVM? activeSelectedDepot;
+        private ConstructionDepotVM? inactiveSelectedDepot;
         private ulong commanderSelectedSystem = 0;
 
         private int tabIndex;
@@ -273,9 +278,9 @@ namespace ODEliteTracker.ViewModels
             {
                 tabIndex = value;
                 if (tabIndex == 0)
-                    SelectedDepot = Depots.FirstOrDefault(x => x.MarketID == activeSelectedDepot) ?? SelectedDepot;
+                    SelectedDepot = ActiveDepots.FirstOrDefault(x => x == activeSelectedDepot) ?? SelectedDepot;
                 if (tabIndex == 1)
-                    SelectedDepot = InactiveDepots.FirstOrDefault(x => x.MarketID == inactiveSelectedDepot) ?? SelectedDepot;
+                    SelectedDepot = InactiveDepots.FirstOrDefault(x => x == inactiveSelectedDepot) ?? SelectedDepot;
                 if (tabIndex == 2)
                     SelectedDepot = CommanderSystems.FirstOrDefault(x => x.SystemAddress == commanderSelectedSystem)?.Depots.FirstOrDefault() ?? SelectedDepot;
 
@@ -314,8 +319,8 @@ namespace ODEliteTracker.ViewModels
         }
 
         public ObservableCollection<ConstructionTotalsVM> ConstructionTotals { get; } = [];
-        public ObservableCollection<ConstructionDepotVM> Depots { get; } = [];
-        public ColonisationShoppingList ShoppingList { get; } = new();
+        public ObservableCollection<ConstructionDepotVM> Depots => depotsContainer.Depots;
+        public ColonisationShoppingList ShoppingList => depotsContainer.ShoppingList;
         public IEnumerable<ConstructionDepotVM> ActiveDepots => Depots.Where(x => x.Inactive == false);
         public IEnumerable<ConstructionDepotVM> InactiveDepots => Depots.Where(x => x.Inactive == true && x.ProgressValue < 1);
 
@@ -380,12 +385,11 @@ namespace ODEliteTracker.ViewModels
                 if (selectedDepot != null)
                 {
                     if (tabIndex == 0)
-                        activeSelectedDepot = selectedDepot.MarketID;
+                        activeSelectedDepot = selectedDepot;
                     if (tabIndex == 1)
-                        inactiveSelectedDepot = selectedDepot.MarketID;
+                        inactiveSelectedDepot = selectedDepot;
                 }
                 CheckMarket();
-                OnFcStoreLive(null, true);
                 OnPropertyChanged(nameof(SelectedDepot));
                 OnPropertyChanged(nameof(ActiveButtonText));
                 OnPropertyChanged(nameof(SelectedDepotResources));
@@ -604,7 +608,7 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        private void Depots_CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+        private void OnDepotsChanged(object? sender, EventArgs e)
         {
             OnPropertyChanged(nameof(ActiveDepots));
             OnPropertyChanged(nameof(InactiveDepots));
@@ -617,51 +621,33 @@ namespace ODEliteTracker.ViewModels
 
         private void SetDepotActiveState(ConstructionDepotVM vM)
         {
-            var inactive = vM.Inactive;
-            vM.Inactive = !inactive;
-            colonisationStore.SetDepotActiveState(vM);
-            if (vM.Inactive)
-            {
-                var shoppingListItem = ShoppingList.Depots.FirstOrDefault(x => x.MarketID == vM.MarketID);
-
-                if (shoppingListItem != null)
-                {
-                    OnAddShoppingList(shoppingListItem);
-                }
-            }
-            OnPropertyChanged(nameof(ActiveDepots));
-            OnPropertyChanged(nameof(InactiveDepots));
+            depotsContainer.ToggleActive(vM);
             OnPropertyChanged(nameof(ActiveButtonText));
             SelectedDepot = null;
             SelectedDepot = tabIndex == 0 ? ActiveDepots.FirstOrDefault() : InactiveDepots.FirstOrDefault();
         }
 
-        private void OnNewDepot(object? sender, ConstructionDepot? e)
+        private void OnDepotAdded(object? sender, ConstructionDepotVM e)
         {
-            if (e == null)
-                return;
-
-            var known = Depots.FirstOrDefault(x => x.MarketID == e.MarketID);
-
-            if (known != null)
-                return;
-
-            var newDepot = new ConstructionDepotVM(e, buildStatsHelper);
-            newDepot.UpdateMostRecentPurchase(sharedData.MarketPurchases);
-            Depots.AddItem(newDepot);
-            SelectedDepot = newDepot;
-
-            var cmdrSystem = commanderSystems.FirstOrDefault(x => x.SystemAddress == newDepot.SystemAddress);
-            cmdrSystem?.Depots.AddItem(newDepot);
-
-            OnPropertyChanged(nameof(Depots));
+            commanderSystems.FirstOrDefault(x => x.SystemAddress == e.SystemAddress)?.Depots.AddItem(e);
+            UpdateConstructionTotals();
+            SelectedDepot = e;
         }
 
-        private void OnDepotUpdated(object? sender, ConstructionDepot? e)
+        private void OnDepotUpdated(object? sender, ConstructionDepotVM e)
         {
-            if (e == null)
-                return;
-            //Update Totals
+            UpdateConstructionTotals();
+            SelectedDepot = e;
+        }
+
+        private void OnShoppingListUpdated(object? sender, EventArgs e)
+        {
+            OnPropertyChanged(nameof(ShoppingListResources));
+            OnPropertyChanged(nameof(EstimatedTrips));
+        }
+
+        private void UpdateConstructionTotals()
+        {
             ConstructionTotals.ClearCollection();
 
             var sortedDict = from entry in colonisationStore.ConstructionTotals orderby entry.Key ascending select entry;
@@ -672,39 +658,6 @@ namespace ODEliteTracker.ViewModels
             }
 
             ConstructionTotals.AddItem(new("Total", sortedDict.Sum(x => x.Value)));
-
-            var known = Depots.FirstOrDefault(x => x.MarketID == e.MarketID && x.SystemAddress == e.SystemAddress);
-
-            if (known != null)
-            {
-                known.Update(e);
-                known.UpdateMostRecentPurchase(sharedData.MarketPurchases);
-                SelectedDepot = known;
-                if (known.Complete)
-                {
-                    known.Inactive = true;
-                    OnPropertyChanged(nameof(ActiveDepots));
-                    OnPropertyChanged(nameof(InactiveDepots));
-                }
-
-                if (known.Complete == false && known.Inactive)
-                {
-                    SetDepotActiveState(known);
-                }
-
-                OnPropertyChanged(nameof(SelectedDepotResources));
-                OnPropertyChanged(nameof(EstimatedTrips));
-                //CheckMarket();
-                if (colonisationStore.ShoppingList.Contains(Tuple.Create(known.MarketID, known.SystemAddress)))
-                {
-                    ShoppingList.PopulateResources(fcDataStore.SwitchableCarrierData, sharedData.MarketPurchases);
-                    OnPropertyChanged(nameof(ShoppingListResources));
-                }
-                return;
-            }
-
-            //Must be new or one we missed?
-            OnNewDepot(sender, e);
         }
 
         private void OnSharedDataLive(object? sender, bool e)
@@ -721,60 +674,28 @@ namespace ODEliteTracker.ViewModels
             if (e == false)
                 return;
 
-            //Update Totals
-            ConstructionTotals.ClearCollection();
+            UpdateConstructionTotals();
 
-            var sortedDict = from entry in colonisationStore.ConstructionTotals orderby entry.Key ascending select entry;
+            commanderSystems.ClearCollection();
 
-            foreach (var kvp in sortedDict)
+            foreach (var system in colonisationStore.CommanderSystems)
             {
-                ConstructionTotals.AddItem(new(kvp.Key, kvp.Value));
-            }
+                var newSystem = new CommanderSystemVM(system.SystemAddress, system.SystemName);
 
-            ConstructionTotals.AddItem(new("Total", sortedDict.Sum(x => x.Value)));
-
-            if (colonisationStore.CommanderSystems.Any())
-            {
-                foreach (var system in colonisationStore.CommanderSystems)
+                foreach (var depot in Depots.Where(x => x.SystemAddress == system.SystemAddress))
                 {
-                    var newSystem = new CommanderSystemVM(system.SystemAddress, system.SystemName);
-                    commanderSystems.AddItem(newSystem);
-                }
-            }
-
-            if (colonisationStore.Depots.Any())
-            {
-
-                foreach (var depot in colonisationStore.Depots)
-                {
-                    if (depot.Progress >= 1)
-                    {
-                        depot.Inactive = true;
-                    }
-
-                    var newDepot = new ConstructionDepotVM(depot, buildStatsHelper);
-                    newDepot.UpdateMostRecentPurchase(sharedData.MarketPurchases);
-                    Depots.AddItem(newDepot);
-
-                    var cmdrSystem = commanderSystems.FirstOrDefault(x => x.SystemAddress == newDepot.SystemAddress);
-                    cmdrSystem?.Depots.AddItem(newDepot);
+                    newSystem.Depots.Add(depot);
                 }
 
-                OnPropertyChanged(nameof(ActiveDepots));
-                OnPropertyChanged(nameof(InactiveDepots));
+                commanderSystems.AddItem(newSystem);
             }
 
-            if (colonisationStore.ShoppingList.Count > 0)
-            {
-                var depots = Depots.Where(x => colonisationStore.ShoppingList.Contains(Tuple.Create(x.MarketID, x.SystemAddress)));
+            OnPropertyChanged(nameof(ActiveDepots));
+            OnPropertyChanged(nameof(InactiveDepots));
+            OnPropertyChanged(nameof(ShoppingListResources));
 
-                if (depots.Any())
-                {
-                    ShoppingList.AddDepots(depots, fcDataStore.SwitchableCarrierData, sharedData.MarketPurchases);
-                    OnPropertyChanged(nameof(ShoppingListResources));
-                }
-            }
-            SelectedDepot = Depots.FirstOrDefault(x => x.MarketID == colonisationStore.LastDockedDepotID && x.Inactive == false) ?? Depots.Where(x => x.Inactive == false).LastOrDefault();
+            SelectedDepot = ActiveDepots.FirstOrDefault(x => x.MarketID == colonisationStore.LastDockedDepotID && x.SystemAddress == colonisationStore.LastDockedDepotSystemAddress)
+                            ?? ActiveDepots.LastOrDefault();
             selectedCommanderSystem = commanderSystems.LastOrDefault();
             OnPropertyChanged(nameof(SelectedCommanderSystem));
             ColonisationBuildTotals.SortLists(settings.ColonisationSettings.BuildTotalSorting);
@@ -956,24 +877,7 @@ namespace ODEliteTracker.ViewModels
 
         private void OnCarrierStockUpdated(object? sender, FleetCarrier e)
         {
-            if (SelectedDepot != null && SelectedDepotResources != null)
-            {
-                foreach (var item in SelectedDepotResources)
-                {
-                    var onCarrier = e.Stock.FirstOrDefault(x => string.Equals(x.commodity.FdevName, item.FDEVName, StringComparison.OrdinalIgnoreCase)
-                                        && x.Stolen == false);
-
-                    if (onCarrier == null)
-                    {
-                        item.SetCarrierStock(0);
-                        continue;
-                    }
-                    item.SetCarrierStock(onCarrier.StockCount);
-                }
-            }
-
             ColonisationBuildTotals.OnCarrierStockUpdated(e);
-            ShoppingList.UpdateCarrierStock(e);
             //CheckMarket();
 
             OnPropertyChanged(nameof(ShoppingListResources));
@@ -999,27 +903,7 @@ namespace ODEliteTracker.ViewModels
                 return;
             }
 
-            if (colonisationStore.SetDepotShoppingState(depot))
-            {
-                ShoppingList.AddDepot(depot, fcDataStore.SwitchableCarrierData, sharedData.MarketPurchases);
-                OnPropertyChanged(nameof(ShoppingListResources));
-                OnPropertyChanged(nameof(EstimatedTrips));
-                return;
-            }
-
-            ShoppingList.RemoveDepot(depot, fcDataStore.SwitchableCarrierData, sharedData.MarketPurchases);
-            OnPropertyChanged(nameof(ShoppingListResources));
-            OnPropertyChanged(nameof(EstimatedTrips));
-        }
-
-        private void OnPurchasesUpdated(object? sender, CommodityPurchase e)
-        {
-            foreach (var depot in Depots)
-            {
-                depot.UpdateMostRecentPurchase(sharedData.MarketPurchases);
-            }
-
-            ShoppingList.UpdateMostRecentPurchase(sharedData.MarketPurchases);
+            depotsContainer.ToggleShoppingList(depot);
         }
 
         private void OnCurrentSystemChanged(object? sender, StarSystem? e)

@@ -2,16 +2,19 @@
 using ODEliteTracker.Models.Spansh;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Spansh;
+using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
+using System.ComponentModel;
 
 namespace ODEliteTracker.ViewModels.PopOuts
 {
     public sealed class SpanshPopOutViewModel : PopOutViewModel
     {
-        public SpanshPopOutViewModel(SpanshRouteStore spanshStore, SpanshRouteController routeController)
+        public SpanshPopOutViewModel(SpanshRouteStore spanshStore, ISharedInstancePool pool)
         {
             this.spanshStore = spanshStore;
-            this.routeController = routeController;
+            routeControllerLease = pool.Acquire<SpanshRouteController>();
+            RouteController.PropertyChanged += OnRouteControllerPropertyChanged;
 
             this.spanshStore.StoreLive += OnSpanshStoreLive;
 
@@ -21,13 +24,14 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         protected override void Dispose()
         {
-            //routeController.Dispose();
             this.spanshStore.StoreLive -= OnSpanshStoreLive;
+            RouteController.PropertyChanged -= OnRouteControllerPropertyChanged;
+            routeControllerLease.Dispose();
         }
 
         private readonly SpanshRouteStore spanshStore;
-        private readonly SpanshRouteController routeController;
-        public SpanshRouteController RouteController => routeController;
+        private readonly InstanceLease<SpanshRouteController> routeControllerLease;
+        public SpanshRouteController RouteController => routeControllerLease.Instance;
         public override string Name => "Spansh Overlay";
 
         public override bool IsLive => spanshStore.IsLive;
@@ -53,6 +57,13 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
                 OnPropertyChanged(nameof(CurrentTypeBox));
             }
+        }
+
+        //The controller is shared, so the type can also be changed from the Spansh view
+        private void OnRouteControllerPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(SpanshRouteController.CurrentType))
+                OnPropertyChanged(nameof(CurrentTypeBox));
         }
 
         private void OnSpanshStoreLive(object? sender, bool e)

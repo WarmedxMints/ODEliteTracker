@@ -17,59 +17,14 @@ namespace ODEliteTracker.Views
         public SpanshView()
         {
             InitializeComponent();
-            Loaded += SpanshView_Loaded;
-            Unloaded += SpanshView_Unloaded;
-        }
-
-        private void SpanshView_Loaded(object sender, RoutedEventArgs e)
-        {
-            if (DataContext is SpanshViewModel spanshViewModel)
-            {
-                spanshViewModel.RouteController.OnErrorProcessingCSV += SpanshViewModel_OnErrorProcessingCSV;
-            }
-        }
-
-        private void SpanshView_Unloaded(object sender, RoutedEventArgs e)
-        {
-            if (DataContext is SpanshViewModel spanshViewModel)
-            {
-                spanshViewModel.RouteController.OnErrorProcessingCSV -= SpanshViewModel_OnErrorProcessingCSV;
-            }
         }
 
         private void ImportCSV(object sender, RoutedEventArgs e)
         {
             if (DataContext is SpanshViewModel vm)
             {
-                var filename = ODDialogService.OpenFileDialog("Browse csv files", "csv", "csv files (*.csv)|*.csv", 2);
-
-                if (!string.IsNullOrEmpty(filename))
-                    vm.RouteController.ImportCSV(filename);
+                SpanshCSVImport.BrowseAndImport(Window.GetWindow(this), vm.RouteController);
             }
-        }
-
-        private void SpanshViewModel_OnErrorProcessingCSV(object? sender, SpanshCsvErrorEventArgs e)
-        {
-            if (sender is not SpanshViewModel model)
-                return;
-
-            var owner = Window.GetWindow(this);
-            if (e.ErrorType == SpanshCSVError.Parse)
-            {
-                var selector = new SpanshCSVSelector()
-                {
-                    Owner = owner
-                };
-                selector.ShowDialog();
-
-                if (selector.Result > SpanshRouteType.None)
-                {
-                    model.RouteController.ForceParseCSV(e.Filename, selector.Result);
-                }
-                return;
-            }
-
-            ODDialogService.ShowWithOwner(owner, "Unable to parse CSV", $"Error parsing {Path.GetFileName(e.Filename)}", MessageBoxButton.OK);
         }
 
         private void DataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)

@@ -67,6 +67,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             sharedData.SystemUpdated.Unsubscribe(SystemUpdated);
             sharedData.SystemBodiesUpdated.Unsubscribe(SystemBodiesUpdated);
             sharedData.BodyUpdated.Unsubscribe(BodyUpdated);
+            sharedData.BodyAdded.Unsubscribe(BodyAdded);
             sharedData.DestinationUpdated.Unsubscribe(SharedData_DestinationUpdated);
             sharedData.OnBioDataUpdated.Unsubscribe(OnBioUpdated);
             sharedData.OnBioDataSold.Unsubscribe(OnBioSold);

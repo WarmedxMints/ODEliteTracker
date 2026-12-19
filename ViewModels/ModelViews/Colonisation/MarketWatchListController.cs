@@ -175,6 +175,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
             this.sharedData.WatchedMarketUpdated -= OnWatchedMarketUpdated;
             this.sharedData.WatchedMarketsUpdated -= OnWatchedMarketsUpdated;
             this.sharedData.Docked -= OnDocked;
+            this.colonisationStore.StoreLive -= OnStoreLive;
         }
     }
 }

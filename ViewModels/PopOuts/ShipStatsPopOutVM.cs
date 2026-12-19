@@ -62,7 +62,10 @@ namespace ODEliteTracker.ViewModels.PopOuts
             if (sharedDataStore.CurrentShipInfo != null && CurrentShip?.ShipId != sharedDataStore.CurrentShipInfo.ShipId)
             {
                 CurrentShip = new(sharedDataStore.CurrentShipInfo);
+                return;
             }
+            //Same ship, but its modules, engineering or name may have changed
+            CurrentShip?.UpdateStats();
         }
 
         private void ShipStatsUpdated(object? sender, ShipInfo? e)

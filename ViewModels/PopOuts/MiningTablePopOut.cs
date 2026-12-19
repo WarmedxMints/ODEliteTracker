@@ -2,6 +2,7 @@
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews;
 using ODEliteTracker.ViewModels.ModelViews.Mining;
+using ODMVVM.SharedInstance;
 
 namespace ODEliteTracker.ViewModels.PopOuts
 {
@@ -9,13 +10,14 @@ namespace ODEliteTracker.ViewModels.PopOuts
     {
         private readonly MiningDataStore miningData;
         private readonly SharedDataStore sharedData;
+        private readonly InstanceLease<MiningCurrentSessionContainer> sessionLease;
 
-        public MiningTablePopOut(MiningDataStore miningData, SharedDataStore sharedData)
+        public MiningTablePopOut(MiningDataStore miningData, SharedDataStore sharedData, ISharedInstancePool pool)
         {
             this.miningData = miningData;
             this.sharedData = sharedData;
 
-            CurrentContainer = new(miningData);
+            sessionLease = pool.Acquire<MiningCurrentSessionContainer>();
 
             this.miningData.StoreLive += OnStoreLive;
 
@@ -28,10 +30,10 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         protected override void Dispose()
         {
-            CurrentContainer.Dispose();
             this.miningData.StoreLive -= OnStoreLive;
             this.sharedData.ShipChangedEvent -= OnShipChanged;
             this.sharedData.ShipCargoUpdatedEvent -= OnCargoUpdated;
+            sessionLease.Dispose();
         }
 
         public override string Name => "Mining Table";
@@ -40,7 +42,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         public override Uri TitleBarIcon => new("/Assets/Icons/Asteroid.png", UriKind.Relative);
 
-        public MiningCurrentSessionContainer CurrentContainer { get; }
+        public MiningCurrentSessionContainer CurrentContainer => sessionLease.Instance;
 
         private ShipInfoVM? currentShip;
         public ShipInfoVM? CurrentShip
@@ -69,7 +71,6 @@ namespace ODEliteTracker.ViewModels.PopOuts
         {
             if (e)
             {
-                CurrentContainer.OnCurrentSessionUpdated(miningData, EventArgs.Empty);
                 OnShipChanged(sharedData, sharedData.CurrentShipInfo);
                 OnCargoUpdated(sharedData, sharedData.CurrentShipInfo);
             }

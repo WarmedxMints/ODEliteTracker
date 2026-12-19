@@ -1,25 +1,44 @@
 ﻿using ODEliteTracker.Stores;
 using ODMVVM.Events;
+using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Mining
 {
-    public class MiningCurrentSessionContainer : ODObservableObject, IDisposable
+    public sealed class MiningCurrentSessionContainer : ODObservableObject, ISharedInstance
     {
         private readonly MiningDataStore miningData;
         private readonly Timer sessionTimeUpdateTimer;
+        private bool disposed;
 
         public MiningCurrentSessionContainer(MiningDataStore miningData)
         {
             this.miningData = miningData;
+            this.miningData.StoreLive += OnStoreLive;
             this.miningData.CurrentSessionUpdated += OnCurrentSessionUpdated;
 
             sessionTimeUpdateTimer = new Timer(OnUpdateTime, null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+
+            if (this.miningData.IsLive)
+                OnStoreLive(this.miningData, true);
         }
 
         public void Dispose()
         {
+            disposed = true;
+            miningData.StoreLive -= OnStoreLive;
             miningData.CurrentSessionUpdated -= OnCurrentSessionUpdated;
+            sessionTimeUpdateTimer.Dispose();
+        }
+
+        public bool SharedIsLive => miningData.IsLive;
+        public ODEventHandler<bool> SharedInstanceLive { get; } = new();
+
+        private void OnStoreLive(object? sender, bool e)
+        {
+            if (e)
+                OnCurrentSessionUpdated(miningData, EventArgs.Empty);
+            SharedInstanceLive.Invoke(this, e);
         }
 
         public ODEventHandler SessionUpdated = new();
@@ -45,8 +64,12 @@ namespace ODEliteTracker.ViewModels.ModelViews.Mining
             }
         }
 
-        public void OnCurrentSessionUpdated(object? sender, EventArgs e)
+        private void OnCurrentSessionUpdated(object? sender, EventArgs e)
         {
+            //An update can already be queued on the dispatcher when we are disposed
+            if (disposed)
+                return;
+
             if (currentSession == null)
             {
                 if (miningData.CurrentSession != null)

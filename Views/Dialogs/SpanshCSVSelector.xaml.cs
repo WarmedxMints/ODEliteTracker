@@ -12,12 +12,13 @@ namespace ODEliteTracker.Views.Dialogs
     {
         public SpanshCSVSelector()
         {
+            //Must be set before the buttons bind to it
+            SetCSVType = new ODRelayCommand<SpanshRouteType>(SelectCSVType);
+
             DataContext = this;
             InitializeComponent();
 
             SetAsToolWindow();
-
-            SetCSVType = new ODRelayCommand<SpanshRouteType>(SelectCSVType);
         }
 
         public ICommand SetCSVType { get; }

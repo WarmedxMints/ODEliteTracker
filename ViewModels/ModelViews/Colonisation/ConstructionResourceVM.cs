@@ -68,6 +68,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
             OnPropertyChanged(nameof(Remaining));
             OnPropertyChanged(nameof(Payment));
             OnPropertyChanged(nameof(RemainingCount));
+            OnPropertyChanged(nameof(CarrierStockDiff));
         }
 
         internal void UpdateShoppingList()
@@ -91,12 +92,14 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
         {
             CarrierStockValue = value;
             OnPropertyChanged(nameof(CarrierStock));
+            OnPropertyChanged(nameof(CarrierStockDiff));
         }
 
         internal void UpdateCarrierStock(CarrierCommodity? item)
         {
             CarrierStockValue = item?.StockCount ?? 0;
             OnPropertyChanged(nameof(CarrierStock));
+            OnPropertyChanged(nameof(CarrierStockDiff));
         }
     }
 }

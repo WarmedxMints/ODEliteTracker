@@ -1,12 +1,13 @@
 ﻿using ODEliteTracker.Stores;
+using ODMVVM.SharedInstance;
 
 namespace ODEliteTracker.ViewModels.PopOuts
 {
     public sealed class StraightLineToolPopOut : PopOutViewModel
     {
-        public StraightLineToolPopOut(ColonisationStore colonisationStore, ColonisationRoutePlannerViewModel routePlanner)
+        public StraightLineToolPopOut(ColonisationStore colonisationStore, ISharedInstancePool pool)
         {
-            planner = routePlanner;
+            plannerLease = pool.Acquire<ColonisationRoutePlannerViewModel>();
             this.colonisationStore = colonisationStore;
             this.colonisationStore.StoreLive += OnStoreLive;
 
@@ -16,10 +17,10 @@ namespace ODEliteTracker.ViewModels.PopOuts
             }
         }
 
-        private readonly ColonisationRoutePlannerViewModel planner;
+        private readonly InstanceLease<ColonisationRoutePlannerViewModel> plannerLease;
         private readonly ColonisationStore colonisationStore;
 
-        public ColonisationRoutePlannerViewModel Planner => planner;
+        public ColonisationRoutePlannerViewModel Planner => plannerLease.Instance;
         public override string Name => "Straight Line Tool Overlay";
 
         public override bool IsLive => colonisationStore.IsLive;
@@ -28,8 +29,8 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         protected override void Dispose()
         {
-            planner.Dispose();
             this.colonisationStore.StoreLive -= OnStoreLive;
+            plannerLease.Dispose();
         }
         private void OnStoreLive(object? sender, bool e)
         {

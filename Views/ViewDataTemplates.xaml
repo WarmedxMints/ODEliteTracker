@@ -63,6 +63,9 @@
     <DataTemplate DataType="{x:Type viewmodels:ToolsViewModel}">
         <views:ToolsView />
     </DataTemplate>
+    <DataTemplate DataType="{x:Type viewmodels:HistoryViewModel}">
+        <views:HistoryView />
+    </DataTemplate>
     
     <DataTemplate DataType="{x:Type exploration:ExoBioCheckListContainer}">
         <explorationControls:OrganicCheckListControl />

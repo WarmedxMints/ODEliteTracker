@@ -1,20 +1,19 @@
-﻿using ODEliteTracker.Models.Missions;
-using ODEliteTracker.Stores;
+﻿using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Trade;
+using ODMVVM.SharedInstance;
 
 namespace ODEliteTracker.ViewModels.PopOuts
 {
     public sealed class TradePopoutViewModel : PopOutViewModel
     {
-        public TradePopoutViewModel(TradeMissionStore missionStore)
+        public TradePopoutViewModel(TradeMissionStore missionStore, ISharedInstancePool pool)
         {
             this.missionStore = missionStore;
 
+            missionsLease = pool.Acquire<TradeMissionsContainer>();
+            missionsLease.Instance.MissionsUpdated.Subscribe(OnMissionsUpdated);
+
             this.missionStore.StoreLive += OnStoreLive;
-            this.missionStore.OnMissionAddedEvent += OnMissionAdded;
-            this.missionStore.OnMissionUpdatedEvent += OnMissionUpdated;
-            this.missionStore.OnMissionsUpdatedEvent += OnMissionsUpdated;
-            this.missionStore.OnCargoDepot += OnCargoDepot;
 
             if (this.missionStore.IsLive)
                 OnStoreLive(null, true);
@@ -23,78 +22,29 @@ namespace ODEliteTracker.ViewModels.PopOuts
         protected override void Dispose()
         {
             this.missionStore.StoreLive -= OnStoreLive;
-            this.missionStore.OnMissionAddedEvent -= OnMissionAdded;
-            this.missionStore.OnMissionUpdatedEvent -= OnMissionUpdated;
-            this.missionStore.OnMissionsUpdatedEvent -= OnMissionsUpdated;
-            this.missionStore.OnCargoDepot -= OnCargoDepot;
+            missionsLease.Instance.MissionsUpdated.Unsubscribe(OnMissionsUpdated);
+            missionsLease.Dispose();
         }
 
         private readonly TradeMissionStore missionStore;
+        private readonly InstanceLease<TradeMissionsContainer> missionsLease;
 
         public override string Name => "Trade Overlay";
         public override bool IsLive => missionStore.IsLive;
         public override Uri TitleBarIcon => new("/Assets/Icons/trade.png", UriKind.Relative);
-        private List<TradeMissionVM> Missions { get; } = [];
 
-        public CommodityTradeStackVM? CommodityTradeStack { get; private set; }
+        public CommodityTradeStackVM? CommodityTradeStack => missionsLease.Instance.CommodityTradeStack;
 
         private void OnStoreLive(object? sender, bool e)
         {
             if (e)
             {
-                Missions.Clear();
-                Missions.AddRange(missionStore.Missions.Select(x => new TradeMissionVM(x)));
-                BuildStacks();
                 OnModelLive();
             }
         }
 
-        private void OnMissionAdded(object? sender, TradeMission e)
-        {
-            var known = Missions.FirstOrDefault(x => x.MissionID == e.MissionID);
-
-            if (known != null)
-                return;
-
-            Missions.Add(new(e));
-            BuildStacks();
-        }
-
-        private void OnMissionUpdated(object? sender, TradeMission e)
-        {
-            var known = Missions.FirstOrDefault(x => x.MissionID == e.MissionID);
-
-            if (known == null)
-                return;
-
-            known.Update(e);
-            BuildStacks();
-        }
-
         private void OnMissionsUpdated(object? sender, EventArgs e)
         {
-            Missions.Clear();
-            Missions.AddRange(missionStore.Missions.Select(x => new TradeMissionVM(x)));
-            BuildStacks();
-        }
-
-        private void OnCargoDepot(object? sender, TradeMission e)
-        {
-            var known = Missions.FirstOrDefault(x => x.MissionID == e.MissionID);
-
-            if (known == null)
-                return;
-
-            known.Update(e);
-            BuildStacks();
-        }
-
-        private void BuildStacks()
-        {
-            var activeMissions = Missions.Where(x => x.CurrentState < MissionState.Completed);
-
-            CommodityTradeStack = new(activeMissions);
-
             OnPropertyChanged(nameof(CommodityTradeStack));
         }
     }

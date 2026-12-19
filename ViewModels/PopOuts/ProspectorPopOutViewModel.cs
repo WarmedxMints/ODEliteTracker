@@ -1,5 +1,6 @@
 ﻿using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Mining;
+using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
 
 namespace ODEliteTracker.ViewModels.PopOuts
@@ -7,14 +8,15 @@ namespace ODEliteTracker.ViewModels.PopOuts
     internal class ProspectorPopOutViewModel : PopOutViewModel
     {
         private readonly MiningDataStore miningData;
+        private readonly InstanceLease<MiningProspectorContainer> prospectorLease;
 
-        public ProspectorPopOutViewModel(MiningDataStore miningData)
+        public ProspectorPopOutViewModel(MiningDataStore miningData, ISharedInstancePool pool)
         {
             this.miningData = miningData;
 
-            this.miningData.StoreLive += OnStoreLive;
+            prospectorLease = pool.Acquire<MiningProspectorContainer>();
 
-            ProspectorContainer = new(miningData);
+            this.miningData.StoreLive += OnStoreLive;
 
             if (this.miningData.IsLive)
                 OnStoreLive(this.miningData, true);
@@ -23,7 +25,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
         protected override void Dispose()
         {
             this.miningData.StoreLive -= OnStoreLive;
-            ProspectorContainer.Dispose();
+            prospectorLease.Dispose();
         }
 
         public override string Name => "Prospector";
@@ -32,14 +34,10 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         public override Uri TitleBarIcon => new("/Assets/Icons/Prospector.png", UriKind.Relative);
 
-        public MiningProspectorContainer ProspectorContainer { get; }
+        public MiningProspectorContainer ProspectorContainer => prospectorLease.Instance;
 
         private void OnStoreLive(object? sender, bool e)
         {
-            if (e)
-            {
-                ProspectorContainer.OnProspectorUpdated(miningData, EventArgs.Empty);
-            }
             OnModelLive();
         }
 

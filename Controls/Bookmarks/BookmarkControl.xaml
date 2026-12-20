@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Bookmarks.BookmarkControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Bookmarks"
@@ -62,13 +63,13 @@
                                         HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Stretch" />
                                 <Button Style="{DynamicResource EliteStyleButton}"
-                                        FontFamily="Segoe MDL2 Assets"
-                                        Content="&#xE74D;"
                                         Width="30"
                                         Grid.Column="1"
                                         Margin="5 0 0 0"
                                         Command="{Binding RelativeSource={RelativeSource AncestorType=ListBox}, Path=DataContext.DeleteSystemBookmarkCommand}"
-                                        CommandParameter="{Binding }" />
+                                        CommandParameter="{Binding }">
+                                    <icons:ODIcon Kind="Delete" />
+                                </Button>
                             </Grid>
 
                         </DataTemplate>
@@ -107,8 +108,6 @@
                     Width="180"
                     Command="{Binding AddCurrentSystemCommand}" />
             <Button Style="{DynamicResource EliteStyleButton}"
-                    FontFamily="Segoe MDL2 Assets"
-                    Content="&#xf0ae;"
                     HorizontalContentAlignment="Center"
                     Height="30"
                     Width="30"
@@ -119,10 +118,9 @@
                              FontFamily="{StaticResource AppFont}"
                              Content="Import Bookmarks" />
                 </Button.ToolTip>
+                <icons:ODIcon Kind="Import" />
             </Button>
             <Button Style="{DynamicResource EliteStyleButton}"
-                    FontFamily="Segoe MDL2 Assets"
-                    Content="&#xf0ad;"
                     HorizontalContentAlignment="Center"
                     Height="30"
                     Width="30"
@@ -132,6 +130,7 @@
                              FontFamily="{StaticResource AppFont}"
                              Content="Export Bookmarks" />
                 </Button.ToolTip>
+                <icons:ODIcon Kind="Export" />
             </Button>
         </StackPanel>
 
@@ -390,31 +389,31 @@
                                              TextBlock.TextAlignment="Right" />
 
                     <Button Style="{DynamicResource EliteStyleButton}"
-                            FontFamily="Segoe MDL2 Assets"
-                            Content="&#xE710;"
                             Grid.Column="5"
                             Grid.Row="2"
                             Margin="2"
                             Command="{Binding AddBookmarkCommand}"
-                            CommandParameter="{Binding SelectedBookmark}" />
+                            CommandParameter="{Binding SelectedBookmark}">
+                        <icons:ODIcon Kind="Add" />
+                    </Button>
 
                     <Button Style="{DynamicResource EliteStyleButton}"
-                            FontFamily="Segoe MDL2 Assets"
-                            Content="&#xE74E;"
                             Grid.Column="6"
                             Grid.Row="2"
                             Margin="2"
                             Command="{Binding UpdateBookmarkCommand}"
-                            CommandParameter="{Binding SelectedBookmark}" />
+                            CommandParameter="{Binding SelectedBookmark}">
+                        <icons:ODIcon Kind="Save" />
+                    </Button>
                     
                     <Button Style="{DynamicResource EliteStyleButton}"
-                            FontFamily="Segoe MDL2 Assets"
-                            Content="&#xE74D;"
                             Grid.Column="7"
                             Grid.Row="2"
                             Margin="2"
                             Command="{Binding DeleteBookmarkCommand}"
-                            CommandParameter="{Binding SelectedBookmark}" />
+                            CommandParameter="{Binding SelectedBookmark}">
+                        <icons:ODIcon Kind="Delete" />
+                    </Button>
                 </Grid>
             </Border>
             <Border Background="{DynamicResource CardBackground}"
@@ -477,11 +476,10 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Button Style="{DynamicResource EliteStyleButton}"
-                                                FontFamily="Segoe MDL2 Assets"
-                                               
                                                 Command="{Binding Source={StaticResource proxy}, Path=Data.SelectBookmarkCommand}"
-                                                CommandParameter="{Binding }"
-                                                Content="&#xE70F;" />
+                                                CommandParameter="{Binding }">
+                                            <icons:ODIcon Kind="Edit" />
+                                        </Button>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>

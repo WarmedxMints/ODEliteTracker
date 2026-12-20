@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.StatusBar"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Controls"
@@ -145,13 +146,12 @@
             <Button Style="{DynamicResource EliteStyleButton}"
                     Command="{Binding RefreshCommanderCommand}"
                     IsEnabled="{Binding UiEnabled, Mode=OneWay}"
-                    FontFamily="Segoe MDL2 Assets"                   
-                    Content="&#xE72C;"
                     Margin="5,0">
                 <Button.ToolTip>
                     <TextBlock Text="Reload Commander"
                                FontFamily="{StaticResource AppFont}" />
                 </Button.ToolTip>
+                <icons:ODIcon Kind="Refresh" />
             </Button>
         </StackPanel>
     </Grid>

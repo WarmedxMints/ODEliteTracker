@@ -1,0 +1,292 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
+                    xmlns:engineering="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Engineering">
+    <!--Shared by the engineering view and its controls-->
+    <!--The default one has no background behind its list, which is hard to read over other controls-->
+    <Style TargetType="{x:Type ComboBox}"
+           BasedOn="{StaticResource AutoPlacementComboBox}" />
+    <Style x:Key="Card"
+           TargetType="{x:Type Border}">
+        <Setter Property="Background"
+                Value="{DynamicResource CardBackground}" />
+        <Setter Property="Margin"
+                Value="5" />
+        <Setter Property="Padding"
+                Value="10" />
+        <Setter Property="CornerRadius"
+                Value="5" />
+    </Style>
+    <Style x:Key="TipHeader"
+           TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground"
+                Value="{DynamicResource Header}" />
+        <Setter Property="Margin"
+                Value="0,8,0,2" />
+    </Style>
+    <Style x:Key="TipList"
+           TargetType="{x:Type ItemsControl}">
+        <Setter Property="ItemTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Mode=OneWay}"
+                               TextWrapping="Wrap" />
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Row"
+           TargetType="{x:Type Border}">
+        <Setter Property="Padding"
+                Value="6,5" />
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource RowAlternationColour}" />
+        <Setter Property="BorderThickness"
+                Value="0,0,0,1" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver"
+                     Value="True">
+                <Setter Property="Background"
+                        Value="{DynamicResource RowAlternationColour}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="GradeButton"
+           TargetType="{x:Type Button}">
+        <Setter Property="Width"
+                Value="26" />
+        <Setter Property="Height"
+                Value="26" />
+        <Setter Property="Margin"
+                Value="0,0,3,0" />
+        <Setter Property="Focusable"
+                Value="False" />
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="Foreground"
+                Value="{DynamicResource PrimaryForeground}" />
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource EliteBtnBG}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="2">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsIncluded}"
+                         Value="True">
+                <Setter Property="Background"
+                        Value="{DynamicResource EliteBtnBG}" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource EliteBtnFG}" />
+            </DataTrigger>
+            <Trigger Property="IsMouseOver"
+                     Value="True">
+                <Setter Property="Background"
+                        Value="{DynamicResource EliteBtnBGMouseOver}" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource EliteBtnFGMouseOver}" />
+            </Trigger>
+            <Trigger Property="IsEnabled"
+                     Value="False">
+                <Setter Property="Opacity"
+                        Value="0.4" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <!--Stays filled in while it is on-->
+    <Style x:Key="FilterButton"
+           TargetType="{x:Type ToggleButton}">
+        <Setter Property="Margin"
+                Value="0,0,5,5" />
+        <Setter Property="Focusable"
+                Value="False" />
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="Foreground"
+                Value="{DynamicResource PrimaryForeground}" />
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource EliteBtnBG}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="2"
+                            Padding="10,3">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsChecked"
+                     Value="True">
+                <Setter Property="Background"
+                        Value="{DynamicResource EliteBtnBG}" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource EliteBtnFG}" />
+            </Trigger>
+            <Trigger Property="IsMouseOver"
+                     Value="True">
+                <Setter Property="Background"
+                        Value="{DynamicResource EliteBtnBGMouseOver}" />
+                <Setter Property="Foreground"
+                        Value="{DynamicResource EliteBtnFGMouseOver}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="SmallButton"
+           TargetType="{x:Type Button}"
+           BasedOn="{StaticResource EliteStyleButton}">
+        <Setter Property="Width"
+                Value="24" />
+        <Setter Property="Height"
+                Value="24" />
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+    </Style>
+    <!--A modification on a foot wishlist-->
+    <Style x:Key="Chip"
+           TargetType="{x:Type Button}">
+        <Setter Property="Margin"
+                Value="0,5,5,0" />
+        <Setter Property="Focusable"
+                Value="False" />
+        <Setter Property="Foreground"
+                Value="{DynamicResource Header}" />
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource EliteBtnBG}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Box"
+                            Background="Transparent"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="2"
+                            Padding="7,2">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Name}" />
+                            <icons:ODIcon Kind="Clear"
+                                          FontSize="8"
+                                          Margin="7,0,0,0"
+                                          VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter TargetName="Box"
+                                    Property="Background"
+                                    Value="{DynamicResource RowAlternationColour}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsDone}"
+                         Value="True">
+                <Setter Property="Foreground"
+                        Value="LimeGreen" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="GradeIcon"
+           TargetType="{x:Type Path}">
+        <Setter Property="Fill"
+                Value="{DynamicResource PrimaryForeground}" />
+        <Setter Property="Stretch"
+                Value="Uniform" />
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+    </Style>
+    <Style x:Key="ThinBar"
+           TargetType="{x:Type ProgressBar}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ProgressBar}">
+                    <Grid>
+                        <Border x:Name="PART_Track"
+                                Background="{DynamicResource RowAlternationColour}"
+                                CornerRadius="2" />
+                        <Border x:Name="PART_Indicator"
+                                Background="{DynamicResource PrimaryForeground}"
+                                CornerRadius="2"
+                                HorizontalAlignment="Left" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!--A sub category-->
+    <Style x:Key="GroupHeader"
+           TargetType="{x:Type TextBlock}">
+        <Setter Property="Margin"
+                Value="6,12,0,2" />
+        <Setter Property="FontSize"
+                Value="{DynamicResource AppFontSmall}" />
+        <Setter Property="Foreground"
+                Value="{DynamicResource Header}" />
+    </Style>
+    <!--How many the wishlists need, if any-->
+    <Style x:Key="NeedText"
+           TargetType="{x:Type TextBlock}">
+        <Setter Property="Margin"
+                Value="8,0,0,0" />
+        <Setter Property="VerticalAlignment"
+                Value="Center" />
+        <Setter Property="FontSize"
+                Value="{DynamicResource AppFontSmall}" />
+        <Setter Property="Foreground"
+                Value="LimeGreen" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsShort}"
+                         Value="True">
+                <Setter Property="Foreground"
+                        Value="Tomato" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsNeeded}"
+                         Value="False">
+                <Setter Property="Visibility"
+                        Value="Collapsed" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <!--Takes no space when there is nothing to say-->
+    <Style x:Key="RowNote"
+           TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize"
+                Value="{DynamicResource AppFontSmall}" />
+        <Setter Property="Margin"
+                Value="0,4,12,0" />
+        <Style.Triggers>
+            <Trigger Property="Text"
+                     Value="">
+                <Setter Property="Visibility"
+                        Value="Collapsed" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <ItemsPanelTemplate x:Key="Horizontal">
+        <StackPanel Orientation="Horizontal" />
+    </ItemsPanelTemplate>
+    <DataTemplate DataType="{x:Type engineering:GradeOption}">
+        <Button Content="{Binding Grade}"
+                Command="{Binding Command}"
+                Style="{StaticResource GradeButton}" />
+    </DataTemplate>
+</ResourceDictionary>

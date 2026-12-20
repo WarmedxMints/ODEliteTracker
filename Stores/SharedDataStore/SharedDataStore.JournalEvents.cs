@@ -719,7 +719,7 @@ namespace ODEliteTracker.Stores
 
                     if (notify)
                     {
-                        Application.Current.Dispatcher.InvokeAsync(async () =>
+                        Application.Current.Dispatcher.InvokeAsync(() =>
                         {
                             notificationService.CheckForNotableNotifications(body);
                         });

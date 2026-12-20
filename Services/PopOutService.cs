@@ -51,7 +51,8 @@ namespace ODEliteTracker.Services
                 newView.WindowClosed += OnPopOutWindowClosed;
                 activeViews.Add(newView);
 
-                var view = new PopOutWindow(newView);
+                //Saved ones open by themselves, so they shouldn't take focus from the game
+                var view = new PopOutWindow(newView) { ShowActivated = Application.Current.MainWindow?.IsActive == true };
 
                 view.Show();
 

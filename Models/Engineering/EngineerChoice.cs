@@ -8,8 +8,8 @@ namespace ODEliteTracker.Models.Engineering
     public sealed record EngineerChoice(Engineer? Engineer, int Rank)
     {
         /// <param name="getStanding">Finds the commander's standing with an engineer by name.</param>
-        public static EngineerChoice Find(EngineeringModule module, int grade, Func<string, EngineerStanding?> getStanding) =>
-            EngineeringRecipes.EngineersFor(module, grade)
+        public static EngineerChoice Find(EngineeringWishlistItem item, Func<string, EngineerStanding?> getStanding) =>
+            EngineeringRecipes.EngineersFor(item.Module, Math.Max(1, item.Grade))
                               .Select(x => (Engineer: x, Standing: getStanding(x.Name)))
                               .Where(x => x.Standing is { IsUnlocked: true })
                               .OrderByDescending(x => x.Standing!.Rank)

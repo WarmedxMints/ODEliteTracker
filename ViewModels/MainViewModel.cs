@@ -114,6 +114,8 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
+        public bool IsJournalLive => journalManager.IsLive;
+
         private bool uiEnabled;
         public bool UiEnabled
         {

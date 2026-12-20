@@ -122,7 +122,7 @@ namespace ODEliteTracker.Controls.Exploration
 
         private void ApplyFilterAndSorting()
         {
-            Application.Current.Dispatcher.InvokeAsync(async () =>
+            Application.Current.Dispatcher.InvokeAsync(() =>
             {
 
                 if (TryFindResource("BioBodies") is CollectionViewSource source)

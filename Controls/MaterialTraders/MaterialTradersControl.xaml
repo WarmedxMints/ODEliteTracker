@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.MaterialTraders.MaterialTradersControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:ODEliteTracker.Controls.MaterialTraders"
@@ -40,15 +41,15 @@
                                         Width="25">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Button FontFamily="Segoe MDL2 Assets"
-                                    Style="{DynamicResource EliteStyleButton}"
-                                    Content="&#xE77F;"
+                            <Button Style="{DynamicResource EliteStyleButton}"
                                     Command="{Binding CopyToClipboardCommand}"
                                     CommandParameter="{Binding SystemName}"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
                                     IsHitTestVisible="True"
-                                    BorderThickness="0" />
+                                    BorderThickness="0">
+                                <icons:ODIcon Kind="Paste" />
+                            </Button>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
@@ -91,15 +92,15 @@
                                         Width="25">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Button FontFamily="Segoe MDL2 Assets"
-                                    Style="{DynamicResource EliteStyleButton}"
-                                    Content="&#xE77F;;"
+                            <Button Style="{DynamicResource EliteStyleButton}"
                                     Command="{Binding CopyToClipboardCommand}"
                                     CommandParameter="{Binding SystemName}"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
                                     IsHitTestVisible="True"
-                                    BorderThickness="0" />
+                                    BorderThickness="0">
+                                <icons:ODIcon Kind="Paste" />
+                            </Button>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
@@ -142,15 +143,15 @@
                                         Width="25">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Button FontFamily="Segoe MDL2 Assets"
-                                    Style="{DynamicResource EliteStyleButton}"
-                                    Content="&#xE77F;"
+                            <Button Style="{DynamicResource EliteStyleButton}"
                                     Command="{Binding CopyToClipboardCommand}"
                                     CommandParameter="{Binding SystemName}"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
                                     IsHitTestVisible="True"
-                                    BorderThickness="0" />
+                                    BorderThickness="0">
+                                <icons:ODIcon Kind="Paste" />
+                            </Button>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>

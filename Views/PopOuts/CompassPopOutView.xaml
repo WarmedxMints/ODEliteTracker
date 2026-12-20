@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.PopOuts.CompassPopOutView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views.PopOuts"
@@ -98,13 +99,11 @@
                                          TextBlock.TextAlignment="Right" />
 
                 <Button Style="{DynamicResource EliteStyleButton}"
-                        Content="&#xE711;"
                         Grid.Row="1"
                         Grid.Column="3"
                         FontSize="{DynamicResource AppFontLarge}"
                         FontWeight="Bold"
                         Command="{Binding ClearTargetCommand}"
-                        FontFamily="Segoe MDL2 Assets"
                         Margin="5"
                         Height="30"
                         Width="30"
@@ -114,6 +113,7 @@
                         <TextBlock Text="Clear Target"
                                    FontFamily="{StaticResource AppFont}" />
                     </Button.ToolTip>
+                    <icons:ODIcon Kind="Clear" />
                 </Button>
 
                 <Button Style="{DynamicResource EliteStyleImageButton}"

@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.ColonisationView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
@@ -813,29 +814,27 @@
                                                 Grid.Column="1">
                                         <Button Style="{DynamicResource EliteStyleButton}"
                                                 Command="{Binding RemoveSelectedFromWishList}"
-                                                FontFamily="Segoe MDL2 Assets"
                                                 FontSize="{DynamicResource AppFontSmall}"
                                                 Width="35"
                                                 Height="35"
-                                                Content="&#xE738;"
                                                 Margin="5,0">
                                             <Button.ToolTip>
                                                 <TextBlock Text="Remove From Wishlist"
                                                            FontFamily="{StaticResource AppFont}" />
                                             </Button.ToolTip>
+                                            <icons:ODIcon Kind="Remove" />
                                         </Button>
                                         <Button Style="{DynamicResource EliteStyleButton}"
                                                 Command="{Binding AddSelectedToWishList}"
-                                                FontFamily="Segoe MDL2 Assets"
                                                FontSize="{DynamicResource AppFontSmall}"
                                                 Width="35"
                                                 Height="35"
-                                                Content="&#xE710;"
                                                 Margin="5,0">
                                             <Button.ToolTip>
                                                 <TextBlock Text="Add To Wishlist"
                                                            FontFamily="{StaticResource AppFont}" />
                                             </Button.ToolTip>
+                                            <icons:ODIcon Kind="Add" />
                                         </Button>
                                         <TextBlock Text="{Binding ColonisationBuildTotals.BuildName}"
                                                    VerticalAlignment="Center"

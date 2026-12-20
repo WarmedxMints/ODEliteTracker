@@ -15,9 +15,9 @@ namespace ODEliteTracker.Models.Engineering
         public EngineeringModule Module { get; set; }
         /// <summary>Journal name of the exact module, if it came from a build. Null for any size.</summary>
         public string? Item { get; set; }
-        /// <summary>Journal name.</summary>
+        /// <summary>Journal name. Empty for only an experimental effect, or a module that is being left as it is.</summary>
         public string Blueprint { get; set; } = string.Empty;
-        /// <summary>Every grade up to this one is included.</summary>
+        /// <summary>Every grade up to this one is included. 0 without a blueprint.</summary>
         public int Grade { get; set; }
         /// <summary>Journal name, or null for none.</summary>
         public string? Effect { get; set; }

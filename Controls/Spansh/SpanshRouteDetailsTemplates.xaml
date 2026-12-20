@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM">
 
     <DataTemplate x:Key="RoadToRichesDetails">
         <DataGrid Style="{Binding ElementName=Root, Path=DataGridStyle}"
@@ -302,9 +303,9 @@
                         Visibility="{Binding ElementName=Root, Path=ButtonsVisibility}"
                         Style="{DynamicResource EliteStyleButton}"
                         Command="{Binding CopyToClipboardCommand}"
-                        CommandParameter="{Binding CurrentTarget.TradeResult.SourceSystem}"
-                        FontFamily="Segoe MDL2 Assets"
-                        Content="&#xE77F;" />
+                        CommandParameter="{Binding CurrentTarget.TradeResult.SourceSystem}">
+                    <icons:ODIcon Kind="Paste" />
+                </Button>
                 <TextBlock VerticalAlignment="Center"
                            Grid.Row="1"
                            Text="{Binding CurrentTarget.TradeResult.HeaderText}" />
@@ -368,9 +369,9 @@
                         Visibility="{Binding ElementName=Root, Path=ButtonsVisibility}"
                         Style="{DynamicResource EliteStyleButton}"
                         Command="{Binding CopyToClipboardCommand}"
-                        CommandParameter="{Binding CurrentTarget.TradeResult.DestinationSystem}"
-                        FontFamily="Segoe MDL2 Assets"
-                        Content="&#xE77F;" />
+                        CommandParameter="{Binding CurrentTarget.TradeResult.DestinationSystem}">
+                    <icons:ODIcon Kind="Paste" />
+                </Button>
                 <TextBlock VerticalAlignment="Center"
                            Grid.Row="1"
                            Text="{Binding CurrentTarget.TradeResult.FooterText}" />

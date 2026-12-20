@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
                     xmlns:buttons="clr-namespace:ODEliteTracker.Controls.Buttons">
     <Style TargetType="CheckBox"
            x:Key="CheckBoxStyle">
@@ -107,12 +108,11 @@
                                                       ShadowDepth="1" />
                                 </Border.Effect>
 
-                                <TextBlock FontFamily="Segoe MDL2 Assets"
-                                           x:Name="CheckMark"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"
-                                           Margin="2"
-                                           Text="&#xE738;" />
+                                <icons:ODIcon x:Name="CheckMark"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Margin="2"
+                                              Kind="Remove" />
                             </Border>
                         </BulletDecorator.Bullet>
                         <ContentPresenter Margin="5,0,0,0"
@@ -125,8 +125,8 @@
                         <Trigger Property="IsChecked"
                                  Value="False">
                             <Setter TargetName="CheckMark"
-                                    Property="Text"
-                                    Value="&#xE710;" />
+                                    Property="Kind"
+                                    Value="Add" />
                         </Trigger>
                         <Trigger Property="IsFocused"
                                  Value="True">

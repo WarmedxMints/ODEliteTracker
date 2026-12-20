@@ -61,6 +61,7 @@ namespace ODEliteTracker.ViewModels
         }
 
         public override bool IsLive => true;
+        public GridSize GridSize => settingsStore.ToolsViewSettings.GridSize;
 
         #region Screenshots conversion properties
         public Array AvailableFormats { get; } = Enum.GetValues<ScreenshotOutputFormat>();

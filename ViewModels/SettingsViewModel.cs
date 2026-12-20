@@ -2,6 +2,7 @@
 using ODEliteTracker.EDSM;
 using ODEliteTracker.Inara;
 using ODEliteTracker.Models;
+using ODEliteTracker.Models.Engineering;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.Themes;
@@ -205,6 +206,24 @@ namespace ODEliteTracker.ViewModels
                 OnPropertyChanged(nameof(MinimiseToTray));
             }
         }
+
+        /// <summary>False until a website has a button for them.</summary>
+        public bool AreBuildLinksOffered => BuildLink.IsOffered;
+
+        public bool OpenBuildLinks
+        {
+            get => settings.EngineeringViewSettings.OpenBuildLinks == true;
+            set
+            {
+                if (value ? LinkRegistration.Register() : LinkRegistration.Remove())
+                    settings.EngineeringViewSettings.OpenBuildLinks = value;
+                else
+                    ODDialogService.ShowWithOwner(Application.Current.MainWindow, "Build Links", "Windows didn't allow that, so nothing has changed.");
+
+                OnPropertyChanged(nameof(OpenBuildLinks));
+            }
+        }
+
         private ObservableCollection<JournalCommanderVM> journalCommanderViewModelCollection = [];
         public ObservableCollection<JournalCommanderVM> JournalCommanderViews
         {

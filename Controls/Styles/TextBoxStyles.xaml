@@ -258,6 +258,8 @@
                 Value="{DynamicResource PrimaryForeground}" />
         <Setter Property="SelectionBrush"
                 Value="{DynamicResource EliteBtnBGMouseOver}" />
+        <Setter Property="Padding"
+                Value="2,0" />
         <Setter Property="VerticalContentAlignment"
                 Value="Center" />
         <Setter Property="Template">
@@ -270,7 +272,7 @@
                             SnapsToDevicePixels="True">
                         <ScrollViewer x:Name="PART_ContentHost"
                                       Focusable="false"
-                                      Padding="2 0"
+                                      Padding="{TemplateBinding Padding}"
                                       CanContentScroll="True"
                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"

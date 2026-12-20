@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.PopOutControlView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
@@ -27,16 +28,12 @@
                               Background="Transparent"
                               Width="44"
                               Height="Auto">
-                            <TextBlock x:Name="txt"
-                                       Text="{TemplateBinding Content}"
-                                       FontFamily="Segoe MDL2 Assets"
-                                       FontSize="10"
-                                       Foreground="{TemplateBinding Foreground}"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       RenderOptions.ClearTypeHint="Auto"
-                                       TextOptions.TextRenderingMode="Aliased"
-                                       TextOptions.TextFormattingMode="Display" />
+                            <icons:ODIcon x:Name="txt"
+                                          Kind="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                                          FontSize="10"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver"
@@ -58,7 +55,7 @@
                TargetType="Button"
                BasedOn="{StaticResource CaptionButtonStyle}">
             <Setter Property="Content"
-                    Value="&#xE106;" />
+                    Value="{x:Static icons:ODIconKind.Close}" />
         </Style>
 
         <core:Double x:Key="BtnSize">160</core:Double>
@@ -645,8 +642,6 @@
 
                                     <Button Style="{DynamicResource EliteStyleButton}"
                                             Grid.Column="2"
-                                            FontFamily="Segoe MDL2 Assets"
-                                            Content="&#xE8BB;"
                                             FontSize="{DynamicResource AppFontLarge}"
                                             Command="{Binding CloseWindowCommand}"
                                             VerticalAlignment="Stretch"
@@ -658,6 +653,7 @@
                                             <TextBlock Text="Close Overlay"
                                                        FontFamily="{StaticResource AppFont}" />
                                         </Button.ToolTip>
+                                        <icons:ODIcon Kind="Close" />
                                     </Button>
                                 </Grid>
                             </DataTemplate>

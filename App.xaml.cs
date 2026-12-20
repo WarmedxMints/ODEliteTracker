@@ -5,6 +5,7 @@ using NLog;
 using ODCapi.Services;
 using ODEliteTracker.Extensions;
 using ODEliteTracker.Helpers;
+using ODEliteTracker.Models.Engineering;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels;
@@ -47,6 +48,9 @@ namespace ODEliteTracker
         private SingleInstance? singleInstance;
         private TaskbarIcon? trayIcon;
         private IHost? _host;
+        private BuildLinkService? buildLinks;
+        //One that arrived before the main window was ready
+        private string? waitingLink;
 
         /// <summary>
         /// Occurs when the application is loading.
@@ -54,11 +58,19 @@ namespace ODEliteTracker
         private async void OnStartup(object sender, StartupEventArgs e)
         {
             //Must come first, before anything touches the settings or database
-            if (AcquireSingleInstance() == false)
+            var link = BuildLink.IsOffered ? e.Args.FirstOrDefault(BuildLink.IsLink) : null;
+
+            if (AcquireSingleInstance(link) == false)
             {
                 Shutdown(1);
                 return;
             }
+
+            waitingLink ??= link;
+
+            //Started by a browser, which can be in any folder
+            if (link != null)
+                Environment.CurrentDirectory = AppContext.BaseDirectory;
 
             Directory.CreateDirectory(BaseDirectory);
 
@@ -137,7 +149,23 @@ namespace ODEliteTracker
             Current.MainWindow = mainWindow;
             mainWindow.Closing += (_, _) => singleInstance?.StopListening();
 
-            mainWindow.Show();
+            //So that it doesn't take focus from the game
+            using (new ActivationBlock())
+                mainWindow.Show();
+
+            //Only for the first time. Showing it from the tray fails if it is maximised otherwise
+            mainWindow.ShowActivated = true;
+
+            if (BuildLink.IsOffered && settings.EngineeringViewSettings.OpenBuildLinks == true)
+                LinkRegistration.Register();
+
+            buildLinks = _host.Services.GetRequiredService<BuildLinkService>();
+
+            if (waitingLink != null)
+            {
+                ShowRunningWindow();
+                buildLinks.Open(waitingLink);
+            }
 
             if (settings.WebServerSettings.Enabled)
             {
@@ -160,10 +188,12 @@ namespace ODEliteTracker
             tbNotifiaction.Initilise(trayIcon);
         }
 
-        private bool AcquireSingleInstance()
+        private bool AcquireSingleInstance(string? link)
         {
             var result = SingleInstance.TryAcquire(InstanceName,
                                                    () => Dispatcher.BeginInvoke(ShowRunningWindow),
+                                                   link,
+                                                   received => Dispatcher.BeginInvoke(() => OpenLink(received)),
                                                    TimeSpan.FromSeconds(10),
                                                    out singleInstance);
 
@@ -190,6 +220,17 @@ namespace ODEliteTracker
             if (window.WindowState == WindowState.Minimized)
                 window.WindowState = WindowState.Normal;
             window.Activate();
+        }
+
+        private void OpenLink(string link)
+        {
+            if (!BuildLink.IsOffered || !BuildLink.IsLink(link))
+                return;
+
+            if (buildLinks == null)
+                waitingLink = link;
+            else
+                buildLinks.Open(link);
         }
 
         private void WireExternalLoggers()

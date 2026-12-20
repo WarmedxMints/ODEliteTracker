@@ -59,18 +59,18 @@ namespace ODEliteTracker.Models.Engineering
         /// </summary>
         private static HashSet<Engineer> GetEngineers(WishlistWork work, Func<string, EngineerStanding?> getStanding)
         {
-            var (module, grade) = (work.Item.Module, work.Item.Grade);
+            var item = work.Item;
 
             //Effects cost the same everywhere
             if (!work.NeedsGrades)
-                return [.. EngineeringRecipes.EngineersFor(module, 1).Where(x => getStanding(x.Name) is { IsUnlocked: true })];
+                return [.. EngineeringRecipes.EngineersFor(item.Module, 1).Where(x => getStanding(x.Name) is { IsUnlocked: true })];
 
-            return EngineerChoice.Find(module, grade, getStanding) switch
+            return EngineerChoice.Find(item, getStanding) switch
             {
-                { Engineer: null } => [],
-                { Rank: EngineeringRecipes.MaxEngineerRank } =>
-                    [.. EngineeringRecipes.EngineersFor(module, grade).Where(x => getStanding(x.Name) is { IsUnlocked: true, Rank: EngineeringRecipes.MaxEngineerRank })],
-                var best => [best.Engineer]
+                { Engineer: not null, Rank: EngineeringRecipes.MaxEngineerRank } =>
+                    [.. EngineeringRecipes.EngineersFor(item.Module, item.Grade).Where(x => getStanding(x.Name) is { IsUnlocked: true, Rank: EngineeringRecipes.MaxEngineerRank })],
+                { Engineer: { } engineer } => [engineer],
+                _ => []
             };
         }
     }

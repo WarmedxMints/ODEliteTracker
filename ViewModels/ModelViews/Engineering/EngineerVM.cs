@@ -7,15 +7,16 @@ using System.Windows.Input;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Engineering
 {
-    /// <summary>A kind of module that an engineer works on, up to a grade.</summary>
-    public sealed record EngineerModuleVM(int Grade, string Name);
+    /// <summary>A kind of module that an engineer works on, up to a grade. On foot engineers don't have grades.</summary>
+    public sealed record EngineerModuleVM(int? Grade, string Name);
 
     public sealed record EngineerSectionVM(string Name, IReadOnlyList<EngineerModuleVM> Modules);
 
-    /// <summary>A ship engineer, what they do and how far the commander has got with them.</summary>
+    /// <summary>An engineer, what they do and how far the commander has got with them.</summary>
     public sealed class EngineerVM : ODObservableObject
     {
         private readonly Engineer engineer;
+        private readonly FootEngineer? footEngineer;
 
         public EngineerVM(Engineer engineer, Action<string> copy)
         {
@@ -30,7 +31,22 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
             CopyCommand = new ODRelayCommand(_ => copy(engineer.System.Name));
         }
 
+        public EngineerVM(FootEngineer footEngineer, Action<string> copy)
+        {
+            this.footEngineer = footEngineer;
+            engineer = footEngineer.Engineer;
+            //Some are a different recipe for each kind of weapon, but an engineer who does one does them all
+            Sections = [.. FootEngineering.Modifications.Where(x => footEngineer.Modifications.Contains(x.FDEVName))
+                                          .GroupBy(x => x.Type)
+                                          .OrderBy(x => x.Key)
+                                          .Select(x => new EngineerSectionVM(x.Key == FootGearType.Suit ? "Suits" : "Weapons",
+                                              [.. x.Select(y => y.Name).Distinct().Order(StringComparer.CurrentCulture).Select(y => new EngineerModuleVM(null, y))]))];
+            CopyCommand = new ODRelayCommand(_ => copy(engineer.System.Name));
+        }
+
         public string Name => engineer.Name;
+        /// <summary>On foot engineers are only locked or unlocked.</summary>
+        public bool HasRanks => footEngineer == null;
         public string Place => $"{engineer.System.Name} / {engineer.Base}";
         public IReadOnlyList<EngineerSectionVM> Sections { get; }
         public ICommand CopyCommand { get; }
@@ -41,6 +57,23 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
             get => isUnlocked;
             private set => SetProperty(ref isUnlocked, value);
         }
+
+        private IReadOnlyList<string> steps = [];
+        /// <summary>What is left to do to unlock an on foot engineer.</summary>
+        public IReadOnlyList<string> Steps
+        {
+            get => steps;
+            private set
+            {
+                if (steps.SequenceEqual(value))
+                    return;
+
+                steps = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(HasSteps));
+            }
+        }
+        public bool HasSteps => Steps.Count > 0;
 
         private string status = string.Empty;
         public string Status
@@ -86,13 +119,33 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
             {
                 null or { Progress: EngineerProgress.Unknown } => "Not found yet",
                 { IsUnlocked: true } when towardsNext > 0 => $"Rank {standing.Rank}, {towardsNext}%",
-                { IsUnlocked: true } => $"Rank {standing.Rank}",
+                { IsUnlocked: true } => HasRanks ? $"Rank {standing.Rank}" : "Unlocked",
                 _ => standing.Progress.ToString()
             };
+
+            if (footEngineer != null)
+                Steps = GetSteps(footEngineer, standing?.Progress ?? EngineerProgress.Unknown);
 
             var away = position == null ? (double?)null : engineer.System.DistanceFrom(position.X, position.Y, position.Z);
             IsHere = away < 0.01;
             Distance = IsHere ? "You are here" : away == null ? string.Empty : $"{away:N1} ly";
+        }
+
+        private static List<string> GetSteps(FootEngineer engineer, EngineerProgress progress)
+        {
+            if (progress == EngineerProgress.Unlocked)
+                return [];
+
+            var steps = new List<string>();
+
+            if (progress == EngineerProgress.Unknown && engineer.Learn != null)
+                steps.Add(engineer.Learn);
+
+            if (progress is EngineerProgress.Unknown or EngineerProgress.Known or EngineerProgress.Barred)
+                steps.Add(engineer.Invitation);
+
+            steps.Add(engineer.Unlock ?? "Visit them");
+            return steps;
         }
 
         private static string GetSectionName(EngineeringCategory category) => category switch

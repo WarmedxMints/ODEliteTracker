@@ -1,0 +1,224 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.Engineering.FootMaterialsControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:engineering="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Engineering"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance engineering:FootMaterialsVM}"
+             d:DesignHeight="1080"
+             d:DesignWidth="1920">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ODEliteTracker;component/Controls/Engineering/EngineeringStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <Style x:Key="TipCount"
+                   TargetType="{x:Type TextBlock}">
+                <Setter Property="TextAlignment"
+                        Value="Right" />
+                <Setter Property="Margin"
+                        Value="20,0,0,0" />
+            </Style>
+
+            <DataTemplate DataType="{x:Type engineering:FootItemVM}">
+                <Border Style="{StaticResource Row}"
+                        ToolTipService.InitialShowDelay="250"
+                        ToolTipService.ShowDuration="60000">
+                    <Border.ToolTip>
+                        <ToolTip MaxWidth="430">
+                            <StackPanel Margin="4">
+                                <TextBlock Text="{Binding Name}"
+                                           FontSize="{DynamicResource AppFontLarge}"
+                                           Foreground="{DynamicResource Header}" />
+                                <TextBlock Text="{Binding Details}"
+                                           Margin="0,0,0,8" />
+                                <Grid HorizontalAlignment="Left">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Ship" />
+                                        <TextBlock Text="Backpack" />
+                                        <TextBlock Text="Personal carrier" />
+                                        <TextBlock Text="Squadron bank" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Counts.Locker, StringFormat=N0}"
+                                                   Style="{StaticResource TipCount}" />
+                                        <TextBlock Text="{Binding Counts.Backpack, StringFormat=N0}"
+                                                   Style="{StaticResource TipCount}" />
+                                        <TextBlock Text="{Binding Carrier}"
+                                                   Style="{StaticResource TipCount}" />
+                                        <TextBlock Text="{Binding SquadCarrier}"
+                                                   Style="{StaticResource TipCount}" />
+                                    </StackPanel>
+                                </Grid>
+                                <StackPanel Visibility="{Binding IsNeeded, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="Needed"
+                                               Style="{StaticResource TipHeader}" />
+                                    <ItemsControl ItemsSource="{Binding Uses}"
+                                                  Style="{StaticResource TipList}" />
+                                </StackPanel>
+                                <StackPanel Visibility="{Binding HasUnlocks, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="To unlock engineers"
+                                               Style="{StaticResource TipHeader}" />
+                                    <ItemsControl ItemsSource="{Binding Unlocks}"
+                                                  Style="{StaticResource TipList}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ToolTip>
+                    </Border.ToolTip>
+                    <DockPanel>
+                        <icons:ODIcon DockPanel.Dock="Left"
+                                      Kind="{Binding Icon}"
+                                      FontSize="18"
+                                      Margin="0,0,10,0"
+                                      VerticalAlignment="Center" />
+                        <TextBlock DockPanel.Dock="Right"
+                                   Text="{Binding Total, StringFormat=N0}"
+                                   MinWidth="40"
+                                   Margin="10,0,0,0"
+                                   TextAlignment="Right"
+                                   VerticalAlignment="Center" />
+                        <TextBlock DockPanel.Dock="Right"
+                                   Style="{StaticResource NeedText}">
+                            <Run Text="Need " /><Run Text="{Binding Needed, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Text="{Binding Name}"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                </Border>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type engineering:FootMaterialCardVM}">
+                <Border Style="{StaticResource Card}"
+                        VerticalAlignment="Top">
+                    <StackPanel>
+                        <DockPanel Margin="6,0,6,6">
+                            <icons:ODIcon DockPanel.Dock="Left"
+                                          Kind="{Binding Icon}"
+                                          FontSize="28"
+                                          Margin="0,0,10,0" />
+                            <TextBlock DockPanel.Dock="Right"
+                                       Text="{Binding Summary}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Name}"
+                                       FontSize="{DynamicResource AppFontLarge}"
+                                       Foreground="{DynamicResource Header}"
+                                       VerticalAlignment="Center" />
+                        </DockPanel>
+                        <Grid Margin="6,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="50" />
+                                <ColumnDefinition Width="70" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="For"
+                                       Opacity="0.7"
+                                       FontSize="{DynamicResource AppFontSmall}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="Kinds"
+                                       ToolTip="How many different items you have"
+                                       TextAlignment="Right"
+                                       Opacity="0.7"
+                                       FontSize="{DynamicResource AppFontSmall}" />
+                            <TextBlock Grid.Column="2"
+                                       Text="Total"
+                                       TextAlignment="Right"
+                                       Opacity="0.7"
+                                       FontSize="{DynamicResource AppFontSmall}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Breakdown}"
+                                      Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Row}"
+                                            Padding="6,3">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition />
+                                                <ColumnDefinition Width="50" />
+                                                <ColumnDefinition Width="70" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Name, Mode=OneWay}" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding Kinds, Mode=OneWay}"
+                                                       TextAlignment="Right" />
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding Count, Mode=OneWay, StringFormat=N0}"
+                                                       TextAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Nothing to show"
+                                   Margin="6,12,0,2"
+                                   Opacity="0.7"
+                                   Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}" />
+                        <ItemsControl ItemsSource="{Binding Groups}"
+                                      Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}"
+                                                   Style="{StaticResource GroupHeader}" />
+                                        <ItemsControl ItemsSource="{Binding Items}"
+                                                      Focusable="False" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </DataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top"
+                   Margin="11,8,11,2">
+            <TextBlock Text="Show only"
+                       Margin="0,0,10,5"
+                       VerticalAlignment="Center"
+                       ToolTip="Choose as many as you like. Everything is listed if none are chosen" />
+            <ItemsControl ItemsSource="{Binding Filters}"
+                          Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ToggleButton Content="{Binding Name, Mode=OneWay}"
+                                      IsChecked="{Binding IsOn, Mode=TwoWay}"
+                                      ToolTip="{Binding Details, Mode=OneWay}"
+                                      Style="{StaticResource FilterButton}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Bottom"
+                   Margin="11,4"
+                   Opacity="0.7"
+                   TextWrapping="Wrap"
+                   FontSize="{DynamicResource AppFontSmall}"
+                   Text="Totals are for your ship, backpack, carrier and squadron bank. Carrier counts are from the last update from Frontier. Mission items are left out." />
+        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                      Focusable="False">
+            <ItemsControl ItemsSource="{Binding Cards}"
+                          Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

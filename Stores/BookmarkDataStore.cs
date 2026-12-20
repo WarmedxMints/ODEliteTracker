@@ -75,20 +75,22 @@ namespace ODEliteTracker.Stores
             return saved;
         }
 
-        internal async Task<List<SystemBookmarkDTO>?> ImportBookmarks()
+        /// <summary>Asks for a file and reads the bookmarks in it. They aren't saved.</summary>
+        /// <returns>Null if no file was chosen.</returns>
+        internal static List<SystemBookmarkDTO>? ImportBookmarks()
         {
             var filename = ODDialogService.OpenFileDialog("Import Bookmarks", "json", "Json File|*.json", 1);
 
             if (string.IsNullOrEmpty(filename))
                 return null;
 
-            var bookmarks = ODMVVM.Helpers.IO.Json.LoadJson<List<SystemBookmarkDTO>>(filename);
-
-            if (bookmarks == null || bookmarks.Count == 0)
-                return null;
-
-            return bookmarks;
+            return LoadBookmarks(filename);
         }
+
+        /// <returns>Empty if the file has no bookmarks in it.</returns>
+        internal static List<SystemBookmarkDTO> LoadBookmarks(string filename) =>
+            //Other files can be read, but have nothing that we need
+            [.. (ODMVVM.Helpers.IO.Json.LoadJson<List<SystemBookmarkDTO>>(filename) ?? []).Where(x => x?.Address > 0 && !string.IsNullOrEmpty(x.Name))];
 
         private async Task UpdateBookmarks()
         {
@@ -107,7 +109,10 @@ namespace ODEliteTracker.Stores
         }
         public async Task SaveBookMarks(IEnumerable<SystemBookmarkVM> systems)
         {
-            await databaseProvider.SaveBookmarks(systems);
+            //Only ones that were loaded, so that nothing is lost if loading them failed
+            var deleted = Bookmarks.Select(x => x.Address).Except(systems.Select(x => x.Address)).ToList();
+
+            await databaseProvider.SaveBookmarks(systems, deleted);
 
             await UpdateBookmarks();
             return;

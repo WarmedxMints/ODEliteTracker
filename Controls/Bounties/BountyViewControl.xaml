@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Bounties.BountyViewControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Bounties"
@@ -89,27 +90,27 @@
                                         CellStyle="{DynamicResource ButtonGridCell}"
                                         Width="30">
                     <DataGridTemplateColumn.Header>
-                        <Button FontFamily="Segoe MDL2 Assets"
-                                Style="{DynamicResource EliteStyleButton}"
-                                Content="&#xE74D;"
+                        <Button Style="{DynamicResource EliteStyleButton}"
                                 Click="ClearAllBounties"
                                 Margin="0,0,2,0"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
                                 IsHitTestVisible="True"
-                                BorderThickness="0" />
+                                BorderThickness="0">
+                            <icons:ODIcon Kind="Delete" />
+                        </Button>
                     </DataGridTemplateColumn.Header>
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Button FontFamily="Segoe MDL2 Assets"
-                                    Style="{DynamicResource EliteStyleButton}"
-                                    Content="&#xE74D;"
+                            <Button Style="{DynamicResource EliteStyleButton}"
                                     Command="{Binding ElementName=Root, Path=DataContext.AddIgnoredBounties}"
                                     CommandParameter="{Binding Name}"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
                                     IsHitTestVisible="True"
-                                    BorderThickness="0" />
+                                    BorderThickness="0">
+                                <icons:ODIcon Kind="Delete" />
+                            </Button>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>

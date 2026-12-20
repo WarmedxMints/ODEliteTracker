@@ -62,6 +62,8 @@ namespace ODEliteTracker.Models.FleetCarrier
         public long Balance { get; set; }
         public List<CarrierCommodity> Stock { get; set; } = [];
         //public List<CarrierCommodity> BuyOrders { get; set; } = [];
+        /// <summary>On foot items by journal name, as of the last update from Frontier. Null until then, as the journal doesn't list them.</summary>
+        public IReadOnlyDictionary<string, int>? FootItems { get; set; }
         public string StarSystem { get; internal set; } = string.Empty;
         public ulong SystemAddress { get; internal set; }
         public int BodyID { get; internal set; }

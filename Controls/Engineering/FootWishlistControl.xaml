@@ -1,0 +1,404 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.Engineering.FootWishlistControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:ODEliteTracker.Controls.Engineering"
+             xmlns:engineering="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Engineering"
+             xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewmodels:FootEngineeringViewModel}">
+    <UserControl.Resources>
+        <ResourceDictionary Source="/ODEliteTracker;component/Controls/Engineering/EngineeringStyles.xaml" />
+    </UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="{Binding GridSize[0], Mode=TwoWay}"
+                              MinWidth="440" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="{Binding GridSize[1], Mode=TwoWay}"
+                              MinWidth="320" />
+        </Grid.ColumnDefinitions>
+
+        <!--Wishlist-->
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top"
+                           Margin="0,0,0,10">
+                    <Button DockPanel.Dock="Right"
+                            Content="Delete"
+                            Padding="8,2"
+                            Margin="5,0,0,0"
+                            Command="{Binding DeleteListCommand}"
+                            Style="{DynamicResource EliteStyleButton}" />
+                    <Button DockPanel.Dock="Right"
+                            Content="New"
+                            Padding="8,2"
+                            Margin="5,0,0,0"
+                            Command="{Binding NewListCommand}"
+                            Style="{DynamicResource EliteStyleButton}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox ItemsSource="{Binding Lists}"
+                                  DisplayMemberPath="Name"
+                                  SelectedItem="{Binding SelectedChoice, Mode=TwoWay}"
+                                  ToolTip="Choose a wishlist"
+                                  Margin="0,0,5,0" />
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding ListName, UpdateSourceTrigger=LostFocus}"
+                                 KeyDown="ListName_KeyDown"
+                                 FontSize="{DynamicResource AppFontRegular}"
+                                 ToolTip="Rename this wishlist"
+                                 Style="{DynamicResource EliteTextBox}" />
+                    </Grid>
+                </DockPanel>
+
+                <DockPanel DockPanel.Dock="Top"
+                           Margin="0,0,0,10">
+                    <Button DockPanel.Dock="Right"
+                            Content="Current Loadout"
+                            Padding="8,2"
+                            Margin="5,0,0,0"
+                            ToolTip="Compare with the loadout you last wore"
+                            Command="{Binding CurrentLoadoutCommand}"
+                            Style="{DynamicResource EliteStyleButton}" />
+                    <TextBlock Text="Compare with"
+                               Margin="3,0,8,0"
+                               VerticalAlignment="Center" />
+                    <ComboBox ItemsSource="{Binding Compares}"
+                              DisplayMemberPath="Name"
+                              SelectedItem="{Binding SelectedCompare, Mode=TwoWay}"
+                              ToolTip="Takes off the upgrades and modifications you already have" />
+                </DockPanel>
+
+                <Grid DockPanel.Dock="Top">
+                    <TextBox x:Name="SearchBox"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             FontSize="{DynamicResource AppFontLarge}"
+                             Height="34"
+                             Padding="2,0,32,0"
+                             Style="{DynamicResource EliteTextBox}">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Enter"
+                                        Command="{Binding AddFirstCommand}" />
+                            <KeyBinding Key="Escape"
+                                        Command="{Binding ClearSearchCommand}" />
+                        </TextBox.InputBindings>
+                    </TextBox>
+                    <TextBlock Text="Add a suit, weapon or modification, such as &quot;dominator&quot; or &quot;aphelion range&quot;"
+                               IsHitTestVisible="False"
+                               Opacity="0.6"
+                               Margin="8,0"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Setter Property="Visibility"
+                                        Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SearchText}"
+                                                 Value="">
+                                        <Setter Property="Visibility"
+                                                Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <Button HorizontalAlignment="Right"
+                            Margin="0,0,5,0"
+                            FontSize="10"
+                            Focusable="False"
+                            ToolTip="Clear the search"
+                            Command="{Binding ClearSearchCommand}"
+                            Visibility="{Binding IsSearching, Converter={StaticResource BoolToVis}}"
+                            Style="{StaticResource SmallButton}">
+                        <icons:ODIcon Kind="Clear" />
+                    </Button>
+                </Grid>
+
+                <!--Search results-->
+                <Border DockPanel.Dock="Top"
+                        BorderBrush="{DynamicResource PrimaryControlBorder}"
+                        BorderThickness="1,0,1,1"
+                        Padding="4"
+                        Visibility="{Binding IsSearching, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="Nothing found"
+                                   Margin="6,4"
+                                   Visibility="{Binding NothingFound, Converter={StaticResource BoolToVis}}" />
+                        <ScrollViewer MaxHeight="430"
+                                      VerticalScrollBarVisibility="Auto"
+                                      Focusable="False">
+                            <ItemsControl ItemsSource="{Binding SearchResults}"
+                                          Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Row}">
+                                            <DockPanel>
+                                                <ItemsControl DockPanel.Dock="Right"
+                                                              ItemsSource="{Binding Grades}"
+                                                              ItemsPanel="{StaticResource Horizontal}"
+                                                              ToolTip="Add up to this grade"
+                                                              VerticalAlignment="Center"
+                                                              Focusable="False" />
+                                                <Button DockPanel.Dock="Right"
+                                                        Content="Add"
+                                                        Padding="8,2"
+                                                        Focusable="False"
+                                                        Command="{Binding AddCommand}"
+                                                        Visibility="{Binding IsModification, Converter={StaticResource BoolToVis}}"
+                                                        Style="{DynamicResource EliteStyleButton}" />
+                                                <TextBlock VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{Binding GearName, Mode=OneWay}" />
+                                                    <Run Text="{Binding ModificationName, Mode=OneWay}"
+                                                         Foreground="{DynamicResource Header}" />
+                                                </TextBlock>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <TextBlock Text="Enter adds the first one. Modifications go on a matching suit or weapon in the list if it has room"
+                                   FontSize="{DynamicResource AppFontSmall}"
+                                   Opacity="0.7"
+                                   Margin="6,4,6,2" />
+                    </StackPanel>
+                </Border>
+
+                <DockPanel DockPanel.Dock="Top"
+                           Margin="3,10,3,0"
+                           Visibility="{Binding HasItems, Converter={StaticResource BoolToVis}}">
+                    <TextBlock DockPanel.Dock="Right"
+                               Text="{Binding HiddenItems}"
+                               Opacity="0.7"
+                               VerticalAlignment="Center" />
+                    <CheckBox Content="Hide completed suits and weapons"
+                              HorizontalAlignment="Left"
+                              Foreground="{DynamicResource PrimaryForeground}"
+                              ToolTip="Hides the suits and weapons that already have everything"
+                              IsChecked="{Binding HideDone, Mode=TwoWay}"
+                              Style="{DynamicResource CheckBoxStyle}" />
+                </DockPanel>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              Margin="0,10,0,0"
+                              Focusable="False">
+                    <ItemsControl ItemsSource="{Binding Items}"
+                                  Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Row}"
+                                        Visibility="{Binding IsShown, Converter={StaticResource BoolToVis}}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="215" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Status}"
+                                                       Margin="0,2,0,0"
+                                                       FontSize="{DynamicResource AppFontSmall}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="{x:Type TextBlock}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsReady}"
+                                                                         Value="True">
+                                                                <Setter Property="Foreground"
+                                                                        Value="LimeGreen" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <ItemsControl Grid.Column="1"
+                                                      ItemsSource="{Binding Grades}"
+                                                      ItemsPanel="{StaticResource Horizontal}"
+                                                      ToolTip="Upgrade to this grade. Each one adds a modification slot"
+                                                      VerticalAlignment="Center"
+                                                      Margin="10,0"
+                                                      Focusable="False" />
+                                        <DockPanel Grid.Column="2">
+                                            <Button DockPanel.Dock="Right"
+                                                    FontSize="10"
+                                                    Margin="8,0,0,0"
+                                                    ToolTip="Remove"
+                                                    Command="{Binding RemoveCommand}"
+                                                    Style="{StaticResource SmallButton}">
+                                                <icons:ODIcon Kind="Clear" />
+                                            </Button>
+                                            <ComboBox ItemsSource="{Binding Choices}"
+                                                      DisplayMemberPath="Name"
+                                                      SelectedItem="{Binding Choice, Mode=TwoWay}"
+                                                      VerticalAlignment="Center"
+                                                      Visibility="{Binding CanAddModification, Converter={StaticResource BoolToVis}}" />
+                                        </DockPanel>
+
+                                        <ItemsControl Grid.Row="1"
+                                                      Grid.ColumnSpan="3"
+                                                      ItemsSource="{Binding Modifications}"
+                                                      Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Command="{Binding RemoveCommand}"
+                                                            ToolTip="{Binding Details}"
+                                                            Style="{StaticResource Chip}" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                        <StackPanel Grid.Row="2"
+                                                    Grid.ColumnSpan="3"
+                                                    Orientation="Horizontal">
+                                            <TextBlock Text="{Binding GearNote}"
+                                                       Style="{StaticResource RowNote}" />
+                                            <TextBlock Text="{Binding EngineerNote}"
+                                                       Foreground="Gold"
+                                                       Style="{StaticResource RowNote}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <GridSplitter Grid.Column="1"
+                      Style="{DynamicResource VerticalSpliiter}" />
+
+        <DockPanel Grid.Column="2">
+            <controls:RouteControl DockPanel.Dock="Bottom"
+                                   MaxHeight="360"
+                                   Visibility="{Binding HasRoute, Converter={StaticResource BoolToVis}}" />
+
+            <!--Materials-->
+            <Border Style="{StaticResource Card}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top"
+                               Margin="0,0,0,8">
+                        <TextBlock DockPanel.Dock="Right"
+                                   VerticalAlignment="Bottom"
+                                   Text="{Binding Summary}" />
+                        <TextBlock Text="Materials"
+                                   FontSize="{DynamicResource AppFontLarge}"
+                                   Foreground="{DynamicResource Header}" />
+                    </DockPanel>
+                    <CheckBox DockPanel.Dock="Top"
+                              Content="Hide completed materials"
+                              Margin="3,0,0,8"
+                              HorizontalAlignment="Left"
+                              Foreground="{DynamicResource PrimaryForeground}"
+                              ToolTip="Hides the materials you have enough of"
+                              IsChecked="{Binding HideReadyMaterials, Mode=TwoWay}"
+                              Visibility="{Binding HasItems, Converter={StaticResource BoolToVis}}"
+                              Style="{DynamicResource CheckBoxStyle}" />
+                    <TextBlock DockPanel.Dock="Bottom"
+                               Margin="0,8,0,0"
+                               Opacity="0.7"
+                               TextWrapping="Wrap"
+                               FontSize="{DynamicResource AppFontSmall}"
+                               Text="The locker count is from the last time the game listed it, and your carrier's from its last update. A modification comes off the list when the game next lists that loadout. Care packages can have on foot materials too."
+                               Visibility="{Binding HasItems, Converter={StaticResource BoolToVis}}" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  Focusable="False">
+                        <ItemsControl ItemsSource="{Binding Materials}"
+                                      Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Row}"
+                                            ToolTipService.InitialShowDelay="250"
+                                            ToolTipService.ShowDuration="60000">
+                                        <Border.ToolTip>
+                                            <ToolTip MaxWidth="430">
+                                                <StackPanel Margin="4">
+                                                    <TextBlock Text="{Binding Name}"
+                                                               FontSize="{DynamicResource AppFontLarge}"
+                                                               Foreground="{DynamicResource Header}" />
+                                                    <TextBlock Text="{Binding Type}" />
+                                                    <TextBlock Text="{Binding Storage}" />
+                                                    <TextBlock Text="Needed"
+                                                               Style="{StaticResource TipHeader}" />
+                                                    <ItemsControl ItemsSource="{Binding Uses}"
+                                                                  Style="{StaticResource TipList}" />
+                                                </StackPanel>
+                                            </ToolTip>
+                                        </Border.ToolTip>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <icons:ODIcon Kind="{Binding Icon}"
+                                                          FontSize="18"
+                                                          Margin="0,0,10,0"
+                                                          VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding Name}"
+                                                       VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding Status}"
+                                                       Margin="10,0"
+                                                       VerticalAlignment="Center"
+                                                       FontSize="{DynamicResource AppFontSmall}" />
+                                            <TextBlock Grid.Column="3"
+                                                       MinWidth="70"
+                                                       TextAlignment="Right"
+                                                       VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="{x:Type TextBlock}">
+                                                        <Setter Property="Foreground"
+                                                                Value="LimeGreen" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding State}"
+                                                                         Value="{x:Static engineering:FootMaterialState.Short}">
+                                                                <Setter Property="Foreground"
+                                                                        Value="Tomato" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding State}"
+                                                                         Value="{x:Static engineering:FootMaterialState.Carrier}">
+                                                                <Setter Property="Foreground"
+                                                                        Value="Gold" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                                <Run Text="{Binding Owned, Mode=OneWay}" /><Run Text=" / " /><Run Text="{Binding Needed, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </DockPanel>
+    </Grid>
+</UserControl>

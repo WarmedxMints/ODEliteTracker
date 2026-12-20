@@ -24,7 +24,7 @@ namespace ODEliteTracker.Models.Engineering
 
             foreach (var item in wishlist.Items)
             {
-                var cost = GetCost(item, progress[item], EngineerChoice.Find(item.Module, item.Grade, getStanding).Rank);
+                var cost = GetCost(item, progress[item], EngineerChoice.Find(item, getStanding).Rank);
                 mercCoins += cost.MercCoins;
 
                 foreach (var (name, count) in cost.Materials)
@@ -51,22 +51,31 @@ namespace ODEliteTracker.Models.Engineering
             return new([.. materials], mercCoins);
         }
 
+        /// <summary>The materials left to use for a whole wishlist.</summary>
+        public static IReadOnlyDictionary<string, int> GetNeeded(EngineeringWishlist wishlist, Func<string, EngineerStanding?> getStanding,
+                                                                 IReadOnlyDictionary<EngineeringWishlistItem, IReadOnlyList<ModuleProgress>> progress) =>
+            wishlist.Items.SelectMany(x => GetCost(x, progress[x], EngineerChoice.Find(x, getStanding).Rank).Materials)
+                          .GroupBy(x => x.Key, StringComparer.OrdinalIgnoreCase)
+                          .ToDictionary(x => x.Key, x => x.Sum(y => y.Value), StringComparer.OrdinalIgnoreCase);
+
         /// <summary>What is left for all of an item's modules. Includes the price of merc coin modules that still have to be bought.</summary>
         public static EngineeringCost GetCost(EngineeringWishlistItem item, IEnumerable<ModuleProgress> progress, int engineerRank)
         {
             var materials = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             var mercCoins = 0;
 
-            if (EngineeringRecipes.GetBlueprint(item.Blueprint) is not { } blueprint)
-                return new(materials, 0);
+            var blueprint = EngineeringRecipes.GetBlueprint(item.Blueprint);
 
             foreach (var module in progress)
             {
-                var cost = EngineeringRecipes.GetCost(blueprint, item.Grade, module.Grade, module.Quality, engineerRank);
-                mercCoins += cost.MercCoins + (module.Grade == 0 ? blueprint.MercModulePrice ?? 0 : 0);
+                if (blueprint != null)
+                {
+                    var cost = EngineeringRecipes.GetCost(blueprint, item.Grade, module.Grade, module.Quality, engineerRank);
+                    mercCoins += cost.MercCoins + (module.Grade == 0 ? blueprint.MercModulePrice ?? 0 : 0);
 
-                foreach (var (name, count) in cost.Materials)
-                    Add(name, count);
+                    foreach (var (name, count) in cost.Materials)
+                        Add(name, count);
+                }
 
                 if (module.HasEffect)
                     continue;

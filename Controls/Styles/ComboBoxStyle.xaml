@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:ODEliteTracker.Controls">
     
     <ControlTemplate x:Key="ComboBoxToggleButton"
                      TargetType="{x:Type ToggleButton}">
@@ -33,6 +34,11 @@
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ComboBox}}, Path=Tag}"
                                          Value="Up">
+                                <Setter Property="Data"
+                                        Value="M3 10V3H0L5-1 10 3H7V10Z" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ComboBox}}, Path=(controls:ComboBoxPlacement.OpensUp)}"
+                                         Value="True">
                                 <Setter Property="Data"
                                         Value="M3 10V3H0L5-1 10 3H7V10Z" />
                             </DataTrigger>
@@ -372,6 +378,16 @@
                         </Popup>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <!--Only AutoPlacementComboBox sets this-->
+                        <Trigger Property="controls:ComboBoxPlacement.OpensUp"
+                                 Value="True">
+                            <Setter TargetName="Popup"
+                                    Property="Placement"
+                                    Value="Top" />
+                            <Setter TargetName="Popup"
+                                    Property="VerticalOffset"
+                                    Value="-5" />
+                        </Trigger>
                         <Trigger Property="HasItems"
                                  Value="false">
                             <Setter TargetName="DropDownBorder"
@@ -415,6 +431,14 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!--Opens upwards when there isn't room below, and its arrow shows which way it will open-->
+    <Style x:Key="AutoPlacementComboBox"
+           TargetType="{x:Type ComboBox}"
+           BasedOn="{StaticResource BottomPlacementComboBox}">
+        <Setter Property="controls:ComboBoxPlacement.IsAutomatic"
+                Value="True" />
     </Style>
 
     <Style x:Key="{x:Type ComboBoxItem}"

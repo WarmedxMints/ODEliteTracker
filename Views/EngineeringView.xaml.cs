@@ -1,4 +1,5 @@
-﻿using System.Windows.Controls;
+﻿using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace ODEliteTracker.Views
@@ -11,8 +12,12 @@ namespace ODEliteTracker.Views
         public EngineeringView()
         {
             InitializeComponent();
-            //So that typing works straight away
-            Loaded += (_, _) => SearchBox.Focus();
+            //So that typing works straight away. Focus also activates the window, which would take it from the game when starting up
+            Loaded += (_, _) =>
+            {
+                if (Window.GetWindow(this)?.IsActive == true)
+                    SearchBox.Focus();
+            };
         }
 
         private void ListName_KeyDown(object sender, KeyEventArgs e)

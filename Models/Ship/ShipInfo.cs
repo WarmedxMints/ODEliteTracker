@@ -130,23 +130,33 @@ namespace ODEliteTracker.Models.Ship
 
         private EDModule? FindModule(string slot) => Modules.FirstOrDefault(x => string.Equals(x.Slot, slot, StringComparison.OrdinalIgnoreCase));
 
-        internal void OpenShipyard(ShipyardWebSite shipyardPreference)
+        internal void OpenShipyard(ShipyardWebSite shipyardPreference) => OpenShipyard(shipyardPreference, ShipJson, Name);
+
+        /// <param name="loadout">As the journal has it.</param>
+        internal static void OpenShipyard(ShipyardWebSite site, JObject loadout, string name)
         {
-            string uri = string.Empty;
-            switch (shipyardPreference)
-            {
-                case ShipyardWebSite.EDSY:
-                    uri = "https://edsy.org/" + "#/I=" + ShipJson.ToString().Utf8GZipBase64UriEscape();
-                    break;
-                case ShipyardWebSite.Coriolis:
-                    uri = $"https://coriolis.io/import?data={ShipJson.ToString().GZipBase64EscapeUri()}&bn={Uri.EscapeDataString(Name)}";
-                    break;
-            }
+            var uri = GetShipyardUrl(site, loadout, name);
 
             if (string.IsNullOrEmpty(uri))
                 return;
 
             ODMVVM.Helpers.OperatingSystem.OpenUrl(uri);
+        }
+
+        internal static string GetShipyardUrl(ShipyardWebSite site, JObject loadout, string name)
+        {
+            string uri = string.Empty;
+            switch (site)
+            {
+                case ShipyardWebSite.EDSY:
+                    uri = "https://edsy.org/" + "#/I=" + loadout.ToString().Utf8GZipBase64UriEscape();
+                    break;
+                case ShipyardWebSite.Coriolis:
+                    uri = $"https://coriolis.io/import?data={loadout.ToString().GZipBase64EscapeUri()}&bn={Uri.EscapeDataString(name)}";
+                    break;
+            }
+
+            return uri;
         }
 
         internal string GetSelf()

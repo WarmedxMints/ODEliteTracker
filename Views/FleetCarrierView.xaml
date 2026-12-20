@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.FleetCarrierView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
@@ -742,16 +743,16 @@
                                 HorizontalAlignment="Center"
                                 Orientation="Horizontal">
 
-                        <Button Content="&#xE768;"
-                                Command="{Binding PlayAudioFile}"
+                        <Button Command="{Binding PlayAudioFile}"
                                 IsEnabled="{Binding CanPlay}"
-                                FontFamily="Segoe MDL2 Assets"
                                 Style="{DynamicResource EliteStyleButton}"
                                 HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Center"
                                 Height="30"
                                 Width="30"
-                                Margin="5" />
+                                Margin="5">
+                            <icons:ODIcon Kind="Play" />
+                        </Button>
 
                         <Button Content="Select Audio File"
                                 Command="{Binding SetAudioFile}"

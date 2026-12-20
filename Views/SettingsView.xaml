@@ -794,6 +794,7 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <TextBlock Text="APPLICATION"
                                    FontSize="{DynamicResource AppFontLarge}"
@@ -809,6 +810,15 @@
                                   Margin="5"
                                   VerticalAlignment="Center"
                                   IsChecked="{Binding MinimiseToTray}"
+                                  IsThreeState="False" />
+                        <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
+                                  Content="Open Build Links"
+                                  ToolTip="Lets websites send ship builds to Elite Tracker with odet links. It always asks before adding one. Untick to remove them from Windows"
+                                  Grid.Row="2"
+                                  Margin="5"
+                                  VerticalAlignment="Center"
+                                  IsChecked="{Binding OpenBuildLinks}"
+                                  Visibility="{Binding AreBuildLinksOffered, Converter={StaticResource BoolToVis}}"
                                   IsThreeState="False" />
                     </Grid>
                 </Border>

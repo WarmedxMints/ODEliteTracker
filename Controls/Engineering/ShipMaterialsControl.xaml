@@ -1,0 +1,191 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.Engineering.ShipMaterialsControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:engineering="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Engineering"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance engineering:ShipMaterialsVM}"
+             d:DesignHeight="1080"
+             d:DesignWidth="1920">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ODEliteTracker;component/Controls/Engineering/EngineeringStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <ItemsPanelTemplate x:Key="ThreeColumns">
+                <UniformGrid Rows="1" />
+            </ItemsPanelTemplate>
+
+            <DataTemplate x:Key="TraderCard">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Margin="6,0,0,4"
+                                   Foreground="{DynamicResource Header}">
+                            <Run Text="{Binding Name, Mode=OneWay}" /><Run Text=" Traders" />
+                        </TextBlock>
+                        <ItemsControl ItemsSource="{Binding Traders}"
+                                      Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Row}">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right"
+                                                    FontSize="12"
+                                                    Margin="8,0,0,0"
+                                                    ToolTip="Copy the system name"
+                                                    Command="{Binding CopyToClipboardCommand}"
+                                                    CommandParameter="{Binding SystemName}"
+                                                    Style="{StaticResource SmallButton}">
+                                                <icons:ODIcon Kind="Copy" />
+                                            </Button>
+                                            <StackPanel DockPanel.Dock="Right"
+                                                        Margin="8,0,0,0">
+                                                <TextBlock Text="{Binding Distance}"
+                                                           TextAlignment="Right" />
+                                                <TextBlock Text="{Binding DistanceToArrival}"
+                                                           ToolTip="From the main star"
+                                                           TextAlignment="Right"
+                                                           Opacity="0.7"
+                                                           FontSize="{DynamicResource AppFontSmall}" />
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding SystemName}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip="{Binding SystemName}" />
+                                                <TextBlock Text="{Binding StationName}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip="{Binding StationName}"
+                                                           Opacity="0.7"
+                                                           FontSize="{DynamicResource AppFontSmall}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type engineering:ShipMaterialVM}">
+                <Border Style="{StaticResource Row}"
+                        ToolTipService.InitialShowDelay="250"
+                        ToolTipService.ShowDuration="60000">
+                    <Border.ToolTip>
+                        <ToolTip MaxWidth="430">
+                            <StackPanel Margin="4">
+                                <TextBlock Text="{Binding Name}"
+                                           FontSize="{DynamicResource AppFontLarge}"
+                                           Foreground="{DynamicResource Header}" />
+                                <TextBlock>
+                                    <Run Text="Grade " /><Run Text="{Binding Grade, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock>
+                                    <Run Text="{Binding Owned, Mode=OneWay}" /><Run Text=" of " /><Run Text="{Binding Max, Mode=OneWay}" /><Run Text=" in storage" />
+                                </TextBlock>
+                                <StackPanel Visibility="{Binding IsNeeded, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="Needed"
+                                               Style="{StaticResource TipHeader}" />
+                                    <ItemsControl ItemsSource="{Binding Uses}"
+                                                  Style="{StaticResource TipList}" />
+                                </StackPanel>
+                                <TextBlock Text="Where to find"
+                                           Style="{StaticResource TipHeader}" />
+                                <ItemsControl ItemsSource="{Binding Sources}"
+                                              Style="{StaticResource TipList}" />
+                            </StackPanel>
+                        </ToolTip>
+                    </Border.ToolTip>
+                    <DockPanel>
+                        <Path DockPanel.Dock="Left"
+                              Data="{Binding GradeIcon}"
+                              Style="{StaticResource GradeIcon}"
+                              Width="26"
+                              Height="23"
+                              Margin="0,0,10,0" />
+                        <StackPanel>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right"
+                                           Margin="8,0,0,0">
+                                    <Run Text="{Binding Owned, Mode=OneWay}" /><Run Text=" / " /><Run Text="{Binding Max, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock DockPanel.Dock="Right"
+                                           Style="{StaticResource NeedText}">
+                                    <Run Text="Need " /><Run Text="{Binding Needed, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock Text="{Binding Name}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                            <DockPanel Margin="0,3,0,0">
+                                <TextBlock DockPanel.Dock="Right"
+                                           Text="{Binding Space}"
+                                           MinWidth="60"
+                                           TextAlignment="Right"
+                                           Opacity="0.7"
+                                           FontSize="{DynamicResource AppFontSmall}" />
+                                <ProgressBar Height="6"
+                                             VerticalAlignment="Center"
+                                             Maximum="{Binding Max, Mode=OneWay}"
+                                             Value="{Binding Owned, Mode=OneWay}"
+                                             Style="{StaticResource ThinBar}" />
+                            </DockPanel>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type engineering:ShipMaterialCardVM}">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel Margin="6,0">
+                            <TextBlock DockPanel.Dock="Right"
+                                       Text="{Binding Summary}"
+                                       ToolTip="Everything held, out of the most that fits"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Bottom" />
+                            <TextBlock Text="{Binding Name}"
+                                       FontSize="{DynamicResource AppFontLarge}"
+                                       Foreground="{DynamicResource Header}" />
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Groups}"
+                                      Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}"
+                                                   Style="{StaticResource GroupHeader}" />
+                                        <ItemsControl ItemsSource="{Binding Materials}"
+                                                      Focusable="False" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </DataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  Focusable="False">
+        <StackPanel>
+            <ItemsControl ItemsSource="{Binding Traders}"
+                          ItemsPanel="{StaticResource ThreeColumns}"
+                          ItemTemplate="{StaticResource TraderCard}"
+                          Focusable="False" />
+            <ItemsControl ItemsSource="{Binding Columns}"
+                          ItemsPanel="{StaticResource ThreeColumns}"
+                          Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ItemsControl ItemsSource="{Binding}"
+                                      VerticalAlignment="Top"
+                                      Focusable="False" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

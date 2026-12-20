@@ -1,4 +1,6 @@
-﻿using ODEliteTracker.Models.EventArgs;
+﻿using ODEliteTracker.Database.DTOs;
+using ODEliteTracker.Models.Bookmarks;
+using ODEliteTracker.Models.EventArgs;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
@@ -42,7 +44,7 @@ namespace ODEliteTracker.ViewModels
 
             SelectSystemCommand = new ODRelayCommand<SystemBookmarkVM>(SelectSystem);
             OpenWebsiteCommand = new ODAsyncRelayCommand<Website>(OnOpenWebsite, (_) => SelectedSystem != null);
-            ImportBookmarks = new ODAsyncRelayCommand(OnImportBookmarks);
+            ImportBookmarks = new ODRelayCommand(OnImportBookmarks);
             ExportBookmarks = new ODRelayCommand(OnExportBookmarks, (_) => Bookmarks.Count > 0);
             SaveBookmarksCommand = new ODAsyncRelayCommand(SaveBookmarks, () => DataChanged);
             AddCurrentSystemCommand = new ODRelayCommand(AddCurrentSystem, (_) => this.dataStore.CurrentSystem != null
@@ -232,9 +234,69 @@ namespace ODEliteTracker.ViewModels
                     break;
             }
         }
-        private async Task OnImportBookmarks()
+        private void OnImportBookmarks(object? obj)
         {
-            await bookmarkData.ImportBookmarks();
+            if (BookmarkDataStore.ImportBookmarks() is not { } imported)
+                return;
+
+            var message = imported.Count == 0 ? "There are no bookmarks in that file."
+                : AddBookmarks(imported) is > 0 and var added ? $"Added {added} {(added == 1 ? "bookmark" : "bookmarks")}.\nSave your changes to keep them."
+                : "You already have everything in that file.";
+
+            ODDialogService.ShowWithOwner(null, "Import Bookmarks", message);
+        }
+
+        /// <summary>Adds the ones that aren't here yet. Nothing that is already here is changed, other than empty notes.</summary>
+        /// <returns>How many systems and places were added or given notes.</returns>
+        internal int AddBookmarks(IEnumerable<SystemBookmarkDTO> imported)
+        {
+            var added = 0;
+
+            foreach (var system in imported)
+            {
+                var places = (system.Bookmarks ?? []).Where(x => x != null).ToList();
+                var known = Bookmarks.FirstOrDefault(x => x.Address == system.Address);
+
+                if (known == null)
+                {
+                    //Its places are added below
+                    system.Bookmarks = [];
+                    dataStore.Systems.TryGetValue(system.Address, out var starSystem);
+                    known = new SystemBookmarkVM(new SystemBookmark(system), starSystem);
+                    Bookmarks.AddItem(known);
+                    added++;
+                }
+                else if (string.IsNullOrWhiteSpace(known.Notes) && !string.IsNullOrWhiteSpace(system.Notes))
+                {
+                    known.Notes = system.Notes;
+                    added++;
+                }
+
+                foreach (var place in places)
+                {
+                    if (known.Bookmarks.Any(x => x.BodyId == place.BodyId && x.BookmarkName == place.BookmarkName && x.Latitude == place.Latitude && x.Longitude == place.Longitude))
+                        continue;
+
+                    //The database needs both
+                    place.BodyName ??= string.Empty;
+                    place.BodyNameLocal ??= string.Empty;
+
+                    known.Bookmarks.AddItem(new BookmarkVM(new Bookmark(place)));
+                    added++;
+
+                    if (!known.Bodies.Any(x => x.ID == place.BodyId))
+                        known.Bodies.AddItem(new(place.BodyId, place.BodyName, place.BodyNameLocal));
+                }
+            }
+
+            if (added > 0)
+            {
+                DataChanged = true;
+                SelectedSystem ??= Bookmarks.FirstOrDefault();
+                OnPropertyChanged(nameof(CurrentSystemNotes));
+            }
+
+            return added;
         }
         private void OnExportBookmarks(object? obj)
         {

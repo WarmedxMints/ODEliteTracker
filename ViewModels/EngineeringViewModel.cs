@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Models.Engineering;
+using ODEliteTracker.Models;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Models.Ship;
@@ -38,8 +39,10 @@ namespace ODEliteTracker.ViewModels
                                     EngineeringWishlistStore wishlistStore,
                                     SharedDataStore sharedData,
                                     SettingsStore settingsStore,
-                                    NotificationService notification)
+                                    NotificationService notification,
+                                    FootEngineeringViewModel foot)
         {
+            Foot = foot;
             this.engineeringStore = engineeringStore;
             this.wishlistStore = wishlistStore;
             this.sharedData = sharedData;
@@ -51,12 +54,17 @@ namespace ODEliteTracker.ViewModels
             NewListCommand = new ODRelayCommand(_ => NewList());
             DeleteListCommand = new ODRelayCommand(_ => AskDeleteList(), _ => wishlists.Lists.Count > 1 || HasItems);
 
+            ChooseLinksCommand = new ODRelayCommand<bool>(ChooseLinks);
             ImportCommand = new ODRelayCommand(_ => ImportFromClipboard());
+            ImportShipCommand = new ODRelayCommand(_ => ShowImportMessage(ImportShip()), _ => this.sharedData.CurrentShipInfo != null);
             OpenShipyardCommand = new ODRelayCommand(_ => FindShip()?.OpenShipyard(this.settingsStore.StatusBarSettings.ShipyardPreference), _ => FindShip() != null);
 
             CurrentShipCommand = new ODRelayCommand(_ => SelectCurrentShip(), _ => this.sharedData.CurrentShipInfo is { } ship && ship.ShipId != SelectedList.ShipId);
 
             Engineers = [.. EngineeringRecipes.Engineers.OrderBy(x => x.Name, StringComparer.CurrentCulture).Select(x => new EngineerVM(x, this.notification.SetClipboard))];
+
+            ShipMaterials = new(this.notification.SetClipboard);
+            ShipEditor = new(this.wishlistStore, this.sharedData, this.settingsStore, AddFromEditor);
 
             this.engineeringStore.StoreLive += OnStoreLive;
             this.engineeringStore.MaterialsUpdated += OnMaterialsUpdated;
@@ -74,7 +82,38 @@ namespace ODEliteTracker.ViewModels
         }
 
         public override bool IsLive => engineeringStore.IsLive;
+        /// <summary>The on foot tabs.</summary>
+        public FootEngineeringViewModel Foot { get; }
+        /// <summary>The ship editor tab.</summary>
+        public ShipEditorViewModel ShipEditor { get; }
+        /// <summary>The ship materials tab.</summary>
+        public ShipMaterialsVM ShipMaterials { get; }
         public GridSize GridSize => settingsStore.EngineeringViewSettings.GridSize;
+
+        /// <summary>Where they are in the view's tabs.</summary>
+        public const int WishlistTab = 0, ShipEditorTab = 1;
+
+        #region Links
+        /// <summary>Asks once whether to open build links from websites. It can be changed in the settings.</summary>
+        public bool AskAboutLinks => BuildLink.IsOffered && settingsStore.EngineeringViewSettings.OpenBuildLinks == null;
+        public ICommand ChooseLinksCommand { get; }
+
+        private void ChooseLinks(bool open)
+        {
+            if (open && !LinkRegistration.Register())
+            {
+                ODDialogService.ShowWithOwner(Application.Current.MainWindow, "Build Links", "Windows didn't allow that. You can try again in the settings.");
+                open = false;
+            }
+
+            //An earlier version may have registered them without asking
+            if (!open)
+                LinkRegistration.Remove();
+
+            settingsStore.EngineeringViewSettings.OpenBuildLinks = open;
+            OnPropertyChanged(nameof(AskAboutLinks));
+        }
+        #endregion
 
         public int SelectedTab
         {
@@ -91,6 +130,7 @@ namespace ODEliteTracker.ViewModels
         public ICommand NewListCommand { get; }
         public ICommand DeleteListCommand { get; }
         public ICommand ImportCommand { get; }
+        public ICommand ImportShipCommand { get; }
         public ICommand OpenShipyardCommand { get; }
         public ICommand CurrentShipCommand { get; }
 
@@ -126,7 +166,7 @@ namespace ODEliteTracker.ViewModels
 
         private void Add(EngineeringSearchResult result, int grade)
         {
-            var blueprint = result.Option.Blueprint.FDEVName;
+            var blueprint = result.Option.Blueprint?.FDEVName ?? string.Empty;
             var same = Items.FirstOrDefault(x => x.Item.Module == result.Option.Module
                                                  && x.Item.Item == null
                                                  && x.Item.Blueprint == blueprint
@@ -177,7 +217,7 @@ namespace ODEliteTracker.ViewModels
                 if (!string.IsNullOrEmpty(name) && name != SelectedList.Name)
                 {
                     SelectedList.Name = name;
-                    Save();
+                    OnItemsChanged();
                 }
 
                 OnNamesChanged();
@@ -186,6 +226,30 @@ namespace ODEliteTracker.ViewModels
 
         public ObservableCollection<WishlistItemVM> Items { get; } = [];
         public bool HasItems => Items.Count > 0;
+
+        public bool HideDone
+        {
+            get => settingsStore.EngineeringViewSettings.HideDoneModules;
+            set
+            {
+                settingsStore.EngineeringViewSettings.HideDoneModules = value;
+                OnPropertyChanged();
+                UpdateShown();
+            }
+        }
+
+        /// <summary>Such as "2 hidden". Null if none are.</summary>
+        public string? HiddenItems { get; private set; }
+
+        private void UpdateShown()
+        {
+            foreach (var item in Items)
+                item.IsShown = !HideDone || !item.IsDone || item.IsUnchanged;
+
+            var hidden = Items.Count(x => !x.IsShown);
+            HiddenItems = hidden == 0 ? null : $"{hidden} hidden";
+            OnPropertyChanged(nameof(HiddenItems));
+        }
 
         private void NewList()
         {
@@ -198,6 +262,13 @@ namespace ODEliteTracker.ViewModels
             wishlists.Selected = wishlists.Lists.Count - 1;
             Save();
             OnListChanged();
+        }
+
+        private void AddFromEditor(EngineeringWishlist list)
+        {
+            list.Name = GetUnusedName(list.Name);
+            AddList(list);
+            SelectedTab = 0;
         }
 
         private string GetUnusedName(string name)
@@ -234,6 +305,7 @@ namespace ODEliteTracker.ViewModels
         {
             commanderId = settingsStore.SelectedCommanderID;
             wishlists = wishlistStore.Load(commanderId.Value);
+            ShipEditor.Load(commanderId.Value);
             OnListChanged();
         }
 
@@ -325,9 +397,11 @@ namespace ODEliteTracker.ViewModels
                 SelectedShip = Ships.FirstOrDefault(x => x.Id == ship.ShipId);
         }
 
-        public string OpenShipyardText => $"Open on {settingsStore.StatusBarSettings.ShipyardPreference}";
+        public ShipyardWebSite OpenShipyardSite => settingsStore.StatusBarSettings.ShipyardPreference;
+        public string OpenShipyardText => $"Open on {OpenShipyardSite}";
 
-        private ShipInfo? FindShip() => SelectedList.ShipId is { } id ? sharedData.Ships.FirstOrDefault(x => x.ShipId == id) : null;
+        private ShipInfo? FindShip() => FindShip(SelectedList);
+        private ShipInfo? FindShip(EngineeringWishlist list) => list.ShipId is { } id ? sharedData.Ships.FirstOrDefault(x => x.ShipId == id) : null;
 
         private void UpdateShips()
         {
@@ -335,6 +409,8 @@ namespace ODEliteTracker.ViewModels
                                         .OrderBy(x => x.Name, StringComparer.CurrentCulture)
                                         .Prepend(noShip)
                                         .ToList();
+
+            ShipEditor.UpdateOwnShips(ships);
 
             if (ships.SequenceEqual(Ships))
                 return;
@@ -355,9 +431,45 @@ namespace ODEliteTracker.ViewModels
                 //Another program has the clipboard open
             }
 
-            if (Import(text) is { } message)
-                ODDialogService.ShowWithOwner(Application.Current.MainWindow, "Import Build", message);
+            ShowImportMessage(Import(text));
         }
+
+        private static void ShowImportMessage(string? message)
+        {
+            if (message != null)
+                ODDialogService.ShowWithOwner(Application.Current.MainWindow, "Import", message);
+        }
+
+        /// <summary>Also adds the modules without any engineering, to choose some for.</summary>
+        public bool ImportUnmodified
+        {
+            get => settingsStore.EngineeringViewSettings.ImportUnmodified;
+            set
+            {
+                settingsStore.EngineeringViewSettings.ImportUnmodified = value;
+                OnPropertyChanged();
+            }
+        }
+
+        /// <summary>Adds a list of what the current ship has, to be changed.</summary>
+        /// <returns>Anything to tell the user, or null.</returns>
+        internal string? ImportShip()
+        {
+            if (commanderId == null || sharedData.CurrentShipInfo is not { } ship)
+                return "Wait for your journals to load, then try again.";
+
+            var build = ShipBuild.Read(ship, ImportUnmodified);
+            var leftOut = GetLeftOut(build, "Left out, as they can't be changed or there is no recipe for them:");
+
+            if (build.Items.Count == 0)
+                return leftOut ?? "Your ship has no engineering yet. Tick the box to include unmodified modules, then try again.";
+
+            AddList(new() { Name = GetUnusedName(ship.Name), Items = [.. build.Items], ShipId = ship.ShipId });
+            return leftOut;
+        }
+
+        private static string? GetLeftOut(ShipBuild build, string reason) => build.Skipped.Count == 0 ? null
+            : $"{reason}\n{string.Join("\n", build.Skipped.GroupBy(x => x).Select(x => x.Count() > 1 ? $"{x.Key} x{x.Count()}" : x.Key))}";
 
         /// <summary>Adds a list for a build.</summary>
         /// <returns>Anything to tell the user, or null.</returns>
@@ -366,18 +478,19 @@ namespace ODEliteTracker.ViewModels
             if (commanderId == null)
                 return "Wait for your journals to load, then try again.";
 
-            if (ShipBuild.Read(text, out var error) is not { } build)
+            if (ShipBuild.Read(text, out var error, ImportUnmodified) is not { } build)
                 return error;
 
+            var leftOut = GetLeftOut(build, "Left out, as there is no recipe for them:");
+
             if (build.Items.Count == 0)
-                return "That build has no engineering to add.";
+                return leftOut ?? "That build has no engineering to add.";
 
             var ship = FindShip(build);
             var name = build.Name.Length > 0 ? build.Name : ship?.Name ?? EliteHelpers.ConvertShipName(build.Ship);
             AddList(new() { Name = GetUnusedName(name), Items = [.. build.Items], ShipId = ship?.ShipId });
 
-            return build.Skipped.Count == 0 ? null
-                : $"Left out, as engineers can't make them:\n{string.Join("\n", build.Skipped.GroupBy(x => x).Select(x => x.Count() > 1 ? $"{x.Key} x{x.Count()}" : x.Key))}";
+            return leftOut;
         }
 
         //Builds don't have the ship's ID, and Coriolis leaves out its name as well
@@ -414,7 +527,20 @@ namespace ODEliteTracker.ViewModels
         #endregion
 
         #region Materials
-        public IReadOnlyList<WishlistMaterialVM> Materials { get; private set; } = [];
+        private IReadOnlyList<WishlistMaterialVM> allMaterials = [];
+        public IReadOnlyList<WishlistMaterialVM> Materials => HideReadyMaterials ? [.. allMaterials.Where(x => x.State != WishlistMaterialState.Ready)] : allMaterials;
+
+        public bool HideReadyMaterials
+        {
+            get => settingsStore.EngineeringViewSettings.HideReadyMaterials;
+            set
+            {
+                settingsStore.EngineeringViewSettings.HideReadyMaterials = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(Materials));
+            }
+        }
+
         public string Summary { get; private set; } = string.Empty;
         /// <summary>Null if the list doesn't need any.</summary>
         public string? MercCoins { get; private set; }
@@ -436,8 +562,8 @@ namespace ODEliteTracker.ViewModels
                 { MaterialType.Raw, GetTraders(raw, position) },
             };
 
-            Materials = [.. requirements.Materials.Select(x => new WishlistMaterialVM(x, traders.GetValueOrDefault(x.Material.Type, [])))];
-            Summary = GetSummary(Materials);
+            allMaterials = [.. requirements.Materials.Select(x => new WishlistMaterialVM(x, traders.GetValueOrDefault(x.Material.Type, [])))];
+            Summary = GetSummary(allMaterials);
 
             var coins = engineeringStore.MercCoins;
             IsShortOfMercCoins = requirements.MercCoins > coins;
@@ -448,7 +574,12 @@ namespace ODEliteTracker.ViewModels
             foreach (var item in Items)
                 item.UpdateStatus(engineeringStore.GetMaterialCount, engineeringStore.GetEngineer, progress[item.Item], ship != null);
 
+            UpdateShown();
             UpdateRoute(progress, ship);
+
+            ShipMaterials.UpdateTraders(raw, manufactured, encoded, position);
+            ShipMaterials.UpdateMaterials(engineeringStore.GetMaterialCount, MaterialNeed.Combine(wishlists.Lists.Select(x =>
+                (x.Name, WishlistRequirements.GetNeeded(x, engineeringStore.GetEngineer, WishlistMatcher.Match(x, FindShip(x)?.Modules))))));
 
             OnPropertyChanged(nameof(Materials));
             OnPropertyChanged(nameof(Summary));
@@ -506,7 +637,7 @@ namespace ODEliteTracker.ViewModels
                 var route = WishlistRoute.Plan(progress, engineeringStore.GetEngineer, start, ship, wishlistShip != null);
                 var hasRange = ship?.JumpRangeFullTank > 0;
 
-                Stops = [.. route.Stops.Select((x, i) => new WishlistStopVM(i + 1, x, hasRange, notification.SetClipboard))];
+                Stops = [.. route.Stops.Select((x, i) => WishlistStopVM.Create(i + 1, i == 0, x, [.. x.Items.Select(WishlistItemVM.GetDescription)], hasRange, notification.SetClipboard))];
                 Unavailable = [.. route.Unavailable.Select(x => $"{WishlistItemVM.GetDescription(x)}: unlock {string.Join(" or ", EngineeringRecipes.EngineersFor(x.Item.Module, x.NeedsGrades ? x.Item.Grade : 1).Select(y => y.Name))}")];
 
                 if (Stops.Count > 0)
@@ -583,6 +714,7 @@ namespace ODEliteTracker.ViewModels
                 return;
 
             disposed = true;
+            Foot.Dispose();
             engineeringStore.StoreLive -= OnStoreLive;
             engineeringStore.MaterialsUpdated -= OnMaterialsUpdated;
             engineeringStore.MercCoinsUpdated -= OnMaterialsUpdated;

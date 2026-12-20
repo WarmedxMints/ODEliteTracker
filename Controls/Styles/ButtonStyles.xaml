@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
                     xmlns:buttons="clr-namespace:ODEliteTracker.Controls.Buttons">
 
     <Style TargetType="{x:Type Button}"
@@ -581,12 +582,10 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 CornerRadius="1"
                                 Background="{TemplateBinding Background}">
-                            <TextBlock
-                                       x:Name="buttonText"
-                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                       FontFamily="Segoe MDL2 Assets"
-                                       Text="&#xE71D;" />
+                            <icons:ODIcon x:Name="buttonText"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          Kind="List" />
                         </Border>
                         <TextBlock HorizontalAlignment="Left"
                                    VerticalAlignment="Center"

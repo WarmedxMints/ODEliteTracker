@@ -98,6 +98,7 @@ namespace ODEliteTracker.Extensions
             services.AddScoped<ToolsViewModel>();
             services.AddScoped<HistoryViewModel>();
             services.AddScoped<EngineeringViewModel>();
+            services.AddScoped<FootEngineeringViewModel>();
 
             services.AddSingleton<PopOutControlViewModel>();
             services.AddSingleton<NotificationSettingsViewModel>();
@@ -128,6 +129,7 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton<BindingsManagerService>();
             services.AddSingleton<WebSnapshotBuilder>();
             services.AddSingleton<WebServerService>();
+            services.AddSingleton<BuildLinkService>();
         }
 
         public static void AddODControllers(this IServiceCollection services)
@@ -160,6 +162,7 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton<HistoryStore>();
             services.AddSingleton<EngineeringDataStore>();
             services.AddSingleton<EngineeringWishlistStore>();
+            services.AddSingleton<FootEngineeringDataStore>();
         }
 
         public static void AddContainers(this IServiceCollection services)

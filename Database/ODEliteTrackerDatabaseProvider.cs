@@ -990,9 +990,16 @@ namespace ODEliteTracker.Database
         #endregion
 
         #region Compass Bookmarks
-        public async Task SaveBookmarks(IEnumerable<SystemBookmarkVM> systemBookmarks)
+        /// <param name="deletedSystems">Addresses of the systems to remove, along with their bookmarks.</param>
+        public async Task SaveBookmarks(IEnumerable<SystemBookmarkVM> systemBookmarks, IReadOnlyCollection<ulong> deletedSystems)
         {
             using var context = _contextFactory.CreateDbContext();
+
+            foreach (var address in deletedSystems)
+            {
+                if (context.SystemBookmarks.Include(x => x.Bookmarks).FirstOrDefault(x => x.Address == address) is { } deleted)
+                    context.SystemBookmarks.Remove(deleted);
+            }
 
             foreach (var system in systemBookmarks)
             {

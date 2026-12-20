@@ -8,6 +8,7 @@ using ODEliteTracker.Services;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Events;
 using ODMVVM.Helpers;
+using ODMVVM.Helpers.Engineering;
 using ODMVVM.Utils;
 
 namespace ODEliteTracker.Stores
@@ -593,6 +594,9 @@ namespace ODEliteTracker.Stores
             if (squadCarrierData == null)
                 return;
 
+            //Members can only take from the bank. The carrier's locker is what its market has
+            squadCarrierData.FootItems = squadron.GetBankItems();
+
             FireCarrierStockUpdatedEventsIfLive(CarrierType.Squadron);
         }
 
@@ -682,6 +686,27 @@ namespace ODEliteTracker.Stores
             }
 
             carrier.Stock = cargo;
+            carrier.FootItems = GetFootItems(capiCarrier.CarrierLocker);
+        }
+
+        private static Dictionary<string, int> GetFootItems(ODCapi.Models.CarrierLocker? locker)
+        {
+            var items = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var (type, list) in new[] { (FootMaterialType.Component, locker?.Assets), (FootMaterialType.Item, locker?.Goods), (FootMaterialType.Data, locker?.Data) })
+            {
+                //The same item can be listed more than once
+                foreach (var item in list ?? [])
+                {
+                    if (string.IsNullOrEmpty(item.Name))
+                        continue;
+
+                    FootItems.Learn(item.Name, item.LocalName, type);
+                    items[item.Name] = items.GetValueOrDefault(item.Name) + item.Quantity;
+                }
+            }
+
+            return items;
         }
 
         private static bool TransferCargo(ref FleetCarrier carrier, string type, string typeLocalised, int value, bool stolen)

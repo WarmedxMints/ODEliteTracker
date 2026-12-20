@@ -125,7 +125,7 @@ namespace ODEliteTracker.Stores
                                      (trade.Received.Material, trade.Received.Category, trade.Received.Quantity)]);
                     break;
                 case MissionCompletedEvent.MissionCompletedEventArgs { MaterialsReward: not null } mission:
-                    ChangeMaterials(mission.MaterialsReward.Select(x => (x.Name, x.Category, x.Count)));
+                    ChangeMaterials(mission.MaterialsReward.Select(x => (x.Name, (string?)x.Category, x.Count)));
                     break;
                 case SynthesisEvent.SynthesisEventArgs synthesis:
                     SpendMaterials(synthesis.Materials);

@@ -135,6 +135,7 @@
         <ResourceDictionary Source="../Controls/Styles/ExplorationStyles.xaml" />
         <ResourceDictionary Source="../Controls/Styles/ProgressBarStyles.xaml" />
         <ResourceDictionary Source="../Controls/Styles/CheckBoxStyles.xaml" />
+        <ResourceDictionary Source="../Controls/Styles/SiteLogos.xaml" />
         
         <ResourceDictionary Source="../Controls/Spansh/SpanshRouteDetailsTemplates.xaml" />
     </ResourceDictionary.MergedDictionaries>

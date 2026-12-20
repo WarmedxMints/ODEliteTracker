@@ -74,7 +74,7 @@ namespace ODEliteTracker.ViewModels
             DeleteSelectedSystemCommand = new ODRelayCommand(DeleteSelectedSystem, (_) => SelectedSystem != null);
             SetClipboardCommand = new ODRelayCommand<string>(SetClipboard, (_) => SelectedSystem != null);
             SaveRouteCommand = new ODRelayCommand(SaveRoute, (_) => DataChanged);
-            ReloadFromDatabaseCommand = new ODAsyncRelayCommand(LoadFromDatabase);
+            ReloadFromDatabaseCommand = new ODRelayCommand((_) => LoadFromDatabase());
             SetSelctedAsTargetCommand = new ODRelayCommand(SetSelectedAsTarget, (_) => SelectedSystem != null && SelectedSystem.SystemAddress != targetSystem?.SystemAddress);
 
             SetStartAsSelectedCommand = new ODRelayCommand(SetStartAsSelected, (_) => SelectedSystem != null);
@@ -324,9 +324,9 @@ namespace ODEliteTracker.ViewModels
                     IsBusy = false;
                     return;
                 }
-                await Application.Current.Dispatcher.InvokeAsync(async () =>
+                await Application.Current.Dispatcher.InvokeAsync(() =>
                 {
-                    await LoadFromDatabase();
+                    LoadFromDatabase();
 
                     IsBusy = false;
                     ApplyRouteFilter();
@@ -336,7 +336,7 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        private async Task LoadFromDatabase()
+        private void LoadFromDatabase()
         {
             RouteSystems.ClearCollection();
             var routeSystems = store.RouteSystems.Where(x => x.HopNumber >= 0).Select(x => new ColonisationRouteSystemVM(x, this)).ToList();

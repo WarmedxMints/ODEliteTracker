@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Exploration.BodiesGrid"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
@@ -62,12 +63,10 @@
         <DataGrid.RowHeaderTemplate>
             <DataTemplate>
                 <Grid>
-                    <TextBlock
-                               FontFamily="Segoe MDL2 Assets"
-                               Text="&#xEDDA;"
-                               Visibility="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsSelected, Converter={StaticResource BoolToVis}}"
-                               HorizontalAlignment="Right"
-                               VerticalAlignment="Center" />
+                    <icons:ODIcon Kind="Right"
+                                  Visibility="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsSelected, Converter={StaticResource BoolToVis}}"
+                                  HorizontalAlignment="Right"
+                                  VerticalAlignment="Center" />
                 </Grid>
             </DataTemplate>
         </DataGrid.RowHeaderTemplate>

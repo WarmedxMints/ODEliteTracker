@@ -166,6 +166,8 @@ namespace ODEliteTracker.EDDN
                 _gameBuild = null;
                 _isBeta = false;
                 _isLegacy = false;
+                _horizons = true;
+                _odyssey = true;
                 _starSystem = null;
                 _starPos = null;
                 _systemAddress = null;
@@ -325,6 +327,10 @@ namespace ODEliteTracker.EDDN
                         if (raw["Horizons"]?.Type == JTokenType.Boolean)
                             _horizons = raw["Horizons"].GetBool() ?? false;
 
+                        // Every live game has Horizons, EDDN treats false as bad data
+                        if (_gameVersion?.StartsWith("4.", StringComparison.Ordinal) == true)
+                            _horizons = true;
+
                         if (raw["Odyssey"]?.Type == JTokenType.Boolean)
                             _odyssey = raw["Odyssey"].GetBool() ?? false;
 
@@ -431,11 +437,8 @@ namespace ODEliteTracker.EDDN
 
                 if (!string.IsNullOrEmpty(scanType) && scanType.Equals("NavBeaconDetail", StringComparison.OrdinalIgnoreCase))
                     return;
-                string? bodyName = raw["BodyName"]?.Value<string>();
-                if (!string.IsNullOrEmpty(bodyName) && bodyName.Contains("Belt Cluster", StringComparison.OrdinalIgnoreCase))
-                    return;
 
-                logMessage = $"Scan | {bodyName}";
+                logMessage = $"Scan | {raw["BodyName"]?.Value<string>()}";
             }
 
             var message = (JObject)raw.DeepClone();
@@ -923,9 +926,9 @@ namespace ODEliteTracker.EDDN
 
                 // Market.json has no StatusFlags array, only Producer/Consumer/Rare booleans
                 var statusFlags = new JArray();
-                if (item["Producer"].GetBool() == true) statusFlags.Add("producer");
-                if (item["Consumer"].GetBool() == true) statusFlags.Add("consumer");
-                if (item["Rare"].GetBool() == true) statusFlags.Add("rare");
+                if (item["Producer"].GetBool() == true) statusFlags.Add("Producer");
+                if (item["Consumer"].GetBool() == true) statusFlags.Add("Consumer");
+                if (item["Rare"].GetBool() == true) statusFlags.Add("Rare");
                 if (statusFlags.Count > 0)
                     entry["statusFlags"] = statusFlags;
 
@@ -938,10 +941,13 @@ namespace ODEliteTracker.EDDN
                 ["horizons"] = horizons,
                 ["odyssey"] = odyssey,
                 ["systemName"] = json["StarSystem"]?.Value<string>() ?? systemName,
-                ["stationName"] = json["StationName"]?.Value<string>() ?? stationName,
+                ["stationName"] = stationName,
                 ["marketId"] = expectedMarketId,
                 ["commodities"] = commodities
             };
+
+            if (json["StationType"]?.Value<string>() is { Length: > 0 } stationType)
+                message["stationType"] = stationType;
 
             if (TryMarkPayloadUnique("commodity/3", expectedMarketId, commodities))
             {
@@ -998,7 +1004,7 @@ namespace ODEliteTracker.EDDN
                 ["horizons"] = horizons,
                 ["odyssey"] = odyssey,
                 ["systemName"] = json["StarSystem"]?.Value<string>() ?? systemName,
-                ["stationName"] = json["StationName"]?.Value<string>() ?? stationName,
+                ["stationName"] = stationName,
                 ["marketId"] = expectedMarketId,
                 ["modules"] = modules
             };
@@ -1055,7 +1061,7 @@ namespace ODEliteTracker.EDDN
                 ["horizons"] = horizons,
                 ["odyssey"] = odyssey,
                 ["systemName"] = json["StarSystem"]?.Value<string>() ?? systemName,
-                ["stationName"] = json["StationName"]?.Value<string>() ?? stationName,
+                ["stationName"] = stationName,
                 ["marketId"] = expectedMarketId,
                 ["ships"] = ships
             };
@@ -1193,7 +1199,8 @@ namespace ODEliteTracker.EDDN
                 return;
 
             string systemName = lastSystem?["name"]?.Value<string>() ?? dockedSystem ?? string.Empty;
-            string stationName = starport["name"]?.Value<string>() ?? dockedStation ?? string.Empty;
+            // Frontier's name can differ from the journal's, "Riches Mineralogic Installation ++" for example
+            string stationName = dockedStation ?? starport["name"]?.Value<string>() ?? string.Empty;
             if (string.IsNullOrEmpty(systemName) || string.IsNullOrEmpty(stationName))
                 return;
 
@@ -1343,7 +1350,8 @@ namespace ODEliteTracker.EDDN
                 return;
 
             string systemName = lastSystem?["name"]?.Value<string>() ?? dockedSystem ?? string.Empty;
-            string stationName = starport["name"]?.Value<string>() ?? dockedStation ?? string.Empty;
+            // Frontier's name can differ from the journal's, "Riches Mineralogic Installation ++" for example
+            string stationName = dockedStation ?? starport["name"]?.Value<string>() ?? string.Empty;
             if (string.IsNullOrEmpty(systemName) || string.IsNullOrEmpty(stationName))
                 return;
 
@@ -1422,7 +1430,8 @@ namespace ODEliteTracker.EDDN
                 return;
 
             string systemName = lastSystem?["name"]?.Value<string>() ?? dockedSystem ?? string.Empty;
-            string stationName = starport["name"]?.Value<string>() ?? dockedStation ?? string.Empty;
+            // Frontier's name can differ from the journal's, "Riches Mineralogic Installation ++" for example
+            string stationName = dockedStation ?? starport["name"]?.Value<string>() ?? string.Empty;
             if (string.IsNullOrEmpty(systemName) || string.IsNullOrEmpty(stationName))
                 return;
 

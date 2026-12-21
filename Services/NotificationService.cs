@@ -333,7 +333,7 @@ namespace ODEliteTracker.Services
             Notify(() => new ExoBioNotification(knownBio, header, settingsStore.NotificationSettings, messageOptions, settingsStore));
         }
 
-        internal void CheckForNotableNotifications(SystemBody body)
+        internal void CheckForNotableNotifications(SystemBody body, bool codexGreen = false)
         {
             if (notifier == null || messageOptions == null)
                 return;
@@ -482,7 +482,18 @@ namespace ODEliteTracker.Services
                 }
             }
 
-            if (settings.BodyNotifications.HasFlag(BodyNotification.GreenGasGiant)
+            if (settings.BodyNotifications.HasFlag(BodyNotification.GreenGasGiant) && codexGreen)
+            {
+                Notify(() => new NotableBodyNotification(BodyNotification.GreenGasGiant, body,
+                                                         "Green Gas Giant",
+                                                         [
+                                                             body.PlanetClass.GetEnumDescription(),
+                                                             $"Surface Temp: {body.SurfaceTemp:N2} K",
+                                                             "Confirmed by codex entry"
+                                                         ],
+                                                         settingsStore.NotificationSettings, messageOptions));
+            }
+            else if (settings.BodyNotifications.HasFlag(BodyNotification.GreenGasGiant)
                 && GreenGasGiantHelper.Predict(body.PlanetClass, body.SurfaceTemp, body.MassEM, body.Radius) is { } ggg)
             {
                 Notify(() => new NotableBodyNotification(BodyNotification.GreenGasGiant, body,

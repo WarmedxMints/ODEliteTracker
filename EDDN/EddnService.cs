@@ -980,7 +980,9 @@ namespace ODEliteTracker.EDDN
                 return;
 
             var modules = new JArray();
+            var pricedModules = new JArray();
             var seenModules = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var seenIds = new HashSet<long>();
 
             foreach (var item in items.OfType<JObject>())
             {
@@ -993,6 +995,9 @@ namespace ODEliteTracker.EDDN
                 {
                     modules.Add(sku);
                 }
+
+                if (item["id"].GetLong() is long id && seenIds.Add(id))
+                    pricedModules.Add(CreatePricedModule(id, sku, item["BuyPrice"].GetLong(), item["BuyMercCoinsPrice"].GetLong()));
             }
 
             if (modules.Count == 0)
@@ -1013,7 +1018,31 @@ namespace ODEliteTracker.EDDN
             {
                 EnqueueEnvelope(BuildSchemaUrl("outfitting/2"), message, null, null, $"Outfitting | {message["stationName"]}");
             }
+
+            EnqueuePricedOutfitting(message, pricedModules, expectedMarketId, null, null, $"Outfitting (Prices) | {stationName}");
         }
+
+        /// <summary>
+        /// Sends outfitting/3, which has each module's price in credits and merc coins. A merc coin module has the same
+        /// name as the normal one, so it can only be told apart here. Sent as well as outfitting/2, which most listeners still use.
+        /// </summary>
+        private void EnqueuePricedOutfitting(JObject namesMessage, JArray pricedModules, ulong marketId, string? gameVersion, string? gameBuild, string description)
+        {
+            if (pricedModules.Count == 0 || !TryMarkPayloadUnique("outfitting/3", marketId, pricedModules))
+                return;
+
+            var message = (JObject)namesMessage.DeepClone();
+            message["modules"] = pricedModules;
+            EnqueueEnvelope(BuildSchemaUrl("outfitting/3"), message, gameVersion, gameBuild, description);
+        }
+
+        private static JObject CreatePricedModule(long id, string name, long? buyPrice, long? mercCoins) => new()
+        {
+            ["id"] = id,
+            ["Name"] = name,
+            ["BuyPrice"] = buyPrice ?? 0,
+            ["BuyMercCoinsPrice"] = mercCoins ?? 0
+        };
 
         public async Task EnqueueShipyardFromFileAsync(string journalDirectory, ulong expectedMarketId, CancellationToken ct = default)
         {
@@ -1356,7 +1385,9 @@ namespace ODEliteTracker.EDDN
                 return;
 
             var modules = new JArray();
+            var pricedModules = new JArray();
             var seenModules = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var seenIds = new HashSet<long>();
 
             foreach (var prop in modulesObj.Properties())
             {
@@ -1382,6 +1413,9 @@ namespace ODEliteTracker.EDDN
                 {
                     modules.Add(sku);
                 }
+
+                if (mod["id"].GetLong() is long id && seenIds.Add(id))
+                    pricedModules.Add(CreatePricedModule(id, sku, mod["cost"].GetLong(), (mod["additionalCost"] as JObject)?["mercCoins"].GetLong()));
             }
 
             if (modules.Count == 0)
@@ -1405,12 +1439,14 @@ namespace ODEliteTracker.EDDN
             {
                 isLegacy = _isLegacy;
             }
+            string capiVersion = isLegacy ? "CAPI-Legacy-shipyard" : "CAPI-Live-shipyard";
             if (TryMarkPayloadUnique("outfitting/2", marketId, modules))
             {
-                string capiVersion = isLegacy ? "CAPI-Legacy-shipyard" : "CAPI-Live-shipyard";
                 EnqueueEnvelope(BuildSchemaUrl("outfitting/2"), message, capiVersion, "", $"{capiVersion} (Outfitting) | {message["stationName"]}");
                 MarkCapiUploaded("outfitting/2", marketId);
             }
+
+            EnqueuePricedOutfitting(message, pricedModules, marketId, capiVersion, "", $"{capiVersion} (Outfitting Prices) | {stationName}");
         }
 
         public void EnqueueRawCapiShipyard(JObject rawCapiShipyard)

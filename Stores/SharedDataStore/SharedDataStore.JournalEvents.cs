@@ -702,6 +702,7 @@ namespace ODEliteTracker.Stores
             if (systems.TryGetValue(scan.SystemAddress, out var scanSystem))
             {
                 var (body, updated, added, notify) = scanSystem.AddBody(scan, odyssey);
+                var codexGreen = ConsumeGreenGasGiantCodex(scan, body);
                 if (IsLive)
                 {
                     if (body.BioSignalCount > 0)
@@ -721,11 +722,32 @@ namespace ODEliteTracker.Stores
                     {
                         Application.Current.Dispatcher.InvokeAsync(() =>
                         {
-                            notificationService.CheckForNotableNotifications(body);
+                            notificationService.CheckForNotableNotifications(body, codexGreen);
                         });
                     }
                 }
             }
+        }
+
+        private readonly Dictionary<ulong, DateTime> pendingGreenGasGiantCodex = [];
+
+        private bool ConsumeGreenGasGiantCodex(ScanEvent.ScanEventArgs scan, SystemBody body)
+        {
+            if (!pendingGreenGasGiantCodex.TryGetValue(scan.SystemAddress, out var codexTime))
+                return false;
+
+            //Stale entry, the scan it belonged to has been and gone
+            if (scan.Timestamp - codexTime > TimeSpan.FromSeconds(5))
+            {
+                pendingGreenGasGiantCodex.Remove(scan.SystemAddress);
+                return false;
+            }
+
+            if (!GreenGasGiantHelper.IsGasGiant(body.PlanetClass))
+                return false;
+
+            pendingGreenGasGiantCodex.Remove(scan.SystemAddress);
+            return true;
         }
 
         private void HandleScanBaryCentre(ScanBaryCentreEvent.ScanBaryCentreEventArgs baryCentre)
@@ -780,6 +802,14 @@ namespace ODEliteTracker.Stores
 
         private void HandleCodexEntry(CodexEntryEvent.CodexEntryEventArgs codexEntry)
         {
+            //The game logs a green gas giant codex entry just before the Scan event.
+            //The codex BodyID is unreliable, so remember it and attach it to the next gas giant scan in the system
+            if (codexEntry.Name.StartsWith("$Codex_Ent_Green_", StringComparison.OrdinalIgnoreCase))
+            {
+                pendingGreenGasGiantCodex[codexEntry.SystemAddress] = codexEntry.Timestamp;
+                return;
+            }
+
             if (string.Equals("$Codex_SubCategory_Organic_Structures;", codexEntry.SubCategory, StringComparison.OrdinalIgnoreCase) == false)
                 return;
 

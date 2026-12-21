@@ -10,7 +10,7 @@ namespace ODEliteTracker.Helpers
     ///  - A gas giant has 7 cloud layers. The bottom layer is the surface temperature (T).
     ///  - The layer temperatures form a ladder: T + k * step, k = 0..6,
     ///    where step = (top - T) / 7 and top = min(T + reach, ceiling(T)).
-    ///  - reach = 722.2 * (T / 1300)^1.2 * density^0.2 (density in kg/m^3).
+    ///  - reach = (6500 / 9) * (T / 1300)^1.2 * density^0.2 (density in kg/m^3).
     ///  - Each layer is coloured from a chart of temperature bands. A layer that lands exactly on a band
     ///    boundary (a "crack") gets no colour and is left at the default green.
     ///
@@ -21,14 +21,21 @@ namespace ODEliteTracker.Helpers
     {
         private const double EarthMassKg = 5.97219e24;
         private const int LayerCount = 7;
+        // edGGG publishes this as 722.2. Fitting the edastro GGG catalogue gives 722.222 (6500/9),
+        // and the rounded value leaves density-dependent rungs ~0.004 K short of the crack
+        private const double ReachCoefficient = 6500d / 9d;
         private const double ClassIIIMinStep = 30d;
-        // Journal temperatures carry ~7 significant digits, so a rung "equals" a crack within that precision
-        private const double RelativeTolerance = 1e-7;
+        // Journal values carry ~7 significant digits, so a rung "equals" a crack within that precision.
+        // All 45 predictable GGGs in the edastro catalogue (checked against Spansh data) land within 8.2e-8,
+        // while the nearest non-green rung was 0.14 K away, so 2e-7 gives headroom without false positives
+        private const double RelativeTolerance = 2e-7;
 
         private static readonly double[] ClassIAmmoniaCracks = [115, 250, 270, 370, 700, 900, 1400];
         private static readonly double[] StandardCracks = [114, 210, 270, 370, 700, 900, 1400];
 
         public readonly record struct GreenGasGiantMatch(int Layer, double LayerTemperature, double Crack);
+
+        public static bool IsGasGiant(PlanetClass planetClass) => GetCracks(planetClass) != null;
 
         /// <summary>
         /// Checks whether a gas/water giant has a cloud layer landing on a colour band boundary.
@@ -46,7 +53,7 @@ namespace ODEliteTracker.Helpers
 
             var radiusM = radiusKm * 1000d;
             var density = massEM * EarthMassKg / (4d / 3d * Math.PI * Math.Pow(radiusM, 3));
-            var reach = 722.2 * Math.Pow(surfaceTemp / 1300d, 1.2) * Math.Pow(density, 0.2);
+            var reach = ReachCoefficient * Math.Pow(surfaceTemp / 1300d, 1.2) * Math.Pow(density, 0.2);
             var top = Math.Min(surfaceTemp + reach, GetCeiling(surfaceTemp));
             var step = (top - surfaceTemp) / LayerCount;
 

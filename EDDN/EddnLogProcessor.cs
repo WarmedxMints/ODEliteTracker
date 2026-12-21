@@ -111,7 +111,7 @@ namespace ODEliteTracker.EDDN
             if (!isFreshLiveEvent)
                 return;
 
-            // Auto-trigger CAPI /shipyard on Docked (populates both outfitting/2 & shipyard/2) or location
+            // Auto-trigger CAPI /shipyard on Docked (populates outfitting/2, outfitting/3 & shipyard/2) or location
             var shouldTrigger = evt.EventType == JournalTypeEnum.Docked
                 || (evt.EventType == JournalTypeEnum.Location && evt.OriginalEvent["Docked"].GetBool() == true);
             if (shouldTrigger)
@@ -253,7 +253,7 @@ namespace ODEliteTracker.EDDN
             if (!IsLive || !IsCapiPayloadForActiveCommander(rawShipyardJson))
                 return;
 
-            // Frontier CAPI /shipyard returns both modules (outfitting/2) and ships (shipyard/2)
+            // Frontier CAPI /shipyard returns both modules (outfitting/2 and 3) and ships (shipyard/2)
             _eddnService.EnqueueRawCapiShipyard(rawShipyardJson);
             _eddnService.EnqueueRawCapiOutfitting(rawShipyardJson);
         }

@@ -18,6 +18,9 @@ namespace ODEliteTracker.Helpers
             return "Pad Size : Small";
         }
 
+        /// <summary>Docking aboard someone else's ship can be logged with a blank station name and no other details.</summary>
+        public static bool HasStationDetails(this EliteJournalReader.Events.DockedEvent.DockedEventArgs docked) => !string.IsNullOrEmpty(docked.StationName);
+
         public static string StationTypeText(string stationType)
         {
             return stationType switch

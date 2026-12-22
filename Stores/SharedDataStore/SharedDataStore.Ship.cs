@@ -48,6 +48,10 @@ namespace ODEliteTracker.Stores
 
         private void GetShipCargo()
         {
+            //The file has the captain's cargo
+            if (crew.AboardOtherShip)
+                return;
+
             var cargo = journalManager.GetCargo();
 
             if (cargo != null && cargo.Vessel.Equals("Ship", StringComparison.OrdinalIgnoreCase) && CurrentShipInfo != null)
@@ -108,7 +112,7 @@ namespace ODEliteTracker.Stores
                 CurrentDestination = new(e.Destination);
                 DestinationUpdated?.Invoke(this, CurrentDestination);
             }
-            if (CurrentShipInfo == null)
+            if (CurrentShipInfo == null || crew.AboardOtherShip)
                 return;
 
             if (CurrentShipInfo.UpdateFromStatus(e))

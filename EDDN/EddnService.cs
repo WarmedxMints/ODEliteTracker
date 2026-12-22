@@ -55,6 +55,16 @@ namespace ODEliteTracker.EDDN
             "Wanted"
         };
 
+        // Stations that are always on a planet's surface. SurfaceStation isn't one, Docked also has it for construction
+        // depots in space, and for new stations until the maintenance after they are completed
+        private static readonly HashSet<string> PlanetaryStationTypes = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "CraterOutpost",
+            "CraterPort",
+            "OnFootSettlement",
+            "PlanetaryConstructionDepot"
+        };
+
         // Allowed keys inside each signal object of fsssignaldiscovered/1
         private static readonly HashSet<string> AllowedFssSignalItemKeys = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -65,6 +75,8 @@ namespace ODEliteTracker.EDDN
             "USSType",
             "SpawningState",
             "SpawningFaction",
+            "SpawningPower",
+            "OpposingPower",
             "ThreatLevel"
         };
 
@@ -102,7 +114,11 @@ namespace ODEliteTracker.EDDN
         private bool _horizons = true;
         private bool _odyssey = true;
         private bool _isNonMainGame;
+        // Crewing another ship remotely. The game logs the captain's location, with a blank station when docked
+        private bool _onCrew;
         private string? _starSystem;
+        // The planet we are in orbital cruise of, or on
+        private string? _planetName;
         private JArray? _starPos;
         private ulong? _systemAddress;
 
@@ -176,8 +192,23 @@ namespace ODEliteTracker.EDDN
                 _dockedStationName = null;
                 _dockedStarSystem = null;
                 _isNonMainGame = false;
+                _onCrew = false;
                 _heldFssSignals.Clear();
             }
+        }
+
+        /// <summary>Forgets where the commander is until the next Location or jump. Call with the state lock held.</summary>
+        private void ClearLocation()
+        {
+            _starSystem = null;
+            _starPos = null;
+            _systemAddress = null;
+            _planetName = null;
+            _isDocked = false;
+            _dockedMarketId = null;
+            _dockedStationName = null;
+            _dockedStarSystem = null;
+            _heldFssSignals.Clear();
         }
 
         /// <summary>
@@ -200,6 +231,10 @@ namespace ODEliteTracker.EDDN
             switch (eventName)
             {
                 case "ApproachSettlement":
+                    // EDDN needs the position, the game can leave it out when loading in at a settlement
+                    if (rawEvent["Latitude"].GetDouble() is null || rawEvent["Longitude"].GetDouble() is null)
+                        return;
+
                     EnqueueSystemAugmentedEvent("approachsettlement/1", rawEvent);
                     return;
 
@@ -279,6 +314,7 @@ namespace ODEliteTracker.EDDN
             {
                 return !_isBeta
                     && !_isLegacy
+                    && !_onCrew
                     && !string.IsNullOrEmpty(_commanderName)
                     && !string.IsNullOrEmpty(_gameVersion);
             }
@@ -307,6 +343,19 @@ namespace ODEliteTracker.EDDN
 
             lock (_stateLock)
             {
+                switch (eventName)
+                {
+                    case "JoinACrew":
+                    case "QuitACrew":
+                    case "LoadGame" when _onCrew:
+                        _onCrew = eventName == "JoinACrew" && JournalUploadRules.IsOtherCaptain(raw, _commanderName);
+                        ClearLocation();
+                        break;
+                }
+
+                if (_onCrew)
+                    return;
+
                 switch (eventName)
                 {
                     case "Fileheader":
@@ -343,7 +392,22 @@ namespace ODEliteTracker.EDDN
                         if (!string.IsNullOrEmpty(name))
                             _commanderName = name;
                         break;
+                    case "ApproachBody":
+                        _planetName = raw["Body"]?.Value<string>();
+                        break;
+                    case "LeaveBody":
+                        _planetName = null;
+                        break;
+                    case "SupercruiseExit":
+                        if (raw["Body"]?.Value<string>() != _planetName)
+                            _planetName = null;
+                        break;
                     case "Location":
+                        // Being near a planet in space also has it as the body
+                        _planetName = raw["BodyType"]?.Value<string>() == "Planet"
+                            && (raw["Latitude"] is not null || IsPlanetaryStation(raw))
+                                ? raw["Body"]?.Value<string>()
+                                : null;
                         _starSystem = raw["StarSystem"]?.Value<string>() ?? _starSystem;
                         _systemAddress = raw["SystemAddress"].GetULong() ?? _systemAddress;
                         if (raw["StarPos"] is JArray locPos && locPos.Count == 3)
@@ -376,6 +440,7 @@ namespace ODEliteTracker.EDDN
                             // Docked has no StarPos, so a missed jump would leave us with the previous system's position
                             _systemAddress = dockedAddress;
                             _starPos = null;
+                            _planetName = null;
                         }
                         _dockedStarSystem = _starSystem;
                         break;
@@ -389,6 +454,7 @@ namespace ODEliteTracker.EDDN
 
                     case "FSDJump":
                     case "CarrierJump":
+                        _planetName = null;
                         _starSystem = raw["StarSystem"]?.Value<string>() ?? _starSystem;
                         _systemAddress = raw["SystemAddress"].GetULong() ?? _systemAddress;
                         if (raw["StarPos"] is JArray cjPos && cjPos.Count == 3)
@@ -411,12 +477,16 @@ namespace ODEliteTracker.EDDN
             }
         }
 
+        private static bool IsPlanetaryStation(JObject raw)
+            => raw["StationType"]?.Value<string>() is { } stationType && PlanetaryStationTypes.Contains(stationType);
+
         #region Journal & FSS Schemas
         private void EnqueueJournalEvent(string eventName, JObject raw)
         {
             string? starSystem;
             JArray? starPos;
             ulong? systemAddress;
+            string? planetName;
             bool horizons, odyssey;
             string? logMessage = null;
             lock (_stateLock)
@@ -427,19 +497,13 @@ namespace ODEliteTracker.EDDN
                 starSystem = _starSystem;
                 starPos = (JArray)_starPos.DeepClone();
                 systemAddress = _systemAddress;
+                planetName = _planetName;
                 horizons = _horizons;
                 odyssey = _odyssey;
             }
 
             if (eventName.Equals("Scan", StringComparison.OrdinalIgnoreCase))
-            {
-                string? scanType = raw["ScanType"]?.Value<string>();
-
-                if (!string.IsNullOrEmpty(scanType) && scanType.Equals("NavBeaconDetail", StringComparison.OrdinalIgnoreCase))
-                    return;
-
                 logMessage = $"Scan | {raw["BodyName"]?.Value<string>()}";
-            }
 
             var message = (JObject)raw.DeepClone();
             SanitizeObject(message, stripDisallowedJournalKeys: true);
@@ -464,6 +528,15 @@ namespace ODEliteTracker.EDDN
             }
             if (eventName is "Docked")
             {
+                if (string.IsNullOrEmpty(message["StationName"]?.Value<string>()))
+                    return;
+
+                if (!string.IsNullOrEmpty(planetName) && IsPlanetaryStation(raw) && message["Body"] is null)
+                {
+                    message["Body"] = planetName;
+                    message["BodyType"] = "Planet";
+                }
+
                 logMessage = $"Docked | {_dockedStationName}";
             }
 
@@ -543,6 +616,13 @@ namespace ODEliteTracker.EDDN
 
             if (string.IsNullOrWhiteSpace(message["NearestDestination"]?.Value<string>()))
                 message.Remove("NearestDestination");
+
+            // The game can leave these blank, which is bad data for listeners
+            foreach (var key in (string[])["System", "Name", "Region", "Category", "SubCategory"])
+            {
+                if (string.IsNullOrEmpty(message[key]?.Value<string>()))
+                    return;
+            }
 
             EnqueueEnvelope(BuildSchemaUrl("codexentry/1"), message, null, null, $"Codex Entry | {message["System"]}");
         }
@@ -879,14 +959,10 @@ namespace ODEliteTracker.EDDN
         {
             int sessionId = CurrentSessionId;
             if (!CanUpload()
-                || !ValidateDockedMarket(expectedMarketId)
-                || WasRecentlyUploadedByCapi("commodity/3", expectedMarketId, TimeSpan.FromMinutes(1)))
+                || !ValidateDockedMarket(expectedMarketId))
                 return;
 
             await Task.Delay(CompanionFileReadDelay, ct);
-
-            if (WasRecentlyUploadedByCapi("commodity/3", expectedMarketId, TimeSpan.FromMinutes(1)))
-                return;
 
             string filePath = Path.Combine(journalDirectory, "Market.json");
             var json = await ReadCompanionJsonValidatedAsync(filePath, expectedMarketId, ct);
@@ -895,6 +971,12 @@ namespace ODEliteTracker.EDDN
 
             // An empty list is still sent, it tells listeners a carrier no longer has any orders
             if (json is null || json["Items"] is not JArray items)
+                return;
+
+            // Frontier's data doesn't have a carrier's docking access, or its sale orders that are out of stock
+            string? dockingAccess = json["CarrierDockingAccess"]?.Value<string>();
+            if (string.IsNullOrEmpty(dockingAccess)
+                && WasRecentlyUploadedByCapi("commodity/3", expectedMarketId, TimeSpan.FromMinutes(1)))
                 return;
 
             if (!ValidateDockedMarket(expectedMarketId, out string? systemName, out string? stationName, out bool horizons, out bool odyssey))
@@ -948,6 +1030,9 @@ namespace ODEliteTracker.EDDN
 
             if (json["StationType"]?.Value<string>() is { Length: > 0 } stationType)
                 message["stationType"] = stationType;
+
+            if (!string.IsNullOrEmpty(dockingAccess))
+                message["carrierDockingAccess"] = dockingAccess;
 
             if (TryMarkPayloadUnique("commodity/3", expectedMarketId, commodities))
             {
@@ -1282,6 +1367,8 @@ namespace ODEliteTracker.EDDN
                 ["commodities"] = commodities
             };
 
+            AddEconomiesAndProhibited(message, starport);
+
             bool isLegacy;
             lock (_stateLock)
             {
@@ -1294,6 +1381,35 @@ namespace ODEliteTracker.EDDN
                 MarkCapiUploaded("commodity/3", marketId);
             }
         }
+
+        /// <summary>Only Frontier's data has these, they aren't in Market.json.</summary>
+        private static void AddEconomiesAndProhibited(JObject message, JObject starport)
+        {
+            // Both are dictionaries by ID, or an empty list if there are none
+            static IEnumerable<JToken>? GetValues(JToken? token) => token switch
+            {
+                JObject obj => obj.PropertyValues(),
+                JArray arr => arr,
+                _ => null
+            };
+
+            if (GetValues(starport["economies"]) is { } economies)
+            {
+                message["economies"] = new JArray(economies.OfType<JObject>()
+                    .Where(x => !string.IsNullOrEmpty(x["name"]?.Value<string>()) && x["proportion"].GetDouble() is not null)
+                    .Select(x => new JObject { ["name"] = x["name"], ["proportion"] = x["proportion"] }));
+            }
+
+            if (GetValues(starport["prohibited"]) is { } prohibited)
+            {
+                message["prohibited"] = new JArray(prohibited
+                    .Where(x => x.Type == JTokenType.String)
+                    .Select(x => x.Value<string>())
+                    .Where(x => !string.IsNullOrEmpty(x))
+                    .Distinct());
+            }
+        }
+
         public void EnqueueRawCapiFcMaterials(JObject rawCapiMarket)
         {
             if (!CanUpload())
@@ -1657,16 +1773,21 @@ namespace ODEliteTracker.EDDN
             return null;
         }
 
-        private static int ParseBracket(JToken? token)
+        /// <summary>Frontier leaves a bracket blank if the item isn't normally traded there. EDDN wants that kept, it isn't the same as 0.</summary>
+        private static JToken ParseBracket(JToken? token)
         {
-            if (token is null)
-                return 0;
-
-            if (token.Type == JTokenType.Integer)
+            if (token?.Type == JTokenType.Integer)
                 return token.Value<int>();
 
-            if (token.Type == JTokenType.String && int.TryParse(token.Value<string>(), out int parsed))
-                return parsed;
+            if (token?.Type == JTokenType.String)
+            {
+                string? text = token.Value<string>();
+                if (string.IsNullOrEmpty(text))
+                    return string.Empty;
+
+                if (int.TryParse(text, out int parsed))
+                    return parsed;
+            }
 
             return 0;
         }

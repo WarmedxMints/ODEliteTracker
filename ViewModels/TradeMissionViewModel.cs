@@ -59,6 +59,11 @@ namespace ODEliteTracker.ViewModels
 
         public override bool IsLive => missionStore.IsLive;
         public GridSize ActiveMissionsGridSize => settings.TradeSettings.ActiveMissionsGridSize;
+
+        /// <summary>
+        /// The squadron boost settings, shared with the mission lists and the boost button
+        /// </summary>
+        public MissionBoostSettings MissionBoost => settings.MissionBoostSettings;
         public IEnumerable<TradeMissionVM> ActiveMissions => MissionsContainer.ActiveMissions;
         public IEnumerable<TradeMissionVM> CompletedMissions { get; private set; } = [];
         public ObservableCollection<StationTradeStackVM> StationStacks { get; private set; } = [];

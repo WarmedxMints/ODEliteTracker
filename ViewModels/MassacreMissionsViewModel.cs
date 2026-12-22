@@ -49,6 +49,11 @@ namespace ODEliteTracker.ViewModels
         }
 
         public override bool IsLive { get => massacreStore.IsLive; }
+
+        /// <summary>
+        /// The squadron boost settings, shared with the mission lists and the boost button
+        /// </summary>
+        public MissionBoostSettings MissionBoost => settings.MissionBoostSettings;
         public override void Dispose()
         {
             massacreStore.StoreLive -= OnStoreLive;

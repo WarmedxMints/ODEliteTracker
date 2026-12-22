@@ -114,7 +114,12 @@ namespace ODEliteTracker.Stores
                 return;
             }
 
-            CurrentSystem = starSystem == null ? null : AddSystem(starSystem);
+            SetCurrentSystem(starSystem == null ? null : AddSystem(starSystem));
+        }
+
+        private void SetCurrentSystem(StarSystem? starSystem)
+        {
+            CurrentSystem = starSystem;
 
             if (IsLive == false)
             {

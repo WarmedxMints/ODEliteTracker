@@ -43,6 +43,8 @@ namespace ODEliteTracker.Stores
         {
             CurrentBody = null;
             LastLoginTime = loadGame.Timestamp;
+            if (IsLive)
+                notificationService.ForgetShownShips();
             UpdateCurrentSystem(null);
             UpdateCurrentBody_Station(string.Empty);
             CurrentMarketID = 0;
@@ -96,6 +98,8 @@ namespace ODEliteTracker.Stores
                 stationTypes.Clear();
             if (!fsdJump.Multicrew)
                 RecordSystemVisit(fsdJump.SystemAddress, fsdJump.Timestamp);
+            if (IsLive)
+                notificationService.ForgetShownShips();
             onFoot = false;
             CurrentBioItem = null;
             ClearAllVehiclePins();
@@ -308,11 +312,24 @@ namespace ODEliteTracker.Stores
             SetNavRoute(null);
         }
 
-        private void HandleSupercruiseEntry()
+        private void HandleSupercruiseEntry(SupercruiseEntryEvent.SupercruiseEntryEventArgs supercruiseEntry)
         {
+            if (IsLive)
+                notificationService.ForgetShownShips();
             onFoot = false;
             ParkedShipPin = null;
             ClearAllVehiclePins();
+
+            //Jumps aboard someone else's ship have no FSDJump event, this is the first to name the new system
+            if (supercruiseEntry.SystemAddress == 0 || supercruiseEntry.SystemAddress == CurrentSystem?.Address)
+                return;
+
+            stationTypes.Clear();
+            CurrentBioItem = null;
+            CurrentBody = null;
+            //Keep what we have if it's a known system
+            SetCurrentSystem(systems.GetOrAdd(supercruiseEntry.SystemAddress, _ => new StarSystem(supercruiseEntry)));
+            UpdateCurrentBody_Station(null);
         }
 
         private void HandleApproachBody(ApproachBodyEvent.ApproachBodyEventArgs approachBody)
@@ -339,6 +356,9 @@ namespace ODEliteTracker.Stores
         #region Stations and markets
         private void HandleDocked(DockedEvent.DockedEventArgs docked)
         {
+            if (!docked.HasStationDetails())
+                return;
+
             CurrentMarketID = docked.MarketID;
             var originalName = docked.StationName;
             var stationName = docked.StationName_Localised ?? docked.StationName;
@@ -368,11 +388,11 @@ namespace ODEliteTracker.Stores
                 UpdateMarkets(market);
             });
 
-            var stationFaction = docked.StationFaction.Name;
+            var stationFaction = docked.StationFaction?.Name ?? string.Empty;
 
             if (stationFaction.Equals("FleetCarrier", StringComparison.OrdinalIgnoreCase))
             {
-                stationFaction = docked.StationServices.Contains("squadronBank") ? "Squadron Carrier" : "Personal Carrier";
+                stationFaction = docked.StationServices?.Contains("squadronBank") == true ? "Squadron Carrier" : "Personal Carrier";
             }
 
             var stationType = EliteJournalReaderHelpers.StationTypeText(docked.StationType);
@@ -1029,6 +1049,9 @@ namespace ODEliteTracker.Stores
         #region Ship
         private void HandleLoadout(LoadoutEvent.LoadoutEventArgs loadout)
         {
+            if (crew.AboardOtherShip)
+                return;
+
             UpdateShips(loadout);
             if (IsLive)
                 ShipChangedEvent?.Invoke(this, CurrentShipInfo);
@@ -1053,6 +1076,9 @@ namespace ODEliteTracker.Stores
 
         private void HandleJetConeBoost(JetConeBoostEvent.JetConeBoostEventArgs jetConeBoost)
         {
+            if (crew.AboardOtherShip)
+                return;
+
             CurrentShipInfo?.UpdateCurrentBoost(jetConeBoost);
             if (IsLive)
             {
@@ -1067,7 +1093,7 @@ namespace ODEliteTracker.Stores
 
         private void HandleSynthesis(SynthesisEvent.SynthesisEventArgs synthesisEventArgs)
         {
-            if (CurrentShipInfo == null)
+            if (CurrentShipInfo == null || crew.AboardOtherShip)
                 return;
             if (CurrentShipInfo.ProcessSynth(synthesisEventArgs) && IsLive)
             {
@@ -1099,6 +1125,10 @@ namespace ODEliteTracker.Stores
         #region Combat, bounties and crime
         private void HandleBounty(BountyEvent.BountyEventArgs bounty)
         {
+            var pilotName = bounty.PilotName_Localised ?? bounty.PilotName;
+            if (IsLive && string.IsNullOrEmpty(pilotName) == false)
+                notificationService.ForgetShownShip(pilotName);
+
             if (bounty.Rewards is null || bounty.Rewards.Count == 0)
                 return;
 
@@ -1181,7 +1211,7 @@ namespace ODEliteTracker.Stores
             }
 
             if (IsLive)
-                notificationService.ShowShipTargetedNotification(pilotName, EliteHelpers.ConvertShipName(shipTargeted.Ship), targetType, bounty, shipTargeted.Faction, shipTargeted.Power);
+                notificationService.ShowShipTargetedNotification(shipTargeted.Timestamp, pilotName, EliteHelpers.ConvertShipName(shipTargeted.Ship), targetType, bounty, shipTargeted.Faction, shipTargeted.Power);
         }
         #endregion
     }

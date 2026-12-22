@@ -205,6 +205,8 @@ namespace ODEliteTracker.Inara
 
                 int headerStatus = result?["header"]?["eventStatus"]?.Value<int>() ?? (int)response.StatusCode;
                 string headerText = result?["header"]?["eventStatusText"]?.Value<string>() ?? response.ReasonPhrase ?? string.Empty;
+                var eventStatuses = (result?["events"] as JArray)?.Select(x => $"{x["eventStatus"]} {x["eventStatusText"]}".Trim()) ?? [];
+                DebugUploadLog.Write("inara", eventsArray, $"{headerStatus} {headerText} [{string.Join(", ", eventStatuses)}]");
 
                 // If rate-limited, hold the events so they upload once the hour passes
                 if (TryHandleRateLimit(headerStatus, headerText, requestCommanderKey, requestCommanderName))

@@ -30,6 +30,17 @@ namespace ODEliteTracker.Models.Galaxy
             Source = StarSystemSource.FSDTarget;
         }
 
+        /// <summary>Only has the name and address, so the position is approximate until a Location or FSDJump event</summary>
+        public StarSystem(SupercruiseEntryEvent.SupercruiseEntryEventArgs evt)
+        {
+            Address = evt.SystemAddress;
+            Name = evt.StarSystem;
+            var pos = RegionMap.FindRegionForBoxel(Address);
+            Position = new(pos.X, pos.Y, pos.Z);
+            Region = pos.Region;
+            Source = StarSystemSource.FSDTarget;
+        }
+
         public StarSystem(LocationEvent.LocationEventArgs evt)
         {
             Name = evt.StarSystem;

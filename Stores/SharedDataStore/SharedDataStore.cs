@@ -85,6 +85,7 @@ namespace ODEliteTracker.Stores
         private readonly ConcurrentDictionary<int, ShipInfo> commandersShips = [];
         private List<StarSystem> currentRoute = [];
         private bool inMainGame = true;
+        private readonly CrewTracker crew = new();
         private bool onFoot;
         private readonly Dictionary<ulong, string> ignoredCartoSystems = [];
         private readonly ConcurrentDictionary<ulong, DateTime> _visitTimestamps = [];
@@ -121,6 +122,8 @@ namespace ODEliteTracker.Stores
                 { JournalTypeEnum.FSSSignalDiscovered, true },
                 { JournalTypeEnum.FSSSignalsDiscovered, true },
                 { JournalTypeEnum.JetConeBoost, true },
+                { JournalTypeEnum.JoinACrew, true },
+                { JournalTypeEnum.QuitACrew, true },
                 { JournalTypeEnum.LaunchSRV, true },
                 { JournalTypeEnum.LaunchVessel, true },
                 { JournalTypeEnum.LeaveBody, true},
@@ -244,6 +247,7 @@ namespace ODEliteTracker.Stores
         {
             odyssey = false;
             currentCommanderId = -1;
+            crew.Reset();
             systems.Clear();
             bountiesManager.Reset();
             CurrentSystem = null;
@@ -288,6 +292,8 @@ namespace ODEliteTracker.Stores
         {
             if (!EventsToParse.ContainsKey(evt.EventType))
                 return;
+
+            crew.Update(evt);
 
             switch (evt.EventData)
             {
@@ -346,7 +352,7 @@ namespace ODEliteTracker.Stores
                 case ShipTargetedEvent.ShipTargetedEventArgs shipTargeted: HandleShipTargeted(shipTargeted); break;
                 case SellShipOnRebuyEvent.SellShipOnRebuyEventArgs sellOnRebuy: HandleSellShipOnRebuy(sellOnRebuy); break;
                 case ShipyardSellEvent.ShipyardSellEventArgs shipyardSell: HandleShipyardSell(shipyardSell); break;
-                case SupercruiseEntryEvent.SupercruiseEntryEventArgs: HandleSupercruiseEntry(); break;
+                case SupercruiseEntryEvent.SupercruiseEntryEventArgs supercruiseEntry: HandleSupercruiseEntry(supercruiseEntry); break;
                 case SynthesisEvent.SynthesisEventArgs synthesisEventArgs: HandleSynthesis(synthesisEventArgs); break;
                 case TouchdownEvent.TouchdownEventArgs touchdownEventArgs: HandleTouchdown(touchdownEventArgs); break;
                 case UndockedEvent.UndockedEventArgs: HandleUndocked(); break;

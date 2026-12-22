@@ -1,11 +1,15 @@
-﻿using ODMVVM.ViewModels;
+﻿using ODEliteTracker.Models.Settings;
+using ODMVVM.ViewModels;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Massacre
 {
     public class FactionStackVM : ODObservableObject
     {
-        public FactionStackVM(string targetFaction, string targetSystem, List<MassacreMissionVM> missions)
+        public FactionStackVM(string targetFaction, string targetSystem, List<MassacreMissionVM> missions, MissionBoostSettings boost)
         {
+            this.boost = boost;
+            boostChanged = OnBoostChanged;
+            this.boost.Subscribe(boostChanged);
             this.TargetFaction = targetFaction;
             this.TargetSystem = targetSystem;
 
@@ -14,6 +18,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
         }
 
         private readonly List<MassacreMissionVM> missions;
+        private readonly MissionBoostSettings boost;
+        //Held here so the boost settings only keep a weak reference to this view model
+        private readonly EventHandler boostChanged;
         private int killCount;
         private int killsRemaining;
         private int killsToNextCompletion;
@@ -31,12 +38,22 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
         public string KillsRemaining => $"{killsRemaining:N0}";
 
         //Values
-        public string AvgPerKill => $"{missions.Sum(x => x.Reward) / killCount:N0} cr";
-        public string AvgPerMission => $"{missions.Sum(x => x.Reward) / missions.Count:N0} cr";
-        public string StackValue => $"{missions.Sum(x => x.Reward):N0} cr";
-        public string ShareValue => $"{missions.Where(x => x.Wing == true).Sum(x => x.Reward):N0} cr";
-        public string TurnInStackValue => $"{missions.Where(x => x.CurrentState == Models.Missions.MissionState.Redirected).Sum(x => x.Reward):N0} cr";
-        public string TurnInShareValue => $"{missions.Where(x => x.CurrentState == Models.Missions.MissionState.Redirected && x.Wing).Sum(x => x.Reward):N0} cr";
+        public string AvgPerKill => $"{missions.Sum(x => x.DisplayReward) / killCount:N0} cr";
+        public string AvgPerMission => $"{missions.Sum(x => x.DisplayReward) / missions.Count:N0} cr";
+        public string StackValue => $"{missions.Sum(x => x.DisplayReward):N0} cr";
+        public string ShareValue => $"{missions.Where(x => x.Wing == true).Sum(x => x.DisplayReward):N0} cr";
+        public string TurnInStackValue => $"{missions.Where(x => x.CurrentState == Models.Missions.MissionState.Redirected).Sum(x => x.DisplayReward):N0} cr";
+        public string TurnInShareValue => $"{missions.Where(x => x.CurrentState == Models.Missions.MissionState.Redirected && x.Wing).Sum(x => x.DisplayReward):N0} cr";
+
+        private void OnBoostChanged(object? sender, EventArgs e)
+        {
+            OnPropertyChanged(nameof(AvgPerKill));
+            OnPropertyChanged(nameof(AvgPerMission));
+            OnPropertyChanged(nameof(StackValue));
+            OnPropertyChanged(nameof(ShareValue));
+            OnPropertyChanged(nameof(TurnInStackValue));
+            OnPropertyChanged(nameof(TurnInShareValue));
+        }
 
         private void UpdateKillCounts()
         {

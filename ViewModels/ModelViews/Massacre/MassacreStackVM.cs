@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Models.Missions;
+using ODEliteTracker.Models.Settings;
 using ODMVVM.Extensions;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
@@ -7,8 +8,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
 {
     public sealed class MassacreStackVM : ODObservableObject
     {
-        public MassacreStackVM(string issuingFaction, string targetFaction, string starSystem, string targetSystem)
+        public MassacreStackVM(string issuingFaction, string targetFaction, string starSystem, string targetSystem, MissionBoostSettings boost)
         {
+            this.boost = boost;
+            boostChanged = OnBoostChanged;
+            this.boost.Subscribe(boostChanged);
             IssuingFaction = issuingFaction;
             TargetFaction = targetFaction;
             TargetSystem = targetSystem;
@@ -23,7 +27,10 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
         public string TargetFaction { get; }
         public string TargetSystem { get; }
         public List<string> StarSystem { get; } = [];
-        public int Reward => ActiveMissions.Sum(x => x.Reward);
+        private readonly MissionBoostSettings boost;
+        //Held here so the boost settings only keep a weak reference to this view model
+        private readonly EventHandler boostChanged;
+        public int Reward => ActiveMissions.Sum(x => x.DisplayReward);
         public int Kills => ActiveMissions.Sum(x => x.KillCount);
         public int ActiveKills => ActiveMissions.Where(x => x.CurrentState == MissionState.Active).Sum(x => x.Kills);
         public int KillsRemaining => ActiveMissions.Sum(x => x.KillCount - x.Kills);
@@ -55,6 +62,12 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
             }
         }
 
+        private void OnBoostChanged(object? sender, EventArgs e)
+        {
+            OnPropertyChanged(nameof(Reward));
+            OnPropertyChanged(nameof(RewardString));
+        }
+
         public MassacreMissionVM? AddMission(MassacreMission mission)
         {
             var newMission = Missions.FirstOrDefault(x => x.MissionID == mission.MissionID);
@@ -62,7 +75,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
             if (newMission != null)
                 return null;
 
-            newMission = new(mission);
+            newMission = new(mission, boost);
 
             if (StarSystem.Contains(mission.OriginSystemName) == false)
                 StarSystem.Add(mission.OriginSystemName);

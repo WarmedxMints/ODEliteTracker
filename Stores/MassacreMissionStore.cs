@@ -1,6 +1,8 @@
 ﻿using EliteJournalReader;
 using EliteJournalReader.Events;
+using ODEliteTracker.Helpers;
 using ODEliteTracker.Models.Missions;
+using ODEliteTracker.Services;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Events;
 
@@ -30,6 +32,10 @@ namespace ODEliteTracker.Stores
             {
                 { JournalTypeEnum.LoadGame,true},
                 { JournalTypeEnum.Location,true},
+                { JournalTypeEnum.Embark, true},
+                { JournalTypeEnum.Disembark, true},
+                { JournalTypeEnum.JoinACrew, true},
+                { JournalTypeEnum.QuitACrew, true},
                 { JournalTypeEnum.FSDJump, true},
                 { JournalTypeEnum.MissionAbandoned, true},
                 { JournalTypeEnum.MissionAccepted, true},
@@ -49,10 +55,14 @@ namespace ODEliteTracker.Stores
         public ODEventHandler MissionsUpdatedEvent = new();
         private bool inMainGame;
 
+        private readonly CrewTracker crew = new();
+
         public override void ParseJournalEvent(JournalEntry evt)
         {
             if (EventsToParse.ContainsKey(evt.EventType) == false)
                 return;
+
+            crew.Update(evt);
 
             switch (evt.EventData)
             {
@@ -142,8 +152,17 @@ namespace ODEliteTracker.Stores
                     }
                     break;
                 case MissionsEvent.MissionsEventArgs missionsEvt:
+                    //The list is often empty aboard someone else's ship. The full one is sent again in our own
+                    if (crew.AboardOtherShip)
+                        break;
                     //Check if we are in an operation
                     if (inMainGame == false)
+                    {
+                        break;
+                    }
+                    //Before GameModeChange was added, a single active mission with no expiry was the only sign of an operation
+                    if (missionsEvt.Active.Count == 1 && missionsEvt.Failed.Count == 0 && missionsEvt.Complete.Count == 0
+                        && missionsEvt.Active[0].Expires == 0)
                     {
                         break;
                     }
@@ -153,8 +172,7 @@ namespace ODEliteTracker.Stores
                     evtMissions.AddRange(missionsEvt.Complete);
                     evtMissions.AddRange(missionsEvt.Failed);
 
-                    if (evtMissions.Count == 0)
-                        break;
+                    //An empty list is still the game's full list, so any mission still held has expired
                     var missionsToRemove = new List<MassacreMission>();
 
                     foreach (var m in missions)
@@ -208,6 +226,8 @@ namespace ODEliteTracker.Stores
                     }
                     break;
                 case DockedEvent.DockedEventArgs docked:
+                    if (!docked.HasStationDetails())
+                        break;
                     CurrentStationName = string.IsNullOrEmpty(docked.StationName_Localised) ? docked.StationName : docked.StationName_Localised;
                     CurrentSystemAddress = docked.SystemAddress;
                     CurrentSystemName = docked.StarSystem;
@@ -222,6 +242,7 @@ namespace ODEliteTracker.Stores
         }
         public override void ClearData()
         {
+            crew.Reset();
             missions.Clear();
             IsLive = false;
         }

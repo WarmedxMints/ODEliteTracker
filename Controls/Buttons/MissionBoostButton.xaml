@@ -1,0 +1,55 @@
+<UserControl x:Class="ODEliteTracker.Controls.Buttons.MissionBoostButton"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:buttons="clr-namespace:ODEliteTracker.Controls.Buttons"
+             xmlns:textbox="clr-namespace:ODEliteTracker.Controls.TextBox"
+             mc:Ignorable="d"
+             x:Name="BoostButtonRoot"
+             d:DesignHeight="30"
+             d:DesignWidth="150">
+    <buttons:ToggleButonWithPopup ToggleButtonContent="Squadron Boost"
+                                  Width="150"
+                                  Height="30"
+                                  CloseOnClick="False"
+                                  PopUpPlacement="Bottom"
+                                  PopUpHorizontalOffset="-110"
+                                  PopUpVerticalOffset="5">
+        <buttons:ToggleButonWithPopup.PopupContent>
+            <StackPanel Width="260"
+                        Margin="5"
+                        DataContext="{Binding BoostSettings, RelativeSource={RelativeSource AncestorType={x:Type buttons:MissionBoostButton}}}">
+                <CheckBox Content="Show squadron boost"
+                          IsChecked="{Binding Enabled, Mode=TwoWay}"
+                          Margin="5"
+                          Style="{DynamicResource CheckBoxStyle}" />
+
+                <TextBlock Text="Boost applies to"
+                           Margin="5 10 5 2"
+                           Background="Transparent" />
+                <buttons:SwitchToggleButton Height="30"
+                                            HorizontalAlignment="Stretch"
+                                            FontSize="{DynamicResource AppFontRegular}"
+                                            OffText="Primary Perk"
+                                            OnText="Faction Perk"
+                                            ToolTip="Primary Perk boosts every mission. Faction Perk boosts only missions from the squadron faction"
+                                            IsChecked="{Binding SquadronFactionOnly, Mode=TwoWay}" />
+
+                <TextBlock Text="Squadron faction"
+                           Margin="5 10 5 2"
+                           Background="Transparent" />
+                <textbox:AutoSelectTextBox Height="30"
+                                           Margin="5"
+                                           Padding="8,0"
+                                           VerticalContentAlignment="Center"
+                                           Background="Transparent"
+                                           Style="{DynamicResource EliteTextBox}"
+                                           FontSize="{DynamicResource AppFontRegular}"
+                                           ToolTip="The faction your squadron is aligned with. Only used by the Faction Perk"
+                                           Text="{Binding SquadronFaction, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                           IsEnabled="{Binding SquadronFactionOnly, Mode=OneWay}" />
+            </StackPanel>
+        </buttons:ToggleButonWithPopup.PopupContent>
+    </buttons:ToggleButonWithPopup>
+</UserControl>

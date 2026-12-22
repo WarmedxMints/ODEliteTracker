@@ -46,6 +46,7 @@ namespace ODEliteTracker.Stores
         public NotificationSettings NotificationSettings { get; set; } = NotificationSettings.GetDefault();
         public MassacreSettings MassacreSettings { get; set; } = MassacreSettings.GetDefault();
         public TradeSettings TradeSettings { get; set; } = TradeSettings.GetDefault();
+        public MissionBoostSettings MissionBoostSettings { get; set; } = MissionBoostSettings.GetDefault();
         public StatusBarSettings StatusBarSettings { get; set; } = new();
         public ExplorationViewSettings ExplorationViewSettings { get; set; } = new();
         public ExoViewSettings ExoViewSettings { get; set; } = new();
@@ -105,6 +106,7 @@ namespace ODEliteTracker.Stores
                 CarrierSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(CarrierSettings)), CarrierSettings.GetDefault());
                 MassacreSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(MassacreSettings)), MassacreSettings.GetDefault());
                 TradeSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(TradeSettings)), TradeSettings.GetDefault());
+                MissionBoostSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(MissionBoostSettings)), MissionBoostSettings.GetDefault());
                 PopOutParams = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(PopOutParams)), new Dictionary<int, List<PopOutParams>>());
                 AdditionalWindowPositions = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(AdditionalWindowPositions)), new Dictionary<string, ODWindowPosition>());
                 OverlaySettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(OverlaySettings)), OverlaySettings);
@@ -155,6 +157,7 @@ namespace ODEliteTracker.Stores
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(CarrierSettings), CarrierSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(MassacreSettings), MassacreSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(TradeSettings), TradeSettings),
+                SettingsDTOHelpers.ObjectToJsonStringDto(nameof(MissionBoostSettings), MissionBoostSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(PopOutParams), PopOutParams),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(AdditionalWindowPositions), AdditionalWindowPositions),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(OverlaySettings), OverlaySettings),

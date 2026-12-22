@@ -31,6 +31,11 @@ namespace ODEliteTracker.EDDN
             { JournalTypeEnum.CarrierJump, true },
             { JournalTypeEnum.Docked, true },
             { JournalTypeEnum.Undocked, true },
+            { JournalTypeEnum.ApproachBody, true },
+            { JournalTypeEnum.LeaveBody, true },
+            { JournalTypeEnum.SupercruiseExit, true },
+            { JournalTypeEnum.JoinACrew, true },
+            { JournalTypeEnum.QuitACrew, true },
         
             // Live-only journal schemas (false = skip during history replay, send live only)
             { JournalTypeEnum.ApproachSettlement, false },
@@ -299,7 +304,9 @@ namespace ODEliteTracker.EDDN
             var targetTypes = EventsToParse.Keys
                 .Where(k => k is not (JournalTypeEnum.Fileheader or JournalTypeEnum.LoadGame or JournalTypeEnum.Commander
                     or JournalTypeEnum.Market or JournalTypeEnum.Outfitting or JournalTypeEnum.Shipyard
-                    or JournalTypeEnum.FCMaterials or JournalTypeEnum.NavRoute))
+                    or JournalTypeEnum.FCMaterials or JournalTypeEnum.NavRoute
+                    or JournalTypeEnum.JoinACrew or JournalTypeEnum.QuitACrew
+                    or JournalTypeEnum.ApproachBody or JournalTypeEnum.LeaveBody or JournalTypeEnum.SupercruiseExit))
                 .ToList();
 
             var samplesByType = new Dictionary<JournalTypeEnum, JournalEntry>();

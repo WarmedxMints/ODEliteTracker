@@ -1,5 +1,6 @@
 ﻿using ODEliteTracker.Models;
 using ODEliteTracker.Models.Missions;
+using ODEliteTracker.Models.Settings;
 using ODMVVM.Extensions;
 using ODMVVM.ViewModels;
 
@@ -7,8 +8,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.Trade
 {
     public sealed class TradeMissionVM : ODObservableObject
     {
-        public TradeMissionVM(TradeMission mission)
+        public TradeMissionVM(TradeMission mission, MissionBoostSettings boost)
         {
+            this.boost = boost;
+            boostChanged = OnBoostChanged;
+            this.boost.Subscribe(boostChanged);
             OriginSystemAddress = mission.OriginSystemAddress;
             OriginSystemName = mission.OriginSystemName;
             OriginMarketID = mission.OriginMarketID;
@@ -44,6 +48,24 @@ namespace ODEliteTracker.ViewModels.ModelViews.Trade
                     MissionType = TradeMissionType.SourceAndReturn;
                     break;
             }
+        }
+
+        private readonly MissionBoostSettings boost;
+        //Held here so the boost settings only keep a weak reference to this view model
+        private readonly EventHandler boostChanged;
+        /// <summary>
+        /// The boost settings this mission reads from, shared by the stacks that group it
+        /// </summary>
+        internal MissionBoostSettings Boost => boost;
+
+        /// <summary>
+        /// The reward shown in the lists, with the squadron boost applied when it is switched on
+        /// </summary>
+        public int DisplayReward => boost.Apply(Reward, IssuingFaction);
+
+        private void OnBoostChanged(object? sender, System.EventArgs e)
+        {
+            OnPropertyChanged(nameof(DisplayReward));
         }
 
         public TradeMissionType MissionType { get; }
@@ -122,6 +144,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Trade
             OnPropertyChanged(nameof(Influence));
             OnPropertyChanged(nameof(Reputation));
             OnPropertyChanged(nameof(Reward));
+            OnPropertyChanged(nameof(DisplayReward));
             OnPropertyChanged(nameof(ExpiryRelativeTime));
             OnPropertyChanged(nameof(DestinationSystem));
             OnPropertyChanged(nameof(DestinationStation));

@@ -43,6 +43,8 @@ namespace ODEliteTracker.Stores
         {
             CurrentBody = null;
             LastLoginTime = loadGame.Timestamp;
+            if (IsLive)
+                notificationService.ForgetShownShips();
             UpdateCurrentSystem(null);
             UpdateCurrentBody_Station(string.Empty);
             CurrentMarketID = 0;
@@ -96,6 +98,8 @@ namespace ODEliteTracker.Stores
                 stationTypes.Clear();
             if (!fsdJump.Multicrew)
                 RecordSystemVisit(fsdJump.SystemAddress, fsdJump.Timestamp);
+            if (IsLive)
+                notificationService.ForgetShownShips();
             onFoot = false;
             CurrentBioItem = null;
             ClearAllVehiclePins();
@@ -310,6 +314,8 @@ namespace ODEliteTracker.Stores
 
         private void HandleSupercruiseEntry()
         {
+            if (IsLive)
+                notificationService.ForgetShownShips();
             onFoot = false;
             ParkedShipPin = null;
             ClearAllVehiclePins();
@@ -1099,6 +1105,10 @@ namespace ODEliteTracker.Stores
         #region Combat, bounties and crime
         private void HandleBounty(BountyEvent.BountyEventArgs bounty)
         {
+            var pilotName = bounty.PilotName_Localised ?? bounty.PilotName;
+            if (IsLive && string.IsNullOrEmpty(pilotName) == false)
+                notificationService.ForgetShownShip(pilotName);
+
             if (bounty.Rewards is null || bounty.Rewards.Count == 0)
                 return;
 
@@ -1181,7 +1191,7 @@ namespace ODEliteTracker.Stores
             }
 
             if (IsLive)
-                notificationService.ShowShipTargetedNotification(pilotName, EliteHelpers.ConvertShipName(shipTargeted.Ship), targetType, bounty, shipTargeted.Faction, shipTargeted.Power);
+                notificationService.ShowShipTargetedNotification(shipTargeted.Timestamp, pilotName, EliteHelpers.ConvertShipName(shipTargeted.Ship), targetType, bounty, shipTargeted.Faction, shipTargeted.Power);
         }
         #endregion
     }

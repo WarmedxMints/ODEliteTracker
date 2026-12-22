@@ -76,6 +76,10 @@ namespace ODEliteTracker.Services
         private bool _discardListLoaded;
         private string _gameVersion = string.Empty;
         private string _gameBuild = string.Empty;
+        private EdsmGameState _gameState = new();
+        private string? _journalCommander;
+        private bool _onCrew;
+        private bool _isNonMainGame;
         private List<JObject>? _pendingRetry;
         // Goes up on every reset, so an upload still in flight can tell the commander was changed
         private readonly Lock _sessionLock = new();
@@ -104,6 +108,10 @@ namespace ODEliteTracker.Services
                 ClearPending();
                 _gameVersion = string.Empty;
                 _gameBuild = string.Empty;
+                _gameState = new();
+                _journalCommander = null;
+                _onCrew = false;
+                _isNonMainGame = false;
             }
         }
 
@@ -160,14 +168,28 @@ namespace ODEliteTracker.Services
                 if (!string.IsNullOrEmpty(build)) _gameBuild = build;
             }
 
-            if (!isLive || !IsEnabled || _gameVersion.StartsWith('3'))
+            if (eventName is "LoadGame")
+                _journalCommander = rawEvent.Value<string>("Commander");
+
+            _onCrew = JournalUploadRules.IsOnCrew(rawEvent, _onCrew, _journalCommander);
+            _isNonMainGame = IsNonMainGame(rawEvent, _isNonMainGame);
+            if (!_isNonMainGame)
+                _gameState.Update(rawEvent, _onCrew);
+
+            if (!isLive || !IsEnabled || _onCrew || _isNonMainGame || !JournalUploadRules.IsLiveGameVersion(_gameVersion))
                 return;
 
             if (_discardedEvents.Contains(eventName))
                 return;
 
-            _batchQueue.Enqueue((JObject)rawEvent.DeepClone());
+            _batchQueue.Enqueue(_gameState.AddTo(rawEvent));
         }
+
+        /// <summary>Arena matches are not in the galaxy, so nothing from them is sent.</summary>
+        private static bool IsNonMainGame(JObject raw, bool current)
+            => raw.Value<string>("event") == "GameModeChange"
+                ? raw.Value<string>("GameMode") is { Length: > 0 } mode && !mode.Equals("MainGame", StringComparison.OrdinalIgnoreCase)
+                : current;
 
         private static bool TryGetEventTimestamp(JObject evt, out DateTime utc)
         {
@@ -357,6 +379,10 @@ namespace ODEliteTracker.Services
             DateTime? lastUploadedTimestamp = null;
             DateTime newestInBatch = DateTime.MinValue;
             int totalUploaded = 0;
+            var gameState = new EdsmGameState();
+            string? journalCommander = null;
+            bool onCrew = false;
+            bool isNonMainGame = false;
 
             async Task FlushCurrentBatchAsync()
             {
@@ -405,13 +431,21 @@ namespace ODEliteTracker.Services
                         if (!string.IsNullOrEmpty(build)) batchGameBuild = build;
                     }
 
-                    if (string.IsNullOrEmpty(batchGameVersion) || batchGameVersion.StartsWith('3'))
+                    if (eventName is "LoadGame")
+                        journalCommander = raw.Value<string>("Commander");
+
+                    onCrew = JournalUploadRules.IsOnCrew(raw, onCrew, journalCommander);
+                    isNonMainGame = IsNonMainGame(raw, isNonMainGame);
+                    if (!isNonMainGame)
+                        gameState.Update(raw, onCrew);
+
+                    if (onCrew || isNonMainGame || string.IsNullOrEmpty(batchGameVersion) || !JournalUploadRules.IsLiveGameVersion(batchGameVersion))
                         return;
 
                     if (_discardedEvents.Contains(eventName))
                         return;
 
-                    currentBatch.Add((JObject)raw.DeepClone());
+                    currentBatch.Add(gameState.AddTo(raw));
                     if (entry.TimeStamp > newestInBatch)
                         newestInBatch = entry.TimeStamp;
 

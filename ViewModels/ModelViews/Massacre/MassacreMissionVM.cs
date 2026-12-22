@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Models.Missions;
+using ODEliteTracker.Models.Settings;
 using ODMVVM.Extensions;
 using ODMVVM.ViewModels;
 
@@ -6,8 +7,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
 {
     public sealed class MassacreMissionVM : ODObservableObject
     {
-        public MassacreMissionVM(MassacreMission mission)
+        public MassacreMissionVM(MassacreMission mission, MissionBoostSettings boost)
         {
+            this.boost = boost;
+            boostChanged = OnBoostChanged;
+            this.boost.Subscribe(boostChanged);
             OriginSystemAddress = mission.OriginSystemAddress;
             OriginSystemName = mission.OriginSystemName;
             OriginMarketID = mission.OriginMarketID;
@@ -29,6 +33,19 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
             KillCount = mission.KillCount;
             Kills = mission.Kills;
             CompletionTime = mission.CompletionTime.ToLocalTime();
+        }
+
+        private readonly MissionBoostSettings boost;
+        //Held here so the boost settings only keep a weak reference to this view model
+        private readonly EventHandler boostChanged;
+        /// <summary>
+        /// The reward shown in the lists, with the squadron boost applied when it is switched on
+        /// </summary>
+        public int DisplayReward => boost.Apply(Reward, IssuingFaction);
+
+        private void OnBoostChanged(object? sender, EventArgs e)
+        {
+            OnPropertyChanged(nameof(DisplayReward));
         }
 
         public ulong OriginSystemAddress { get; private set; }
@@ -83,6 +100,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
             OnPropertyChanged(nameof(Influence));
             OnPropertyChanged(nameof(Reputation));
             OnPropertyChanged(nameof(Reward));
+            OnPropertyChanged(nameof(DisplayReward));
             OnPropertyChanged(nameof(ExpiryRelativeTime));
             OnPropertyChanged(nameof(DestinationSystem));
             OnPropertyChanged(nameof(Kills));

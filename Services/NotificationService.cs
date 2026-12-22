@@ -12,7 +12,6 @@ using ODEliteTracker.Notifications.ScanNotification;
 using ODEliteTracker.Notifications.Test;
 using ODEliteTracker.Stores;
 using ODMVVM.Helpers;
-using System.Collections.Concurrent;
 using System.Text;
 using System.Windows;
 using ToastNotifications;
@@ -29,7 +28,11 @@ namespace ODEliteTracker.Services
         private Notifier? notifier;
         private MessageOptions? messageOptions;
 
-        private readonly ConcurrentDictionary<string, ShipScannedNotification> shipScanNotifications = [];
+        // Ships already shown and when each was last scanned. The game logs a new scan for every change of target or subsystem
+        private readonly Dictionary<string, DateTime> shipsShown = [];
+        // Scenarios can be run again without leaving, often with the same names, so a ship not scanned for this long is shown again.
+        // Kept long as some fights take several minutes, and a kill you are paid for clears the ship straight away
+        private static readonly TimeSpan shipForgottenAfter = TimeSpan.FromMinutes(10);
         private DockingNotification? dockingNotification;
 
         private bool NotificationsEnabled => settingsStore.NotificationSettings.NotificationsEnabled;
@@ -42,6 +45,9 @@ namespace ODEliteTracker.Services
         public void UpdateNotificationSettings(NotificationSettings settings, Window window)
         {
             notifier?.Dispose();
+            // Any still waiting are dropped without being closed
+            shipsShown.Clear();
+            dockingNotification = null;
 
             IPositionProvider provider = settings.Placement == NotificationPlacement.Monitor ?
                 new PrimaryScreenPositionProvider(settings.DisplayRegion, settings.XOffset, settings.YOffset) :
@@ -86,12 +92,6 @@ namespace ODEliteTracker.Services
 
         private void OnNotificationClose(NotificationBase notificationBase)
         {
-            if (notificationBase is ShipScannedNotification notification)
-            {
-                _ = shipScanNotifications.TryRemove(notification.Message, out _);
-                return;
-            }
-
             if (notificationBase is DockingNotification)
             {
                 dockingNotification = null;
@@ -128,7 +128,19 @@ namespace ODEliteTracker.Services
             Notify(() => new BasicNotification(string.Empty, messageOptions, args, settingsStore.NotificationSettings));
         }
 
-        internal void ShowShipTargetedNotification(string name, string type, TargetType targetType, int bounty, string faction, string? power)
+        /// <summary>Call after leaving the area, so ships are shown again if they are met somewhere else.</summary>
+        internal void ForgetShownShips()
+        {
+            Application.Current.Dispatcher.InvokeAsync(shipsShown.Clear);
+        }
+
+        /// <summary>Call when a ship is destroyed, so another with the same name is shown.</summary>
+        internal void ForgetShownShip(string name)
+        {
+            Application.Current.Dispatcher.InvokeAsync(() => shipsShown.Remove(name));
+        }
+
+        internal void ShowShipTargetedNotification(DateTime scanned, string name, string type, TargetType targetType, int bounty, string faction, string? power)
         {
             if (notifier == null || messageOptions == null)
                 return;
@@ -137,18 +149,12 @@ namespace ODEliteTracker.Services
 
             Application.Current.Dispatcher.InvokeAsync(() =>
             {
-                if (shipScanNotifications.TryGetValue(name, out var notification))
-                {
-                    var oldBounty = notification.BountyString;
-                    notification.UpdateBountyString(bounty, settingsStore.NotificationSettings.DisplayTime);
-                    if (notification.BountyString != oldBounty)
-                        AddToHistory(notification);
+                var shownBefore = shipsShown.TryGetValue(name, out var lastScan) && scanned - lastScan < shipForgottenAfter;
+                shipsShown[name] = scanned;
+                if (shownBefore)
                     return;
-                }
 
-                var newNotification = new ShipScannedNotification(name, messageOptions, settingsStore.NotificationSettings, type, targetType, bounty, faction, power);
-                shipScanNotifications.TryAdd(name, newNotification);
-                Notify(() => newNotification);
+                Notify(() => new ShipScannedNotification(name, messageOptions, settingsStore.NotificationSettings, type, targetType, bounty, faction, power));
             });
         }
 

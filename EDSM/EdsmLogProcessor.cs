@@ -20,12 +20,17 @@ namespace ODEliteTracker.EDSM
         public override bool ShowLogParserActivity => false;
         public override string StoreName => "EDSM";
 
-        // During startup loading, only stream Fileheader & LoadGame to hydrate gameversion/build;
+        // During startup loading, only stream what is needed to know the game version, location, ship, and if on a crew or in Arena;
         // missed historical events are streamed in the background via TriggerHistorySync().
         public override Dictionary<JournalTypeEnum, bool> EventsToParse { get; } =
             Enum.GetValues<JournalTypeEnum>().ToDictionary(
                 e => e,
-                e => e is JournalTypeEnum.Fileheader or JournalTypeEnum.LoadGame);
+                e => e is JournalTypeEnum.Fileheader or JournalTypeEnum.LoadGame or JournalTypeEnum.GameModeChange
+                    or JournalTypeEnum.JoinACrew or JournalTypeEnum.QuitACrew
+                    or JournalTypeEnum.Embark or JournalTypeEnum.Disembark
+                    or JournalTypeEnum.Location or JournalTypeEnum.FSDJump or JournalTypeEnum.CarrierJump
+                    or JournalTypeEnum.Docked or JournalTypeEnum.Undocked
+                    or JournalTypeEnum.Loadout or JournalTypeEnum.ShipyardSwap or JournalTypeEnum.ShipyardBuy or JournalTypeEnum.SetUserShipName);
 
         public EdsmLogProcessor(EdsmApiService edsmService, IODDatabaseProvider database, IManageJournalEvents journalManager)
         {
@@ -67,7 +72,7 @@ namespace ODEliteTracker.EDSM
             _edsmService.ApiKey = _currentCommander.EdsmApiKey;
         }
 
-        // Only scan the last 24 hours during the loading screen for Fileheader/LoadGame
+        // Only scan the last 24 hours during the loading screen
         public override DateTime GetJournalAge(DateTime defaultAge)
             => DateTime.UtcNow.AddDays(-1);
 

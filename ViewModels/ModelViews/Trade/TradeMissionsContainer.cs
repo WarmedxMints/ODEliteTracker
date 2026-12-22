@@ -1,4 +1,5 @@
 using ODEliteTracker.Models.Missions;
+using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Stores;
 using ODMVVM.Events;
 using ODMVVM.SharedInstance;
@@ -12,11 +13,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.Trade
     public sealed class TradeMissionsContainer : ODObservableObject, ISharedInstance
     {
         private readonly TradeMissionStore missionStore;
+        private readonly MissionBoostSettings boost;
         private readonly List<TradeMissionVM> missions = [];
 
-        public TradeMissionsContainer(TradeMissionStore missionStore)
+        public TradeMissionsContainer(TradeMissionStore missionStore, SettingsStore settings)
         {
             this.missionStore = missionStore;
+            boost = settings.MissionBoostSettings;
 
             this.missionStore.StoreLive += OnStoreLive;
             this.missionStore.OnMissionAddedEvent += OnMissionAdded;
@@ -81,7 +84,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Trade
             if (missions.Any(x => x.MissionID == e.MissionID))
                 return;
 
-            missions.Add(new(e));
+            missions.Add(new(e, boost));
             BuildTotals();
         }
 
@@ -99,7 +102,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Trade
         private void BuildMissions()
         {
             missions.Clear();
-            missions.AddRange(missionStore.Missions.Select(x => new TradeMissionVM(x)));
+            missions.AddRange(missionStore.Missions.Select(x => new TradeMissionVM(x, boost)));
             BuildTotals();
         }
 

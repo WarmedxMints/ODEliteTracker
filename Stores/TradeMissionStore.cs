@@ -41,8 +41,12 @@ namespace ODEliteTracker.Stores
                 { JournalTypeEnum.Docked, true},
                 { JournalTypeEnum.Undocked, true},
                 { JournalTypeEnum.CargoDepot, true},
+                { JournalTypeEnum.GameModeChange, true},
             };
         }
+
+        //Operations send their own missions list, which must not clear the main game missions
+        private bool inMainGame;
 
         public ODEventHandler<TradeMission> OnMissionAddedEvent = new();
         public ODEventHandler<TradeMission> OnMissionUpdatedEvent = new();
@@ -56,6 +60,9 @@ namespace ODEliteTracker.Stores
 
             switch (evt.EventData)
             {
+                case GameModeChangeEvent.GameModeChangeEventArgs mode:
+                    inMainGame = string.Equals(mode.GameMode, "MainGame");
+                    break;
                 case LoadGameEvent.LoadGameEventArgs load:
                     odyssey = load.Odyssey;
                     break;
@@ -133,6 +140,10 @@ namespace ODEliteTracker.Stores
                     break;
                 case MissionsEvent.MissionsEventArgs missionsEvt:
                     //Check if we've started an operation and shouldn't check for missions to be removed
+                    if (inMainGame == false)
+                    {
+                        break;
+                    }
                     if (missionsEvt.Active.Count == 1 && missionsEvt.Failed.Count == 0 && missionsEvt.Complete.Count == 0
                         && missionsEvt.Active[0].Expires == 0)
                     {
@@ -144,8 +155,7 @@ namespace ODEliteTracker.Stores
                     evtMissions.AddRange(missionsEvt.Complete);
                     evtMissions.AddRange(missionsEvt.Failed);
 
-                    if (evtMissions.Count == 0)
-                        break;
+                    //An empty list is still the game's full list, so any mission still held has expired
                     var missionsToRemove = new List<TradeMission>();
 
                     foreach (var m in missions)

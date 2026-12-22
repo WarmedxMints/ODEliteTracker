@@ -9,6 +9,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.Trade
             this.missions = missions;
             var stacks = missions.GroupBy(x => x.Commodity_Localised);
 
+            //Every mission shares the same boost settings, so one subscription refreshes the totals
+            if (missions.Any())
+                boostChanged = OnBoostChanged;
+                missions.First().Boost.Subscribe(boostChanged);
+
             foreach (var kvp in stacks)
             {
                 var stack = new CommodityTradeStackInfo([.. kvp]);
@@ -22,6 +27,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Trade
         }
 
         private readonly IEnumerable<TradeMissionVM> missions;
+        //Held here so the boost settings only keep a weak reference to this view model
+        private readonly EventHandler boostChanged;
         public string TotalDelivered { get; private set; } = string.Empty;
         public string TotalCount { get; private set; } = string.Empty;
         public string TotalMissionCount => $"{missions?.Count() ?? 0}";
@@ -32,6 +39,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.Trade
         public string ShareableValue { get; private set; } = string.Empty;
         public string SharableTurnInValue { get; private set; } = string.Empty;
         public List<CommodityTradeStackInfo> Stacks { get; private set; } = [];
+
+        private void OnBoostChanged(object? sender, System.EventArgs e)
+        {
+            CalcTotals();
+        }
 
         private void CalcTotals()
         {
@@ -62,15 +74,15 @@ namespace ODEliteTracker.ViewModels.ModelViews.Trade
                 var canTurnIn = mission.Count - mission.ItemsDelivered == 0;
                 if (canTurnIn)
                 {
-                    totalTurnInValue += mission.Reward;
+                    totalTurnInValue += mission.DisplayReward;
                 }
                 if (mission.Wing == false)
                     continue;
 
-                shareableValue += mission.Reward;
+                shareableValue += mission.DisplayReward;
                 if (canTurnIn)
                 {
-                    sharableTurnInValue += mission.Reward;
+                    sharableTurnInValue += mission.DisplayReward;
                 }
             }
 

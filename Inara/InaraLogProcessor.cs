@@ -18,6 +18,7 @@ namespace ODEliteTracker.Inara
             public string? ShipType;
             public long? ShipId;
             public string? GameVersion;
+            public string? CommanderName;
             public bool IsCrew;
             public bool IsNonMainGame;
             public bool IsTaxiShuttle { get; set; }
@@ -165,7 +166,7 @@ namespace ODEliteTracker.Inara
             if (_liveContext.IsNonMainGame)
                 return;
 
-            if (!IsLive || !_inaraService.IsEnabled || _liveContext.GameVersion?.StartsWith('3') == true)
+            if (!IsLive || !_inaraService.IsEnabled || _liveContext.IsCrew || !JournalUploadRules.IsLiveGameVersion(_liveContext.GameVersion))
                 return;
 
             var utcTimestamp = evt.TimeStamp.ToUniversalTime();
@@ -267,6 +268,11 @@ namespace ODEliteTracker.Inara
             if (ctx.IsNonMainGame)
                 return;
 
+            if (eventType == JournalTypeEnum.LoadGame)
+                ctx.CommanderName = raw["Commander"]?.Value<string>();
+
+            ctx.IsCrew = JournalUploadRules.IsOnCrew(raw, ctx.IsCrew, ctx.CommanderName);
+
             switch (eventType)
             {
                 case JournalTypeEnum.Fileheader:
@@ -288,26 +294,31 @@ namespace ODEliteTracker.Inara
                     ctx.Station = raw["StationName"]?.Value<string>();
                     break;
                 case JournalTypeEnum.JoinACrew:
-                    ctx.IsCrew = true;
-                    break;
                 case JournalTypeEnum.QuitACrew:
-                    ctx.IsCrew = false;
+                    // A remote crew has the captain's location, ours is in the next Location event
+                    ctx.System = null;
+                    ctx.Station = null;
                     break;
                 case JournalTypeEnum.Embark:
                     bool taxi = raw["Taxi"].GetBool() ?? false;
                     bool dropship = raw["Dropship"].GetBool() ?? false;
                     ctx.IsTaxiDropship = dropship;
                     ctx.IsTaxiShuttle = taxi && !dropship;
-                    if (raw["ID"].GetLong() is long embarkShipId && embarkShipId > 0 && !taxi && !dropship)
+                    // Getting into an SRV has the SRV's ID, not the ship's
+                    bool srv = raw["SRV"].GetBool() ?? false;
+                    if (raw["ID"].GetLong() is long embarkShipId && embarkShipId > 0 && !taxi && !dropship && !srv)
                         ctx.ShipId = embarkShipId;
                     break;
                 case JournalTypeEnum.Disembark:
                     ctx.IsTaxiShuttle = false;
                     ctx.IsTaxiDropship = false;
-                    ctx.IsCrew = false;
                     break;
                 case JournalTypeEnum.LoadGame:
                 case JournalTypeEnum.Loadout:
+                    // Boarding another commander's ship logs a Loadout for their ship
+                    if (ctx.IsCrew)
+                        break;
+
                     var ship = raw["Ship"]?.Value<string>()?.ToLowerInvariant();
                     if (IsPlayerShip(ship))
                     {
@@ -1873,7 +1884,9 @@ namespace ODEliteTracker.Inara
                     : new(live.KnownRanks, StringComparer.OrdinalIgnoreCase),
                 ShipType = live.ShipType,
                 ShipId = live.ShipId,
-                GameVersion = live.GameVersion
+                GameVersion = live.GameVersion,
+                CommanderName = live.CommanderName,
+                IsCrew = StartsOnCrew(orderedEntries, live.IsCrew)
             };
             // Temporarily capture mapped events into collector without touching live _batchQueue
             foreach (var entry in orderedEntries)
@@ -1881,10 +1894,10 @@ namespace ODEliteTracker.Inara
                 if (entry.OriginalEvent is not { } raw)
                     continue;
                 UpdateSessionContext(ref histContext, entry.EventType, raw);
-                // Skip Legacy (3.8) journal entries
-                if (histContext.GameVersion?.StartsWith('3') == true)
+                // Skip Legacy (3.8) and beta journal entries
+                if (!JournalUploadRules.IsLiveGameVersion(histContext.GameVersion))
                     continue;
-                if (histContext.IsNonMainGame)
+                if (histContext.IsNonMainGame || histContext.IsCrew)
                     continue;
                 var ts = entry.TimeStamp.ToUniversalTime();
                 MapEventToSink(
@@ -1917,6 +1930,27 @@ namespace ODEliteTracker.Inara
             }
 
             return finalEvents;
+        }
+
+        /// <summary>The entries can start part way through a crew session, the first event to leave or join one tells us.</summary>
+        private static bool StartsOnCrew(List<JournalEntry> orderedEntries, bool isOnCrewNow)
+        {
+            foreach (var entry in orderedEntries)
+            {
+                switch (entry.EventType)
+                {
+                    case JournalTypeEnum.QuitACrew:
+                        return true;
+                    case JournalTypeEnum.Disembark:
+                        return entry.OriginalEvent?["Multicrew"].GetBool() ?? false;
+                    case JournalTypeEnum.JoinACrew:
+                    case JournalTypeEnum.Embark:
+                    case JournalTypeEnum.LoadGame:
+                        return false;
+                }
+            }
+
+            return isOnCrewNow;
         }
 
         private static string? GetSnapshotKey(InaraEventItem ev)

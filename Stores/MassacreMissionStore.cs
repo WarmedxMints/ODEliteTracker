@@ -147,14 +147,19 @@ namespace ODEliteTracker.Stores
                     {
                         break;
                     }
+                    //Before GameModeChange was added, a single active mission with no expiry was the only sign of an operation
+                    if (missionsEvt.Active.Count == 1 && missionsEvt.Failed.Count == 0 && missionsEvt.Complete.Count == 0
+                        && missionsEvt.Active[0].Expires == 0)
+                    {
+                        break;
+                    }
                     var evtMissions = new List<Mission>();
 
                     evtMissions.AddRange(missionsEvt.Active);
                     evtMissions.AddRange(missionsEvt.Complete);
                     evtMissions.AddRange(missionsEvt.Failed);
 
-                    if (evtMissions.Count == 0)
-                        break;
+                    //An empty list is still the game's full list, so any mission still held has expired
                     var missionsToRemove = new List<MassacreMission>();
 
                     foreach (var m in missions)

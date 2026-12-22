@@ -1,4 +1,5 @@
 using ODEliteTracker.Models.Missions;
+using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Stores;
 using ODMVVM.Events;
 using ODMVVM.Extensions;
@@ -15,10 +16,12 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
     {
         private readonly MassacreMissionStore massacreStore;
         private readonly List<MassacreStackVM> stacks = [];
+        private readonly MissionBoostSettings boost;
 
-        public MassacreStacksContainer(MassacreMissionStore massacreStore)
+        public MassacreStacksContainer(MassacreMissionStore massacreStore, SettingsStore settings)
         {
             this.massacreStore = massacreStore;
+            boost = settings.MissionBoostSettings;
 
             this.massacreStore.StoreLive += OnStoreLive;
             this.massacreStore.MissionAddedEvent += OnMissionAdded;
@@ -76,7 +79,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
                                         .Where(x => x.CurrentState <= MissionState.Completed)
                                         .GroupBy(x => new { x.TargetFaction, x.TargetSystem });
 
-            FactionStacks.AddRange(factionMissions.Select(x => new FactionStackVM(x.Key.TargetFaction, x.Key.TargetSystem, [.. x])));
+            FactionStacks.AddRange(factionMissions.Select(x => new FactionStackVM(x.Key.TargetFaction, x.Key.TargetSystem, [.. x], boost)));
 
             UpdateKillDifferences();
             StacksUpdated.Invoke(this, EventArgs.Empty);
@@ -94,7 +97,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
             if (knownFactionStack != null)
                 knownFactionStack.AddMission(mission);
             else
-                FactionStacks.AddItem(new(e.TargetFaction, e.TargetSystem, [mission]));
+                FactionStacks.AddItem(new(e.TargetFaction, e.TargetSystem, [mission], boost));
 
             UpdateKillDifferences();
             StacksUpdated.Invoke(this, EventArgs.Empty);
@@ -143,7 +146,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Massacre
 
             if (stack is null)
             {
-                stack = new MassacreStackVM(mission.IssuingFaction, mission.TargetFaction, mission.OriginSystemName, mission.TargetSystem);
+                stack = new MassacreStackVM(mission.IssuingFaction, mission.TargetFaction, mission.OriginSystemName, mission.TargetSystem, boost);
                 stacks.Add(stack);
             }
             return stack.AddMission(mission);

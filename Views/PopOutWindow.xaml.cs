@@ -3,7 +3,10 @@ using ODMVVM.Helpers;
 using ODMVVM.Views;
 using System.Timers;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace ODEliteTracker.Views
 {
@@ -70,8 +73,12 @@ namespace ODEliteTracker.Views
                 }
                 //Get the mouse position
                 var mousePos = System.Windows.Forms.Control.MousePosition;
-                //Check if the mouse is within the window
-                containsMouse = windowRect.Contains(mousePos.X, mousePos.Y);
+                SetRect();
+                //Check if the mouse is within the window or one of its popups, which are separate windows
+                containsMouse = windowRect.Contains(mousePos.X, mousePos.Y)
+                                || GetPopupRect(ToolBarPopUp).Contains(mousePos.X, mousePos.Y)
+                                || GetPopupRect(OpacityPopUp).Contains(mousePos.X, mousePos.Y)
+                                || GetPopupRect(UiScalePopUp).Contains(mousePos.X, mousePos.Y);
 
 
                 if (viewModel.ClickThrough)
@@ -113,8 +120,32 @@ namespace ODEliteTracker.Views
 
         private void SetRect()
         {
-            Point screenCoordinates = this.PointToScreen(new Point(0, 0));
-            windowRect = new(screenCoordinates.X - 20, screenCoordinates.Y - 20, this.Width + 40, this.Height + 40);
+            //PointToScreen and the mouse position are in device pixels, so the size is taken in device pixels too.
+            //Width and Height are device-independent, which is smaller than the screen area at scales above 100%
+            windowRect = ScreenRectOf(this);
+            //Buffer around the window so the resize borders can still be reached
+            windowRect.Inflate(20, 20);
+        }
+
+        /// <summary>
+        /// The screen rectangle of an open popup, or Rect.Empty when it is closed.
+        /// Popup content is a separate window, so the window's own bounds do not include it
+        /// </summary>
+        private static Rect GetPopupRect(Popup popup)
+        {
+            if (popup.IsOpen == false || popup.Child is not FrameworkElement child || child.IsVisible == false)
+                return Rect.Empty;
+
+            var rect = ScreenRectOf(child);
+            rect.Inflate(20, 20);
+            return rect;
+        }
+
+        private static Rect ScreenRectOf(Visual element)
+        {
+            var topLeft = element.PointToScreen(new Point(0, 0));
+            var bottomRight = element.PointToScreen(new Point(((FrameworkElement)element).ActualWidth, ((FrameworkElement)element).ActualHeight));
+            return new Rect(topLeft, bottomRight);
         }
 
         private async void PopOut_SizeChanged(object sender, SizeChangedEventArgs e)

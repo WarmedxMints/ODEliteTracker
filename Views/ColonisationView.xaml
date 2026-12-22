@@ -1742,43 +1742,179 @@
                         </TabItem>
                         <TabItem Header="Construction Totals">
                             <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition />
-                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="300" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
 
-                                <TextBlock Text="Total volume of goods delivered to depots per system"
-                                           Foreground="{DynamicResource Header}"
-                                           FontSize="{DynamicResource AppFontSmall}"
-                                           Margin="0,5" />
-                                <DataGrid ItemsSource="{Binding ConstructionTotals}"
-                                          Style="{DynamicResource ConstructionResourcesDataGrid}"
-                                          RowStyle="{DynamicResource NoSelectRowStyle}"
-                                          CellStyle="{DynamicResource NoSelectCellNoMargin}"
-                                          Foreground="{DynamicResource PrimaryForeground}"
-                                          Grid.Row="1"
-                                          ScrollViewer.HorizontalScrollBarVisibility="Visible"
-                                          ScrollViewer.VerticalScrollBarVisibility="Visible"
-                                          AlternatingRowBackground="{DynamicResource RowAlternationColour}"
-                                          HeadersVisibility="Column"
-                                          AutoGenerateColumns="False"
-                                          HorizontalAlignment="Stretch"
-                                          VerticalAlignment="Stretch">
-                                    <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Name"
-                                                            MinWidth="250"
-                                                            HeaderStyle="{DynamicResource DataGridHeaderLeft}"
-                                                            ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
-                                                            Binding="{Binding SystemName}" />
-                                        <DataGridTextColumn Header="Total"
-                                                            MinWidth="100"
-                                                            HeaderStyle="{DynamicResource DataGridHeaderCenter}"
-                                                            ElementStyle="{DynamicResource DataGridElementRightMargin}"
-                                                            Binding="{Binding Total}" />
-                                        <DataGridTextColumn Width="*"
-                                                            HeaderStyle="{DynamicResource DataGridHeaderRight}" />
-                                    </DataGrid.Columns>
-                                </DataGrid>
+                                <StackPanel>
+                                    <TextBlock Text="Last 7 days"
+                                               Foreground="{DynamicResource Header}"
+                                               FontSize="{DynamicResource AppFontLarge}"
+                                               Margin="0,5" />
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="Delivered"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource PrimaryForeground}"
+                                                   Grid.ColumnSpan="2" />
+                                        <TextBlock Text="Depots" Grid.Row="1" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{Binding Delivered7Days.Depots}" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
+                                        <TextBlock Text="Carriers" Grid.Row="2" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{Binding Delivered7Days.Carriers}" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
+                                        <TextBlock Text="Total" Grid.Row="3" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{Binding Delivered7Days.Total}" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Right" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
+                                    </Grid>
+
+                                    <TextBlock Text="Last 28 days"
+                                               Foreground="{DynamicResource Header}"
+                                               FontSize="{DynamicResource AppFontLarge}"
+                                               Margin="0,5" />
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="Delivered"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource PrimaryForeground}"
+                                                   Grid.ColumnSpan="2" />
+                                        <TextBlock Text="Depots" Grid.Row="1" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{Binding Delivered28Days.Depots}" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
+                                        <TextBlock Text="Carriers" Grid.Row="2" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{Binding Delivered28Days.Carriers}" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
+                                        <TextBlock Text="Total" Grid.Row="3" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{Binding Delivered28Days.Total}" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Right" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
+                                    </Grid>
+
+                                    <TextBlock Text="Last 6 months"
+                                               Foreground="{DynamicResource Header}"
+                                               FontSize="{DynamicResource AppFontLarge}"
+                                               Margin="0,5" />
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="Delivered" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Grid.ColumnSpan="2" />
+                                        <TextBlock Text="Depots" Grid.Row="1" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{Binding Delivered6Months.Depots}" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
+                                        <TextBlock Text="Carriers" Grid.Row="2" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{Binding Delivered6Months.Carriers}" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
+                                        <TextBlock Text="Total" Grid.Row="3" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{Binding Delivered6Months.Total}" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Right" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
+                                    </Grid>
+                                    <TextBlock Text="Last year"
+                                               Foreground="{DynamicResource Header}"
+                                               FontSize="{DynamicResource AppFontLarge}"
+                                               Margin="0,5" />
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="Delivered"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource PrimaryForeground}"
+                                                   Grid.ColumnSpan="2" />
+                                        <TextBlock Text="Depots" Grid.Row="1" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{Binding Delivered1Year.Depots}" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
+                                        <TextBlock Text="Carriers" Grid.Row="2" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{Binding Delivered1Year.Carriers}" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
+                                        <TextBlock Text="Total" Grid.Row="3" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{Binding Delivered1Year.Total}" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Right" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <Border Width="1"
+                                        Margin="10,0"
+                                        Background="{DynamicResource ScrollBarLine}"
+                                        Grid.Column="1" />
+
+                                <Grid Grid.Column="2">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Text="Total delivered to depots per system (all time)"
+                                               Foreground="{DynamicResource Header}"
+                                               FontSize="{DynamicResource AppFontLarge}"
+                                               Margin="0,5" />
+                                    <DataGrid ItemsSource="{Binding ConstructionTotals}"
+                                              Style="{DynamicResource ConstructionResourcesDataGrid}"
+                                              RowStyle="{DynamicResource NoSelectRowStyle}"
+                                              CellStyle="{DynamicResource NoSelectCellNoMargin}"
+                                              Foreground="{DynamicResource PrimaryForeground}"
+                                              Grid.Row="1"
+                                              ScrollViewer.HorizontalScrollBarVisibility="Visible"
+                                              ScrollViewer.VerticalScrollBarVisibility="Visible"
+                                              AlternatingRowBackground="{DynamicResource RowAlternationColour}"
+                                              HeadersVisibility="Column"
+                                              AutoGenerateColumns="False"
+                                              HorizontalAlignment="Stretch"
+                                              VerticalAlignment="Stretch">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Name"
+                                                                MinWidth="250"
+                                                                Width="*"
+                                                                HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                                                ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
+                                                                Binding="{Binding SystemName}" />
+                                            <DataGridTextColumn Header="Total"
+                                                                MinWidth="100"
+                                                                HeaderStyle="{DynamicResource DataGridHeaderCenter}"
+                                                                ElementStyle="{DynamicResource DataGridElementRightMargin}"
+                                                                Binding="{Binding Total}" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <Grid Grid.Row="2" Margin="0,4,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Total"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource PrimaryForeground}"
+                                                   Margin="5,2" />
+                                        <TextBlock Text="{Binding ConstructionTotalAll}"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource PrimaryForeground}"
+                                                   TextAlignment="Right"
+                                                   MinWidth="100"
+                                                   Margin="0,2,10,2"
+                                                   Grid.Column="1" />
+                                    </Grid>
+                                </Grid>
                             </Grid>
                         </TabItem>
                         <TabItem Header="Route Planner">

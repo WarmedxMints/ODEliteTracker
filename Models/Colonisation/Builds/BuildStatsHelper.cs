@@ -29,6 +29,18 @@ namespace ODEliteTracker.Models.Colonisation.Builds
             }
         }
 
+        /// <summary>
+        /// Every commodity any build needs, in the lowercase journal form used by MarketSell and CargoTransfer
+        /// (for example "$steel_name;" becomes "steel")
+        /// </summary>
+        internal HashSet<string> GetConstructionCommodities()
+        {
+            return buildStats.Values
+                             .SelectMany(build => build.Stats.Keys)
+                             .Select(fdevName => fdevName.Trim('$', ';').Replace("_name", string.Empty, StringComparison.Ordinal))
+                             .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+
         internal ColonisationBuild GetBuildType(List<ConstructionResource> resources)
         {
             foreach (var build in buildStats)

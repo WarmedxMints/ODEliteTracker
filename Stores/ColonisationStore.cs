@@ -2,6 +2,7 @@
 using EliteJournalReader.Events;
 using ODEliteTracker.Database;
 using ODEliteTracker.Models.Colonisation;
+using ODEliteTracker.Models.Colonisation.Builds;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.ViewModels.ModelViews.Colonisation;
 using ODJournalDatabase.Database.Interfaces;
@@ -13,12 +14,15 @@ namespace ODEliteTracker.Stores
 {
     public sealed class ColonisationStore : LogProcessorBase
     {
-        public ColonisationStore(IManageJournalEvents journalManager, IODDatabaseProvider databaseProvider)
+        public ColonisationStore(IManageJournalEvents journalManager, IODDatabaseProvider databaseProvider, BuildStatsHelper buildStatsHelper)
         {
             this.journalManager = journalManager;
             this.databaseProvider = (ODEliteTrackerDatabaseProvider)databaseProvider;
+            constructionCommodities = buildStatsHelper.GetConstructionCommodities();
             this.journalManager.RegisterLogProcessor(this);
         }
+
+        private readonly HashSet<string> constructionCommodities;
 
         private readonly IManageJournalEvents journalManager;
         private readonly ODEliteTrackerDatabaseProvider databaseProvider;
@@ -27,17 +31,34 @@ namespace ODEliteTracker.Stores
         private HashSet<Tuple<ulong, ulong>> inactiveDepots = [];
         private HashSet<Tuple<ulong, ulong>> shoppingListDepots = [];
         private readonly Dictionary<string, ulong> constructionTotals = [];
+        private readonly List<ConstructionDelivery> constructionDeliveries = [];
+        private readonly HashSet<ulong> carrierMarketIDs = [];
         //When the colonisation events were Added to the game
         private readonly DateTime colonisationEventUpdate = new(2025, 4, 7);
         private List<ColonisationRouteSystem> routeSystems = [];
         private StarSystem? currentSystem;
         private string CurrentStationName = "Unknown";
+        private ulong dockedMarketID;
 
         public override string StoreName => "Colonisation";
         public IEnumerable<ConstructionDepot> Depots => depots.Values.OrderBy(x => x.SystemName);
         public HashSet<Tuple<ulong, ulong>> ShoppingList => shoppingListDepots;
         public IEnumerable<CommanderSystem> CommanderSystems => commanderSystems.Values.OrderBy(x => x.SystemName);
         public Dictionary<string, ulong> ConstructionTotals => constructionTotals;
+
+        /// <summary>
+        /// Tonnage delivered per system since the given UTC time, split into depots and carriers
+        /// </summary>
+        public IEnumerable<ConstructionDeliveryTotal> GetDeliveryTotals(DateTime sinceUtc)
+        {
+            return constructionDeliveries.Where(x => x.TimeUtc >= sinceUtc)
+                                         .GroupBy(x => x.SystemName)
+                                         .Select(g => new ConstructionDeliveryTotal(g.Key,
+                                                                                    g.Where(x => x.ToCarrier == false).Aggregate(0UL, (sum, x) => sum + x.Amount),
+                                                                                    g.Where(x => x.ToCarrier).Aggregate(0UL, (sum, x) => sum + x.Amount)))
+                                         .OrderBy(x => x.SystemName);
+        }
+
         public IEnumerable<ColonisationRouteSystem> RouteSystems => routeSystems.OrderBy(x => x.HopNumber);
         public ulong LastDockedDepotID { get; private set; }
         /// <summary>
@@ -58,6 +79,9 @@ namespace ODEliteTracker.Stores
                 { JournalTypeEnum.ColonisationSystemClaimRelease, true},
                 { JournalTypeEnum.Docked, true},
                 { JournalTypeEnum.Undocked, true},
+                { JournalTypeEnum.Market, true},
+                { JournalTypeEnum.MarketSell, true},
+                { JournalTypeEnum.CargoTransfer, true},
             };
         }
 
@@ -66,12 +90,15 @@ namespace ODEliteTracker.Stores
         public ODEventHandler<CommanderSystem> NewCommanderSystem = new();
         public ODEventHandler<CommanderSystem> ReleaseCommanderSystem = new();
         public ODEventHandler<bool> ShoppingListUpdated = new();
+        public ODEventHandler DeliveriesUpdated = new();
         private int currentCommanderId;
         public override void ClearData()
         {
             routeSystems.Clear();
             depots.Clear();
             commanderSystems.Clear();
+            constructionDeliveries.Clear();
+            carrierMarketIDs.Clear();
             inactiveDepots.Clear();
             shoppingListDepots.Clear();
             CurrentStationName = "Unknown";
@@ -88,6 +115,8 @@ namespace ODEliteTracker.Stores
             inactiveDepots = databaseProvider.GetInactiveDepots();
             shoppingListDepots = databaseProvider.GetDepotShoppingList();
             constructionTotals.Clear();
+            constructionDeliveries.Clear();
+            carrierMarketIDs.Clear();
             currentCommanderId = currentCmdrId;
         }
 
@@ -112,15 +141,16 @@ namespace ODEliteTracker.Stores
             switch (evt.EventData)
             {
                 case LocationEvent.LocationEventArgs location:
+                    //Location carries no StationState, so it can't tell a finished port from one under construction
                     currentSystem = new(location);
-                    if (location.Docked)
-                        ActivateDepotOnDocking(location.MarketID, location.SystemAddress);
                     break;
                 case FSDJumpEvent.FSDJumpEventArgs fsdJump:
                     currentSystem = new(fsdJump);
                     break;
                 case CarrierJumpEvent.CarrierJumpEventArgs carrierJump:
                     currentSystem = new(carrierJump);
+                    if (carrierJump.StationType == "FleetCarrier")
+                        carrierMarketIDs.Add(carrierJump.MarketID);
                     break;
                 case ColonisationBeaconDeployedEvent.ColonisationBeaconDeployedEventArgs:
                     if (currentSystem == null)
@@ -181,6 +211,8 @@ namespace ODEliteTracker.Stores
                     {
                         delivered += item.Amount;
                     }
+                    constructionDeliveries.Add(new(contribution.Timestamp.ToUniversalTime(), currentSystem.Name, carrierMarketIDs.Contains(contribution.MarketID), delivered));
+
                     if (constructionTotals.ContainsKey(currentSystem.Name))
                     {
                         constructionTotals[currentSystem.Name] += delivered;
@@ -190,20 +222,49 @@ namespace ODEliteTracker.Stores
                     break;
                 case DockedEvent.DockedEventArgs docked:
                     CurrentStationName = string.IsNullOrEmpty(docked.StationName_Localised) ? docked.StationName : docked.StationName_Localised;
-                    ActivateDepotOnDocking(docked.MarketID, docked.SystemAddress);
+                    dockedMarketID = docked.MarketID;
+                    if (docked.StationType == "FleetCarrier")
+                        carrierMarketIDs.Add(docked.MarketID);
+                    ActivateDepotOnDocking(docked.MarketID, docked.SystemAddress, string.Equals(docked.StationState, "Construction"));
+                    break;
+                case MarketEvent.MarketEventArgs market:
+                    if (market.StationType == "FleetCarrier")
+                        carrierMarketIDs.Add(market.MarketID);
+                    break;
+                case MarketSellEvent.MarketSellEventArgs sell:
+                    //Only construction commodities count as delivered, so other stock sold at a carrier's market is ignored
+                    if (currentSystem == null || carrierMarketIDs.Contains(sell.MarketID) == false || constructionCommodities.Contains(sell.Type) == false)
+                        break;
+                    constructionDeliveries.Add(new(sell.Timestamp.ToUniversalTime(), currentSystem.Name, true, Convert.ToUInt64(sell.Count)));
+                    TriggerDeliveriesUpdatedIfLive();
+                    break;
+                case CargoTransferEvent.CargoTransferEventArgs cargoTransfer:
+                    if (currentSystem == null || carrierMarketIDs.Contains(dockedMarketID) == false || cargoTransfer.Transfers == null)
+                        break;
+                    foreach (var transfer in cargoTransfer.Transfers.Where(x => x.Direction == CargoTransferDirection.ToCarrier && constructionCommodities.Contains(x.Type)))
+                    {
+                        constructionDeliveries.Add(new(cargoTransfer.Timestamp.ToUniversalTime(), currentSystem.Name, true, Convert.ToUInt64(transfer.Count)));
+                    }
+                    TriggerDeliveriesUpdatedIfLive();
                     break;
                 case UndockedEvent.UndockedEventArgs:
                     CurrentStationName = string.Empty;
+                    dockedMarketID = 0;
                     break;
             }
         }
 
         /// <summary>
         /// Docking at an unfinished depot means it was set inactive by mistake.
+        /// Only a Construction station state marks it unfinished: a completed port's last depot event can still show
+        /// progress below 1 (the game stops sending them), so the store can't tell it's done from that alone.
         /// Done on docking as the depot event repeats while docked, which would undo setting it inactive
         /// </summary>
-        private void ActivateDepotOnDocking(ulong marketID, ulong systemAddress)
+        private void ActivateDepotOnDocking(ulong marketID, ulong systemAddress, bool underConstruction)
         {
+            if (underConstruction == false)
+                return;
+
             if (depots.TryGetValue(Tuple.Create(marketID, systemAddress), out var depot) && ActivateDepotIfLive(depot))
                 TriggerDepotUpdateIfLive(depot);
         }
@@ -225,6 +286,14 @@ namespace ODEliteTracker.Stores
             if (IsLive)
             {
                 NewCommanderSystem?.Invoke(this, newClaim);
+            }
+        }
+
+        private void TriggerDeliveriesUpdatedIfLive()
+        {
+            if (IsLive)
+            {
+                DeliveriesUpdated?.Invoke(this, EventArgs.Empty);
             }
         }
 

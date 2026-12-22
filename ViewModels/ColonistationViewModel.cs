@@ -68,6 +68,7 @@ namespace ODEliteTracker.ViewModels
             depotsContainer = depotsLease.Instance;
             this.watchlistController = watchlistController;
             this.colonisationStore.StoreLive += OnStoreLive;
+            this.colonisationStore.DeliveriesUpdated.Subscribe(OnDeliveriesUpdated);
             depotsContainer.DepotsChanged.Subscribe(OnDepotsChanged);
             depotsContainer.DepotAdded.Subscribe(OnDepotAdded);
             depotsContainer.DepotUpdated.Subscribe(OnDepotUpdated);
@@ -138,6 +139,7 @@ namespace ODEliteTracker.ViewModels
         public override void Dispose()
         {
             this.colonisationStore.StoreLive -= OnStoreLive;
+            this.colonisationStore.DeliveriesUpdated.Unsubscribe(OnDeliveriesUpdated);
             depotsContainer.DepotsChanged.Unsubscribe(OnDepotsChanged);
             depotsContainer.DepotAdded.Unsubscribe(OnDepotAdded);
             depotsContainer.DepotUpdated.Unsubscribe(OnDepotUpdated);
@@ -319,6 +321,11 @@ namespace ODEliteTracker.ViewModels
         }
 
         public ObservableCollection<ConstructionTotalsVM> ConstructionTotals { get; } = [];
+        public ConstructionDeliveredVM? Delivered7Days { get; private set; }
+        public ConstructionDeliveredVM? Delivered28Days { get; private set; }
+        public ConstructionDeliveredVM? Delivered6Months { get; private set; }
+        public string ConstructionTotalAll { get; private set; } = "0 t";
+        public ConstructionDeliveredVM? Delivered1Year { get; private set; }
         public ObservableCollection<ConstructionDepotVM> Depots => depotsContainer.Depots;
         public ColonisationShoppingList ShoppingList => depotsContainer.ShoppingList;
         public IEnumerable<ConstructionDepotVM> ActiveDepots => Depots.Where(x => x.Inactive == false);
@@ -640,6 +647,11 @@ namespace ODEliteTracker.ViewModels
             SelectedDepot = e;
         }
 
+        private void OnDeliveriesUpdated(object? sender, EventArgs e)
+        {
+            UpdateConstructionTotals();
+        }
+
         private void OnShoppingListUpdated(object? sender, EventArgs e)
         {
             OnPropertyChanged(nameof(ShoppingListResources));
@@ -657,7 +669,25 @@ namespace ODEliteTracker.ViewModels
                 ConstructionTotals.AddItem(new(kvp.Key, kvp.Value));
             }
 
-            ConstructionTotals.AddItem(new("Total", sortedDict.Sum(x => x.Value)));
+            ConstructionTotalAll = $"{sortedDict.Sum(x => x.Value):N0} t";
+            OnPropertyChanged(nameof(ConstructionTotalAll));
+
+            var now = DateTime.UtcNow;
+            Delivered7Days = GetDelivered(now.AddDays(-7));
+            Delivered28Days = GetDelivered(now.AddDays(-28));
+            Delivered6Months = GetDelivered(now.AddMonths(-6));
+            Delivered1Year = GetDelivered(now.AddYears(-1));
+            OnPropertyChanged(nameof(Delivered7Days));
+            OnPropertyChanged(nameof(Delivered28Days));
+            OnPropertyChanged(nameof(Delivered6Months));
+            OnPropertyChanged(nameof(Delivered1Year));
+        }
+
+        private ConstructionDeliveredVM GetDelivered(DateTime sinceUtc)
+        {
+            var totals = colonisationStore.GetDeliveryTotals(sinceUtc).ToList();
+
+            return new(totals.Aggregate(0UL, (sum, x) => sum + x.Depots), totals.Aggregate(0UL, (sum, x) => sum + x.Carriers));
         }
 
         private void OnSharedDataLive(object? sender, bool e)

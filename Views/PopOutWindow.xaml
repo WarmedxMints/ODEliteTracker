@@ -30,6 +30,7 @@
                      Width="{Binding Position.Width, Mode=TwoWay}">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="0"
+                      ResizeBorderThickness="6"
                       UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
     <Window.Resources>
@@ -156,7 +157,8 @@
                             <Image Source="/Assets/Icons/zoom.png" />
                         </ToggleButton>
 
-                        <Popup  IsOpen="{Binding IsChecked, ElementName=UiScaleBtn}"
+                        <Popup  x:Name="UiScalePopUp"
+                                IsOpen="{Binding IsChecked, ElementName=UiScaleBtn}"
                                 PlacementTarget="{Binding ElementName=UiScaleBtn}"
                                 PopupAnimation="Scroll"
                                 StaysOpen="False"
@@ -219,7 +221,8 @@
                             </Grid>
                         </Popup>
 
-                        <Popup  IsOpen="{Binding IsChecked, ElementName=OpacityBtn}"
+                        <Popup  x:Name="OpacityPopUp"
+                                IsOpen="{Binding IsChecked, ElementName=OpacityBtn}"
                                 PlacementTarget="{Binding ElementName=OpacityBtn}"
                                 PopupAnimation="Scroll"
                                 StaysOpen="False"

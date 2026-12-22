@@ -40,7 +40,7 @@ namespace ODEliteTracker.Models.Colonisation.Builds
             { "$fruitandvegetables_name;", 290 },
             { "$foodcartridges_name;", 484 },
             { "$polymers_name;", 2092 },
-            { "$semiconductors_name;", 332 },
+            { "$semiconductors_name;", 322 },
             { "$superconductors_name;", 564 },
             { "$powergenerators_name;", 130 },
             { "$waterpurifiers_name;", 210 },
@@ -51,7 +51,7 @@ namespace ODEliteTracker.Models.Colonisation.Builds
             { "$insulatingmembrane_name;", 1288 },
             { "$cmmcomposite_name;", 45044 },
             { "$medicaldiagnosticequipment_name;", 50 },
-            { "$steel_name;", 58304 }
+            { "$steel_name;", 56304 }
         })
         { }
     }

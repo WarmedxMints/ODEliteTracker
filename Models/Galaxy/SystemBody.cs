@@ -21,6 +21,11 @@ namespace ODEliteTracker.Models.Galaxy
 
     public sealed class SystemBody : SystemBodyBase
     {
+        //Spansh unit conversions
+        private const double MetresPerAu = 149_597_870_700;
+        private const double SolarRadiusKm = 695_500;
+        private const double PascalsPerAtmosphere = 101_325;
+
         public double AbsoluteMagnitude { get; private set; }
         public double Age_MY { get; private set; }
         public AtmosphereDescription Atmosphere { get; private set; }
@@ -106,11 +111,13 @@ namespace ODEliteTracker.Models.Galaxy
             //TODO
             Materials = ParseSpanshMaterials(e.Materials);
             OrbitalInclination = e.OrbitalInclination;
-            OrbitalPeriod = e.OrbitalPeriod != 0 ? e.OrbitalPeriod / 86400 : 0;
+            //Spansh gives periods in days already
+            OrbitalPeriod = e.OrbitalPeriod;
             Parents = e.Parents is not null ? [.. e.Parents] : null;
             Periapsis = e.ArgOfPeriapsis;
             PlanetClass = SpanshHelpers.SpanshToPlanetClass(e.SubType ?? string.Empty);
-            Radius = e.Radius != null ? (double)e.Radius / 1000 : 0;
+            //Planets are in km already, stars are in solar radii
+            Radius = e.Radius ?? (e.SolarRadius * SolarRadiusKm) ?? 0;
             Rings = e.Rings is null ? null : [.. e.Rings.Select(x => new PlanetRing()
             {
                 Name = x.Name,
@@ -121,14 +128,16 @@ namespace ODEliteTracker.Models.Galaxy
             })];
             RotationPeriod = e.RotationalPeriod ?? 0;
             ScanType = ScanType.Unknown;
-            SemiMajorAxis = e.SemiMajorAxis;
+            //au to metres
+            SemiMajorAxis = e.SemiMajorAxis * MetresPerAu;
             if (!string.IsNullOrEmpty(e.Luminosity) && Enum.TryParse<StarLuminosity>(e.Luminosity, out var result))
             {
                 StarLuminosity = result;
             }
             StarType = SpanshHelpers.SpanshToStarType(e.SubType ?? string.Empty);
             SurfaceGravity = e.Gravity ?? 0;
-            SurfacePressure = e.SurfacePressure ?? 0;
+            //atmospheres to pascals
+            SurfacePressure = e.SurfacePressure * PascalsPerAtmosphere ?? 0;
             SurfaceTemp = e.SurfaceTemperature ?? 0;
             StellarMass = e.SolarMasses ?? 0;
 

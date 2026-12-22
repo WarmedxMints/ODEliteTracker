@@ -33,15 +33,15 @@ namespace ODEliteTracker.Models.Colonisation.Builds
                 new ("Commercial Outpost", [ new("Plutus", 3, 1)], LandingPadSize.Medium, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.Colony, 1, 1, -1, 3, 0, 5, 0, 3, AssetFilter.SpaceOutpost),
                 new ("Industrial Outpost", [ new("Vulcan", 2, 1)], LandingPadSize.Medium, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.Industrial, 1, 1, 0, 0, 3, 0, 3, 3, AssetFilter.SpaceOutpost),
                 new ("Pirate Outpost", [ new("Dysnomia", 2, 1)], LandingPadSize.Medium, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.Service, 1, 1, -2, 3, 0, 0, 0, 3, AssetFilter.SpaceOutpost),
-                new ("Civilian Outpost", [ new("Vesta", 4, 1, 9)], LandingPadSize.Medium, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.Colony, 1, 1, -1, 1, 0, 2, 1, 3, AssetFilter.SpaceOutpost),
+                new ("Civilian Outpost", [ new("Vesta", 4, 1)], LandingPadSize.Medium, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.Colony, 1, 1, -1, 1, 0, 2, 1, 3, AssetFilter.SpaceOutpost),
                 new ("Scientific Outpost", [ new("Prometheus", 2, 1)], LandingPadSize.Medium, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.HighTech, 1, 1, 0, 0, 3, 0, 0, 3, AssetFilter.SpaceOutpost),
                 new ("Military Outpost", [ new("Nemesis", 2, 1)], LandingPadSize.Medium, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.Military, 1, 1, 2, 0, 0, 0, 0, 3, AssetFilter.SpaceOutpost)
             ];
 
         private static readonly List<AssetStats> StarportT2 =
             [
-                new ("Coriolis StarPort", [ new("No Truss", 8, 11, 5), new("Dual Truss", 8, 11, 5), new("Quad Truss", 8, 11, 6)], LandingPadSize.Large, 2, 3, PointTier.Tier2, 1, PointTier.Tier3, AssetEconomy.Colony, 1, 1, -2, 3, 2, 3, 3, 8, AssetFilter.Starport),
-                new ("Asteroid StarPort", [ new("Asteroid", 8, 1, 5)], LandingPadSize.Large, 2, 3, PointTier.Tier2, 1, PointTier.Tier3, AssetEconomy.Extraction, 1, 1, -1, 5, 3, -4, 7, 8, AssetFilter.Starport)
+                new ("Coriolis StarPort", [ new("No Truss", 8, 11, 5), new("Dual Truss", 8, 11, 5), new("Quad Truss", 8, 11, 5)], LandingPadSize.Large, 2, 3, PointTier.Tier2, 1, PointTier.Tier3, AssetEconomy.Colony, 1, 1, -2, 3, 2, 3, 3, 8, AssetFilter.Starport),
+                new ("Asteroid StarPort", [ new("Asteroid", 8, 11, 5)], LandingPadSize.Large, 2, 3, PointTier.Tier2, 1, PointTier.Tier3, AssetEconomy.Extraction, 1, 1, -1, 5, 3, -4, 7, 8, AssetFilter.Starport)
             ];
 
         private static readonly List<AssetStats> StarportT3 =
@@ -52,13 +52,13 @@ namespace ODEliteTracker.Models.Colonisation.Builds
 
         private static readonly List<AssetStats> Dodec =
             [
-                new("Dodec", [ new("Dodec", 4, 11, 6), new("Quint Truss", 4, 11, 6), new("Dec Truss", 4, 11, 6)], LandingPadSize.Large, 3, 6, PointTier.Tier3, 0, PointTier.None, AssetEconomy.Colony, 8, 4, -4, 9, 8, 7, 10, 15, AssetFilter.Starport)
+                new("Dodec", [ new("Dodec", 4, 11, 5), new("Quint Truss", 4, 11, 5), new("Dec Truss", 4, 11, 5)], LandingPadSize.Large, 3, 6, PointTier.Tier3, 0, PointTier.None, AssetEconomy.Colony, 8, 4, -4, 9, 8, 7, 10, 15, AssetFilter.Starport)
             ];
 
         private static readonly List<AssetStats> Satellite_Comms =
             [
                 new("Satellite Installation", [ new("Angelia"), new("Eirene"), new("Hermes") ], LandingPadSize.None, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.None, 0, 0, 0, 1, 0, 2, 1, 3, AssetFilter.SpaceInstallation),
-                new("Communication Installation", [ new("Alethia"), new("Pistis"), new("Soter") ], LandingPadSize.None, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.None, 0, 0, 1, 0, 3, 0, 0, 3, AssetFilter.SpaceInstallation)
+                new("Communication Installation", [ new("Aletheia"), new("Pistis"), new("Soter") ], LandingPadSize.None, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.None, 0, 0, 1, 0, 3, 0, 0, 3, AssetFilter.SpaceInstallation)
             ];
 
         private static readonly List<AssetStats> SpaceFarm =
@@ -78,7 +78,7 @@ namespace ODEliteTracker.Models.Colonisation.Builds
 
         private static readonly List<AssetStats> RelayStation =
             [
-                new("Relay Installation", [ new("Enodia"), new("Ichnaea") ], LandingPadSize.None, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.Extraction, 0, 0, 1, 0, 0, 0, 1, 3, AssetFilter.SpaceInstallation)
+                new("Relay Installation", [ new("Enodia"), new("Ichnaea") ], LandingPadSize.None, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.HighTech, 0, 0, 1, 0, 0, 0, 1, 3, AssetFilter.SpaceInstallation)
             ];
 
         private static readonly List<AssetStats> MilitaryInstallation =
@@ -88,7 +88,7 @@ namespace ODEliteTracker.Models.Colonisation.Builds
 
         private static readonly List<AssetStats> SecurityStation =
             [
-                new("Security Installation", [ new("Dicaeosyne"), new("Eunomia"), new("Nomos"), new("Poena") ], LandingPadSize.None, 2, 1, PointTier.Tier2, 1, PointTier.Tier3, AssetEconomy.Military, 0, 0, 8, 0, 0, 3, 3, 3, AssetFilter.SpaceInstallation)
+                new("Security Installation", [ new("Dicaeosyne"), new("Eunomia"), new("Nomos"), new("Poena") ], LandingPadSize.None, 2, 1, PointTier.Tier2, 1, PointTier.Tier3, AssetEconomy.Military, 0, 0, 9, 0, 0, 3, 3, 3, AssetFilter.SpaceInstallation)
             ];
 
         private static readonly List<AssetStats> GovernmentInstallation =
@@ -165,7 +165,7 @@ namespace ODEliteTracker.Models.Colonisation.Builds
 
         private static readonly List<AssetStats> SettlementAgriSmall =
             [
-                new("Agriculture Settlement [Small]", [ new("Consus", 1) ], LandingPadSize.Small, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.Agriculture, 1, 1, 0, 0, 0, 5, 0, 1, AssetFilter.Settlement)
+                new("Agriculture Settlement [Small]", [ new("Consus", 1) ], LandingPadSize.Small, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.Agriculture, 1, 1, 0, 0, 0, 3, 0, 1, AssetFilter.Settlement)
 
             ];
 
@@ -203,7 +203,7 @@ namespace ODEliteTracker.Models.Colonisation.Builds
 
         private static readonly List<AssetStats> SettlementIndustrialMedium =
             [
-                new("Industrial Settlement [Medium]", [ new("Meteope", 1, 0, 1), new("Minthe", 0, 1), new("Palici", 0, 0, 1) ], LandingPadSize.Medium, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.Industrial, 1, 1, 0, 0, 0, 0, 6, 2, AssetFilter.Settlement)
+                new("Industrial Settlement [Medium]", [ new("Meteope", 1, 0, 1), new("Minthe", 0, 1), new("Palici", 0, 0, 1) ], LandingPadSize.Large, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.Industrial, 1, 1, 0, 0, 0, 0, 6, 2, AssetFilter.Settlement)
             ];
 
         private static readonly List<AssetStats> SettlementIndustrialLarge =
@@ -213,7 +213,7 @@ namespace ODEliteTracker.Models.Colonisation.Builds
 
         private static readonly List<AssetStats> SettlementMiltarySmall =
             [
-                new("Military Settlement [Small]", [ new("Fontus", 1) ], LandingPadSize.Small, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.Military, 1, 1, 2, 0, 0, 0, 0, 1, AssetFilter.Settlement)
+                new("Military Settlement [Small]", [ new("Ioke", 0, 1) ], LandingPadSize.Medium, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.Military, 1, 1, 2, 0, 0, 0, 0, 1, AssetFilter.Settlement)
             ];
 
         private static readonly List<AssetStats> SettlementMiltaryMedium =
@@ -223,7 +223,7 @@ namespace ODEliteTracker.Models.Colonisation.Builds
 
         private static readonly List<AssetStats> SettlementMiltaryLarge =
             [
-                new("Military Settlement [Large]", [ new("Minerva", 2, 0, 1) ], LandingPadSize.Large, 2, 1, PointTier.Tier2, 2, PointTier.Tier3, AssetEconomy.Military, 1, 1, 7, 0, 0, 0, 3, 2, AssetFilter.Settlement)
+                new("Military Settlement [Large]", [ new("Minerva", 2, 0, 1) ], LandingPadSize.Large, 2, 1, PointTier.Tier2, 2, PointTier.Tier3, AssetEconomy.Military, 1, 1, 7, 0, 0, 0, 3, 4, AssetFilter.Settlement)
             ];
 
         private static readonly List<AssetStats> SettlementResearchBioSmall =
@@ -248,12 +248,12 @@ namespace ODEliteTracker.Models.Colonisation.Builds
 
         private static readonly List<AssetStats> SettlementTourismMedium =
             [
-                new("Tourist Settlement [Medium]", [ new("Cornus", 2, 0, 1), new("Gelos", 1, 0, 1) ], LandingPadSize.Large, 2, 1, PointTier.Tier2, 1, PointTier.Tier3, AssetEconomy.Tourism, 1, 1, -1, 3, 0, 0, 0, 2, AssetFilter.Settlement)
+                new("Tourist Settlement [Medium]", [ new("Comus", 2, 0, 1), new("Gelos", 1, 0, 1) ], LandingPadSize.Large, 2, 1, PointTier.Tier2, 1, PointTier.Tier3, AssetEconomy.Tourism, 1, 1, -1, 3, 0, 0, 0, 2, AssetFilter.Settlement)
             ];
 
         private static readonly List<AssetStats> SettlementTourismLarge =
             [
-                new("Tourist Settlement [Large]", [ new("Fufluns", 2, 0, 2) ], LandingPadSize.Large, 2, 1, PointTier.Tier2, 2, PointTier.Tier3, AssetEconomy.Tourism, 1, 1, -1, 5, 0, 0, 0, 4, AssetFilter.Settlement)
+                new("Tourist Settlement [Large]", [ new("Fufluns", 2, 0, 2) ], LandingPadSize.Large, 2, 1, PointTier.Tier2, 2, PointTier.Tier3, AssetEconomy.Tourism, 1, 1, -2, 5, 0, 0, 0, 4, AssetFilter.Settlement)
             ];
 
         private static readonly List<AssetStats> HubExtraction =
@@ -298,7 +298,7 @@ namespace ODEliteTracker.Models.Colonisation.Builds
 
         private static readonly List<AssetStats> HubIndustrial =
             [
-                new("Industrial Hub", [ new("Eunostus"), new("Molae"), new("Tellud") ], LandingPadSize.None, 2, 1, PointTier.Tier2, 1, PointTier.Tier3, AssetEconomy.Industrial, 1, 1, 0, 5, 3, -4, 3, 5, AssetFilter.Hub)
+                new("Industrial Hub", [ new("Eunostus"), new("Molae"), new("Tellus") ], LandingPadSize.None, 2, 1, PointTier.Tier2, 1, PointTier.Tier3, AssetEconomy.Industrial, 1, 1, 0, 5, 3, -4, 3, 5, AssetFilter.Hub)
             ];
 
         public static List<AssetStats> GetAssestStats(ColonisationBuild build)

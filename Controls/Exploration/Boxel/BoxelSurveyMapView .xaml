@@ -1345,8 +1345,6 @@
 
                 <Grid>
                     <Grid VerticalAlignment="Center">
-                        <Grid.ColumnDefinitions>
-                        </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />

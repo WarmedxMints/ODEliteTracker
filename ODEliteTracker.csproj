@@ -2,7 +2,7 @@
 
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
-		<TargetFramework>net9.0-windows7.0</TargetFramework>
+		<TargetFramework>net10.0-windows7.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<UseWPF>true</UseWPF>
@@ -11,7 +11,13 @@
 		<AssemblyVersion>1.7.3</AssemblyVersion>
 	</PropertyGroup>
 
-	<Target Name="BuildInnoInstaller" AfterTargets="Publish">
+	<!-- The self-contained version needs no installer, so it is zipped next to where the installer goes. -->
+	<Target Name="ZipSelfContained" AfterTargets="Publish" Condition="'$(SelfContained)' == 'true' And '$(SkipPackaging)' != 'true'">
+		<ZipDirectory SourceDirectory="$(PublishDir)" DestinationFile="D:\InnoSetupScript\Output\ODEliteTracker_v$(AssemblyVersion)_SelfContained.zip" Overwrite="true" />
+		<Exec Command="explorer.exe &quot;D:\InnoSetupScript\Output&quot;" IgnoreExitCode="true" />
+	</Target>
+
+	<Target Name="BuildInnoInstaller" AfterTargets="Publish" Condition="'$(SelfContained)' != 'true' And '$(SkipPackaging)' != 'true'">
 		<PropertyGroup>
 
 			<InnoCompiler Condition="Exists('C:\Program Files (x86)\Inno Setup 6\ISCC.exe')">C:\Program Files (x86)\Inno Setup 6\ISCC.exe</InnoCompiler>
@@ -183,11 +189,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="EFCore.BulkExtensions.Sqlite" Version="9.0.1" />
-		<PackageReference Include="FlexLabs.EntityFrameworkCore.Upsert" Version="9.103.0" />
+		<PackageReference Include="EFCore.BulkExtensions.Sqlite" Version="10.0.2" />
+		<PackageReference Include="FlexLabs.EntityFrameworkCore.Upsert" Version="10.1.0" />
 		<PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
 		<PackageReference Include="HelixToolkit.Wpf.SharpDX" Version="3.1.2" />
-		<PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="9.10.0" />
+		<PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.11.1" />
 		<PackageReference Include="NAudio" Version="3.3.0" />
 		<PackageReference Include="NLog" Version="6.2.2" />
 		<PackageReference Include="ReferenceTrimmer" Version="3.5.13">

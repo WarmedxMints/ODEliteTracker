@@ -72,7 +72,7 @@ namespace ODEliteTracker.Views
                     return;
                 }
                 //Get the mouse position
-                var mousePos = System.Windows.Forms.Control.MousePosition;
+                var mousePos = ODMVVM.Helpers.ScreenHelper.GetMousePosition();
                 SetRect();
                 //Check if the mouse is within the window or one of its popups, which are separate windows
                 containsMouse = windowRect.Contains(mousePos.X, mousePos.Y)

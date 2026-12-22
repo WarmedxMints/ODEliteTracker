@@ -109,7 +109,7 @@ namespace ODEliteTracker.Controls
                 //Screens are measured in pixels
                 var bottom = comboBox.PointToScreen(new Point(0, comboBox.ActualHeight));
                 var scale = (bottom.Y - top.Y) / comboBox.ActualHeight;
-                var screen = System.Windows.Forms.Screen.FromPoint(new((int)top.X, (int)top.Y)).WorkingArea;
+                var screen = ODMVVM.Helpers.ScreenHelper.GetWorkingArea(top);
 
                 //Each item is a little shorter than the combo box, so this is never too small
                 var needed = (Math.Min(comboBox.Items.Count * comboBox.ActualHeight, comboBox.MaxDropDownHeight) + ListPadding) * scale;

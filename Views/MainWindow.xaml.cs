@@ -4,7 +4,6 @@ using ODEliteTracker.ViewModels;
 using ODMVVM.Services.MessageBox;
 using ODMVVM.Utils;
 using ODMVVM.Views;
-using System.Drawing;
 using System.Windows;
 
 namespace ODEliteTracker.Views
@@ -130,27 +129,7 @@ namespace ODEliteTracker.Views
 
         private bool IsOnScreen()
         {
-            // Get the WPF window's current bounding box
-            Rect wpfBounds = new(Left, Top, Width, Height);
-            // Convert WPF Rect to System.Drawing.Rectangle for the Screen API
-            Rectangle windowDrawingBounds = new(
-                (int)wpfBounds.Left,
-                (int)wpfBounds.Top,
-                (int)wpfBounds.Width,
-                (int)wpfBounds.Height
-            );
-
-            // Loop through all connected screens and check for an intersection
-            foreach (var screen in System.Windows.Forms.Screen.AllScreens)
-            {
-                // IntersectsWith returns true if even a single pixel of the window is on this screen
-                if (screen.Bounds.IntersectsWith(windowDrawingBounds))
-                {
-                    return true;
-                }
-            }
-
-            return false; // The window is completely off-screen
+            return ODMVVM.Helpers.ScreenHelper.IsOnAnyScreen(new Rect(Left, Top, Width, Height));
         }
     }
 }

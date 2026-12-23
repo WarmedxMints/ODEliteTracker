@@ -15,6 +15,9 @@
              d:DesignHeight="1080"
              d:DesignWidth="1920">
     <UserControl.Resources>
+        <!--The usual one has no background, which is hard to read over other text-->
+        <Style TargetType="{x:Type ComboBox}"
+               BasedOn="{StaticResource AutoPlacementComboBox}" />
         <!--Tag is the kind of point-->
         <Style x:Key="PointIcon"
                TargetType="{x:Type Image}">

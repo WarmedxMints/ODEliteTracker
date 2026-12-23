@@ -16,6 +16,9 @@
              d:DesignHeight="1080"
              d:DesignWidth="1920">
     <UserControl.Resources>
+        <!--The usual one has no background, which is hard to read over other text-->
+        <Style TargetType="{x:Type ComboBox}"
+               BasedOn="{StaticResource AutoPlacementComboBox}" />
         <DataTemplate x:Key="DetailRow">
             <Grid Margin="0,1">
                 <Grid.ColumnDefinitions>

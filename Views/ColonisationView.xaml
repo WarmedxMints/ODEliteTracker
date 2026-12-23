@@ -22,6 +22,9 @@
              d:DesignHeight="1920"
              d:DesignWidth="1080">
     <UserControl.Resources>
+        <!--The usual one has no background, which is hard to read over other text-->
+        <Style TargetType="{x:Type ComboBox}"
+               BasedOn="{StaticResource AutoPlacementComboBox}" />
         <wpfconverters:ColonisationSelectedTabToIntConverter x:Key="ColonisationTabConverter" />
     </UserControl.Resources>
     <Grid Height="Auto">

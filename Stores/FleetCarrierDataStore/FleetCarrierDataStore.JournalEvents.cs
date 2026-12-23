@@ -32,250 +32,273 @@ namespace ODEliteTracker.Stores
 
             switch (evt.EventData)
             {
-                case CarrierStatsEvent.CarrierStatsEventArgs carrierStats:
-                    if (GetCarrier(carrierStats.CarrierID, out var stats, out var statsType, carrierStats.Callsign))
-                    {
-                        UpdateCarrierDataFromStatsEven(ref stats, carrierStats);
+                case CarrierStatsEvent.CarrierStatsEventArgs carrierStats: HandleCarrierStats(carrierStats); break;
+                case CarrierLocationEvent.CarrierLocationEventArgs cLocation: HandleCarrierLocation(cLocation); break;
+                case CarrierJumpRequestEvent.CarrierJumpRequestEventArgs jumpRequest: HandleCarrierJumpRequest(jumpRequest); break;
+                case CarrierJumpCancelledEvent.CarrierJumpCancelledEventArgs jCancelled: HandleCarrierJumpCancelled(jCancelled); break;
+                case CarrierTradeOrderEvent.CarrierTradeOrderEventArgs carrierTradeOrder: HandleCarrierTradeOrder(carrierTradeOrder); break;
+                case CarrierCrewServicesEvent.CarrierCrewServicesEventArgs carrierCrewServicesEventArgs: HandleCarrierCrewServices(carrierCrewServicesEventArgs); break;
+                case CarrierBankTransferEvent.CarrierBankTransferEventArgs bank: HandleCarrierBankTransfer(bank); break;
+                case CarrierDepositFuelEvent.CarrierDepositFuelEventArgs fuel: HandleCarrierDepositFuel(fuel); break;
+                case DockedEvent.DockedEventArgs docked: dockedMarketId = docked.MarketID; break;
+                case UndockedEvent.UndockedEventArgs: dockedMarketId = 0; break;
+                case CargoTransferEvent.CargoTransferEventArgs cargoTransfer: HandleCargoTransfer(cargoTransfer); break;
+            }
+        }
 
-                        if (!IsLive)
-                        {
-                            break;
-                        }
+        private void HandleCarrierStats(CarrierStatsEvent.CarrierStatsEventArgs carrierStats)
+        {
+            if (GetCarrier(carrierStats.CarrierID, out var stats, out var statsType, carrierStats.Callsign))
+            {
+                UpdateCarrierDataFromStatsEven(ref stats, carrierStats);
 
-                        switch (statsType)
-                        {
-                            case CarrierType.Unkown:
-                                break;
-                            case CarrierType.Personal:
-                                if (stats != null)
-                                    PersonalCarrierUpdated?.Invoke(this, stats);
-                                break;
-                            case CarrierType.Squadron:
-                                if (stats != null)
-                                    SquadCarrierUpdated?.Invoke(this, stats);
-                                break;
-                        }
-                    }
-                    if (string.IsNullOrEmpty(carrierStats?.CarrierType))
-                        return;
-                    if (carrierStats.CarrierType.Equals("FleetCarrier"))
-                    {
-                        UpdateCarrierDataFromStatsEven(ref personalCarrierData, carrierStats);
+                if (!IsLive)
+                {
+                    return;
+                }
+
+                switch (statsType)
+                {
+                    case CarrierType.Unkown:
                         break;
-                    }
-                    if (carrierStats.CarrierType.Equals("SquadronCarrier"))
-                    {
-                        UpdateCarrierDataFromStatsEven(ref squadCarrierData, carrierStats);
+                    case CarrierType.Personal:
+                        if (stats != null)
+                            PersonalCarrierUpdated?.Invoke(this, stats);
                         break;
+                    case CarrierType.Squadron:
+                        if (stats != null)
+                            SquadCarrierUpdated?.Invoke(this, stats);
+                        break;
+                }
+            }
+            if (string.IsNullOrEmpty(carrierStats?.CarrierType))
+                return;
+            if (carrierStats.CarrierType.Equals("FleetCarrier"))
+            {
+                UpdateCarrierDataFromStatsEven(ref personalCarrierData, carrierStats);
+                return;
+            }
+            if (carrierStats.CarrierType.Equals("SquadronCarrier"))
+            {
+                UpdateCarrierDataFromStatsEven(ref squadCarrierData, carrierStats);
+            }
+        }
+
+        private void HandleCarrierLocation(CarrierLocationEvent.CarrierLocationEventArgs cLocation)
+        {
+            if (!GetCarrier(cLocation.CarrierID, out var locationCar, out var locType))
+                return;
+
+            locationCar.StarSystem = cLocation.StarSystem;
+            locationCar.SystemAddress = cLocation.SystemAddress;
+            locationCar.BodyID = cLocation.BodyID;
+            locationCar.Destination.Reset();
+
+            if (!IsLive)
+            {
+                return;
+            }
+
+            switch (locType)
+            {
+                case CarrierType.Unkown:
+                    break;
+                case CarrierType.Personal:
+                    PersonalCarrierUpdated?.Invoke(this, locationCar);
+                    break;
+                case CarrierType.Squadron:
+                    SquadCarrierUpdated?.Invoke(this, locationCar);
+                    //Carrier location event is fired when logging in so check that isn't the case
+                    if (squadFleetCarrierTimer.TimerRunning || cLocation.Timestamp - sharedData.LastLoginTime < TimeSpan.FromSeconds(30))
+                        break;
+
+                    var notificationTime = (cLocation.Timestamp - DateTime.UtcNow) + TimeSpan.FromMinutes(5);
+
+                    if (notificationTime <= TimeSpan.Zero)
+                        break;
+
+                    //Jump request only fires for the person who set the jump
+                    //So if we get a new location for the 
+                    squadFleetCarrierTimer.UpdateRuntime(notificationTime);
+                    squadFleetCarrierTimer.Start();
+                    break;
+            }
+        }
+
+        private void HandleCarrierJumpRequest(CarrierJumpRequestEvent.CarrierJumpRequestEventArgs jumpRequest)
+        {
+            if (!GetCarrier(jumpRequest.CarrierID, out var jumpCar, out var jumpType))
+                return;
+            var timespan = (jumpRequest.DepartureTime - DateTime.UtcNow) + TimeSpan.FromMinutes(5);
+
+            if (timespan <= TimeSpan.Zero)
+                return;
+
+            jumpCar.Destination = new(jumpRequest.SystemName, jumpRequest.Body, jumpRequest.SystemAddress, jumpRequest.DepartureTime);
+
+            switch (jumpType)
+            {
+                case CarrierType.Unkown:
+                    break;
+                case CarrierType.Personal:
+                    if (timespan > TimeSpan.Zero)
+                    {
+                        fleetCarrierTimer.UpdateRuntime(timespan);
+                        fleetCarrierTimer.Start();
+                    }
+                    PersonalCarrierDestinationUpdated?.Invoke(this, jumpCar);
+                    break;
+                case CarrierType.Squadron:
+                    if (timespan > TimeSpan.Zero)
+                    {
+                        squadFleetCarrierTimer.UpdateRuntime(timespan);
+                        squadFleetCarrierTimer.Start();
+                    }
+
+                    SquadCarrierDestinationUpdated?.Invoke(this, jumpCar);
+                    break;
+            }
+        }
+
+        private void HandleCarrierJumpCancelled(CarrierJumpCancelledEvent.CarrierJumpCancelledEventArgs jCancelled)
+        {
+            if (!GetCarrier(jCancelled.CarrierID, out var cancelledCar, out var canType))
+                return;
+
+            cancelledCar.Destination = new();
+
+            switch (canType)
+            {
+                case CarrierType.Unkown:
+                    break;
+                case CarrierType.Personal:
+                    fleetCarrierTimer.Stop();
+                    if (IsLive)
+                    {
+                        PersonalCarrierDestinationUpdated?.Invoke(this, cancelledCar);
                     }
                     break;
-                case CarrierLocationEvent.CarrierLocationEventArgs cLocation:
-                    if (!GetCarrier(cLocation.CarrierID, out var locationCar, out var locType))
-                        return;
-
-                    locationCar.StarSystem = cLocation.StarSystem;
-                    locationCar.SystemAddress = cLocation.SystemAddress;
-                    locationCar.BodyID = cLocation.BodyID;
-                    locationCar.Destination.Reset();
-
-                    if (!IsLive)
+                case CarrierType.Squadron:
+                    squadFleetCarrierTimer.Stop();
+                    if (IsLive)
                     {
-                        break;
-                    }
-
-                    switch (locType)
-                    {
-                        case CarrierType.Unkown:
-                            break;
-                        case CarrierType.Personal:
-                            PersonalCarrierUpdated?.Invoke(this, locationCar);
-                            break;
-                        case CarrierType.Squadron:
-                            SquadCarrierUpdated?.Invoke(this, locationCar);
-                            //Carrier location event is fired when logging in so check that isn't the case
-                            if (squadFleetCarrierTimer.TimerRunning || cLocation.Timestamp - sharedData.LastLoginTime < TimeSpan.FromSeconds(30))
-                                break;
-
-                            var notificationTime = (cLocation.Timestamp - DateTime.UtcNow) + TimeSpan.FromMinutes(5);
-
-                            if (notificationTime <= TimeSpan.Zero)
-                                break;
-
-                            //Jump request only fires for the person who set the jump
-                            //So if we get a new location for the 
-                            squadFleetCarrierTimer.UpdateRuntime(notificationTime);
-                            squadFleetCarrierTimer.Start();
-                            break;
-                    }
-                    break;
-                case CarrierJumpRequestEvent.CarrierJumpRequestEventArgs jumpRequest:
-                    if (!GetCarrier(jumpRequest.CarrierID, out var jumpCar, out var jumpType))
-                        break;
-                    var timespan = (jumpRequest.DepartureTime - DateTime.UtcNow) + TimeSpan.FromMinutes(5);
-
-                    if (timespan <= TimeSpan.Zero)
-                        break;
-
-                    jumpCar.Destination = new(jumpRequest.SystemName, jumpRequest.Body, jumpRequest.SystemAddress, jumpRequest.DepartureTime);
-
-                    switch (jumpType)
-                    {
-                        case CarrierType.Unkown:
-                            break;
-                        case CarrierType.Personal:
-                            if (timespan > TimeSpan.Zero)
-                            {
-                                fleetCarrierTimer.UpdateRuntime(timespan);
-                                fleetCarrierTimer.Start();
-                            }
-                            PersonalCarrierDestinationUpdated?.Invoke(this, jumpCar);
-                            break;
-                        case CarrierType.Squadron:
-                            if (timespan > TimeSpan.Zero)
-                            {
-                                squadFleetCarrierTimer.UpdateRuntime(timespan);
-                                squadFleetCarrierTimer.Start();
-                            }
-
-                            SquadCarrierDestinationUpdated?.Invoke(this, jumpCar);
-                            break;
-                    }
-                    break;
-                case CarrierJumpCancelledEvent.CarrierJumpCancelledEventArgs jCancelled:
-                    if (!GetCarrier(jCancelled.CarrierID, out var cancelledCar, out var canType))
-                        break;
-
-                    cancelledCar.Destination = new();
-
-                    switch (canType)
-                    {
-                        case CarrierType.Unkown:
-                            break;
-                        case CarrierType.Personal:
-                            fleetCarrierTimer.Stop();
-                            if (IsLive)
-                            {
-                                PersonalCarrierDestinationUpdated?.Invoke(this, cancelledCar);
-                            }
-                            break;
-                        case CarrierType.Squadron:
-                            squadFleetCarrierTimer.Stop();
-                            if (IsLive)
-                            {
-                                SquadCarrierDestinationUpdated?.Invoke(this, cancelledCar);
-                            }
-                            break;
-                    }
-                    break;
-                case CarrierTradeOrderEvent.CarrierTradeOrderEventArgs carrierTradeOrder:
-                    if (carrierTradeOrder.BlackMarket)
-                        break;
-                    if (!GetCarrier(carrierTradeOrder.CarrierID, out var trade, out var orderType))
-                        break;
-                    switch (orderType)
-                    {
-                        case CarrierType.Unkown:
-                            break;
-                        case CarrierType.Personal:
-                            ProcessCarrierTradeOrder(ref trade, carrierTradeOrder, CarrierType.Personal);
-                            break;
-                        case CarrierType.Squadron:
-                            ProcessCarrierTradeOrder(ref trade, carrierTradeOrder, CarrierType.Squadron);
-                            break;
-                    }
-                    break;
-                case CarrierCrewServicesEvent.CarrierCrewServicesEventArgs carrierCrewServicesEventArgs:
-                    if (!GetCarrier(carrierCrewServicesEventArgs.CarrierID, out var crew, out var crewType))
-                        break;
-                    if (!crew.UpdateCrew(carrierCrewServicesEventArgs) && IsLive)
-                        return;
-                    switch (crewType)
-                    {
-                        case CarrierType.Unkown:
-                            break;
-                        case CarrierType.Personal:
-                            PersonalCarrierUpdated?.Invoke(this, crew);
-                            break;
-                        case CarrierType.Squadron:
-                            SquadCarrierUpdated?.Invoke(this, crew);
-                            break;
-                    }
-                    break;
-                case CarrierBankTransferEvent.CarrierBankTransferEventArgs bank:
-                    if (!GetCarrier(bank.CarrierID, out var bankCarrier, out var bankType))
-                        break;
-
-                    bankCarrier.Balance = bank.CarrierBalance;
-
-                    switch (bankType)
-                    {
-                        case CarrierType.Unkown:
-                            break;
-                        case CarrierType.Personal:
-                            PersonalCarrierUpdated?.Invoke(this, bankCarrier);
-                            break;
-                        case CarrierType.Squadron:
-                            SquadCarrierUpdated?.Invoke(this, bankCarrier);
-                            break;
-                    }
-                    break;
-                case CarrierDepositFuelEvent.CarrierDepositFuelEventArgs fuel:
-                    if (!GetCarrier(fuel.CarrierID, out var refueled, out var fuelType))
-                        break;
-                    refueled.FuelLevel = fuel.Total;
-
-                    if (!IsLive)
-                        break;
-                    switch (fuelType)
-                    {
-                        case CarrierType.Unkown:
-                            break;
-                        case CarrierType.Personal:
-                            PersonalCarrierUpdated?.Invoke(this, refueled);
-                            break;
-                        case CarrierType.Squadron:
-                            SquadCarrierUpdated?.Invoke(this, refueled);
-                            break;
-                    }
-                    break;
-                case DockedEvent.DockedEventArgs docked:
-                    dockedMarketId = docked.MarketID;
-                    break;
-                case UndockedEvent.UndockedEventArgs:
-                    dockedMarketId = 0;
-                    break;
-                case CargoTransferEvent.CargoTransferEventArgs cargoTransfer:
-                    if (GetCarrier(dockedMarketId, out var carrier, out var transferType) == false || cargoTransfer.Transfers == null || cargoTransfer.Transfers.Count <= 0)
-                        break;
-
-                    var cargoMoved = false;
-
-                    foreach (var transfer in cargoTransfer.Transfers)
-                    {
-                        var direction = 1;
-
-                        switch (transfer.Direction)
-                        {
-                            case CargoTransferDirection.ToCarrier:
-                                direction = 1;
-                                break;
-                            case CargoTransferDirection.ToShip:
-                                direction = -1;
-                                break;
-                            default:
-                                continue;
-                        }
-
-                        cargoMoved = TransferCargo(ref carrier, transfer.Type, transfer.Type, transfer.Count * direction, stolen: false) || cargoMoved;
-                    }
-
-                    if (cargoMoved)
-                    {
-                        FireCarrierStockUpdatedEventsIfLive(transferType);
+                        SquadCarrierDestinationUpdated?.Invoke(this, cancelledCar);
                     }
                     break;
             }
         }
+
+        private void HandleCarrierTradeOrder(CarrierTradeOrderEvent.CarrierTradeOrderEventArgs carrierTradeOrder)
+        {
+            if (carrierTradeOrder.BlackMarket)
+                return;
+            if (!GetCarrier(carrierTradeOrder.CarrierID, out var trade, out var orderType))
+                return;
+            switch (orderType)
+            {
+                case CarrierType.Unkown:
+                    break;
+                case CarrierType.Personal:
+                    ProcessCarrierTradeOrder(ref trade, carrierTradeOrder, CarrierType.Personal);
+                    break;
+                case CarrierType.Squadron:
+                    ProcessCarrierTradeOrder(ref trade, carrierTradeOrder, CarrierType.Squadron);
+                    break;
+            }
+        }
+
+        private void HandleCarrierCrewServices(CarrierCrewServicesEvent.CarrierCrewServicesEventArgs carrierCrewServicesEventArgs)
+        {
+            if (!GetCarrier(carrierCrewServicesEventArgs.CarrierID, out var crew, out var crewType))
+                return;
+            if (!crew.UpdateCrew(carrierCrewServicesEventArgs) && IsLive)
+                return;
+            switch (crewType)
+            {
+                case CarrierType.Unkown:
+                    break;
+                case CarrierType.Personal:
+                    PersonalCarrierUpdated?.Invoke(this, crew);
+                    break;
+                case CarrierType.Squadron:
+                    SquadCarrierUpdated?.Invoke(this, crew);
+                    break;
+            }
+        }
+
+        private void HandleCarrierBankTransfer(CarrierBankTransferEvent.CarrierBankTransferEventArgs bank)
+        {
+            if (!GetCarrier(bank.CarrierID, out var bankCarrier, out var bankType))
+                return;
+
+            bankCarrier.Balance = bank.CarrierBalance;
+
+            switch (bankType)
+            {
+                case CarrierType.Unkown:
+                    break;
+                case CarrierType.Personal:
+                    PersonalCarrierUpdated?.Invoke(this, bankCarrier);
+                    break;
+                case CarrierType.Squadron:
+                    SquadCarrierUpdated?.Invoke(this, bankCarrier);
+                    break;
+            }
+        }
+
+        private void HandleCarrierDepositFuel(CarrierDepositFuelEvent.CarrierDepositFuelEventArgs fuel)
+        {
+            if (!GetCarrier(fuel.CarrierID, out var refueled, out var fuelType))
+                return;
+            refueled.FuelLevel = fuel.Total;
+
+            if (!IsLive)
+                return;
+            switch (fuelType)
+            {
+                case CarrierType.Unkown:
+                    break;
+                case CarrierType.Personal:
+                    PersonalCarrierUpdated?.Invoke(this, refueled);
+                    break;
+                case CarrierType.Squadron:
+                    SquadCarrierUpdated?.Invoke(this, refueled);
+                    break;
+            }
+        }
+
+        private void HandleCargoTransfer(CargoTransferEvent.CargoTransferEventArgs cargoTransfer)
+        {
+            if (GetCarrier(dockedMarketId, out var carrier, out var transferType) == false || cargoTransfer.Transfers == null || cargoTransfer.Transfers.Count <= 0)
+                return;
+
+            var cargoMoved = false;
+
+            foreach (var transfer in cargoTransfer.Transfers)
+            {
+                var direction = 1;
+
+                switch (transfer.Direction)
+                {
+                    case CargoTransferDirection.ToCarrier:
+                        direction = 1;
+                        break;
+                    case CargoTransferDirection.ToShip:
+                        direction = -1;
+                        break;
+                    default:
+                        continue;
+                }
+
+                cargoMoved = TransferCargo(ref carrier, transfer.Type, transfer.Type, transfer.Count * direction, stolen: false) || cargoMoved;
+            }
+
+            if (cargoMoved)
+            {
+                FireCarrierStockUpdatedEventsIfLive(transferType);
+            }
+        }
+
         private bool GetCarrier(ulong id, out FleetCarrier carrier, out CarrierType carrierType, string callsign = "")
         {
             if (personalCarrierData?.CarrierID == id)

@@ -16,15 +16,8 @@ namespace ODEliteTracker.Stores
 
             lastThursday = previous;
 
-            var outdatedMegaships = megaShipScans.Where(x => x.ScanDate < lastThursday);
-
-            if (outdatedMegaships.Any() == false)
+            if (megaShipScans.RemoveAll(x => x.ScanDate < lastThursday) == 0)
                 return;
-
-            foreach (var ms in outdatedMegaships)
-            {
-                megaShipScans.Remove(ms);
-            }
 
             MegaShipScansUpdated?.Invoke(this, EventArgs.Empty);
         }

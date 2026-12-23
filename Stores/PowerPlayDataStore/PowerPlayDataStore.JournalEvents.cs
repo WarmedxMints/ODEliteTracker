@@ -55,240 +55,271 @@ namespace ODEliteTracker.Stores
 
             switch (evt.EventData)
             {
-                case LoadGameEvent.LoadGameEventArgs load:
-                    odyssey = load.Odyssey;
-                    ClearActivities(cycle);
-                    if (IsLive)
+                case LoadGameEvent.LoadGameEventArgs load: HandleLoadGame(load, cycle); break;
+                case LocationEvent.LocationEventArgs location: HandleLocation(location, cycle); break;
+                case FSDJumpEvent.FSDJumpEventArgs fsdJump: HandleFSDJump(fsdJump, cycle); break;
+                case CarrierJumpEvent.CarrierJumpEventArgs cJump: HandleCarrierJump(cJump, cycle); break;
+                case PowerplayEvent.PowerplayEventArgs powerplay: HandlePowerplay(powerplay); break;
+                case PowerplayRankEvent.PowerplayRankEventArgs rank: HandlePowerplayRank(rank); break;
+                case PowerplayMeritsEvent.PowerplayMeritsEventArgs merits: HandlePowerplayMerits(merits, cycle); break;
+                case PowerplayCollectEvent.PowerplayCollectEventArgs powerplayCollect: HandlePowerplayCollect(powerplayCollect, cycle); break;
+                case PowerplayDeliverEvent.PowerplayDeliverEventArgs powerplayDeliver: HandlePowerplayDeliver(powerplayDeliver, cycle, evt.TimeStamp); break;
+                case ShipTargetedEvent.ShipTargetedEventArgs shipTargeted: HandleShipTargeted(shipTargeted, cycle, evt.TimeStamp); break;
+                case SupercruiseDestinationDropEvent.SupercruiseDestinationDropEventArgs destinationDropEvent: HandleSupercruiseDestinationDrop(destinationDropEvent, cycle, evt.TimeStamp); break;
+                case SupercruiseEntryEvent.SupercruiseEntryEventArgs: ClearActivities(cycle); break;
+                case BountyEvent.BountyEventArgs bnty: SetActivity(cycle, "Bounties", evt.TimeStamp, bnty.Rewards.Count); break;
+                case FactionKillBondEvent.FactionKillBondEventArgs factionKillBond: HandleFactionKillBond(factionKillBond, cycle, evt.TimeStamp); break;
+                case MissionCompletedEvent.MissionCompletedEventArgs missionCompleted: HandleMissionCompleted(missionCompleted, cycle, evt.TimeStamp); break;
+                case DatalinkScanEvent.DatalinkScanEventArgs datalink: HandleDatalinkScan(datalink, cycle, evt.TimeStamp); break;
+                case DataScannedEvent.DataScannedEventArgs datascan: HandleDataScanned(datascan, cycle, evt.TimeStamp); break;
+                case SearchAndRescueEvent.SearchAndRescueEventArgs: SetActivity(cycle, "Search & Rescue", evt.TimeStamp); break;
+                case MarketSellEvent.MarketSellEventArgs sell: HandleMarketSell(sell, cycle, evt.TimeStamp); break;
+                case SellExplorationDataEvent.SellExplorationDataEventArgs:
+                case MultiSellExplorationDataEvent.MultiSellExplorationDataEventArgs: SetActivity(cycle, "Cartographic Data Sales", evt.TimeStamp); break;
+                case SellOrganicDataEvent.SellOrganicDataEventArgs: SetActivity(cycle, "Exobiology Sales", evt.TimeStamp); break;
+                case HoloscreenHackedEvent.HoloscreenHackedEventArgs: SetActivity(cycle, "Holoscreen Hacks", evt.TimeStamp); break;
+                case DiedEvent.DiedEventArgs: ClearActivities(cycle); break;
+            }
+        }
+
+        private void HandleLoadGame(LoadGameEvent.LoadGameEventArgs load, DateTime cycle)
+        {
+            odyssey = load.Odyssey;
+            ClearActivities(cycle);
+            if (IsLive)
+            {
+                var currentCycle = EliteHelpers.PreviousThursday();
+                if (currentCycle == this.currentCycle)
+                    return;
+
+                var systemsToRemove = new List<ulong>();
+                foreach (var powerSystem in systems)
+                {
+                    if (powerSystem.Value.CycleData.ContainsKey(this.currentCycle) == false)
                     {
-                        var currentCycle = EliteHelpers.PreviousThursday();
-                        if (currentCycle == this.currentCycle)
-                            break;
-
-                        var systemsToRemove = new List<ulong>();
-                        foreach (var powerSystem in systems)
-                        {
-                            if (powerSystem.Value.CycleData.ContainsKey(this.currentCycle) == false)
-                            {
-                                systemsToRemove.Add(powerSystem.Key);
-                            }
-                        }
-
-                        foreach (var sys in systemsToRemove)
-                        {
-                            systems.Remove(sys);
-                        }
-
-                        previousCycle = EliteHelpers.PreviousThursday(1);
-                        this.currentCycle = currentCycle;
-                        nextCycle = EliteHelpers.NextThursday();
-
-                        CyclesUpdated?.Invoke(this, EventArgs.Empty);
+                        systemsToRemove.Add(powerSystem.Key);
                     }
-                    break;
-                case LocationEvent.LocationEventArgs location:
-                    ClearActivities(cycle);
-                    if (location.Powers is null || location.Powers.Count == 0)
+                }
+
+                foreach (var sys in systemsToRemove)
+                {
+                    systems.Remove(sys);
+                }
+
+                previousCycle = EliteHelpers.PreviousThursday(1);
+                this.currentCycle = currentCycle;
+                nextCycle = EliteHelpers.NextThursday();
+
+                CyclesUpdated?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        private void HandleLocation(LocationEvent.LocationEventArgs location, DateTime cycle)
+        {
+            ClearActivities(cycle);
+            if (location.Powers is null || location.Powers.Count == 0)
+            {
+                return;
+            }
+            var system = new PowerPlaySystem(location, cycle);
+            Add_UpdateSystem(system, cycle);
+        }
+
+        private void HandleFSDJump(FSDJumpEvent.FSDJumpEventArgs fsdJump, DateTime cycle)
+        {
+            ClearActivities(cycle);
+            if (fsdJump.Powers is null || fsdJump.Powers.Count == 0)
+            {
+                return;
+            }
+            var ppSystem = new PowerPlaySystem(fsdJump, cycle);
+            Add_UpdateSystem(ppSystem, cycle);
+        }
+
+        private void HandleCarrierJump(CarrierJumpEvent.CarrierJumpEventArgs cJump, DateTime cycle)
+        {
+            ClearActivities(cycle);
+            if (cJump.Powers is null || cJump.Powers.Count == 0)
+            {
+                return;
+            }
+            var pSystem = new PowerPlaySystem(cJump, cycle);
+            Add_UpdateSystem(pSystem, cycle);
+        }
+
+        private void HandlePowerplay(PowerplayEvent.PowerplayEventArgs powerplay)
+        {
+            pledgeData ??= new(powerplay);
+            pledgeData.Update(powerplay);
+
+            if (IsLive)
+                PledgeDataUpdated?.Invoke(this, pledgeData);
+        }
+
+        private void HandlePowerplayRank(PowerplayRankEvent.PowerplayRankEventArgs rank)
+        {
+            if (PledgeData == null)
+                return;
+            PledgeData.Rank = rank.Rank;
+            if (IsLive)
+                PledgeDataUpdated?.Invoke(this, PledgeData);
+        }
+
+        private void HandlePowerplayMerits(PowerplayMeritsEvent.PowerplayMeritsEventArgs merits, DateTime cycle)
+        {
+            //#if DEBUG
+            //                    if (systems.TryGetValue(currentSystemAddress, out var csystem))
+            //                    {
+            //                        if (csystem.CycleData.TryGetValue(cycle, out var ppData))
+            //                        {
+            //                            ppData.MeritList.Add(new("Total", merits.MeritsGained));
+            //                        }
+            //                        else
+            //                        {
+            //                            var pdata = new PowerplayCycleData();
+
+            //                            pdata.MeritList.Add(new("Total", merits.MeritsGained));
+            //                            csystem.CycleData.Add(cycle, pdata);
+            //                        }
+            //                    }
+            //#endif
+            if (systems.TryGetValue(currentSystemAddress, out var powerplaySystem))
+            {
+                UpdatePledgeData(merits);
+
+                if (powerplaySystem.CycleData.TryGetValue(cycle, out var ppData))
+                {
+                    AddMerits(ppData, merits.MeritsGained);
+                    UpdateSystemIfLive(powerplaySystem);
+                    return;
+                }
+
+                var data = new PowerplayCycleData();
+
+                AddMerits(data, merits.MeritsGained);
+
+                if (powerplaySystem.CycleData.TryAdd(cycle, data))
+                {
+                    UpdateSystemIfLive(powerplaySystem);
+                }
+            }
+        }
+
+        private void HandlePowerplayCollect(PowerplayCollectEvent.PowerplayCollectEventArgs powerplayCollect, DateTime cycle)
+        {
+            if (systems.TryGetValue(currentSystemAddress, out var system))
+            {
+                var itemName = powerplayCollect.GetTypeCollected();
+
+                if (system.CycleData.TryGetValue(cycle, out var ppData))
+                {
+                    if (ppData.GoodsCollected.ContainsKey(itemName))
                     {
-                        break;
-                    }
-                    var system = new PowerPlaySystem(location, cycle);
-                    Add_UpdateSystem(system, cycle);
-                    break;
-                case FSDJumpEvent.FSDJumpEventArgs fsdJump:
-                    ClearActivities(cycle);
-                    if (fsdJump.Powers is null || fsdJump.Powers.Count == 0)
-                    {
-                        break;
-                    }
-                    var ppSystem = new PowerPlaySystem(fsdJump, cycle);
-                    Add_UpdateSystem(ppSystem, cycle);
-                    break;
-                case CarrierJumpEvent.CarrierJumpEventArgs cJump:
-                    ClearActivities(cycle);
-                    if (cJump.Powers is null || cJump.Powers.Count == 0)
-                    {
-                        break;
-                    }
-                    var pSystem = new PowerPlaySystem(cJump, cycle);
-                    Add_UpdateSystem(pSystem, cycle);
-                    break;
-                case PowerplayEvent.PowerplayEventArgs powerplay:
-                    pledgeData ??= new(powerplay);
-                    pledgeData.Update(powerplay);
-
-                    if (IsLive)
-                        PledgeDataUpdated?.Invoke(this, pledgeData);
-                    break;
-                case PowerplayRankEvent.PowerplayRankEventArgs rank:
-                    if (PledgeData == null)
-                        break;
-                    PledgeData.Rank = rank.Rank;
-                    if (IsLive)
-                        PledgeDataUpdated?.Invoke(this, PledgeData);
-                    break;
-                case PowerplayMeritsEvent.PowerplayMeritsEventArgs merits:
-                    //#if DEBUG
-                    //                    if (systems.TryGetValue(currentSystemAddress, out var csystem))
-                    //                    {
-                    //                        if (csystem.CycleData.TryGetValue(cycle, out var ppData))
-                    //                        {
-                    //                            ppData.MeritList.Add(new("Total", merits.MeritsGained));
-                    //                        }
-                    //                        else
-                    //                        {
-                    //                            var pdata = new PowerplayCycleData();
-
-                    //                            pdata.MeritList.Add(new("Total", merits.MeritsGained));
-                    //                            csystem.CycleData.Add(cycle, pdata);
-                    //                        }
-                    //                    }
-                    //#endif
-                    if (systems.TryGetValue(currentSystemAddress, out var powerplaySystem))
-                    {
-                        UpdatePledgeData(merits);
-
-                        if (powerplaySystem.CycleData.TryGetValue(cycle, out var ppData))
-                        {
-                            AddMerits(ppData, merits.MeritsGained);
-                            UpdateSystemIfLive(powerplaySystem);
-                            break;
-                        }
-
-                        var data = new PowerplayCycleData();
-
-                        AddMerits(data, merits.MeritsGained);
-
-                        if (powerplaySystem.CycleData.TryAdd(cycle, data))
-                        {
-                            UpdateSystemIfLive(powerplaySystem);
-                        }
-                    }
-                    break;
-                case PowerplayCollectEvent.PowerplayCollectEventArgs powerplayCollect:
-                    if (systems.TryGetValue(currentSystemAddress, out system))
-                    {
-                        var itemName = powerplayCollect.GetTypeCollected();
-
-                        if (system.CycleData.TryGetValue(cycle, out var ppData))
-                        {
-                            if (ppData.GoodsCollected.ContainsKey(itemName))
-                            {
-                                ppData.GoodsCollected[itemName] += powerplayCollect.Count;
-                                UpdateSystemIfLive(system);
-                                break;
-                            }
-
-                            if (ppData.GoodsCollected.TryAdd(itemName, powerplayCollect.Count))
-                            {
-                                UpdateSystemIfLive(system);
-                            }
-                            break;
-                        }
-                    }
-                    break;
-                case PowerplayDeliverEvent.PowerplayDeliverEventArgs powerplayDeliver:
-                    if (systems.TryGetValue(currentSystemAddress, out system))
-                    {
-                        SetActivity(cycle, "Powerplay Deliveries", evt.TimeStamp);
-                        var itemName = powerplayDeliver.GetTypeCollected();
-
-                        if (system.CycleData.TryGetValue(cycle, out var ppData))
-                        {
-                            if (ppData.GoodsDelivered.ContainsKey(itemName))
-                            {
-                                ppData.GoodsDelivered[itemName] += powerplayDeliver.Count;
-                                UpdateSystemIfLive(system);
-                                break;
-                            }
-
-                            if (ppData.GoodsDelivered.TryAdd(itemName, powerplayDeliver.Count))
-                            {
-                                UpdateSystemIfLive(system);
-                            }
-                            break;
-                        }
-                    }
-                    break;
-                case ShipTargetedEvent.ShipTargetedEventArgs shipTargeted:
-                    if (string.IsNullOrEmpty(shipTargeted.LegalStatus) && shipTargeted.LegalStatus == "Enemy")
-                    {
-                        SetActivity(cycle, "Enemy Kill", evt.TimeStamp);
+                        ppData.GoodsCollected[itemName] += powerplayCollect.Count;
+                        UpdateSystemIfLive(system);
                         return;
                     }
-                    if (shipTargeted.ScanStage > 2)
-                        SetActivity(cycle, "Ship Scans", evt.TimeStamp);
-                    break;
-                case SupercruiseDestinationDropEvent.SupercruiseDestinationDropEventArgs destinationDropEvent:
-                    if (destinationDropEvent.Type.StartsWith("$Warzone_Powerplay"))
-                    {
-                        inPowerplayCZ = true;
-                        SetActivity(cycle, "Enemy CZ Kills", evt.TimeStamp);
-                    }
-                    break;
-                case SupercruiseEntryEvent.SupercruiseEntryEventArgs scEntry:
-                    ClearActivities(cycle);
-                    break;
-                case BountyEvent.BountyEventArgs bnty:
-                    SetActivity(cycle, "Bounties", evt.TimeStamp, bnty.Rewards.Count);
-                    break;
-                case FactionKillBondEvent.FactionKillBondEventArgs factionKillBond:
-                    if (string.Equals(factionKillBond.AwardingFaction, pledgeData?.Power))
-                    {
-                        SetActivity(cycle, "Enemy CZ Kills", evt.TimeStamp);
-                    }
-                    break;
-                case MissionCompletedEvent.MissionCompletedEventArgs missionCompleted:
-                    if (missionCompleted.Name.Contains("Mission_Altruism"))
-                    {
-                        SetActivity(cycle, "Donations", evt.TimeStamp);
-                        break;
-                    }
 
-                    if (missionCompleted.Name.Contains("Mission_OnFoot_RebootRestore"))
+                    if (ppData.GoodsCollected.TryAdd(itemName, powerplayCollect.Count))
                     {
-                        SetActivity(cycle, "Settlement Restore", evt.TimeStamp);
+                        UpdateSystemIfLive(system);
                     }
-                    break;
-                case DatalinkScanEvent.DatalinkScanEventArgs datalink:
-                    if (datalink.Message.Contains("$Datascan_ShipUplink;"))
-                        SetActivity(cycle, "Data Link Scans", evt.TimeStamp);
-                    break;
-                case DataScannedEvent.DataScannedEventArgs datascan:
-                    if (datascan.Type.Contains("$Datascan_ShipUplink;"))
-                        SetActivity(cycle, "Data Link Scans", evt.TimeStamp);
-                    break;
-                case SearchAndRescueEvent.SearchAndRescueEventArgs:
-                    SetActivity(cycle, "Search & Rescue", evt.TimeStamp);
-                    break;
-                case MarketSellEvent.MarketSellEventArgs sell:
-                    if (sell.AvgPricePaid == 0)
-                    {
-                        SetActivity(cycle, "Mined Ore Sales", evt.TimeStamp);
-                        break;
-                    }
-
-                    if (EliteCommodityHelpers.IsRare(sell.Type))
-                    {
-                        SetActivity(cycle, "Rare Good Sales", evt.TimeStamp);
-                        break;
-                    }
-                    SetActivity(cycle, "Market Sales", evt.TimeStamp);
-                    break;
-                case SellExplorationDataEvent.SellExplorationDataEventArgs:
-                case MultiSellExplorationDataEvent.MultiSellExplorationDataEventArgs:
-                    SetActivity(cycle, "Cartographic Data Sales", evt.TimeStamp);
-                    break;
-                case SellOrganicDataEvent.SellOrganicDataEventArgs:
-                    SetActivity(cycle, "Exobiology Sales", evt.TimeStamp);
-                    break;
-                case HoloscreenHackedEvent.HoloscreenHackedEventArgs:
-                    SetActivity(cycle, "Holoscreen Hacks", evt.TimeStamp);
-                    break;
-                case DiedEvent.DiedEventArgs:
-                    ClearActivities(cycle);
-                    break;
-
+                }
             }
+        }
+
+        private void HandlePowerplayDeliver(PowerplayDeliverEvent.PowerplayDeliverEventArgs powerplayDeliver, DateTime cycle, DateTime timeStamp)
+        {
+            if (systems.TryGetValue(currentSystemAddress, out var system))
+            {
+                SetActivity(cycle, "Powerplay Deliveries", timeStamp);
+                var itemName = powerplayDeliver.GetTypeCollected();
+
+                if (system.CycleData.TryGetValue(cycle, out var ppData))
+                {
+                    if (ppData.GoodsDelivered.ContainsKey(itemName))
+                    {
+                        ppData.GoodsDelivered[itemName] += powerplayDeliver.Count;
+                        UpdateSystemIfLive(system);
+                        return;
+                    }
+
+                    if (ppData.GoodsDelivered.TryAdd(itemName, powerplayDeliver.Count))
+                    {
+                        UpdateSystemIfLive(system);
+                    }
+                }
+            }
+        }
+
+        private void HandleShipTargeted(ShipTargetedEvent.ShipTargetedEventArgs shipTargeted, DateTime cycle, DateTime timeStamp)
+        {
+            if (string.IsNullOrEmpty(shipTargeted.LegalStatus) && shipTargeted.LegalStatus == "Enemy")
+            {
+                SetActivity(cycle, "Enemy Kill", timeStamp);
+                return;
+            }
+            if (shipTargeted.ScanStage > 2)
+                SetActivity(cycle, "Ship Scans", timeStamp);
+        }
+
+        private void HandleSupercruiseDestinationDrop(SupercruiseDestinationDropEvent.SupercruiseDestinationDropEventArgs destinationDropEvent, DateTime cycle, DateTime timeStamp)
+        {
+            if (destinationDropEvent.Type.StartsWith("$Warzone_Powerplay"))
+            {
+                inPowerplayCZ = true;
+                SetActivity(cycle, "Enemy CZ Kills", timeStamp);
+            }
+        }
+
+        private void HandleFactionKillBond(FactionKillBondEvent.FactionKillBondEventArgs factionKillBond, DateTime cycle, DateTime timeStamp)
+        {
+            if (string.Equals(factionKillBond.AwardingFaction, pledgeData?.Power))
+            {
+                SetActivity(cycle, "Enemy CZ Kills", timeStamp);
+            }
+        }
+
+        private void HandleMissionCompleted(MissionCompletedEvent.MissionCompletedEventArgs missionCompleted, DateTime cycle, DateTime timeStamp)
+        {
+            if (missionCompleted.Name.Contains("Mission_Altruism"))
+            {
+                SetActivity(cycle, "Donations", timeStamp);
+                return;
+            }
+
+            if (missionCompleted.Name.Contains("Mission_OnFoot_RebootRestore"))
+            {
+                SetActivity(cycle, "Settlement Restore", timeStamp);
+            }
+        }
+
+        private void HandleDatalinkScan(DatalinkScanEvent.DatalinkScanEventArgs datalink, DateTime cycle, DateTime timeStamp)
+        {
+            if (datalink.Message.Contains("$Datascan_ShipUplink;"))
+                SetActivity(cycle, "Data Link Scans", timeStamp);
+        }
+
+        private void HandleDataScanned(DataScannedEvent.DataScannedEventArgs datascan, DateTime cycle, DateTime timeStamp)
+        {
+            if (datascan.Type.Contains("$Datascan_ShipUplink;"))
+                SetActivity(cycle, "Data Link Scans", timeStamp);
+        }
+
+        private void HandleMarketSell(MarketSellEvent.MarketSellEventArgs sell, DateTime cycle, DateTime timeStamp)
+        {
+            if (sell.AvgPricePaid == 0)
+            {
+                SetActivity(cycle, "Mined Ore Sales", timeStamp);
+                return;
+            }
+
+            if (EliteCommodityHelpers.IsRare(sell.Type))
+            {
+                SetActivity(cycle, "Rare Good Sales", timeStamp);
+                return;
+            }
+            SetActivity(cycle, "Market Sales", timeStamp);
         }
     }
 }

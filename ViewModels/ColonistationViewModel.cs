@@ -731,6 +731,8 @@ namespace ODEliteTracker.ViewModels
             OnPropertyChanged(nameof(SelectedCommanderSystem));
             ColonisationBuildTotals.SortLists(settings.ColonisationSettings.BuildTotalSorting);
             ColonisationBuildTotals.BuildItemList(SelectedBuild);
+            //The market for the build tabs needs the list above
+            CheckMarket();
             OnModelLive(true);
         }
 
@@ -766,8 +768,7 @@ namespace ODEliteTracker.ViewModels
                         continue;
                     var commodity = new StationCommodityVM(item, true)
                     {
-                        Required = required.RemainingCount,
-                        CarrierStockValue = required.CarrierStockValue
+                        Required = required.RemainingCount
                     };
 
                     market.ItemsForSale.Add(commodity);
@@ -783,8 +784,7 @@ namespace ODEliteTracker.ViewModels
 
                     var commodity = new StationCommodityVM(item, true)
                     {
-                        Required = required.RemainingCount,
-                        CarrierStockValue = required.CarrierStockValue
+                        Required = required.RemainingCount
                     };
 
                     market.ItemsForSale.Add(commodity);
@@ -799,8 +799,7 @@ namespace ODEliteTracker.ViewModels
 
                     var commodity = new StationCommodityVM(item, true)
                     {
-                        Required = required.Demand,
-                        CarrierStockValue = required.CarrierStockValue
+                        Required = required.Demand
                     };
 
                     market.ItemsForSale.Add(commodity);
@@ -816,8 +815,7 @@ namespace ODEliteTracker.ViewModels
 
                     var commodity = new StationCommodityVM(item, true)
                     {
-                        Required = required.RequiredAmount,
-                        CarrierStockValue = required.CarrierStockValue
+                        Required = required.RequiredAmount
                     };
 
                     market.ItemsForSale.Add(commodity);
@@ -833,14 +831,15 @@ namespace ODEliteTracker.ViewModels
 
                     var commodity = new StationCommodityVM(item, true)
                     {
-                        Required = required.RequiredAmount,
-                        CarrierStockValue = required?.CarrierStockValue ?? 0
+                        Required = required.RequiredAmount
                     };
 
                     market.ItemsForSale.Add(commodity);
                     continue;
                 }
             }
+
+            market.UpdateCarrierStock(fcDataStore.SwitchableCarrierData);
 
             Application.Current.Dispatcher.Invoke(() => CurrentMarket = market);
         }
@@ -909,7 +908,7 @@ namespace ODEliteTracker.ViewModels
         private void OnCarrierStockUpdated(object? sender, FleetCarrier e)
         {
             ColonisationBuildTotals.OnCarrierStockUpdated(e);
-            //CheckMarket();
+            CurrentMarket?.UpdateCarrierStock(e);
 
             OnPropertyChanged(nameof(ShoppingListResources));
             OnPropertyChanged(nameof(SelectedDepotResources));

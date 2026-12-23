@@ -34,6 +34,14 @@ namespace ODEliteTracker.ViewModels.ModelViews.Market
             return new(market.MarketID, market.StationName, market.StarSystem);
         }
 
+        internal void UpdateCarrierStock(Models.FleetCarrier.FleetCarrier? carrier)
+        {
+            foreach (var item in ItemsForSale)
+            {
+                item.CarrierStockValue = carrier?.Stock.FirstOrDefault(x => x.Stolen == false && string.Equals(x.FdevName, item.Name, StringComparison.OrdinalIgnoreCase))?.StockCount ?? 0;
+            }
+        }
+
         internal void UpdateWathedMarketDemands(WatchedMarketVM known)
         {
             List<StationCommodityVM> itemsToRemove = [];

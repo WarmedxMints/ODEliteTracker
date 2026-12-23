@@ -52,8 +52,8 @@ namespace ODEliteTracker.Stores
             set
             {
                 settings.CarrierSettings.SwitchableCarrierType = value;
-                if (SwitchableCarrierData != null)
-                    SwitchableCarrierStockUpdated?.Invoke(this, SwitchableCarrierData);
+                //Sent even if there's no data for this one, or the stock of the other would still be showing
+                SwitchableCarrierStockUpdated?.Invoke(this, SwitchableCarrierData ?? new());
             }
         }
 
@@ -138,6 +138,7 @@ namespace ODEliteTracker.Stores
         public override void ClearData()
         {
             personalCarrierData = null;
+            squadCarrierData = null;
             dockedMarketId = 0;
             fleetCarrierTimer.Stop();
 
@@ -833,7 +834,10 @@ namespace ODEliteTracker.Stores
                         SquadCarrierStockUpdated?.Invoke(this, carrier);
                         break;
                 }
-                SwitchableCarrierStockUpdated?.Invoke(this, carrier);
+
+                //This could be the market of either carrier
+                if (carrierType == SwitchableCarrierType)
+                    SwitchableCarrierStockUpdated?.Invoke(this, carrier);
             }
         }
     }

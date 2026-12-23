@@ -48,7 +48,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Market
         public long Stock { get; set; }
         public long Demand { get => demand; set { demand = value; OnPropertyChanged(); } }
         public string DemandString => $"{Demand:N0} t";
-        public long Required { get => required; set { required = value; OnPropertyChanged(); } }
+        public long Required { get => required; set { required = value; OnPropertyChanged(); OnPropertyChanged(nameof(CarrierStockDiff)); } }
         public long CarrierStockValue
         {
             get => carrierStockValue;

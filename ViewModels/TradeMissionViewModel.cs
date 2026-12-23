@@ -167,18 +167,16 @@ namespace ODEliteTracker.ViewModels
 
         private void OnCarrierStockUpdated(object? sender, FleetCarrier e)
         {
-            if (e.Stock == null || e.Stock.Count == 0 || CommodityTradeStack == null || CommodityTradeStack.Stacks.Count == 0)
+            if (CommodityTradeStack == null)
                 return;
 
-            foreach (var item in e.Stock)
+            //Every stack is set, as this carrier may not have something that the last one did
+            foreach (var stack in CommodityTradeStack.Stacks)
             {
-                var stack = CommodityTradeStack.Stacks.FirstOrDefault(x => string.Equals(x.FdevCommodity, item.FdevName, StringComparison.OrdinalIgnoreCase));
+                var stock = e.Stock.FirstOrDefault(x => x.Stolen == false && string.Equals(x.FdevName, stack.FdevCommodity, StringComparison.OrdinalIgnoreCase))?.StockCount ?? 0;
 
-                if (stack == null)
-                    continue;
-
-                stack.CarrierStockInt = item.StockCount;
-                stack.CarrierDiffInt = item.StockCount == 0 ? 0 : item.StockCount - stack.CommodityCountInt;
+                stack.CarrierStockInt = stock;
+                stack.CarrierDiffInt = stock == 0 ? 0 : stock - stack.CommodityCountInt;
             }
         }
     }

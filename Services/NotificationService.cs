@@ -105,17 +105,19 @@ namespace ODEliteTracker.Services
             Notify(() => new TestNotification(string.Empty, messageOptions, notificationSettings));
         }
 
-        internal void SetClipboard(string? value)
-        {
-            if (string.IsNullOrEmpty(value))
-            {
-                return;
-            }
+        internal void SetClipboard(string? value) => SetClipboard(value, "Copied To Clipboard");
 
-            if (ODMVVM.Helpers.OperatingSystem.SetStringToClipboard(value) && NotificationsEnabled && settingsStore.NotificationSettings.Options.HasFlag(NotificationOptions.CopyToClipboard))
+        /// <returns>True if it was copied</returns>
+        internal bool SetClipboard(string? value, string message)
+        {
+            if (string.IsNullOrEmpty(value) || !ODMVVM.Helpers.OperatingSystem.SetStringToClipboard(value))
+                return false;
+
+            if (NotificationsEnabled && settingsStore.NotificationSettings.Options.HasFlag(NotificationOptions.CopyToClipboard))
             {
-                ShowBasicNotification(new("Clipboard", [value, "Copied To Clipboard"], NotificationOptions.CopyToClipboard));
+                ShowBasicNotification(new("Clipboard", [value, message], NotificationOptions.CopyToClipboard));
             }
+            return true;
         }
 
         internal void ShowBasicNotification(NotificationArgs args)

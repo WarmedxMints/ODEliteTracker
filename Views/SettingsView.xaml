@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
+             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:themes="clr-namespace:ODEliteTracker.Themes"
              xmlns:wpfconverters="clr-namespace:ODEliteTracker.WPFConverters"
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
@@ -805,6 +806,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <TextBlock Text="APPLICATION"
                                    FontSize="{DynamicResource AppFontLarge}"
@@ -829,6 +831,49 @@
                                   VerticalAlignment="Center"
                                   IsChecked="{Binding OpenBuildLinks}"
                                   IsThreeState="False" />
+                        <StackPanel Grid.Row="3"
+                                    ToolTip="If more than one has a system to auto copy then the first in this list is used. Turn auto copy on or off on their own pages">
+                            <TextBlock Text="AUTO COPY ORDER"
+                                       Margin="0,10,0,5"
+                                       Foreground="{DynamicResource Header}" />
+                            <ItemsControl ItemsSource="{Binding AutoCopyOrder}"
+                                          Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="5,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}"
+                                                       VerticalAlignment="Center" />
+                                            <Button Grid.Column="1"
+                                                    Style="{DynamicResource EliteStyleButton}"
+                                                    Command="{Binding DataContext.MoveAutoCopyUpCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip="Move Up"
+                                                    Width="26"
+                                                    Height="24"
+                                                    Padding="0"
+                                                    Margin="2,0">
+                                                <icons:ODIcon Kind="Up" />
+                                            </Button>
+                                            <Button Grid.Column="2"
+                                                    Style="{DynamicResource EliteStyleButton}"
+                                                    Command="{Binding DataContext.MoveAutoCopyDownCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip="Move Down"
+                                                    Width="26"
+                                                    Height="24"
+                                                    Padding="0">
+                                                <icons:ODIcon Kind="Down" />
+                                            </Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
                     </Grid>
                 </Border>
             </Grid>

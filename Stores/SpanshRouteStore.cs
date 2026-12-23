@@ -1,6 +1,7 @@
 ﻿using EliteJournalReader;
 using EliteJournalReader.Events;
 using ODEliteTracker.Database;
+using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Models.Spansh;
 using ODEliteTracker.Services;
 using ODEliteTracker.ViewModels.ModelViews.Spansh;
@@ -10,42 +11,40 @@ using ODMVVM.Events;
 
 namespace ODEliteTracker.Stores
 {
-    public sealed class SpanshRouteStore : LogProcessorBase, IWatchStatus
+    public sealed class SpanshRouteStore : LogProcessorBase
     {
         public SpanshRouteStore(IManageJournalEvents parserStore,
                               IODDatabaseProvider odToolsDatabase,
                               SettingsStore settingsStore,
                               NotificationService notificationService,
+                              AutoCopyService autoCopy,
                               SharedDataStore sharedData,
-                              SpanshClient spanshClient,
-                              IManageJournalEvents journalManager)
+                              SpanshClient spanshClient)
         {
             this.parserStore = parserStore;
             this.settingsStore = settingsStore;
             this.notificationService = notificationService;
+            this.autoCopy = autoCopy;
             this.sharedData = sharedData;
             this.spanshClient = spanshClient;
-            this.journalManager = journalManager;
             databaseProvider = (ODEliteTrackerDatabaseProvider)odToolsDatabase;
-            ((JournalManager)this.journalManager).OnStatusFileUpdate += JournalManager_OnStatusFileUpdate;
-            this.journalManager.StartStatusWatcher(this);
-
+            autoCopyRegistration = autoCopy.Register(AutoCopySource.Spansh, () => settingsStore.SpanshRouteSettings.AutoCopyMode, _ => GetNextToCopy());
             parserStore.RegisterLogProcessor(this);
         }
 
         private readonly IManageJournalEvents parserStore;
         private readonly SettingsStore settingsStore;
         private readonly NotificationService notificationService;
+        private readonly AutoCopyService autoCopy;
+        private readonly IDisposable autoCopyRegistration;
         private readonly SharedDataStore sharedData;
         private readonly SpanshClient spanshClient;
-        private readonly IManageJournalEvents journalManager;
         private readonly ODEliteTrackerDatabaseProvider databaseProvider;
         private List<SpanshRouteContainer> containers = [];
         private string? currentSystemName;
         public ODEventHandler<SpanshTargetSystem?> OnCurrentTargetChanged = new();
         public ODEventHandler<SpanshRouteContainer?> OnCurrentContainerChanged = new();
         public override bool ShowLogParserActivity => false;
-        private string? pendingAutoCopy;
         public List<SpanshRouteContainer> Containers => containers;
         public SpanshRouteContainer? CurrentContainer { get; private set; }
 
@@ -170,11 +169,12 @@ namespace ODEliteTracker.Stores
             containers.Clear();
             CurrentContainer = null;
             CurrentTarget = null;
+            currentSystemName = null;
         }
 
         public override void Dispose()
         {
-            ((JournalManager)this.journalManager).OnStatusFileUpdate -= JournalManager_OnStatusFileUpdate;
+            autoCopyRegistration.Dispose();
             parserStore.UnregisterLogProcessor(this);
         }
 
@@ -251,20 +251,10 @@ namespace ODEliteTracker.Stores
                     {
                         notificationService.ShowBasicNotification(new Notifications.NotificationArgs(NextTarget.SystemName, ["Refuel System"], Models.Settings.NotificationOptions.SpanshRefuel));
                     }
-
-                    SetClipboard(NextTarget?.SystemName);
                 }
-
-                return;
             }
 
-            if (settingsStore.SpanshRouteSettings.AutoCopyMode == Models.AutoCopyMode.None)
-                return;
-
-            if (NextTarget is not null && CurrentTarget is not null && CurrentTarget.SystemName.Equals(system, StringComparison.OrdinalIgnoreCase))
-            {
-                SetClipboard(NextTarget?.SystemName);
-            }
+            autoCopy.OnArrived(system);
         }
 
         public SpanshRouteContainer? ParseCSV(string filename)
@@ -485,33 +475,20 @@ namespace ODEliteTracker.Stores
             SetCurrentContainer(routeContainer);
         }
 
-        public void JournalManager_OnStatusFileUpdate(object? sender, StatusFileEvent e)
+        /// <summary>
+        /// The next system, if the current one is where the route has got to
+        /// </summary>
+        private string? GetNextToCopy()
         {
-            if (string.IsNullOrEmpty(pendingAutoCopy) || currentTarget == null)
-                return;
+            if (CurrentContainer is null || CurrentIndex < 0 || CurrentIndex >= CurrentContainer.Targets.Count)
+                return null;
 
-            if (e.GuiFocus == StatusGuiFocus.GalaxyMap
-                && string.Equals(currentTarget.SystemName, currentSystemName, StringComparison.InvariantCultureIgnoreCase))
-            {
-                notificationService.SetClipboard(pendingAutoCopy);
-                pendingAutoCopy = null;
-            }
+            //Not known here until the first jump, if the app was opened after the game
+            var system = currentSystemName ?? sharedData.CurrentSystem?.Name;
+
+            return string.Equals(CurrentContainer.Targets[CurrentIndex].SystemName, system, StringComparison.OrdinalIgnoreCase) ? NextTarget?.SystemName : null;
         }
 
-        internal void SetClipboard(string? name)
-        {
-            switch (settingsStore.SpanshRouteSettings.AutoCopyMode)
-            {
-                case Models.AutoCopyMode.Arrive:
-                    notificationService.SetClipboard(name);
-                    break;
-                case Models.AutoCopyMode.GalaxyMap:
-                    pendingAutoCopy = name;
-                    break;
-                case Models.AutoCopyMode.None:
-                default:
-                    break;
-            }
-        }
+        internal void RefreshAutoCopy() => autoCopy.Refresh(AutoCopySource.Spansh);
     }
 }

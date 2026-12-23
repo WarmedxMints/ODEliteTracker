@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Galaxy;
+﻿using Newtonsoft.Json;
+using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.ViewModels.ModelViews.Colonisation;
 using ODMVVM.Events;
 using System.ComponentModel;
@@ -103,6 +104,10 @@ namespace ODEliteTracker.Models.Settings
         public bool CheckSpansh { get; set; }
         public bool AutoSelect { get; set; }
         public ColonisationRouteClipboardBehavior RouteClipboardBehavior { get; set; } = ColonisationRouteClipboardBehavior.DoNothing;
+        public bool RouteCopyOnGalaxyMap { get; set; }
+        [JsonIgnore]
+        public AutoCopyMode RouteAutoCopyMode => RouteClipboardBehavior == ColonisationRouteClipboardBehavior.DoNothing ? AutoCopyMode.None
+                                                 : RouteCopyOnGalaxyMap ? AutoCopyMode.GalaxyMap : AutoCopyMode.Arrive;
         public bool FilterBeforeLastCompletedHub { get; set; } = true;
         /// <summary>For the route finder.</summary>
         public bool CollectPlottedRoutes { get; set; } = true;

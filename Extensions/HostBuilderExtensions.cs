@@ -125,6 +125,7 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton<JournalEventParser>();
             services.AddSingleton<NotificationHistoryService>();
             services.AddSingleton<NotificationService>();
+            services.AddSingleton<AutoCopyService>();
             services.AddSingleton<TaskbarNofiticationService>();
             services.AddSingleton<AppLogService>();
             services.AddSingleton<IManageJournalEvents, JournalManager>();

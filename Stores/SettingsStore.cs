@@ -102,6 +102,7 @@ namespace ODEliteTracker.Stores
         public Dictionary<int, List<PopOutParams>> PopOutParams { get; set; } = [];
         public Dictionary<string, ODWindowPosition> AdditionalWindowPositions { get; set; } = [];
         public SpanshRouteSettings SpanshRouteSettings { get; set; } = new();
+        public AutoCopySettings AutoCopySettings { get; set; } = new();
         public FleetCarrierSettings FleetCarrierSettings { get; set; } = new();
         public List<Type> MenuButtons { get; set; } = [];
         public bool MinimizeToTray { get; set; }
@@ -134,6 +135,7 @@ namespace ODEliteTracker.Stores
                 AdditionalWindowPositions = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(AdditionalWindowPositions)), new Dictionary<string, ODWindowPosition>());
                 OverlaySettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(OverlaySettings)), OverlaySettings);
                 SpanshRouteSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(SpanshRouteSettings)), SpanshRouteSettings);
+                AutoCopySettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(AutoCopySettings)), new AutoCopySettings());
                 StatusBarSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(StatusBarSettings)), StatusBarSettings);
                 FleetCarrierSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(FleetCarrierSettings)), new FleetCarrierSettings());
                 ExplorationViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ExplorationViewSettings)), new ExplorationViewSettings());
@@ -187,6 +189,7 @@ namespace ODEliteTracker.Stores
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(AdditionalWindowPositions), AdditionalWindowPositions),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(OverlaySettings), OverlaySettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(SpanshRouteSettings), SpanshRouteSettings),
+                SettingsDTOHelpers.ObjectToJsonStringDto(nameof(AutoCopySettings), AutoCopySettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(StatusBarSettings), StatusBarSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(FleetCarrierSettings), FleetCarrierSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(ExplorationViewSettings), ExplorationViewSettings),

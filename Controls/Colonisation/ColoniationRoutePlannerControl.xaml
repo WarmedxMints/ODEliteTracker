@@ -297,6 +297,7 @@
                             <RowDefinition Height="50" />
                             <RowDefinition Height="50" />
                             <RowDefinition Height="50" />
+                            <RowDefinition Height="50" />
                         </Grid.RowDefinitions>
 
                         <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
@@ -369,17 +370,32 @@
 
                         <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
                                   Margin="10,0"
+                                  IsChecked="{Binding CopyOnGalaxyMap}"
+                                  IsEnabled="{Binding IsAutoCopyOn}"
+                                  Content="Copy On Opening Galaxy Map"
+                                  HorizontalAlignment="Left"
+                                  VerticalAlignment="Center"
+                                  Grid.Row="4" />
+                        <TextBlock Text="Copies when you open the galaxy map, instead of when you arrive in a system on the route"
+                                   TextWrapping="Wrap"
+                                   FontSize="{DynamicResource AppFontSmall}"
+                                   VerticalAlignment="Center"
+                                   Grid.Column="1"
+                                   Grid.Row="4" />
+
+                        <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
+                                  Margin="10,0"
                                   IsChecked="{Binding FilterBeforeLastCompletedHub}"
                                   Content="Filter Before Current Hub"
                                   HorizontalAlignment="Left"
                                   VerticalAlignment="Center"
-                                  Grid.Row="4" />
+                                  Grid.Row="5" />
                         <TextBlock Text="If enabled all systems before the last completed hub will be hidden"
                                    TextWrapping="Wrap"
                                    FontSize="{DynamicResource AppFontSmall}"
                                    VerticalAlignment="Center"
                                    Grid.Column="1"
-                                   Grid.Row="4"
+                                   Grid.Row="5"
                                    />
                         
                         <Button Content="Clear Route"
@@ -387,7 +403,7 @@
                                 Width="150"
                                 Margin="10,0"
                                 Click="ClearRoute"
-                                Grid.Row="5"
+                                Grid.Row="6"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
                                 Style="{DynamicResource EliteStyleButton}" />
@@ -395,7 +411,7 @@
                                    FontSize="{DynamicResource AppFontSmall}"
                                    VerticalAlignment="Center"
                                    Grid.Column="1"
-                                   Grid.Row="5"
+                                   Grid.Row="6"
                                    />                       
                     </Grid>
                 </controls:ToggleButonWithPopup.PopupContent>

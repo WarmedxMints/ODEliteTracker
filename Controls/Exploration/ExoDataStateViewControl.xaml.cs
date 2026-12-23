@@ -270,7 +270,7 @@ namespace ODEliteTracker.Controls.Exploration
 
             if (clipboard)
             {
-                Clipboard.SetText(sb.ToString());
+                ODMVVM.Helpers.OperatingSystem.SetStringToClipboard(sb.ToString());
                 if (DataContext is ExplorationViewModel vm)
                 {
                     var text = SystemsList.Items.Count == 1 ? "Name" : "Names";

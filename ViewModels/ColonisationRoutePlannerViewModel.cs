@@ -46,6 +46,7 @@ namespace ODEliteTracker.ViewModels
         private readonly SpanshClient spanshClient;
         private readonly EdsmSystemSearch edsm;
         private readonly JournalManager journalManager;
+        private readonly IDisposable autoCopyRegistration;
         private bool isBusy = true;
         public bool IsBusy { get => isBusy; set { isBusy = value; SharedInstanceLive.Invoke(this, value); OnPropertyChanged(nameof(IsBusy)); OnPropertyChanged(nameof(IsLoaded)); } }
         public bool IsLoaded => !IsBusy;
@@ -58,6 +59,7 @@ namespace ODEliteTracker.ViewModels
                                                  SpanshClient spanshClient,
                                                  EdsmSystemSearch edsm,
                                                  IManageJournalEvents journalManager,
+                                                 AutoCopyService autoCopy,
                                                  ColonyRouteFinderViewModel routeFinder)
         {
             RouteFinder = routeFinder;
@@ -70,6 +72,7 @@ namespace ODEliteTracker.ViewModels
             this.edsm = edsm;
             this.journalManager = (JournalManager)journalManager;
             store.StoreLive += Store_StoreLive;
+            autoCopyRegistration = autoCopy.Register(AutoCopySource.Colonisation, () => settings.ColonisationSettings.RouteAutoCopyMode, GetNextToCopy, _ => !IsBusy);
 
             sharedData.CurrentSystemChanged += OnCurrentSystemChanged;
             sharedData.SystemUpdated += OnSystemUpdated;
@@ -154,9 +157,6 @@ namespace ODEliteTracker.ViewModels
             if (routeSystem == null)
                 return;
 
-            if (RouteClipboardBehavior != ColonisationRouteClipboardBehavior.DoNothing)
-                CheckNextSystemOnRoute(routeSystem);
-
             var colonised = e.FactionCount > 1;
 
             if (!routeSystem.Built && colonised)
@@ -197,37 +197,11 @@ namespace ODEliteTracker.ViewModels
             });
         }
 
-        private void CheckNextSystemOnRoute(ColonisationRouteSystemVM routeSystem)
+        private string? GetNextToCopy(StarSystem? current)
         {
-            var index = RouteSystems.IndexOf(routeSystem);
-
-            if (index >= RouteSystems.Count - 1 || index < 0)
-                return;
-
-            ColonisationRouteSystemVM systemToCopy;
-
-            switch (RouteClipboardBehavior)
-            {
-                case ColonisationRouteClipboardBehavior.DoNothing:
-                    return;
-                case ColonisationRouteClipboardBehavior.CopyIfNotBuilt:
-                    systemToCopy = RouteSystems[index + 1];
-                    if (systemToCopy.Built)
-                        return;
-                    break;
-                case ColonisationRouteClipboardBehavior.CopyNext:
-                    systemToCopy = RouteSystems[index + 1];
-                    break;
-                case ColonisationRouteClipboardBehavior.CopyPrevious:
-                    if (index == 0)
-                        return;
-                    systemToCopy = RouteSystems[index - 1];
-                    break;
-                default:
-                    return;
-            }
-
-            SetClipboard(systemToCopy.SystemName);
+            return current is null ? null : AutoCopyService.GetNextOnRoute([.. RouteSystems.Select(x => (x.SystemAddress, x.SystemName, x.Built))],
+                                                                           current.Address,
+                                                                           RouteClipboardBehavior);
         }
 
         #region Route Planner
@@ -292,7 +266,17 @@ namespace ODEliteTracker.ViewModels
         }
         public bool UseSpansh { get => settings.ColonisationSettings.CheckSpansh; set { settings.ColonisationSettings.CheckSpansh = value; OnPropertyChanged(); } }
         public bool AutoSelect { get => settings.ColonisationSettings.AutoSelect; set { settings.ColonisationSettings.AutoSelect = value; OnPropertyChanged(); } }
-        public ColonisationRouteClipboardBehavior RouteClipboardBehavior { get => settings.ColonisationSettings.RouteClipboardBehavior; set { settings.ColonisationSettings.RouteClipboardBehavior = value; OnPropertyChanged(); OnPropertyChanged(nameof(ClipboardBehaviourText)); } }
+        public ColonisationRouteClipboardBehavior RouteClipboardBehavior { get => settings.ColonisationSettings.RouteClipboardBehavior; set { settings.ColonisationSettings.RouteClipboardBehavior = value; OnPropertyChanged(); OnPropertyChanged(nameof(ClipboardBehaviourText)); OnPropertyChanged(nameof(IsAutoCopyOn)); } }
+        public bool IsAutoCopyOn => RouteClipboardBehavior != ColonisationRouteClipboardBehavior.DoNothing;
+        public bool CopyOnGalaxyMap
+        {
+            get => settings.ColonisationSettings.RouteCopyOnGalaxyMap;
+            set
+            {
+                settings.ColonisationSettings.RouteCopyOnGalaxyMap = value;
+                OnPropertyChanged();
+            }
+        }
         public string ClipboardBehaviourText
         {
             get
@@ -300,9 +284,9 @@ namespace ODEliteTracker.ViewModels
                 return RouteClipboardBehavior switch
                 {
                     ColonisationRouteClipboardBehavior.DoNothing => "Do not copy to clipboard",
-                    ColonisationRouteClipboardBehavior.CopyIfNotBuilt => "Copy next system to clipboard when arriving in the system before it if the next system is not marked as built",
-                    ColonisationRouteClipboardBehavior.CopyNext => "Copy next system to clipboard when arriving in the system before it",
-                    ColonisationRouteClipboardBehavior.CopyPrevious => "Copy previous system to clipboard when arriving in the system before it",
+                    ColonisationRouteClipboardBehavior.CopyIfNotBuilt => "Copy the next system on the route to the clipboard if it is not marked as built",
+                    ColonisationRouteClipboardBehavior.CopyNext => "Copy the next system on the route to the clipboard",
+                    ColonisationRouteClipboardBehavior.CopyPrevious => "Copy the previous system on the route to the clipboard",
                     _ => string.Empty,
                 };
             }
@@ -512,6 +496,7 @@ namespace ODEliteTracker.ViewModels
             }
 
             isDisposing = true;
+            autoCopyRegistration.Dispose();
             store.StoreLive -= Store_StoreLive;
             sharedData.CurrentSystemChanged -= OnCurrentSystemChanged;
             sharedData.SystemUpdated -= OnSystemUpdated;

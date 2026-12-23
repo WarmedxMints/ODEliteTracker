@@ -2,6 +2,7 @@
 using ODEliteTracker.EDSM;
 using ODEliteTracker.Inara;
 using ODEliteTracker.Models;
+using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Models.Engineering;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
@@ -57,6 +58,8 @@ namespace ODEliteTracker.ViewModels
             this.inaraApiService = inaraApiService;
             this.webServer = webServer;
             OpenUrlCommand = new ODRelayCommand<string>(OpenUrl);
+            MoveAutoCopyUpCommand = new ODRelayCommand<AutoCopySource>(x => MoveAutoCopy(x, -1), x => AutoCopyOrder.IndexOf(x) > 0);
+            MoveAutoCopyDownCommand = new ODRelayCommand<AutoCopySource>(x => MoveAutoCopy(x, 1), x => AutoCopyOrder.IndexOf(x) < AutoCopyOrder.Count - 1);
 
             MigrateComannder = new ODRelayCommand(OnMigrate);
             ChangeJourneyDirectoryCommand = new ODRelayCommand(OnChangeJournalDirectory, (_) => SelectedCommander != null && SelectedCommander?.Id != settings.SelectedCommanderID);
@@ -103,6 +106,18 @@ namespace ODEliteTracker.ViewModels
             ((JournalManager)journalManager).OnCommanderChanged.Unsubscribe(OnCommanderChanged);
             webServer.StateChanged.Unsubscribe(OnWebServerStateChanged);
         }
+
+        #region Auto copy
+        public ICommand MoveAutoCopyUpCommand { get; }
+        public ICommand MoveAutoCopyDownCommand { get; }
+        public List<AutoCopySource> AutoCopyOrder => settings.AutoCopySettings.GetOrder();
+
+        private void MoveAutoCopy(AutoCopySource source, int places)
+        {
+            settings.AutoCopySettings.Move(source, places);
+            OnPropertyChanged(nameof(AutoCopyOrder));
+        }
+        #endregion
 
         private readonly ThemeManager themeManager;
         private readonly NotificationService notificationService;

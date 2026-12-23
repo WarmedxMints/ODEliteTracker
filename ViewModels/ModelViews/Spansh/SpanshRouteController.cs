@@ -212,7 +212,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
 
             if (notification && nextTarget != null)
             {
-                spanshStore.SetClipboard($"{nextTarget.SystemName}");
+                spanshStore.RefreshAutoCopy();
             }
             OnPropertyChanged(nameof(CurrentTarget));
             OnPropertyChanged(nameof(NextTarget));

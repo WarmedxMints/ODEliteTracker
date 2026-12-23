@@ -38,6 +38,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         private readonly Stack<BoxelProgress> _navigationHistory = new();
         private readonly DispatcherTimer _cacheAgeTimer;
         private DateTime? _currentBoxelCachedAtUtc;
+        private readonly AutoCopyService autoCopy;
+        private readonly IDisposable autoCopyRegistration;
         private BoxelMapSettings BoxelSettings => settings.BoxelMapSettings;
         private CancellationTokenSource? _fetchCts;
         private readonly ODEliteTrackerDatabaseProvider databaseProvider;
@@ -52,6 +54,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         public BoxelMapContainer(SpanshClient spanshClient,
                                    SharedDataStore sharedData,
                                    NotificationService notificationService,
+                                   AutoCopyService autoCopy,
                                    IManageJournalEvents journalManager,
                                    IODDatabaseProvider dbProvider,
                                    SettingsStore settings)
@@ -63,7 +66,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             this.settings = settings;
             databaseProvider = (ODEliteTrackerDatabaseProvider)dbProvider;
             _sharedData.CurrentSystemChanged.Subscribe(OnCurrentSystemChanged);
-            ((JournalManager)journalManager).OnStatusFileUpdate.Subscribe(OnStatusChange);
+            this.autoCopy = autoCopy;
+            autoCopyRegistration = autoCopy.Register(AutoCopySource.BoxelMap, () => AutoCopyMode, _ => GetNextToCopy(), IsAutoCopyReady);
             CopySystemNameCommand = new ODRelayCommand<string?>(CopySystemName);
             SearchBoxelCommand = new ODRelayCommand(async (_) => await SearchBoxelAsync());
             ReturnToCurrentBoxelCommand = new ODRelayCommand(ReturnToCurrentBoxel);
@@ -184,8 +188,6 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         }
         public bool CanGoBack => _navigationHistory.Count > 0;
         private IReadOnlyList<BoxelStarListItem> _allBoxelStars = [];
-        private bool _wasGalaxyMapOpen;
-        private string? _lastAutoCopiedName;
         public AutoCopyMode AutoCopyMode
         {
             get => BoxelSettings.AutoCopyMode;
@@ -851,7 +853,6 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             if (system is null)
                 return;
 
-            _lastAutoCopiedName = null;
             if (!IsInspectingRemoteBoxel)
                 _ = UpdateSystemAsync(system);
         }
@@ -911,80 +912,42 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 _ = UpdateSystemAsync(current);
         }
 
-        private void OnStatusChange(object? sender, StatusFileEvent? status)
+        /// <summary>
+        /// False while the boxel for the system just jumped to is loading
+        /// </summary>
+        private bool IsAutoCopyReady(StarSystem? current)
         {
-            if (status is null)
-                return;
-
-            bool isGalaxyMapOpen = status.GuiFocus == StatusGuiFocus.GalaxyMap;
-
-            if (isGalaxyMapOpen && !_wasGalaxyMapOpen && AutoCopyMode == Models.AutoCopyMode.GalaxyMap)
-            {
-                TryAutoCopyNextUnvisited();
-            }
-
-            _wasGalaxyMapOpen = isGalaxyMapOpen;
+            return IsInspectingRemoteBoxel
+                || current != null && CurrentBoxel?.VisitedStars.Values.FirstOrDefault(x => x.IsCurrent)?.SystemAddress == current.Address;
         }
 
-        private void TryAutoCopyNextUnvisited()
+        private string? GetNextToCopy()
         {
-            if (CurrentBoxel is not { } boxel)
-                return;
+            //Looking at another boxel shouldn't change what is copied on arrival
+            if (CurrentBoxel is not { } boxel || IsInspectingRemoteBoxel && AutoCopyMode == AutoCopyMode.Arrive)
+                return null;
 
-            switch (BoxelAutoCopyMode)
+            return BoxelAutoCopyMode switch
             {
-                case BoxelAutoCopyMode.Unvisited:
-                    _ = TryCopyNextUnvisited(boxel);
-                    break;
-                case BoxelAutoCopyMode.Undiscovered:
-                    _ = TryCopyNextUndiscovered(boxel);
-                    break;
-                default:
-                case BoxelAutoCopyMode.Both:
-                    if (!TryCopyNextUnvisited(boxel))
-                        _ = TryCopyNextUndiscovered(boxel);
-                    break;
-            }
+                BoxelAutoCopyMode.Unvisited => GetNextUnvisited(boxel),
+                BoxelAutoCopyMode.Undiscovered => GetNextUndiscovered(boxel),
+                _ => GetNextUnvisited(boxel) ?? GetNextUndiscovered(boxel)
+            };
         }
 
-        private bool TryCopyNextUnvisited(BoxelProgress boxel)
+        private static string? GetNextUnvisited(BoxelProgress boxel)
         {
-            BoxelStar? current = boxel.VisitedStars.Values.FirstOrDefault(s => s.IsCurrent);
-            if (current is null)
-                return false;
+            if (boxel.VisitedStars.Values.FirstOrDefault(s => s.IsCurrent) is not { } current)
+                return null;
 
-            BoxelStar? nextKnown = boxel.KnownUnvisitedStars.Values
-                                    .OrderBy(s => s.StarPos.DistanceFrom(current.StarPos))
-                                    .ThenBy(s => s.SystemIndex)
-                                    .FirstOrDefault();
-
-            if (nextKnown is not null)
-            {
-                if (string.Equals(_lastAutoCopiedName, nextKnown.Name, StringComparison.OrdinalIgnoreCase))
-                    return false;
-
-                _lastAutoCopiedName = nextKnown.Name;
-                //SelectedStarAddress = nextKnown.SystemAddress;
-                CopySystemName(nextKnown.Name);
-                return true;
-            }
-            return false;
+            return boxel.KnownUnvisitedStars.Values
+                        .OrderBy(s => s.StarPos.DistanceFrom(current.StarPos))
+                        .ThenBy(s => s.SystemIndex)
+                        .FirstOrDefault()?.Name;
         }
 
-        private bool TryCopyNextUndiscovered(BoxelProgress boxel)
-        {
-            var firstGap = BoxelTracker.GetUndiscoveredGaps(boxel).FirstOrDefault();
-            if (string.IsNullOrEmpty(firstGap.Name) ||
-                string.Equals(_lastAutoCopiedName, firstGap.Name, StringComparison.OrdinalIgnoreCase))
-            {
-                return false;
-            }
-
-            _lastAutoCopiedName = firstGap.Name;
-            //SelectedStarAddress = null; // No coordinates yet for undiscovered systems
-            CopySystemName(firstGap.Name);
-            return true;
-        }
+        //These have no coordinates yet
+        private static string? GetNextUndiscovered(BoxelProgress boxel) => BoxelTracker.GetUndiscoveredGaps(boxel).FirstOrDefault().Name;
 
         public async Task SelectNeighbourAsync(BoxelProgress? neighbour)
         {
@@ -1337,10 +1300,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             UpdateBookmarkState();
             RenderRevision++;
 
-            if (AutoCopyMode == AutoCopyMode.Arrive && !IsInspectingRemoteBoxel)
-            {
-                TryAutoCopyNextUnvisited();
-            }
+            autoCopy.Refresh(AutoCopySource.BoxelMap);
         }
 
         private async Task LoadNeighbourSpanshDataAsync(BoxelProgress boxel)
@@ -1449,10 +1409,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             UpdateBookmarkState();
             RenderRevision++;
 
-            if (AutoCopyMode == AutoCopyMode.Arrive && !IsInspectingRemoteBoxel)
-            {
-                TryAutoCopyNextUnvisited();
-            }
+            autoCopy.Refresh(AutoCopySource.BoxelMap);
         }
 
         /// <summary>
@@ -1599,10 +1556,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             RebuildStarList(boxel);
             RenderRevision++;
 
-            if (AutoCopyMode == AutoCopyMode.Arrive && !IsInspectingRemoteBoxel)
-            {
-                TryAutoCopyNextUnvisited();
-            }
+            autoCopy.Refresh(AutoCopySource.BoxelMap);
         }
 
         #region Ship State and Jump Range
@@ -1779,7 +1733,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             _sharedData.FSDTarget.Unsubscribe(OnFSDTarget);
             _sharedData.StoreLive.Unsubscribe(OnSharedDataLive);
             _sharedData.CurrentRouteChanged.Unsubscribe(OnCurrentRouteChanged);
-            ((JournalManager)journalManager).OnStatusFileUpdate.Unsubscribe(OnStatusChange);
+            autoCopyRegistration.Dispose();
             var cacheSnapshot = _sharedData.SpanshBoxelCache.GetAllEntriesOldestFirst();
             if (cacheSnapshot.Count > 0)
             {

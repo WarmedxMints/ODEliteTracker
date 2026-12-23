@@ -2297,6 +2297,13 @@
                 <ContentControl Content="{Binding BoxelMapContainer}"
                                 Focusable="False" />
             </TabItem>
+            <TabItem Header="Statistics"
+                     Tag="{x:Static models:ExplorationSelectedTab.Statistics}"
+                     Style="{DynamicResource HeaderStyleTabItem}">
+                <!--Empty until the tab is opened-->
+                <ContentControl Content="{Binding StatisticsContainer}"
+                                Focusable="False" />
+            </TabItem>
         </TabControl>
     </Grid>
 </UserControl>

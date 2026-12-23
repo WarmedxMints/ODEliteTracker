@@ -85,6 +85,9 @@
     <DataTemplate DataType="{x:Type exploration:BoxelMapContainer}">
         <boxel:BoxelSurveyMapView />
     </DataTemplate>
+    <DataTemplate DataType="{x:Type exploration:ExplorationStatisticsContainer}">
+        <explorationControls:ExplorationStatisticsControl />
+    </DataTemplate>
 
     <DataTemplate DataType="{x:Type popoutsVMs:ColonisationPopOut}">
         <popouts:ColonisationPopOut />

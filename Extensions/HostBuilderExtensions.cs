@@ -175,6 +175,7 @@ namespace ODEliteTracker.Extensions
             services.AddScoped<ExplorationViewContainer>();
             services.AddScoped<ExoBioCheckListContainer>();
             services.AddScoped<BoxelMapContainer>();
+            services.AddScoped<ExplorationStatisticsContainer>();
             services.AddScoped<AppLogContainer>();
             services.AddScoped<MiningCurrentSessionContainer>();
             services.AddScoped<MiningProspectorContainer>();

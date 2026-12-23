@@ -32,6 +32,7 @@ namespace ODEliteTracker.ViewModels
         private readonly ExplorationViewContainer explorationViewContainer;
         private readonly InstanceLease<ExoBioCheckListContainer> exoCheckListLease;
         private InstanceLease<BoxelMapContainer>? boxelMapContainerLease;
+        private InstanceLease<ExplorationStatisticsContainer>? statisticsContainerLease;
         private readonly ExoBioCheckListContainer exoCheckList;
         private readonly InstanceLease<BookmarkManagerViewModel> bookmarkManagerLease;
         private readonly BookmarkManagerViewModel bookmarkManagerViewModel;
@@ -41,6 +42,8 @@ namespace ODEliteTracker.ViewModels
         /// Null until the Boxel Map tab is opened. The pool shares it with any other window showing the map.
         /// </summary>
         public BoxelMapContainer? BoxelMapContainer => boxelMapContainerLease?.Instance;
+        /// <summary>Null until the Statistics tab is opened.</summary>
+        public ExplorationStatisticsContainer? StatisticsContainer => statisticsContainerLease?.Instance;
         public BookmarkManagerViewModel BookmarkManagerViewModel => bookmarkManagerViewModel;
         public ICommand SetBodyFilterOptionsCommand { get; }
         public ICommand SetBodyNotificationsCommand { get; }
@@ -91,6 +94,7 @@ namespace ODEliteTracker.ViewModels
             exoCheckListLease.Dispose();
             bookmarkManagerLease.Dispose();
             boxelMapContainerLease?.Dispose();
+            statisticsContainerLease?.Dispose();
         }
 
         private void OnCartoDataSold(object? sender, EventArgs e)
@@ -150,6 +154,9 @@ namespace ODEliteTracker.ViewModels
                 case ExplorationSelectedTab.BoxelMap2D:
                     LoadBoxelMap();
                     break;
+                case ExplorationSelectedTab.Statistics:
+                    LoadStatistics();
+                    break;
             }
         }
 
@@ -160,6 +167,15 @@ namespace ODEliteTracker.ViewModels
 
             boxelMapContainerLease = pool.Acquire<BoxelMapContainer>();
             OnPropertyChanged(nameof(BoxelMapContainer));
+        }
+
+        private void LoadStatistics()
+        {
+            if (disposed || statisticsContainerLease != null)
+                return;
+
+            statisticsContainerLease = pool.Acquire<ExplorationStatisticsContainer>();
+            OnPropertyChanged(nameof(StatisticsContainer));
         }
 
         private void SetBodyNotifications(BodyNotification notification)

@@ -469,6 +469,33 @@ namespace ODEliteTracker.Database
             return entries;
         }
 
+        /// <summary>
+        /// Reads every event of the types between two times, one type after another and oldest first within each.
+        /// Sorting them together would need all of them in memory first.
+        /// </summary>
+        public async IAsyncEnumerable<JournalEntryDTO> GetJournalRange(int cmdrId, IEnumerable<JournalTypeEnum> types, DateTime from, DateTime before, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
+        {
+            await using var context = _contextFactory.CreateDbContext();
+            await context.Database.OpenConnectionAsync(ct);
+
+            foreach (var typeId in types.Select(x => (int)x).Distinct())
+            {
+                await using var command = context.Database.GetDbConnection().CreateCommand();
+                command.CommandText = "SELECT Filename, Offset, TimeStamp, EventData FROM \"JournalEntries\" INDEXED BY \"IX_JournalEntries_CommanderID_EventTypeId_TimeStamp\" "
+                    + "WHERE CommanderID = @cmdr AND EventTypeId = @type AND TimeStamp >= @from AND TimeStamp < @before ORDER BY TimeStamp";
+                command.Parameters.Add(new Microsoft.Data.Sqlite.SqliteParameter("@cmdr", cmdrId));
+                command.Parameters.Add(new Microsoft.Data.Sqlite.SqliteParameter("@type", typeId));
+                command.Parameters.Add(new Microsoft.Data.Sqlite.SqliteParameter("@from", from));
+                command.Parameters.Add(new Microsoft.Data.Sqlite.SqliteParameter("@before", before));
+
+                await using var reader = await command.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct))
+                {
+                    yield return new JournalEntryDTO(reader.GetString(0), reader.GetInt64(1), reader.GetDateTime(2), cmdrId, typeId, reader.GetString(3));
+                }
+            }
+        }
+
         /// <summary>When the commander last had an event of this type, or null if never.</summary>
         public DateTime? GetLatestEventTime(int cmdrId, JournalTypeEnum type)
         {

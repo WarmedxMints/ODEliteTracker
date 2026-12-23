@@ -379,7 +379,8 @@ namespace ODEliteTracker.Models
         ExoData,
         ExoOptions,
         BookmarkManager,
-        BoxelMap2D
+        BoxelMap2D,
+        Statistics
     }
 
     public enum OrganicScanState

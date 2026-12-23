@@ -151,6 +151,7 @@ namespace ODEliteTracker.Models.Settings
         public DateTime IgnoredCartoDate { get; set; } = DateTime.MinValue;
         public bool ShowBodyColumnHeaders { get; set; }
         public GalacticRegions ExoCheckListRegion { get; set; } = GalacticRegions.Unknown;
+        public ExplorationStatisticsSettings Statistics { get; set; } = new();
         public int CartoDataSelectedTab { get; set; }
         public int ExoDtaSelectedTab { get; set; }
         public ExplorationControl GetControlView(int index)

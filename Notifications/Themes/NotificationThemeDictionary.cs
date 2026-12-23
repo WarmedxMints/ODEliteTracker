@@ -1,4 +1,6 @@
-﻿using System.Windows;
+﻿using ODEliteTracker.Themes;
+using System.Windows;
+using System.Windows.Media;
 
 namespace ODEliteTracker.Notifications.Themes
 {
@@ -7,46 +9,46 @@ namespace ODEliteTracker.Notifications.Themes
         Elite,
         OD,
         Dark,
-        Light
+        Light,
+        /// <summary>The same colours as the rest of the app.</summary>
+        MatchApp,
     }
 
     public sealed class NotificationThemeDictionary : ResourceDictionary
     {
-        private Uri? _defaultSource;
-        public Uri? DefaultSource
+        // The designer has this one too
+        public NotificationThemeDictionary() => Apply(NotificationTheme.Elite, ThemePalette.OD);
+
+        /// <param name="app">What the app is using.</param>
+        public void Apply(NotificationTheme theme, ThemePalette app)
         {
-            get => _defaultSource;
-            set
+            var name = theme switch
             {
-                _defaultSource = value;
-                Source = _defaultSource;
-            }
-        }
+                NotificationTheme.OD or NotificationTheme.MatchApp => "ODNotificationTheme",
+                NotificationTheme.Dark => "DarkNotificationTheme",
+                NotificationTheme.Light => "LightNotificationTheme",
+                _ => "EliteStyleNotificationTheme",
+            };
+            var resources = new ResourceDictionary { Source = new Uri($"pack://application:,,,/ODEliteTracker;component/Notifications/Themes/{name}.xaml", UriKind.Absolute) };
 
-        public void UpdateSource(NotificationTheme theme)
-        {
-            Source = GetTheme(theme);
-        }
-
-        private static Uri GetTheme(NotificationTheme theme)
-        {
-            var uri = "pack://application:,,,/ODEliteTracker;component/Notifications/Themes/EliteStyleNotificationTheme.xaml";
-
-            switch (theme)
+            if (theme == NotificationTheme.MatchApp)
             {
-                case NotificationTheme.Dark:
-                    uri = "pack://application:,,,/ODEliteTracker;component/Notifications/Themes/DarkNotificationTheme.xaml";
-                    break;
-                case NotificationTheme.Light:
-                    uri = "pack://application:,,,/ODEliteTracker;component/Notifications/Themes/LightNotificationTheme.xaml";
-                    break;
-                case NotificationTheme.OD:
-                    uri = "pack://application:,,,/ODEliteTracker;component/Notifications/Themes/ODNotificationTheme.xaml";
-                    break;
-                default:
-                    break;
+                void Set(string key, ThemeColour colour)
+                {
+                    var brush = new SolidColorBrush(app[colour]);
+                    brush.Freeze();
+                    resources[key] = brush;
+                }
+                Set("NotifcationBorder", ThemeColour.Borders);
+                Set("NotificationForeground", ThemeColour.Text);
+                Set("NotificationHeaderColour", ThemeColour.Headings);
+                Set("NotificationBackground", ThemeColour.Panels);
             }
-            return new Uri(uri, UriKind.Absolute);
+
+            if (MergedDictionaries.Count == 0)
+                MergedDictionaries.Add(resources);
+            else
+                MergedDictionaries[0] = resources;
         }
     }
 }

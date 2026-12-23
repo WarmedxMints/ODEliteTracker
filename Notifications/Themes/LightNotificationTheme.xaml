@@ -7,6 +7,9 @@
     <SolidColorBrush x:Key="NotificationHeaderColour"
                      Color="Black" />
 
+    <SolidColorBrush x:Key="NotificationBackground"
+                     Color="#FFFBFBFB" />
+
     <Style x:Key="NotificationBorderStyle"
            TargetType="{x:Type Border}">
         <Setter Property="BorderBrush"
@@ -18,7 +21,7 @@
         <Setter Property="Padding"
                 Value="10" />
         <Setter Property="Background"
-                Value="#FFFBFBFB" />
+                Value="{DynamicResource NotificationBackground}" />
     </Style>
 
     <Style x:Key="NotificationBorderStyleLeft"
@@ -32,6 +35,6 @@
         <Setter Property="Padding"
                 Value="10" />
         <Setter Property="Background"
-                Value="#FFFBFBFB" />
+                Value="{DynamicResource NotificationBackground}" />
     </Style>
 </ResourceDictionary>

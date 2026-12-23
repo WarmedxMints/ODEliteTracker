@@ -360,6 +360,17 @@
                                  Style="{StaticResource EliteStyleRadioButton}"
                                  Foreground="{DynamicResource PrimaryForeground}"
                                  IsChecked="{Binding NotificationSettings.CurrentTheme, Converter={StaticResource NotificationThemeToBool}, ConverterParameter={x:Static themes:NotificationTheme.Light}, Mode=Oneway}" />
+                    <RadioButton GroupName="ThemeButtons"
+                                 Command="{Binding SetTheme}"
+                                 CommandParameter="{x:Static themes:NotificationTheme.MatchApp}"
+                                 Content="MATCH APP"
+                                 ToolTip="Use the same colours as the rest of the app"
+                                 HorizontalAlignment="Left"
+                                 Margin="10 5"
+                                 FontSize="{DynamicResource AppFontLarge}"
+                                 Style="{StaticResource EliteStyleRadioButton}"
+                                 Foreground="{DynamicResource PrimaryForeground}"
+                                 IsChecked="{Binding NotificationSettings.CurrentTheme, Converter={StaticResource NotificationThemeToBool}, ConverterParameter={x:Static themes:NotificationTheme.MatchApp}, Mode=Oneway}" />
                 </StackPanel>
 
                 <Border Style="{DynamicResource NotificationBorderStyle}"
@@ -509,10 +520,10 @@
                                        Grid.Column="1">
                             Notification with target details when you scan a
                             <TextBlock Text="WANTED"
-                                       Foreground="Red" /> 
+                                       Foreground="{DynamicResource StatusBad}" /> 
                             or 
                             <TextBlock Text="ENEMY"
-                                       Foreground="Red" />
+                                       Foreground="{DynamicResource StatusBad}" />
                                        Ship
                         </TextBlock>
 

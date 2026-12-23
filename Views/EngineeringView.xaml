@@ -341,7 +341,7 @@
                                                                         <DataTrigger Binding="{Binding IsReady}"
                                                                                      Value="True">
                                                                             <Setter Property="Foreground"
-                                                                                    Value="LimeGreen" />
+                                                                                    Value="{DynamicResource StatusGood}" />
                                                                         </DataTrigger>
                                                                     </Style.Triggers>
                                                                 </Style>
@@ -383,7 +383,7 @@
                                                         <TextBlock Text="{Binding ShipNote}"
                                                                    Style="{StaticResource RowNote}" />
                                                         <TextBlock Text="{Binding EngineerNote}"
-                                                                   Foreground="Gold"
+                                                                   Foreground="{DynamicResource StatusWarning}"
                                                                    Style="{StaticResource RowNote}" />
                                                     </StackPanel>
 
@@ -547,7 +547,7 @@
                                                             <TextBlock.Style>
                                                                 <Style TargetType="{x:Type TextBlock}">
                                                                     <Setter Property="Foreground"
-                                                                            Value="LimeGreen" />
+                                                                            Value="{DynamicResource StatusGood}" />
                                                                     <Style.Triggers>
                                                                         <DataTrigger Binding="{Binding State}"
                                                                                      Value="{x:Static engineering:WishlistMaterialState.Short}">
@@ -557,7 +557,7 @@
                                                                         <DataTrigger Binding="{Binding State}"
                                                                                      Value="{x:Static engineering:WishlistMaterialState.Trade}">
                                                                             <Setter Property="Foreground"
-                                                                                    Value="Gold" />
+                                                                                    Value="{DynamicResource StatusWarning}" />
                                                                         </DataTrigger>
                                                                     </Style.Triggers>
                                                                 </Style>

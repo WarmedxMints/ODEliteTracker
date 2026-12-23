@@ -77,7 +77,7 @@
                                 Width="35">
                 <DataGridTextColumn.Header>
                     <Rectangle ToolTip="Signal Count"
-                               Fill="{DynamicResource PrimaryControlForeground}"
+                               Fill="{DynamicResource PrimaryForeground}"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"
                                Height="20"

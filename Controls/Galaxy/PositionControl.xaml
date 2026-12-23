@@ -27,7 +27,7 @@
 
         <Style TargetType="{x:Type TextBlock}">
             <Setter Property="Foreground"
-                    Value="{DynamicResource PrimaryControlForeground}" />
+                    Value="{DynamicResource PrimaryForeground}" />
             <Setter Property="Background"
                     Value="Transparent" />
             <Style.Triggers>

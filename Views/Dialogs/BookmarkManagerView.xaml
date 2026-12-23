@@ -34,9 +34,9 @@
 
             <views:ODTitleBar TitleBarIcon="/Assets/Icons/bookmark.png"
                               ColourImageIcon="True"
-                              TitleBarForeground="{DynamicResource TitlebarForeGround}"
-                              TitleBarBackground="{DynamicResource TitleBarBackGround}"
-                              TitleBarMouseOver="{DynamicResource TitlebarMouseOver}" />
+                              TitleBarForeground="{DynamicResource PrimaryForeground}"
+                              TitleBarBackground="{DynamicResource NavigationBarBackground}"
+                              TitleBarMouseOver="{DynamicResource PrimaryControlMouseOver}" />
 
             <Grid Grid.Row="1">
                 <Grid.LayoutTransform>

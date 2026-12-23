@@ -20,7 +20,7 @@
             <Setter Property="Background"
                     Value="{DynamicResource NavBtnBackground}" />
             <Setter Property="Foreground"
-                    Value="{DynamicResource NavBtnForeground}" />
+                    Value="{DynamicResource EliteBtnFG}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type RepeatButton}">
@@ -39,7 +39,7 @@
                 <Trigger Property="IsMouseOver"
                          Value="True">
                     <Setter Property="Background"
-                            Value="{DynamicResource NavBtnForeground}" />
+                            Value="{DynamicResource EliteBtnFG}" />
                     <Setter Property="Foreground"
                             Value="{DynamicResource NavBtnBackground}" />
                 </Trigger>
@@ -54,7 +54,7 @@
             <Setter Property="Background"
                     Value="{DynamicResource NavBtnBackground}" />
             <Setter Property="Foreground"
-                    Value="{DynamicResource NavBtnForeground}" />
+                    Value="{DynamicResource EliteBtnFG}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type RepeatButton}">
@@ -73,7 +73,7 @@
                 <Trigger Property="IsMouseOver"
                          Value="True">
                     <Setter Property="Background"
-                            Value="{DynamicResource NavBtnForeground}" />
+                            Value="{DynamicResource EliteBtnFG}" />
                     <Setter Property="Foreground"
                             Value="{DynamicResource NavBtnBackground}" />
                 </Trigger>

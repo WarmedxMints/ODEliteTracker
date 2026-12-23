@@ -473,12 +473,22 @@
                                    Foreground="{DynamicResource Header}"
                                    Background="Transparent" />
 
+                        <Button Content="Edit"
+                                Command="{Binding EditThemesCommand}"
+                                ToolTip="Make your own themes"
+                                Style="{DynamicResource EliteStyleButton}"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Margin="0 0 20 0"
+                                Width="60"
+                                Height="26" />
+
                         <TextBlock Text="Palette"
                                    Grid.Row="1"
                                    Margin="10 0 0 0"
                                    Background="Transparent" />
 
-                        <ComboBox ItemsSource="{Binding Source={StaticResource ThemeEnum}}"
+                        <ComboBox ItemsSource="{Binding Themes}"
                                   SelectedItem="{Binding CurrentTheme}"
                                   Style="{DynamicResource TopPlacementComboBox}"
                                   Margin="20 5"
@@ -886,9 +896,18 @@
                                 CommandParameter="https://github.com/WarmedxMints/ODEliteTracker">
                             <Button.Template>
                                 <ControlTemplate TargetType="{x:Type Button}">
-                                    <Image Stretch="Uniform"
-                                           SnapsToDevicePixels="True"
-                                           Source="/Assets/Icons/GitHub_Logo_White.png" />
+                                    <Grid Background="Transparent">
+                                        <!-- Only for its size -->
+                                        <Image Stretch="Uniform"
+                                               Opacity="0"
+                                               Source="/Assets/Icons/GitHub_Logo_White.png" />
+                                        <Rectangle Fill="{DynamicResource Header}"
+                                                   SnapsToDevicePixels="True">
+                                            <Rectangle.OpacityMask>
+                                                <ImageBrush ImageSource="/Assets/Icons/GitHub_Logo_White.png" />
+                                            </Rectangle.OpacityMask>
+                                        </Rectangle>
+                                    </Grid>
                                 </ControlTemplate>
                             </Button.Template>
                         </Button>

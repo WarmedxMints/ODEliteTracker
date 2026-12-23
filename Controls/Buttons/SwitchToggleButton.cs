@@ -13,7 +13,7 @@ namespace ODEliteTracker.Controls.Buttons
                 return;
 
             SetResourceReference(OffBrushProperty, "PersonalColourBrush");
-            SetResourceReference(OnBrushProperty, "SqaudronColourBrush");
+            SetResourceReference(OnBrushProperty, "SquadronColourBrush");
         }
         public string OffText
         {

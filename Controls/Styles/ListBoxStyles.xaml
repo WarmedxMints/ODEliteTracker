@@ -47,7 +47,7 @@
 
                             <Rectangle x:Name="Highlighter"
                                        Margin="0,2"
-                                       Fill="{DynamicResource NavBtnForeground}" />
+                                       Fill="{DynamicResource EliteBtnFG}" />
                             <ContentPresenter Grid.Column="1"
                                               Margin="5,0" />
 

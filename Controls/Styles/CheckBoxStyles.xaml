@@ -38,7 +38,7 @@
                                 <Border x:Name="CheckMark"
                                         Width="7"
                                         Height="7"
-                                        Background="{DynamicResource PrimaryControlForeground}" />
+                                        Background="{DynamicResource PrimaryForeground}" />
                             </Border>
                         </BulletDecorator.Bullet>
                         <ContentPresenter Margin="5,0,0,0"
@@ -62,12 +62,12 @@
                         <Trigger Property="IsEnabled"
                                  Value="False">
                             <Setter Property="BorderBrush"
-                                    Value="{DynamicResource PrimaryControlForegroundDisabled}" />
+                                    Value="{DynamicResource PrimaryForegroundDisabled}" />
                             <Setter Property="Foreground"
-                                    Value="{DynamicResource PrimaryControlForegroundDisabled}" />
+                                    Value="{DynamicResource PrimaryForegroundDisabled}" />
                             <Setter TargetName="CheckMark"
                                     Property="Background"
-                                    Value="{DynamicResource PrimaryControlForegroundDisabled}" />
+                                    Value="{DynamicResource PrimaryForegroundDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -136,12 +136,12 @@
                         <Trigger Property="IsEnabled"
                                  Value="False">
                             <Setter Property="BorderBrush"
-                                    Value="{DynamicResource PrimaryControlForegroundDisabled}" />
+                                    Value="{DynamicResource PrimaryForegroundDisabled}" />
                             <Setter Property="Foreground"
-                                    Value="{DynamicResource PrimaryControlForegroundDisabled}" />
+                                    Value="{DynamicResource PrimaryForegroundDisabled}" />
                             <Setter TargetName="CheckMark"
                                     Property="Foreground"
-                                    Value="{DynamicResource PrimaryControlForegroundDisabled}" />
+                                    Value="{DynamicResource PrimaryForegroundDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -184,7 +184,7 @@
 
                                 <Border x:Name="CheckMark"
                                         Margin="2"
-                                        Background="{DynamicResource PrimaryControlForeground}" />
+                                        Background="{DynamicResource PrimaryForeground}" />
                             </Border>
                         </BulletDecorator.Bullet>
                         <ContentPresenter Margin="5,0,0,0"

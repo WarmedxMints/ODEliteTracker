@@ -157,7 +157,7 @@
                        VerticalOffset="-10"
                        Placement="Top"
                        StaysOpen="False">
-                    <Border Background="{DynamicResource ViewBackground}"
+                    <Border Background="{DynamicResource Overlay_CardBackground}"
                             BorderBrush="{DynamicResource Overlay_BorderBrush}"
                             Padding="5"
                             CornerRadius="5"
@@ -169,7 +169,7 @@
                             </Grid.RowDefinitions>
                             <TextBlock Text="Settings"
                                       
-                                       Foreground="{DynamicResource Header}"
+                                       Foreground="{DynamicResource Overlay_HeaderBrush}"
                                        HorizontalAlignment="Left"
                                        VerticalAlignment="Center" />
 
@@ -201,7 +201,7 @@
                                     <TextBlock Text="Compass Speed In Ship"
                                                Margin="5"
                                                FontSize="{DynamicResource AppFontSmall}"
-                                               Foreground="{DynamicResource Header}" />
+                                               Foreground="{DynamicResource Overlay_HeaderBrush}" />
                                     <Slider Minimum="0.01"
                                             Maximum="0.1"
                                             SmallChange="0.01"
@@ -211,7 +211,7 @@
                                     <TextBlock Text="Compass Speed On Foot/SRV"
                                                Margin="5"
                                                FontSize="{DynamicResource AppFontSmall}"
-                                               Foreground="{DynamicResource Header}" />
+                                               Foreground="{DynamicResource Overlay_HeaderBrush}" />
                                     <Slider Minimum="0.01"
                                             Maximum="0.1"
                                             SmallChange="0.01"
@@ -246,7 +246,7 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="{Binding BookmarkName}"
-                                           Foreground="{DynamicResource Header}"
+                                           Foreground="{DynamicResource Overlay_HeaderBrush}"
                                            FontSize="{DynamicResource AppFontLarge}"/>
                                 <TextBlock Text="{Binding BodyName}"
                                            Grid.Row="1"/>

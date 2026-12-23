@@ -73,7 +73,7 @@
                             <Setter Property="Background"
                                     Value="Transparent" />
                             <Setter Property="Foreground"
-                                    Value="{DynamicResource PrimaryControlForegroundDisabled}" />
+                                    Value="{DynamicResource PrimaryForegroundDisabled}" />
                             <Setter Property="FontWeight"
                                     Value="Normal" />
                         </DataTrigger>

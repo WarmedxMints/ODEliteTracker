@@ -68,6 +68,9 @@ namespace ODEliteTracker.ViewModels
             VerifyEdsmCommand = new ODAsyncRelayCommand(OnVerifyEdsm, () => SelectedCommander is { IsLegacy: false, IsVerifyingEdsm: false });
             VerifyInaraCommand = new ODAsyncRelayCommand(VerifyInaraAsync, () => SelectedCommander is { IsVerifyingInara: false });
 
+            EditThemesCommand = new ODRelayCommand((_) => navigationService.NavigateTo<ThemesViewModel>());
+            themeManager.ThemesChanged += OnThemesChanged;
+
             CopyWebAddressCommand = new ODRelayCommand(OnCopyWebAddress, (_) => webServer.IsRunning);
             OpenWebAddressCommand = new ODRelayCommand(OnOpenWebAddress, (_) => webServer.IsRunning);
             ApplyWebServerPortCommand = new ODAsyncRelayCommand(OnApplyWebServerPort, () => WebServerPortChanged);
@@ -134,15 +137,25 @@ namespace ODEliteTracker.ViewModels
             _ => "Log In",
         };
 
-        public Theme CurrentTheme
+        public IReadOnlyList<ThemeChoice> Themes => settings.GetThemes();
+
+        public ThemeChoice? CurrentTheme
         {
-            get => settings.CurrentTheme;
+            get => settings.GetCurrentTheme();
             set
             {
-                settings.CurrentTheme = value;
-                themeManager.SetTheme(value);
-                OnPropertyChanged(nameof(CurrentTheme));
+                // The list has nothing picked for a moment while it is changing
+                if (value != null && value != settings.GetCurrentTheme())
+                    settings.UseTheme(value);
             }
+        }
+
+        public ICommand EditThemesCommand { get; }
+
+        private void OnThemesChanged(object? sender, EventArgs e)
+        {
+            OnPropertyChanged(nameof(Themes));
+            OnPropertyChanged(nameof(CurrentTheme));
         }
 
         public AppFont CurrentFont

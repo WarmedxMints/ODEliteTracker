@@ -303,25 +303,25 @@
                                                Margin="5"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center"
-                                               Foreground="Red" />
+                                               Foreground="{DynamicResource StatusBad}" />
                                     <TextBlock Text="No Fuel Scoop!"
                                                Margin="5"
                                                Visibility="{Binding ApiController.WarnAboutScoop, Converter={StaticResource BoolToVis}}"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center"
-                                               Foreground="Red" />
+                                               Foreground="{DynamicResource StatusBad}" />
                                     <TextBlock Text="No DSS!"
                                                Margin="5"
                                                Visibility="{Binding ApiController.WarnAboutDSS, Converter={StaticResource BoolToVis}}"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center"
-                                               Foreground="Red" />
+                                               Foreground="{DynamicResource StatusBad}" />
                                     <TextBlock Text="No AFMU!"
                                                Margin="5"
                                                Visibility="{Binding ApiController.WarnAboutAFMU, Converter={StaticResource BoolToVis}}"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center"
-                                               Foreground="Red" />
+                                               Foreground="{DynamicResource StatusBad}" />
                                 </StackPanel>
                                 <Button Content="{Binding ApiController.CurrentApiArgs.ButtonText}"
                                         Grid.Row="3"

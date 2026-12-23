@@ -205,7 +205,7 @@
                     <Setter Property="VerticalAlignment"
                             Value="Top" />
                     <Setter Property="Background"
-                            Value="{StaticResource ViewBackground}" />
+                            Value="{DynamicResource ViewBackground}" />
                     <Setter Property="Foreground"
                             Value="{StaticResource DataGridRowHighValueBodyBackground}" />
                 </Style>

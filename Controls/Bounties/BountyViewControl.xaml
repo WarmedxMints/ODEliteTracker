@@ -60,7 +60,7 @@
                      BorderThickness="1"
                      BorderBrush="{DynamicResource EliteBtnBorder}"
                      Background="{DynamicResource ViewBackground}"
-                     CaretBrush="{DynamicResource PrimaryControlForeground}"
+                     CaretBrush="{DynamicResource PrimaryForeground}"
                      Foreground="{DynamicResource PrimaryForeground}"                     
                      VerticalContentAlignment="Center"/>
             <Button Content="Set Faction"

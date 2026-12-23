@@ -30,9 +30,9 @@
 
             <views:ODTitleBar TitleBarIcon="/Assets/Images/elite-dangerous-clean.png"
                               ColourImageIcon="True"
-                              TitleBarForeground="{DynamicResource TitlebarForeGround}"
-                              TitleBarBackground="{DynamicResource TitleBarBackGround}"
-                              TitleBarMouseOver="{DynamicResource TitlebarMouseOver}" />
+                              TitleBarForeground="{DynamicResource PrimaryForeground}"
+                              TitleBarBackground="{DynamicResource NavigationBarBackground}"
+                              TitleBarMouseOver="{DynamicResource PrimaryControlMouseOver}" />
 
             <Grid Margin="10"
                   Grid.Row="1">

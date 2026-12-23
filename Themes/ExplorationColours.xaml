@@ -24,10 +24,6 @@
     <SolidColorBrush x:Key="DataGridRowNoteableBodyForeGround"
                      Color="#1E1E1E" />
 
-    <SolidColorBrush x:Key="DataGridHorizontalGridLine"
-                     Color="#1E1E1E" />
-    <SolidColorBrush x:Key="DataGridVerticalGridLine"
-                     Color="#1E1E1E" />
     
     <SolidColorBrush x:Key="ScoopableStar"
                      Color="#FF37BD37" />

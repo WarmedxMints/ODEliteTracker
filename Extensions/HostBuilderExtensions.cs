@@ -83,6 +83,7 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton<MainViewModel>();
 
             services.AddScoped<ButtonAdderViewModel>();
+            services.AddScoped<ThemesViewModel>();
             services.AddScoped<ColonisationViewModel>();
             services.AddScoped<MassacreMissionsViewModel>();
             services.AddScoped<TradeMissionViewModel>();

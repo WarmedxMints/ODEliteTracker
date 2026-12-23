@@ -16,7 +16,7 @@
         <Setter Property="HorizontalContentAlignment"
                 Value="Center" />
         <Setter Property="Foreground"
-                Value="{DynamicResource PrimaryControlForeground}" />
+                Value="{DynamicResource PrimaryForeground}" />
         <Setter Property="Background"
                 Value="Transparent" />
         <Setter Property="Template">
@@ -26,7 +26,7 @@
                         <Trigger Property="IsMouseOver"
                                  Value="True">
                             <Setter Property="Background"
-                                    Value="{DynamicResource NavBtnForeground}" />
+                                    Value="{DynamicResource EliteBtnFG}" />
                             <Setter Property="Foreground"
                                     Value="{DynamicResource NavBtnBackground}" />
                         </Trigger>
@@ -38,7 +38,7 @@
                         <Trigger Property="IsEnabled"
                                  Value="False">
                             <Setter Property="Foreground"
-                                    Value="{DynamicResource PrimaryControlForeground}" />
+                                    Value="{DynamicResource PrimaryForeground}" />
                             <Setter Property="BorderThickness"
                                     Value="0" />
                         </Trigger>
@@ -94,7 +94,7 @@
         <Setter Property="HorizontalContentAlignment"
                 Value="Center" />
         <Setter Property="Foreground"
-                Value="{DynamicResource PrimaryControlForeground}" />
+                Value="{DynamicResource PrimaryForeground}" />
         <Setter Property="Background"
                 Value="Transparent" />
         <Setter Property="Template">
@@ -104,7 +104,7 @@
                         <Trigger Property="IsMouseOver"
                                  Value="True">
                             <Setter Property="Background"
-                                    Value="{DynamicResource NavBtnForeground}" />
+                                    Value="{DynamicResource EliteBtnFG}" />
                             <Setter Property="Foreground"
                                     Value="{DynamicResource NavBtnBackground}" />
                         </Trigger>
@@ -116,7 +116,7 @@
                         <Trigger Property="IsEnabled"
                                  Value="False">
                             <Setter Property="Foreground"
-                                    Value="{DynamicResource PrimaryControlForeground}" />
+                                    Value="{DynamicResource PrimaryForeground}" />
                             <Setter Property="BorderThickness"
                                     Value="0" />
                         </Trigger>
@@ -189,7 +189,7 @@
                         <Trigger Property="IsEnabled"
                                  Value="False">
                             <Setter Property="Foreground"
-                                    Value="{DynamicResource PrimaryControlForegroundDisabled}" />
+                                    Value="{DynamicResource PrimaryForegroundDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -797,7 +797,7 @@
                         <Trigger Property="IsEnabled"
                                  Value="False">
                             <Setter Property="Foreground"
-                                    Value="{DynamicResource PrimaryControlForegroundDisabled}" />
+                                    Value="{DynamicResource PrimaryForegroundDisabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                     <Border Background="{TemplateBinding Background}"
@@ -848,14 +848,9 @@
         </Style.Triggers>
     </Style>
 
-    <Color x:Key="SqaudronColour">#FF98EAE7</Color>
-    <SolidColorBrush x:Key="SqaudronColourBrush">#FF98EAE7</SolidColorBrush>
-    <Color x:Key="PersonalColour">#FF6F00</Color>
-    <SolidColorBrush x:Key="PersonalColourBrush">#FF6F00</SolidColorBrush>
-
     <Style TargetType="{x:Type buttons:SwitchToggleButton}">
         <Setter Property="Foreground"
-                Value="{DynamicResource PrimaryControlForeground}" />
+                Value="{DynamicResource PrimaryForeground}" />
         <Setter Property="Background"
                 Value="{DynamicResource CardBackground}" />
         <Setter Property="Template">
@@ -880,7 +875,7 @@
                                                            Storyboard.TargetName="OffText"
                                                            Storyboard.TargetProperty="(UIElement.Opacity)">
                                 <SplineDoubleKeyFrame KeyTime="00:00:00.2"
-                                                      Value="0.2" />
+                                                      Value="0.35" />
                             </DoubleAnimationUsingKeyFrames>
                             <!--<ColorAnimation To="{TemplateBinding OnBrush}"
                                             Storyboard.TargetName="slider"
@@ -899,7 +894,7 @@
                                                            Storyboard.TargetName="OnText"
                                                            Storyboard.TargetProperty="(UIElement.Opacity)">
                                 <SplineDoubleKeyFrame KeyTime="00:00:00.2"
-                                                      Value="0.2" />
+                                                      Value="0.35" />
                             </DoubleAnimationUsingKeyFrames>
                             <DoubleAnimationUsingKeyFrames BeginTime="00:00:00"
                                                            Storyboard.TargetName="OffText"
@@ -949,7 +944,7 @@
                             <Border x:Name="slider"
                                     Width="15"
                                     Height="20"
-                                    Background="{StaticResource PersonalColourBrush}"
+                                    Background="{DynamicResource PersonalColourBrush}"
                                     BorderBrush="{DynamicResource EliteBtnBorder}"
                                     HorizontalAlignment="Left"
                                     Grid.Column="1"
@@ -973,7 +968,7 @@
                                        FontSize="{TemplateBinding FontSize}"
                                        VerticalAlignment="Center"
                                        Grid.Column="2"
-                                       Opacity="0.2"
+                                       Opacity="0.35"
                                        Text="{TemplateBinding OnText}"
                                        Foreground="{TemplateBinding OnBrush}"
                                        TextWrapping="Wrap" />

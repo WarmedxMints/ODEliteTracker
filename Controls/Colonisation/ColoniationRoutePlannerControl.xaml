@@ -503,7 +503,7 @@
                                 <Rectangle Opacity="1"
                                            Height="18"
                                            Width="18"
-                                           Fill="White"
+                                           Fill="{DynamicResource Header}"
                                            Visibility="{Binding HasNotes, Converter={StaticResource BoolToVis}}">
                                     <Rectangle.OpacityMask>
                                         <VisualBrush Stretch="Uniform">
@@ -575,7 +575,7 @@
                                     <DataTrigger Binding="{Binding GreaterThan15ly}"
                                                  Value="True">
                                         <Setter Property="Foreground"
-                                                Value="Red" />
+                                                Value="{DynamicResource StatusBad}" />
                                         <Setter Property="FontWeight"
                                                 Value="Bold" />
                                     </DataTrigger>
@@ -674,7 +674,7 @@
                                      HorizontalScrollBarVisibility="Auto"
                                      VerticalContentAlignment="Top"
                                      Style="{DynamicResource EliteTextBox}"
-                                     Foreground="{DynamicResource PrimaryControlForeground}"
+                                     Foreground="{DynamicResource PrimaryForeground}"
                                      HorizontalAlignment="Stretch"
                                      VerticalAlignment="Stretch" />
 

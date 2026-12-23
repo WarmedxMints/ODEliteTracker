@@ -9,7 +9,7 @@
              xmlns:System="clr-namespace:System;assembly=mscorlib"
              xmlns:models="clr-namespace:ODEliteTracker.Models"
              d:DataContext="{d:DesignInstance viewmodels:MassacreMissionsViewModel}"
-             Foreground="{DynamicResource PrimaryControlForeground}"
+             Foreground="{DynamicResource PrimaryForeground}"
              mc:Ignorable="d"
              d:DesignHeight="450"
              d:DesignWidth="800">

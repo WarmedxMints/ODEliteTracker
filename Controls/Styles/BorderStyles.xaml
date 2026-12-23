@@ -5,17 +5,17 @@
     <Style x:Key="ConflictBorder"
            TargetType="{x:Type Border}">
         <Setter Property="Background"
-                Value="#BF4D4949" />
+                Value="{DynamicResource ConflictDraw}" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding Status}"
                          Value="{x:Static models:FactionConflictStatus.Winning}">
                 <Setter Property="Background"
-                        Value="#FF384858" />
+                        Value="{DynamicResource ConflictWinning}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Status}"
                          Value="{x:Static models:FactionConflictStatus.Losing}">
                 <Setter Property="Background"
-                        Value="#FF4A2D2D" />
+                        Value="{DynamicResource ConflictLosing}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>

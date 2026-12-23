@@ -39,8 +39,6 @@
                     Command="{Binding ResetWindowPositionCommand}" />
     </Window.InputBindings>
     <Window.Resources>
-        <SolidColorBrush x:Key="IndicatorForeground"
-                         Color="{DynamicResource Overlay_Foreground}" />
         <SolidColorBrush x:Key="IndicatorBackground"
                          Color="{DynamicResource Overlay_CardBackGrounColour}" />
     </Window.Resources>
@@ -60,7 +58,7 @@
                               Visibility="{Binding DataContext.TitleBarVisibility, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
                               TitleBarForeground="{DynamicResource Overlay_ForegroundBrush}"
                               TitleBarBackground="{DynamicResource Overlay_TitleBarBrush}"
-                              TitleBarMouseOver="{DynamicResource TitlebarMouseOver}" />
+                              TitleBarMouseOver="{DynamicResource PrimaryControlMouseOver}" />
             <Grid Grid.Row="1">
                 <Grid.LayoutTransform>
                     <ScaleTransform ScaleX="{Binding UiScale}"
@@ -213,7 +211,7 @@
 
                                         <TextBlock Text="UI Scale"
                                                    Margin="5"
-                                                   Foreground="{DynamicResource Header}"
+                                                   Foreground="{DynamicResource Overlay_HeaderBrush}"
                                                    FontSize="{DynamicResource AppFontSmall}" />
 
                                         <Button Style="{DynamicResource EliteStyleButton}"
@@ -276,7 +274,7 @@
 
                                         <TextBlock Text="Background Opacity"
                                                    Margin="5"
-                                                   Foreground="{DynamicResource Header}"
+                                                   Foreground="{DynamicResource Overlay_HeaderBrush}"
                                                    FontSize="{DynamicResource AppFontSmall}" />
                                         <Slider Value="{Binding Opacity, Mode=TwoWay}"
                                                 Margin="5"

@@ -65,14 +65,6 @@
         </ObjectDataProvider.MethodParameters>
     </ObjectDataProvider>
 
-    <ObjectDataProvider x:Key="ThemeEnum"
-                        MethodName="GetValues"
-                        ObjectType="{x:Type System:Enum}">
-        <ObjectDataProvider.MethodParameters>
-            <x:Type TypeName="themes:Theme" />
-        </ObjectDataProvider.MethodParameters>
-    </ObjectDataProvider>
-
     <ObjectDataProvider x:Key="FontEnum"
                         MethodName="GetValues"
                         ObjectType="{x:Type System:Enum}">

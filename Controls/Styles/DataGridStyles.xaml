@@ -811,7 +811,7 @@
             <DataTrigger Binding="{Binding Status}"
                          Value="{x:Static modelview:NameCheckStatus.Bad}">
                 <Setter Property="Foreground"
-                        Value="Red" />
+                        Value="{DynamicResource StatusBad}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
@@ -942,7 +942,7 @@
                 <Setter Property="Background"
                         Value="Transparent" />
                 <Setter Property="Foreground"
-                        Value="{DynamicResource PrimaryControlForeground}" />
+                        Value="{DynamicResource PrimaryForeground}" />
                 <Setter Property="BorderBrush"
                         Value="Transparent" />
                 <Setter Property="BorderThickness"
@@ -1046,7 +1046,7 @@
         <Setter Property="VerticalAlignment"
                 Value="Center" />
         <Setter Property="Foreground"
-                Value="Red" />
+                Value="{DynamicResource StatusBad}" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding RemainingCountInt}"
                          Value="0">

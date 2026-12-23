@@ -360,7 +360,7 @@
                                     Orientation="Horizontal">
                             <TextBlock Text="{Binding NonUpperName}"
                                        FontSize="35"
-                                       Foreground="{StaticResource Header}" />
+                                       Foreground="{DynamicResource Header}" />
                             <Button Command="{Binding ElementName=Root, Path=DataContext.OpenInaraCommand}"
                                     Height="30"
                                     Margin="10,0"
@@ -369,9 +369,12 @@
                                     Grid.Column="1">
                                 <Button.Template>
                                     <ControlTemplate TargetType="{x:Type Button}">
-                                        <Image Stretch="Uniform"
-                                               SnapsToDevicePixels="True"
-                                               Source="/Assets/Icons/inaramenulogo.png" />
+                                        <Border Background="{DynamicResource LogoBackground}"
+                                                CornerRadius="3">
+                                            <Image Stretch="Uniform"
+                                                   SnapsToDevicePixels="True"
+                                                   Source="/Assets/Icons/inaramenulogo.png" />
+                                        </Border>
                                     </ControlTemplate>
                                 </Button.Template>
                             </Button>
@@ -429,7 +432,7 @@
                                Margin="0,5"
                                HorizontalAlignment="Center"
                                Grid.ColumnSpan="2"
-                               Foreground="{StaticResource Header}" />
+                               Foreground="{DynamicResource Header}" />
 
                     <Rectangle Style="{DynamicResource PowerPlayIcon}"
                                Margin="5"

@@ -62,7 +62,7 @@
                        Grid.Column="1"
                        Margin="5,0"
                        Text="{Binding TargetType}"
-                       Foreground="Red"/>
+                       Foreground="{DynamicResource StatusBad}"/>
             <TextBlock Grid.Row="4"
                        Grid.Column="1"
                        Margin="5,0"

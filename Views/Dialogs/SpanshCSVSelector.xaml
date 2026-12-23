@@ -11,7 +11,7 @@
                      FontFamily="{StaticResource AppFont}"                    
                      WindowStartupLocation="CenterOwner"
                      x:Name="Root"
-                     Foreground="{DynamicResource PrimaryControlForeground}"
+                     Foreground="{DynamicResource PrimaryForeground}"
                      Background="{DynamicResource ViewBackground}"
                      Height="350"
                      Width="780">

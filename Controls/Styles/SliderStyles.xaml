@@ -10,11 +10,11 @@
               VerticalAlignment="Center">
             <Path x:Name="grip"
                   Data="M 0,0 C0,0 11,0 11,0 11,0 11,18 11,18 11,18 0,18 0,18 0,18 0,0 0,0 z"
-                  Fill="{DynamicResource PrimaryControlForeground}"
+                  Fill="{DynamicResource PrimaryForeground}"
                   SnapsToDevicePixels="True"
                   StrokeThickness="1"
                   Stretch="Fill"
-                  Stroke="{DynamicResource PrimaryControlForeground}"
+                  Stroke="{DynamicResource PrimaryForeground}"
                   UseLayoutRounding="True"
                   VerticalAlignment="Center" />
         </Grid>
@@ -41,7 +41,7 @@
                      Value="false">
                 <Setter Property="Fill"
                         TargetName="grip"
-                        Value="{DynamicResource PrimaryControlForegroundDisabled}" />
+                        Value="{DynamicResource PrimaryForegroundDisabled}" />
                 <Setter Property="Stroke"
                         TargetName="grip"
                         Value="{DynamicResource PrimaryForegroundDisabled}" />
@@ -108,7 +108,7 @@
                         VerticalAlignment="center">
                     <Canvas Margin="-6,-1">
                         <Rectangle x:Name="PART_SelectionRange"
-                                   Fill="{DynamicResource PrimaryControlForeground}"
+                                   Fill="{DynamicResource PrimaryForeground}"
                                    Height="4.0"
                                    Visibility="Hidden" />
                     </Canvas>
@@ -410,7 +410,7 @@
                                                              Value="false">
                                                         <Setter Property="Background"
                                                                 TargetName="Fill"
-                                                                Value="{DynamicResource PrimaryControlForegroundDisabled}" />
+                                                                Value="{DynamicResource PrimaryForegroundDisabled}" />
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -494,7 +494,7 @@
                         VerticalAlignment="Center">
                     <Canvas Margin="-6,-1">
                         <Rectangle x:Name="PART_SelectionRange"
-                                   Fill="{DynamicResource PrimaryControlForeground}"
+                                   Fill="{DynamicResource PrimaryForeground}"
                                    Height="4.0"
                                    Visibility="Hidden" />
                     </Canvas>

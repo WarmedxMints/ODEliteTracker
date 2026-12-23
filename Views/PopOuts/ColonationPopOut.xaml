@@ -174,7 +174,7 @@
                                 <StackPanel>
                                     <TextBlock Text="Header Visibilty"
                                                Margin="5"
-                                               Foreground="{DynamicResource Header}" />
+                                               Foreground="{DynamicResource Overlay_HeaderBrush}" />
 
                                     <CheckBox IsChecked="{Binding Settings.HeaderVisBool, Mode=OneWay}"
                                               Style="{DynamicResource EliteStyleCheckBox}"
@@ -184,7 +184,7 @@
 
                                     <TextBlock Text="Columns Visibilty"
                                                Margin="5"
-                                               Foreground="{DynamicResource Header}" />
+                                               Foreground="{DynamicResource Overlay_HeaderBrush}" />
 
                                     <CheckBox IsChecked="{Binding Settings.NameVis, Converter={StaticResource VisToBoolConverter}, Mode=OneWay}"
                                               Style="{DynamicResource EliteStyleCheckBox}"

@@ -11,7 +11,7 @@
                      xmlns:tb="http://www.hardcodet.net/taskbar"
                      mc:Ignorable="d"
                      d:DataContext="{d:DesignInstance viewmodels:MainViewModel}"
-                     Background="Black"
+                     Background="{DynamicResource NavigationBarBackground}"
                      Foreground="{DynamicResource PrimaryForeground}"
                      x:Name="Root"
                      Title="{Binding Title}"
@@ -40,9 +40,9 @@
             </Grid.RowDefinitions>
 
             <views:ODTitleBar TitleBarIcon="/Assets/Icons/OD.png"
-                              TitleBarForeground="{DynamicResource TitlebarForeGround}"
-                              TitleBarBackground="{DynamicResource TitleBarBackGround}"
-                              TitleBarMouseOver="{DynamicResource TitlebarMouseOver}" />
+                              TitleBarForeground="{DynamicResource PrimaryForeground}"
+                              TitleBarBackground="{DynamicResource NavigationBarBackground}"
+                              TitleBarMouseOver="{DynamicResource PrimaryControlMouseOver}" />
 
             <navigation:NavigationView x:Name="NavView"
                                        Grid.Row="1"        

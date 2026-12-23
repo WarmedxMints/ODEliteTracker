@@ -1,0 +1,393 @@
+﻿<UserControl x:Class="ODEliteTracker.Views.ThemesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:colours="clr-namespace:ODEliteTracker.Controls.Colours"
+             xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
+             d:DataContext="{d:DesignInstance viewmodels:ThemesViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="960"
+             d:DesignWidth="1860">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="ShowIf" />
+
+        <Style x:Key="Card"
+               TargetType="{x:Type Border}">
+            <Setter Property="Background"
+                    Value="{DynamicResource CardBackground}" />
+            <Setter Property="CornerRadius"
+                    Value="5" />
+            <Setter Property="Margin"
+                    Value="5" />
+            <Setter Property="Padding"
+                    Value="12" />
+        </Style>
+
+        <Style x:Key="Heading"
+               TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource Header}" />
+            <Setter Property="FontSize"
+                    Value="{DynamicResource AppFontLarge}" />
+            <Setter Property="Margin"
+                    Value="0 0 0 8" />
+        </Style>
+
+        <Style x:Key="Row"
+               TargetType="{x:Type ListBoxItem}">
+            <Setter Property="HorizontalContentAlignment"
+                    Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                        <Border x:Name="Border"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="2"
+                                CornerRadius="3"
+                                Padding="6 4">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+                                <Setter TargetName="Border"
+                                        Property="Background"
+                                        Value="{DynamicResource RowAlternationColour}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected"
+                                     Value="True">
+                                <Setter TargetName="Border"
+                                        Property="BorderBrush"
+                                        Value="{DynamicResource EliteBtnBGMouseOver}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="340" />
+            <ColumnDefinition MinWidth="380"
+                              MaxWidth="620" />
+            <ColumnDefinition MinWidth="420" />
+        </Grid.ColumnDefinitions>
+
+        <Border Style="{StaticResource Card}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="THEMES"
+                           Style="{StaticResource Heading}" />
+
+                <ListBox Grid.Row="1"
+                         ItemsSource="{Binding Themes}"
+                         SelectedItem="{Binding SelectedTheme}"
+                         ItemContainerStyle="{StaticResource Row}"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <ItemsControl ItemsSource="{Binding Sample}"
+                                              DockPanel.Dock="Right"
+                                              VerticalAlignment="Center"
+                                              Margin="8 0 0 0">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Rectangle Fill="{Binding}"
+                                                       Width="14"
+                                                       Height="24" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}"
+                                               TextTrimming="CharacterEllipsis"
+                                               FontSize="{DynamicResource AppFontRegular}"
+                                               Foreground="{DynamicResource Header}" />
+                                    <TextBlock Text="{Binding Kind}"
+                                               FontSize="{DynamicResource AppFontSmall}"
+                                               Foreground="{DynamicResource PrimaryForeground}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel Grid.Row="2"
+                            Margin="0 10">
+                    <Button Content="Make a Copy to Change"
+                            Command="{Binding CopyCommand}"
+                            ToolTip="Adds a theme of your own with these colours"
+                            Style="{DynamicResource EliteStyleButton}"
+                            Height="32"
+                            Margin="0 0 0 8" />
+                    <Button Content="Delete"
+                            Command="{Binding DeleteCommand}"
+                            ToolTip="Only your own themes can be deleted"
+                            Style="{DynamicResource EliteStyleButton}"
+                            Height="32"
+                            Margin="0 0 0 8" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="3">
+                    <TextBlock Text="SHARE"
+                               Style="{StaticResource Heading}" />
+                    <Button Content="Copy Code for This Theme"
+                            Command="{Binding CopyCodeCommand}"
+                            ToolTip="Copies a line of text to send to someone"
+                            Style="{DynamicResource EliteStyleButton}"
+                            Height="32"
+                            Margin="0 0 0 8" />
+                    <TextBlock Text="Paste a code from someone else:"
+                               FontSize="{DynamicResource AppFontSmall}"
+                               Margin="0 4 0 4"
+                               Foreground="{DynamicResource PrimaryForeground}" />
+                    <TextBox Text="{Binding ImportText, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{DynamicResource EliteTextBox}"
+                             FontSize="{DynamicResource AppFontRegular}"
+                             Height="32"
+                             Margin="0 0 0 8" />
+                    <Button Content="Add Theme"
+                            Command="{Binding ImportCommand}"
+                            ToolTip="Adds the theme from the code above"
+                            Style="{DynamicResource EliteStyleButton}"
+                            Height="32"
+                            Margin="0 0 0 8" />
+                    <TextBlock Text="{Binding Status}"
+                               FontSize="{DynamicResource AppFontSmall}"
+                               TextWrapping="Wrap"
+                               MinHeight="34"
+                               Foreground="{DynamicResource Header}" />
+                    <Button Content="Back to Settings"
+                            Command="{Binding CloseCommand}"
+                            Style="{DynamicResource EliteStyleButton}"
+                            Height="38" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Style="{StaticResource Card}"
+                Grid.Column="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <TextBlock Text="COLOURS"
+                           Style="{StaticResource Heading}" />
+
+                <Grid Grid.Row="1"
+                      Margin="0 0 0 8">
+                    <DockPanel Visibility="{Binding IsCustom, Converter={StaticResource ShowIf}}">
+                        <Button Content="Undo Changes"
+                                Command="{Binding UndoCommand}"
+                                ToolTip="Back to how it was when you picked it"
+                                Style="{DynamicResource EliteStyleButton}"
+                                DockPanel.Dock="Right"
+                                Width="130"
+                                Height="32"
+                                Margin="10 0 0 0" />
+                        <TextBlock Text="Name"
+                                   VerticalAlignment="Center"
+                                   Margin="0 0 10 0"
+                                   Foreground="{DynamicResource PrimaryForeground}" />
+                        <TextBox Text="{Binding ThemeName, UpdateSourceTrigger=LostFocus}"
+                                 MaxLength="{x:Static viewmodels:ThemesViewModel.MaxNameLength}"
+                                 Style="{DynamicResource EliteTextBox}"
+                                 FontSize="{DynamicResource AppFontRegular}"
+                                 Height="32" />
+                    </DockPanel>
+                    <TextBlock Text="The built in themes can't be changed. Make a copy of one to start your own."
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource PrimaryForeground}">
+                        <TextBlock.Style>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCustom}"
+                                                 Value="True">
+                                        <Setter Property="Visibility"
+                                                Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+
+                <ListBox Grid.Row="2"
+                         ItemsSource="{Binding SwatchView}"
+                         SelectedItem="{Binding SelectedSwatch}"
+                         ItemContainerStyle="{StaticResource Row}"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         ScrollViewer.CanContentScroll="False"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}"
+                                               Margin="6 8 0 2"
+                                               FontSize="{DynamicResource AppFontRegular}"
+                                               Foreground="{DynamicResource Header}" />
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListBox.GroupStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <Border Background="{Binding Brush}"
+                                        BorderBrush="{DynamicResource PrimaryForegroundDisabled}"
+                                        BorderThickness="1"
+                                        Width="52"
+                                        Height="32"
+                                        Margin="0 0 12 0" />
+                                <TextBlock Text="{Binding Hex}"
+                                           DockPanel.Dock="Right"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource PrimaryForeground}" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}"
+                                               FontSize="{DynamicResource AppFontRegular}"
+                                               Foreground="{DynamicResource PrimaryForeground}" />
+                                    <TextBlock Text="{Binding Description}"
+                                               FontSize="{DynamicResource AppFontSmall}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Foreground="{DynamicResource PrimaryForeground}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="{Binding SelectedSwatch.Name}"
+                               Style="{StaticResource Heading}" />
+                    <colours:ColourPicker Grid.Row="1"
+                                          Colour="{Binding SelectedColour}"
+                                          IsEnabled="{Binding IsCustom}">
+                        <colours:ColourPicker.Style>
+                            <Style TargetType="{x:Type colours:ColourPicker}">
+                                <Style.Triggers>
+                                    <Trigger Property="IsEnabled"
+                                             Value="False">
+                                        <Setter Property="Opacity"
+                                                Value="0.35" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </colours:ColourPicker.Style>
+                    </colours:ColourPicker>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource Card}"
+                    Grid.Row="1">
+                <StackPanel>
+                    <TextBlock Text="SAMPLE"
+                               Style="{StaticResource Heading}" />
+                    <TextBlock Text="A heading"
+                               FontSize="{DynamicResource AppFontRegular}"
+                               Foreground="{DynamicResource Header}" />
+                    <TextBlock Margin="0 4 0 8"
+                               Foreground="{DynamicResource PrimaryForeground}">
+                        <Run Text="Some text, " /><Run Text="disabled, "
+                                                       Foreground="{DynamicResource PrimaryForegroundDisabled}" /><Run Text="good, "
+                                                       Foreground="{DynamicResource StatusGood}" /><Run Text="warning "
+                                                       Foreground="{DynamicResource StatusWarning}" /><Run Text="and " /><Run Text="bad"
+                                                       Foreground="{DynamicResource StatusBad}" />
+                    </TextBlock>
+                    <Border Background="{DynamicResource RowAlternationColour}"
+                            Padding="6 3">
+                        <TextBlock Text="An alternate row"
+                                   Foreground="{DynamicResource PrimaryForeground}" />
+                    </Border>
+                    <Border Background="{DynamicResource EliteBtnBGMouseOver}"
+                            Padding="6 3">
+                        <TextBlock Text="A selected row"
+                                   Foreground="{DynamicResource EliteBtnFGMouseOver}" />
+                    </Border>
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0 10 0 0">
+                        <Button Content="Button"
+                                Style="{DynamicResource EliteStyleButton}"
+                                Width="110"
+                                Height="32" />
+                        <Button Content="Disabled"
+                                IsEnabled="False"
+                                Style="{DynamicResource EliteStyleButton}"
+                                Width="110"
+                                Height="32"
+                                Margin="10 0" />
+                        <TextBox Text="Text box"
+                                 Style="{DynamicResource EliteTextBox}"
+                                 FontSize="{DynamicResource AppFontRegular}"
+                                 Width="140"
+                                 Height="32" />
+                    </StackPanel>
+                    <StackPanel MinHeight="60"
+                                Margin="0 10 0 0">
+                        <TextBlock Text="Hard to read:"
+                                   Foreground="{DynamicResource StatusBad}">
+                            <TextBlock.Style>
+                                <Style TargetType="{x:Type TextBlock}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Warnings.Count}"
+                                                     Value="0">
+                                            <Setter Property="Visibility"
+                                                    Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <ItemsControl ItemsSource="{Binding Warnings}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}"
+                                               Margin="0 2 20 0"
+                                               Foreground="{DynamicResource StatusBad}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

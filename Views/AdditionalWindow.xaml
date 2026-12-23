@@ -10,7 +10,7 @@
                     xmlns:views="clr-namespace:ODMVVM.Views;assembly=ODMVVM"
                     xmlns:odvms="clr-namespace:ODMVVM.ViewModels;assembly=ODMVVM"
                     mc:Ignorable="d"
-                    Background="Black"
+                    Background="{DynamicResource NavigationBarBackground}"
                     FontFamily="{DynamicResource AppFont}"
                    FontSize="{DynamicResource AppFontRegular}"
                     ShowActivated="False"
@@ -39,9 +39,9 @@
             </Grid.RowDefinitions>
 
             <views:ODTitleBar TitleBarIcon="pack://application:,,,/Assets/Icons/OD.png"
-                              TitleBarForeground="{DynamicResource TitlebarForeGround}"
-                              TitleBarBackground="{DynamicResource TitleBarBackGround}"
-                              TitleBarMouseOver="{DynamicResource TitlebarMouseOver}" />
+                              TitleBarForeground="{DynamicResource PrimaryForeground}"
+                              TitleBarBackground="{DynamicResource NavigationBarBackground}"
+                              TitleBarMouseOver="{DynamicResource PrimaryControlMouseOver}" />
 
             <Border Grid.Row="1"
                     CornerRadius="5"

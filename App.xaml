@@ -24,12 +24,9 @@
                 <ResourceDictionary Source="/Themes/ExplorationColours.xaml" />
                 <ResourceDictionary Source="/Views/ViewDataTemplates.xaml" />
                 <ResourceDictionary Source="/Controls/ControlsResources.xaml" />             
-                <themes:ThemeDictionary DefaultSource="pack://application:,,,/ODEliteTracker;component/Themes/DefaultTheme.xaml" 
-                                        Source="/Themes/DefaultTheme.xaml"/>
-                <notification:NotificationThemeDictionary DefaultSource="pack://application:,,,/ODEliteTracker;component/Notifications/Themes/EliteStyleNotificationTheme.xaml"
-                                                          Source="pack://application:,,,/ODEliteTracker;component/Notifications/Themes/EliteStyleNotificationTheme.xaml" />
-                <overlay:OverlayThemeDictionary DefaultSource="pack://application:,,,/ODEliteTracker;component/Themes/Overlay/ODBrightTheme.xaml"
-                                                Source="pack://application:,,,/ODEliteTracker;component/Themes/Overlay/ODBrightTheme.xaml" />
+                <themes:ThemeDictionary />
+                <notification:NotificationThemeDictionary />
+                <overlay:OverlayThemeDictionary />
             </ResourceDictionary.MergedDictionaries>          
         </ResourceDictionary>
     </Application.Resources>

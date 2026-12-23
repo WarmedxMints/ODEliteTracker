@@ -86,7 +86,7 @@
                                                         <DataTrigger Binding="{Binding IsHere}"
                                                                      Value="True">
                                                             <Setter Property="Foreground"
-                                                                    Value="LimeGreen" />
+                                                                    Value="{DynamicResource StatusGood}" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>

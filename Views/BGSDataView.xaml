@@ -17,6 +17,23 @@
              d:DesignWidth="800">
     <UserControl.Resources>
         <wpfconverters:AllegianceToImage x:Key="AllegianceToImage" />
+        <!--Tag is the allegiance. The picture for independents is white-->
+        <Style x:Key="AllegianceBorder"
+               TargetType="{x:Type Border}">
+            <Setter Property="CornerRadius"
+                    Value="3" />
+            <Setter Property="VerticalAlignment"
+                    Value="Center" />
+            <Setter Property="HorizontalAlignment"
+                    Value="Center" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}"
+                             Value="Independent">
+                    <Setter Property="Background"
+                            Value="{DynamicResource LogoBackground}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </UserControl.Resources>
     <Grid >
         <Grid.ColumnDefinitions>
@@ -153,13 +170,14 @@
                                               VerticalAlignment="Center"
                                               HorizontalAlignment="Center"
                                               ToolTip="Include In Post" />
-                                    <Image Source="{Binding SystemAllegiance, Converter={StaticResource AllegianceToImage}}"
-                                           Stretch="Uniform"
-                                           Grid.Column="2"
-                                           Height="38"
-                                           Grid.RowSpan="3"
-                                           VerticalAlignment="Center"
-                                           HorizontalAlignment="Center" />
+                                    <Border Style="{StaticResource AllegianceBorder}"
+                                            Tag="{Binding SystemAllegiance}"
+                                            Grid.Column="2"
+                                            Grid.RowSpan="3">
+                                        <Image Source="{Binding SystemAllegiance, Converter={StaticResource AllegianceToImage}}"
+                                               Stretch="Uniform"
+                                               Height="38" />
+                                    </Border>
                                 </Grid>
                             </Button>
                         </DataTemplate>
@@ -266,7 +284,7 @@
                             <TextBlock Text="{Binding SelectedSystem.NonUpperName}"
                                        FontSize="{DynamicResource AppFontExLarge}"
                                        VerticalAlignment="Center"
-                                       Foreground="{StaticResource Header}" />
+                                       Foreground="{DynamicResource Header}" />
                             <Button Style="{DynamicResource ClipboardBtn}"
                                     Command="{Binding SetClipboardCommand}"
                                     CommandParameter="{Binding SelectedSystem.NonUpperName}"
@@ -287,9 +305,12 @@
                                     Grid.Column="1">
                                 <Button.Template>
                                     <ControlTemplate TargetType="{x:Type Button}">
-                                        <Image Stretch="Uniform"
-                                               SnapsToDevicePixels="True"
-                                               Source="/Assets/Icons/inaramenulogo.png" />
+                                        <Border Background="{DynamicResource LogoBackground}"
+                                                CornerRadius="3">
+                                            <Image Stretch="Uniform"
+                                                   SnapsToDevicePixels="True"
+                                                   Source="/Assets/Icons/inaramenulogo.png" />
+                                        </Border>
                                     </ControlTemplate>
                                 </Button.Template>
                             </Button>
@@ -349,13 +370,16 @@
                                    Grid.Column="1"
                                    Margin="3" />
 
-                        <Image Source="{Binding SelectedSystem.SystemAllegiance, Converter={StaticResource AllegianceToImage}}"
-                               HorizontalAlignment="Right"
-                               Margin="3"
-                               Width="100"
-                               Stretch="Uniform"
-                               Grid.Column="3"
-                               Grid.RowSpan="6" />
+                        <Border Style="{StaticResource AllegianceBorder}"
+                                Tag="{Binding SelectedSystem.SystemAllegiance}"
+                                HorizontalAlignment="Right"
+                                Margin="3"
+                                Grid.Column="3"
+                                Grid.RowSpan="6">
+                            <Image Source="{Binding SelectedSystem.SystemAllegiance, Converter={StaticResource AllegianceToImage}}"
+                                   Width="100"
+                                   Stretch="Uniform" />
+                        </Border>
 
                         <TextBlock Grid.Row="6"
                                    Text="Conflicts"
@@ -371,7 +395,7 @@
                                  HorizontalContentAlignment="Stretch"
                                  BorderThickness="0"
                                  Background="Transparent"
-                                 Foreground="#FFD37D00"
+                                 Foreground="{DynamicResource PrimaryForeground}"
                                  Grid.ColumnSpan="3"
                                  Grid.Row="7">
                             <ListBox.ItemTemplate>
@@ -811,10 +835,11 @@
                                                 IsReadOnly="True">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Image Source="{Binding Allegiance, Converter={StaticResource AllegianceToImage}}"
-                                           Stretch="Uniform"
-                                           VerticalAlignment="Center"
-                                           HorizontalAlignment="Center" />
+                                    <Border Style="{StaticResource AllegianceBorder}"
+                                            Tag="{Binding Allegiance}">
+                                        <Image Source="{Binding Allegiance, Converter={StaticResource AllegianceToImage}}"
+                                               Stretch="Uniform" />
+                                    </Border>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>

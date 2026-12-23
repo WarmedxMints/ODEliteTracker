@@ -1,0 +1,133 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.Colours.ColourPicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="320"
+             d:DesignWidth="400">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition Width="40" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Across for how strong the colour is, and up for how bright -->
+        <Grid x:Name="Square"
+              Cursor="Cross"
+              ClipToBounds="True"
+              MouseLeftButtonDown="Square_MouseDown"
+              MouseMove="Square_MouseMove"
+              MouseLeftButtonUp="Any_MouseUp"
+              SizeChanged="Any_SizeChanged">
+            <Rectangle x:Name="HueFill"
+                       Fill="Red" />
+            <Rectangle>
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0"
+                                         EndPoint="1,0">
+                        <GradientStop Color="#FFFFFFFF"
+                                      Offset="0" />
+                        <GradientStop Color="#00FFFFFF"
+                                      Offset="1" />
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <Rectangle>
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0"
+                                         EndPoint="0,1">
+                        <GradientStop Color="#00000000"
+                                      Offset="0" />
+                        <GradientStop Color="#FF000000"
+                                      Offset="1" />
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <Canvas>
+                <Grid x:Name="SquareMark"
+                      Width="16"
+                      Height="16"
+                      Margin="-8 -8 0 0">
+                    <Ellipse Stroke="Black"
+                             StrokeThickness="4" />
+                    <Ellipse Stroke="White"
+                             StrokeThickness="2"
+                             Margin="1" />
+                </Grid>
+            </Canvas>
+        </Grid>
+
+        <Grid x:Name="Strip"
+              Grid.Column="1"
+              Margin="10 0 0 0"
+              Cursor="SizeNS"
+              ClipToBounds="True"
+              MouseLeftButtonDown="Strip_MouseDown"
+              MouseMove="Strip_MouseMove"
+              MouseLeftButtonUp="Any_MouseUp"
+              SizeChanged="Any_SizeChanged">
+            <Rectangle>
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0"
+                                         EndPoint="0,1">
+                        <GradientStop Color="#FFFF0000"
+                                      Offset="0" />
+                        <GradientStop Color="#FFFFFF00"
+                                      Offset="0.16667" />
+                        <GradientStop Color="#FF00FF00"
+                                      Offset="0.33333" />
+                        <GradientStop Color="#FF00FFFF"
+                                      Offset="0.5" />
+                        <GradientStop Color="#FF0000FF"
+                                      Offset="0.66667" />
+                        <GradientStop Color="#FFFF00FF"
+                                      Offset="0.83333" />
+                        <GradientStop Color="#FFFF0000"
+                                      Offset="1" />
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <Canvas>
+                <Grid x:Name="StripMark"
+                      Width="30"
+                      Height="8"
+                      Margin="0 -4 0 0">
+                    <Rectangle Stroke="Black"
+                               StrokeThickness="3" />
+                    <Rectangle Stroke="White"
+                               StrokeThickness="1.5"
+                               Margin="1" />
+                </Grid>
+            </Canvas>
+        </Grid>
+
+        <StackPanel Grid.Row="1"
+                    Grid.ColumnSpan="2"
+                    Orientation="Horizontal"
+                    Margin="0 10 0 0">
+            <Border x:Name="Current"
+                    Width="60"
+                    Height="32"
+                    BorderThickness="1"
+                    BorderBrush="{DynamicResource PrimaryControlBorder}" />
+            <TextBlock Text="Colour code"
+                       Margin="15 0 10 0"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource PrimaryForeground}" />
+            <TextBox x:Name="HexBox"
+                     Width="110"
+                     Height="32"
+                     MaxLength="9"
+                     FontSize="{DynamicResource AppFontRegular}"
+                     Style="{DynamicResource EliteTextBox}"
+                     ToolTip="Six digits, as used on web pages. For example #FF6F00"
+                     TextChanged="HexBox_TextChanged"
+                     LostKeyboardFocus="HexBox_LostFocus" />
+        </StackPanel>
+    </Grid>
+</UserControl>

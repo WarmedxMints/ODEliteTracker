@@ -53,8 +53,8 @@
                        Tag="SetStarPos"
                        Placement="Mouse"
                        StaysOpen="False">
-                    <Border Background="{DynamicResource ViewBackground}"
-                            BorderBrush="{DynamicResource PrimaryControlBorder}"
+                    <Border Background="{DynamicResource Overlay_CardBackground}"
+                            BorderBrush="{DynamicResource Overlay_BorderBrush}"
                             Padding="5"
                             BorderThickness="1">
                         <StackPanel>
@@ -103,8 +103,8 @@
                        Tag="SetTargetPos"
                        Placement="Mouse"
                        StaysOpen="False">
-                    <Border Background="{DynamicResource ViewBackground}"
-                            BorderBrush="{DynamicResource PrimaryControlBorder}"
+                    <Border Background="{DynamicResource Overlay_CardBackground}"
+                            BorderBrush="{DynamicResource Overlay_BorderBrush}"
                             Padding="5"
                             BorderThickness="1">
                         <StackPanel>

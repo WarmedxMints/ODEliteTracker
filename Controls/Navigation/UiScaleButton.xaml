@@ -54,7 +54,7 @@
                Margin="100,0,0,0"
                StaysOpen="False">
             <Border Background="{DynamicResource ViewBackground}"
-                    BorderBrush="{DynamicResource NavBtnForeground}"
+                    BorderBrush="{DynamicResource EliteBtnFG}"
                     Padding="5"
                     CornerRadius="5"
                     BorderThickness="2">

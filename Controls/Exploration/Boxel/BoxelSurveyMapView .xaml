@@ -340,7 +340,7 @@
                                         </Grid.RowDefinitions>
                                         <StackPanel>
                                             <TextBlock Text="Display"
-                                                       Foreground="{DynamicResource PrimaryControlForeground}"
+                                                       Foreground="{DynamicResource PrimaryForeground}"
                                                        FontWeight="Bold"
                                                        VerticalAlignment="Center"
                                                        Margin="0" />
@@ -348,47 +348,47 @@
                                             <CheckBox Content="Visited"
                                                       Style="{DynamicResource EliteStyleCheckBox}"
                                                       IsChecked="{Binding ShowVisitedStars, Mode=TwoWay}"
-                                                      Foreground="{DynamicResource PrimaryControlForeground}"
+                                                      Foreground="{DynamicResource PrimaryForeground}"
                                                       Margin="{StaticResource CheckBoxMargin}"
                                                       VerticalAlignment="Center" />
 
                                             <CheckBox Content="Unvisited"
                                                       Style="{DynamicResource EliteStyleCheckBox}"
                                                       IsChecked="{Binding ShowUnvisitedStars, Mode=TwoWay}"
-                                                      Foreground="{DynamicResource PrimaryControlForeground}"
+                                                      Foreground="{DynamicResource PrimaryForeground}"
                                                       Margin="{StaticResource CheckBoxMargin}"
                                                       VerticalAlignment="Center" />
 
                                             <CheckBox Content="System Labels"
                                                       Style="{DynamicResource EliteStyleCheckBox}"
                                                       IsChecked="{Binding ShowStarLabels, Mode=TwoWay}"
-                                                      Foreground="{DynamicResource PrimaryControlForeground}"
+                                                      Foreground="{DynamicResource PrimaryForeground}"
                                                       Margin="{StaticResource CheckBoxMargin}"
                                                       VerticalAlignment="Center" />
 
                                             <CheckBox Content="Route Lines"
                                                       Style="{DynamicResource EliteStyleCheckBox}"
                                                       IsChecked="{Binding ShowRouteLines}"
-                                                      Foreground="{DynamicResource PrimaryControlForeground}"
+                                                      Foreground="{DynamicResource PrimaryForeground}"
                                                       Margin="{StaticResource CheckBoxMargin}"
                                                       VerticalAlignment="Center" />
 
                                             <CheckBox Content="Grid Lines"
                                                       Style="{DynamicResource EliteStyleCheckBox}"
                                                       IsChecked="{Binding ShowGridLines}"
-                                                      Foreground="{DynamicResource PrimaryControlForeground}"
+                                                      Foreground="{DynamicResource PrimaryForeground}"
                                                       Margin="{StaticResource CheckBoxMargin}"
                                                       VerticalAlignment="Center" />
 
                                             <CheckBox Content="Jump Range Sphere"
                                                       Style="{DynamicResource EliteStyleCheckBox}"
                                                       IsChecked="{Binding ShowJumpRange}"
-                                                      Foreground="{DynamicResource PrimaryControlForeground}"
+                                                      Foreground="{DynamicResource PrimaryForeground}"
                                                       Margin="{StaticResource CheckBoxMargin}"
                                                       VerticalAlignment="Center" />
 
                                             <TextBlock Text="Jump Range Sphere Size"
-                                                       Foreground="{DynamicResource PrimaryControlForeground}"
+                                                       Foreground="{DynamicResource PrimaryForeground}"
                                                        FontWeight="Bold"
                                                        VerticalAlignment="Center"
                                                        Margin="0 5" />
@@ -407,7 +407,7 @@
 
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="Fixed Value"
-                                                           Foreground="{DynamicResource PrimaryControlForeground}"
+                                                           Foreground="{DynamicResource PrimaryForeground}"
                                                            FontWeight="Bold"
                                                            IsEnabled="{Binding UseCustomJumpRange}"
                                                            VerticalAlignment="Center"
@@ -441,7 +441,7 @@
                                             </StackPanel>
 
                                             <TextBlock Text="Boxels"
-                                                       Foreground="{DynamicResource PrimaryControlForeground}"
+                                                       Foreground="{DynamicResource PrimaryForeground}"
                                                        FontWeight="Bold"
                                                        VerticalAlignment="Center"
                                                        Margin="0 5" />
@@ -517,7 +517,7 @@
 
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="Heat Map"
-                                                           Foreground="{DynamicResource PrimaryControlForeground}"
+                                                           Foreground="{DynamicResource PrimaryForeground}"
                                                            FontWeight="Bold"
                                                            VerticalAlignment="Center"
                                                            Margin="0 0 10 0"
@@ -534,7 +534,7 @@
                                             </StackPanel>
                                             
                                             <TextBlock Text="Y Axis Filtering"
-                                                       Foreground="{DynamicResource PrimaryControlForeground}"
+                                                       Foreground="{DynamicResource PrimaryForeground}"
                                                        FontWeight="Bold"
                                                        VerticalAlignment="Center"
                                                        Margin="0 5" />

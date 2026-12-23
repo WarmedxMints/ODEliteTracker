@@ -54,7 +54,7 @@
                                        Height="20"
                                        Visibility="{Binding NewSpecies, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}"
                                        ToolTip="Possible new species"
-                                       Fill="White">
+                                       Fill="{DynamicResource Header}">
                                 <Rectangle.OpacityMask>
                                     <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/organic-structure.png" />
                                 </Rectangle.OpacityMask>

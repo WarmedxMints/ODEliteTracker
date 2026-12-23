@@ -12,7 +12,7 @@
              d:DataContext="{d:DesignInstance viewmodels:MainViewModel}"
              d:DesignHeight="450"
              d:DesignWidth="800">
-    <Grid Background="{DynamicResource TitleBarBackGround}">
+    <Grid Background="{DynamicResource NavigationBarBackground}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition  MinWidth="230"
                                Width="*" />

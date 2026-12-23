@@ -58,7 +58,7 @@
                                                                 <DataTrigger Binding="{Binding IsHere}"
                                                                              Value="True">
                                                                     <Setter Property="Foreground"
-                                                                            Value="LimeGreen" />
+                                                                            Value="{DynamicResource StatusGood}" />
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
@@ -82,7 +82,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <ItemsControl ItemsSource="{Binding Unavailable}"
-                                  Foreground="Gold"
+                                  Foreground="{DynamicResource StatusWarning}"
                                   FontSize="{DynamicResource AppFontSmall}"
                                   Margin="6,4"
                                   Focusable="False"

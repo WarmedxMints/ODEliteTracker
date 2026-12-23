@@ -142,7 +142,7 @@
                         <Trigger Property="IsEnabled"
                                  Value="false">
                             <Setter Property="Foreground"
-                                    Value="Black" />
+                                    Value="{DynamicResource NavBtnForegroundDisabled}" />
                             <Setter Property="Background"
                                     Value="{DynamicResource NavBtnBackgroundDisabled}" />
                         </Trigger>
@@ -262,7 +262,7 @@
                         <Trigger Property="IsEnabled"
                                  Value="False">
                             <Setter Property="Foreground"
-                                    Value="Black" />
+                                    Value="{DynamicResource NavBtnForegroundDisabled}" />
                             <Setter Property="Background"
                                     Value="{DynamicResource NavBtnBackgroundDisabled}"/>
                         </Trigger>
@@ -397,7 +397,7 @@
                         <Trigger Property="IsEnabled"
                                  Value="False">
                             <Setter Property="Foreground"
-                                    Value="Black" />
+                                    Value="{DynamicResource NavBtnForegroundDisabled}" />
                             <Setter Property="Background"
                                     Value="{DynamicResource NavBtnBackgroundDisabled}" />
                         </Trigger>
@@ -479,7 +479,7 @@
                         <Trigger Property="IsEnabled"
                                  Value="False">
                             <Setter Property="Foreground"
-                                    Value="Black" />
+                                    Value="{DynamicResource NavBtnForegroundDisabled}" />
                             <Setter Property="Background"
                                     Value="{DynamicResource NavBtnBackgroundDisabled}" />
                         </Trigger>
@@ -553,7 +553,7 @@
                         <Trigger Property="IsEnabled"
                                  Value="False">
                             <Setter Property="Foreground"
-                                    Value="Black" />
+                                    Value="{DynamicResource NavBtnForegroundDisabled}" />
                             <Setter Property="Background"
                                     Value="{DynamicResource NavBtnBackgroundDisabled}" />
                             <Setter Property="Fill"
@@ -588,7 +588,7 @@
             <Trigger Property="IsEnabled"
                      Value="False">
                 <Setter Property="Fill"
-                        Value="Black" />
+                        Value="{DynamicResource NavBtnForegroundDisabled}" />
             </Trigger>
         </Style.Triggers>
     </Style>

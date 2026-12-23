@@ -427,6 +427,7 @@ namespace ODEliteTracker.Services
         {
             if (type.IsAssignableFrom(typeof(ODViewModel))
                 || type == typeof(ButtonAdderViewModel)
+                || type == typeof(ThemesViewModel)
                 || FooterButtons.FirstOrDefault(x => x.TargetView == type) != null)
                 return false;
 

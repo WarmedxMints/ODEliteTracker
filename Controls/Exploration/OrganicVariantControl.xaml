@@ -24,12 +24,15 @@
         <ListBox.ItemTemplate>
             <DataTemplate>
                 <StackPanel Orientation="Horizontal">                  
-                    <Image Height="20"
-                           Width="20"
-                           ToolTip="Possible new personal Codex entry"
-                           Source="/Assets/Exploration/SystemGridIcons/organic-structure.png">
-                        <Image.Style>
-                            <Style TargetType="{x:Type Image}">
+                    <Rectangle Height="20"
+                               Width="20"
+                               ToolTip="Possible new personal Codex entry"
+                               Fill="{DynamicResource Header}">
+                        <Rectangle.OpacityMask>
+                            <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/organic-structure.png" />
+                        </Rectangle.OpacityMask>
+                        <Rectangle.Style>
+                            <Style TargetType="{x:Type Rectangle}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding NewCodex}"
                                                  Value="False">
@@ -48,8 +51,8 @@
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
-                        </Image.Style>
-                    </Image>
+                        </Rectangle.Style>
+                    </Rectangle>
                     
                     <TextBlock Text="{Binding Colour}"
                                Margin="5,0" />
@@ -106,7 +109,7 @@
                                 <DataTrigger Binding="{Binding NotConfirmed}"
                                              Value="True">
                                     <Setter Property="Foreground"
-                                            Value="{DynamicResource PrimaryControlForegroundDisabled}" />
+                                            Value="{DynamicResource PrimaryForegroundDisabled}" />
                                     <Setter Property="FontStyle"
                                             Value="Italic" />
                                 </DataTrigger>

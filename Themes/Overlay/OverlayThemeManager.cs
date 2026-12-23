@@ -5,6 +5,18 @@ namespace ODEliteTracker.Themes.Overlay
 {
     public sealed class OverlayThemeManager : ODObservableObject
     {
+        public OverlayThemeManager(ThemeManager appTheme)
+        {
+            this.appTheme = appTheme;
+            appTheme.PaletteChanged += (_, _) =>
+            {
+                if (CurrentTheme == OverlayTheme.MatchApp)
+                    SetTheme(CurrentTheme);
+            };
+        }
+
+        private readonly ThemeManager appTheme;
+
         private OverlayTheme currentTheme;
         public OverlayTheme CurrentTheme
         {
@@ -18,12 +30,10 @@ namespace ODEliteTracker.Themes.Overlay
 
         public void SetTheme(OverlayTheme theme)
         {
-            var themeDict = (OverlayThemeDictionary?)Application.Current.Resources.MergedDictionaries.Where(x => x is OverlayThemeDictionary).FirstOrDefault();
-
-            if (themeDict != null)
+            if (Application.Current.Resources.MergedDictionaries.OfType<OverlayThemeDictionary>().FirstOrDefault() is { } dictionary)
             {
                 CurrentTheme = theme;
-                themeDict.UpdateSource(theme);
+                dictionary.Apply(theme, appTheme.Palette);
             }
         }
     }

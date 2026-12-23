@@ -460,7 +460,7 @@
 
                         <Rectangle Visibility="{Binding CurrentContainer.CurrentSession.IsSelected, Converter={StaticResource BoolToVis}, UpdateSourceTrigger=PropertyChanged, Mode=OneWay}"
                                    Margin="0,2"
-                                   Fill="{DynamicResource NavBtnForeground}" />
+                                   Fill="{DynamicResource EliteBtnFG}" />
 
                         <Button Tag="1"
                                 Grid.Column="1"
@@ -530,7 +530,7 @@
 
                                     <Rectangle Visibility="{Binding IsSelected, Converter={StaticResource BoolToVis}}"
                                                Margin="0,2"
-                                               Fill="{DynamicResource NavBtnForeground}" />
+                                               Fill="{DynamicResource EliteBtnFG}" />
 
                                     <Button Tag="1"
                                             Margin="5,0"

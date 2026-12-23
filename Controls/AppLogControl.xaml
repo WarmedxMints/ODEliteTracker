@@ -125,7 +125,7 @@
                                             <DataTrigger Binding="{Binding IsError}"
                                                          Value="True">
                                                 <Setter Property="Foreground"
-                                                        Value="#FFFF4D4D" />
+                                                        Value="{DynamicResource StatusBad}" />
                                                 <Setter Property="FontWeight"
                                                         Value="SemiBold" />
                                             </DataTrigger>

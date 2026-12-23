@@ -15,11 +15,6 @@
              d:DesignHeight="1080"
              d:DesignWidth="1920">
     <UserControl.Resources>
-        <SolidColorBrush x:Key="ProblemBrush"
-                         Color="#FFFF5050" />
-        <SolidColorBrush x:Key="NoteBrush"
-                         Color="#FFE8B040" />
-
         <!--Tag is the kind of point-->
         <Style x:Key="PointIcon"
                TargetType="{x:Type Image}">
@@ -759,7 +754,7 @@
                                         <DataTrigger Binding="{Binding HasProblems}"
                                                      Value="True">
                                             <Setter Property="Foreground"
-                                                    Value="{StaticResource ProblemBrush}" />
+                                                    Value="{DynamicResource StatusProblem}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -819,7 +814,7 @@
                                         <DataTrigger Binding="{Binding IsPlanned}"
                                                      Value="True">
                                             <Setter Property="Foreground"
-                                                    Value="#FF4FB3E8" />
+                                                    Value="{DynamicResource StatusPlanned}" />
                                         </DataTrigger>
                                         <Trigger Property="IsMouseOver"
                                                  Value="True">
@@ -829,7 +824,7 @@
                                         <Trigger Property="IsSelected"
                                                  Value="True">
                                             <Setter Property="Background"
-                                                    Value="#FF4A4A4A" />
+                                                    Value="{DynamicResource SelectedBuildBackground}" />
                                         </Trigger>
                                     </Style.Triggers>
                                 </Style>
@@ -855,7 +850,7 @@
                                                 <TextBlock Text="{Binding TypeName}" />
                                                 <TextBlock Text="  ?"
                                                            ToolTip="A guess, as the journal doesn't say which type it is"
-                                                           Foreground="{StaticResource NoteBrush}"
+                                                           Foreground="{DynamicResource StatusNote}"
                                                            Visibility="{Binding IsGuess, Converter={StaticResource BoolToVis}}" />
                                             </StackPanel>
                                         </DataTemplate>
@@ -926,12 +921,12 @@
                                                 <TextBlock.Style>
                                                     <Style TargetType="{x:Type TextBlock}">
                                                         <Setter Property="Foreground"
-                                                                Value="{StaticResource NoteBrush}" />
+                                                                Value="{DynamicResource StatusNote}" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding HasProblem}"
                                                                          Value="True">
                                                                 <Setter Property="Foreground"
-                                                                        Value="{StaticResource ProblemBrush}" />
+                                                                        Value="{DynamicResource StatusProblem}" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -1154,7 +1149,7 @@
                                           Focusable="False" />
                             <TextBlock Text="{Binding AddIssues}"
                                        Style="{StaticResource HideWhenEmpty}"
-                                       Foreground="{StaticResource NoteBrush}"
+                                       Foreground="{DynamicResource StatusNote}"
                                        Margin="0,8,0,0" />
                             <Button Content="Add to Plan"
                                     Command="{Binding AddCommand}"
@@ -1207,7 +1202,7 @@
                                             Margin="70,0,0,6">
                                     <TextBlock Text="A guess, as the journal doesn't say which type it is."
                                                TextWrapping="Wrap"
-                                               Foreground="{StaticResource NoteBrush}" />
+                                               Foreground="{DynamicResource StatusNote}" />
                                     <Button Content="It Is Right"
                                             Command="{Binding DataContext.ConfirmTypeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             Style="{DynamicResource EliteStyleButton}"
@@ -1239,7 +1234,7 @@
                                 </DockPanel>
                                 <TextBlock Text="{Binding Issues}"
                                            Style="{StaticResource HideWhenEmpty}"
-                                           Foreground="{StaticResource NoteBrush}"
+                                           Foreground="{DynamicResource StatusNote}"
                                            Margin="0,10,0,0" />
                             </StackPanel>
 

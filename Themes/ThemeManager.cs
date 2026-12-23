@@ -7,27 +7,26 @@ namespace ODEliteTracker.Themes
     public sealed class ThemeManager : ODObservableObject
     {
         private readonly Uri FontBaseUri = new("pack://application:,,,/Assets/Fonts/");
-        private Theme currentTheme;
-        public Theme CurrentTheme
+
+        /// <summary>What the app is using now.</summary>
+        public ThemePalette Palette { get; private set; } = ThemePalette.OD;
+
+        /// <summary>The colours have changed.</summary>
+        public event EventHandler? PaletteChanged;
+        /// <summary>The user has added, renamed, removed or picked a theme.</summary>
+        public event EventHandler? ThemesChanged;
+
+        public void SetPalette(ThemePalette palette)
         {
-            get => currentTheme;
-            set
-            {
-                currentTheme = value;
-                OnPropertyChanged(nameof(CurrentTheme));
-            }
+            if (Application.Current.Resources.MergedDictionaries.OfType<ThemeDictionary>().FirstOrDefault() is not { } dictionary)
+                return;
+
+            Palette = palette;
+            dictionary.Apply(palette);
+            PaletteChanged?.Invoke(this, EventArgs.Empty);
         }
 
-        public void SetTheme(Theme theme)
-        {
-            var themeDict = (ThemeDictionary?)Application.Current.Resources.MergedDictionaries.Where(x => x is ThemeDictionary).FirstOrDefault();
-
-            if (themeDict != null)
-            {
-                CurrentTheme = theme;
-                themeDict.UpdateSource(theme);
-            }
-        }
+        public void OnThemesChanged() => ThemesChanged?.Invoke(this, EventArgs.Empty);
 
         public void ApplyFont(AppFont font)
         {

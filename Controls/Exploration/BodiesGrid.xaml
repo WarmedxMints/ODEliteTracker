@@ -53,7 +53,7 @@
         <DataGrid.RowHeaderStyle>
             <Style TargetType="{x:Type DataGridRowHeader}">
                 <Setter Property="Background"
-                        Value="{StaticResource ViewBackground}" />
+                        Value="{DynamicResource ViewBackground}" />
                 <Setter Property="Foreground"
                         Value="{StaticResource DataGridRowHighValueBodyBackground}" />
                 <Setter Property="HorizontalContentAlignment"

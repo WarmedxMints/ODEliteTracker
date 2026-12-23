@@ -41,6 +41,27 @@ namespace ODEliteTracker.Stores
         public Type CurrentViewModel { get; set; } = typeof(ButtonAdderViewModel);
         public Theme CurrentTheme { get; set; } = Theme.OD;
         public AppFont CurrentFont { get; set; } = AppFont.Exo2;
+        public CustomThemeSettings CustomThemes { get; private set; } = new();
+        /// <summary>Null when a built in theme is used.</summary>
+        public CustomTheme? CurrentCustomTheme => CustomThemes.Themes.Find(x => x.Id == CustomThemes.Current);
+        /// <summary>The colours of the theme the user has picked.</summary>
+        public ThemePalette CurrentPalette => GetCurrentTheme().Palette;
+
+        public IReadOnlyList<ThemeChoice> GetThemes() =>
+            [.. Enum.GetValues<Theme>().Select(x => new ThemeChoice(x.ToString(), x, null)), .. CustomThemes.Themes.Select(GetChoice)];
+
+        public ThemeChoice GetCurrentTheme() => CurrentCustomTheme is { } custom ? GetChoice(custom) : new(CurrentTheme.ToString(), CurrentTheme, null);
+
+        private static ThemeChoice GetChoice(CustomTheme theme) => new(theme.Name, Theme.OD, theme);
+
+        public void UseTheme(ThemeChoice theme)
+        {
+            CustomThemes.Current = theme.Custom?.Id;
+            if (theme.Custom is null)
+                CurrentTheme = theme.BuiltIn;
+            themeManager.SetPalette(theme.Palette);
+            themeManager.OnThemesChanged();
+        }
         public JournalLogAge JournalAge { get; set; } = JournalLogAge.OneHundredEightyDays;
         public ODWindowPosition MainWindowPosition { get; set; } = new();
         public NotificationSettings NotificationSettings { get; set; } = NotificationSettings.GetDefault();
@@ -96,6 +117,7 @@ namespace ODEliteTracker.Stores
                 SelectedCommanderID = SettingsDTOHelpers.SettingsDtoToInt(settings.GetSettingDTO(nameof(SelectedCommanderID)));
                 CurrentTheme = SettingsDTOHelpers.SettingDtoToEnum(settings.GetSettingDTO(nameof(CurrentTheme)), Theme.OD);
                 CurrentFont = SettingsDTOHelpers.SettingDtoToEnum(settings.GetSettingDTO(nameof(CurrentFont)), AppFont.Exo2);
+                CustomThemes = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(CustomThemes)), new CustomThemeSettings());
                 UiScale = SettingsDTOHelpers.SettingsDtoToDouble(settings.GetSettingDTO(nameof(UiScale)), 1);
                 ColonisationSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ColonisationSettings)), ColonisationSettings);
                 CurrentViewModel = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(CurrentViewModel)), typeof(ButtonAdderViewModel));
@@ -129,7 +151,7 @@ namespace ODEliteTracker.Stores
             }
 
             //Apply Themes
-            themeManager.SetTheme(CurrentTheme);
+            themeManager.SetPalette(CurrentPalette);
             themeManager.ApplyFont(CurrentFont);
             notificationTheme.SetTheme(NotificationSettings.CurrentTheme);
             overlayThemeManager.SetTheme(OverlaySettings.CurrentTheme);
@@ -148,6 +170,7 @@ namespace ODEliteTracker.Stores
                 SettingsDTOHelpers.IntToSettingsDTO(nameof(SelectedCommanderID), SelectedCommanderID > 0 ? SelectedCommanderID : 0),
                 SettingsDTOHelpers.EnumToSettingsDto(nameof(CurrentTheme), CurrentTheme),
                 SettingsDTOHelpers.EnumToSettingsDto(nameof(CurrentFont), CurrentFont),
+                SettingsDTOHelpers.ObjectToJsonStringDto(nameof(CustomThemes), CustomThemes),
                 SettingsDTOHelpers.DoubleToSettingsDTO(nameof(UiScale), UiScale),
                 SettingsDTOHelpers.EnumToSettingsDto(nameof(JournalAge), JournalAge),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(CurrentViewModel), CurrentViewModel),
@@ -266,7 +289,8 @@ namespace ODEliteTracker.Stores
             {
                 return;
             }
-            if (e is not LoadingViewModel)
+            // Nobody wants to start in the themes
+            if (e is not LoadingViewModel and not ThemesViewModel)
             {
                 CurrentViewModel = e.GetType();
             }

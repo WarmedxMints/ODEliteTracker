@@ -165,7 +165,7 @@
                         <DataTrigger Binding="{Binding ElementName=Root, Path=ValidValue}"
                                      Value="False">
                             <Setter Property="Foreground"
-                                    Value="Red" />
+                                    Value="{DynamicResource StatusBad}" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding ElementName=Root, Path=ValidValue}"
                                      Value="True">
@@ -223,7 +223,7 @@
                         <DataTrigger Binding="{Binding ElementName=Root, Path=ValidValue}"
                                      Value="False">
                             <Setter Property="Foreground"
-                                    Value="Red" />
+                                    Value="{DynamicResource StatusBad}" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding ElementName=Root, Path=ValidValue}"
                                      Value="True">
@@ -332,7 +332,7 @@
             <DataTrigger Binding="{Binding Status}"
                          Value="{x:Static modelview:NameCheckStatus.Bad}">
                 <Setter Property="Foreground"
-                        Value="Red" />
+                        Value="{DynamicResource StatusBad}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
@@ -357,7 +357,7 @@
             <DataTrigger Binding="{Binding Status}"
                          Value="{x:Static modelview:NameCheckStatus.Bad}">
                 <Setter Property="Foreground"
-                        Value="Red" />
+                        Value="{DynamicResource StatusBad}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>

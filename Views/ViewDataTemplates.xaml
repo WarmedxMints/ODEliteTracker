@@ -12,6 +12,9 @@
     <DataTemplate DataType="{x:Type viewmodels:ButtonAdderViewModel}">
         <views:ButtonAdderView />
     </DataTemplate>
+    <DataTemplate DataType="{x:Type viewmodels:ThemesViewModel}">
+        <views:ThemesView />
+    </DataTemplate>
     <DataTemplate DataType="{x:Type viewmodels:LoadingViewModel}">
         <views:LoadingView />
     </DataTemplate>

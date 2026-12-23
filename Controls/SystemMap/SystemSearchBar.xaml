@@ -39,7 +39,7 @@
                                  DisplayMemberPath="Name"
                                  MaxHeight="400"
                                  Background="Transparent"
-                                 Foreground="{DynamicResource PrimaryControlForeground}"
+                                 Foreground="{DynamicResource PrimaryForeground}"
                                  FontSize="{DynamicResource AppFontRegular}"
                                  BorderThickness="0" />
                     </Border>

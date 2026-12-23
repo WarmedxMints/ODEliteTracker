@@ -19,7 +19,7 @@
     </WindowChrome.WindowChrome>
     <DockPanel>
         <views:ODTitleBar DockPanel.Dock="Top"
-                          TitleBarForeground="{DynamicResource PrimaryControlForeground}"
+                          TitleBarForeground="{DynamicResource PrimaryForeground}"
                           TitleBarIcon="/ODMVVM;component/Resources/Messagebox.png"
                           ColourImageIcon="True" />
         <StackPanel Margin="20,15">

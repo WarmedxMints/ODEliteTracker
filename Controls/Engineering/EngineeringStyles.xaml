@@ -201,7 +201,7 @@
             <DataTrigger Binding="{Binding IsDone}"
                          Value="True">
                 <Setter Property="Foreground"
-                        Value="LimeGreen" />
+                        Value="{DynamicResource StatusGood}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
@@ -252,7 +252,7 @@
         <Setter Property="FontSize"
                 Value="{DynamicResource AppFontSmall}" />
         <Setter Property="Foreground"
-                Value="LimeGreen" />
+                Value="{DynamicResource StatusGood}" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsShort}"
                          Value="True">

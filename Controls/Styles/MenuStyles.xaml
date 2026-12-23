@@ -169,7 +169,7 @@
                             <Border x:Name="CheckMark"
                                     Width="8"
                                     Height="8"
-                                    Background="{DynamicResource PrimaryControlForeground}" />
+                                    Background="{DynamicResource PrimaryForeground}" />
                         </Border>
                     </Grid>
 
@@ -256,7 +256,7 @@
         <Setter Property="OverridesDefaultStyle"
                 Value="True" />
         <Setter Property="Foreground"
-                Value="{DynamicResource PrimaryControlForeground}" />
+                Value="{DynamicResource PrimaryForeground}" />
         <Setter Property="Margin"
                 Value="0 2" />
         <Setter Property="BorderThickness"
@@ -314,7 +314,7 @@
                         <Trigger Property="IsMouseOver"
                                  Value="True">
                             <Setter Property="Background"
-                                    Value="{DynamicResource NavBtnForeground}" />
+                                    Value="{DynamicResource EliteBtnFG}" />
                             <Setter Property="Foreground"
                                     Value="{DynamicResource NavBtnBackground}" />
                         </Trigger>
@@ -326,7 +326,7 @@
                         <Trigger Property="IsEnabled"
                                  Value="False">
                             <Setter Property="Foreground"
-                                    Value="{DynamicResource PrimaryControlForeground}" />
+                                    Value="{DynamicResource PrimaryForeground}" />
                             <Setter Property="BorderThickness"
                                     Value="0" />
                         </Trigger>

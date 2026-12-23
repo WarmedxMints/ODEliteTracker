@@ -207,18 +207,13 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        /// <summary>False until a website has a button for them.</summary>
-        public bool AreBuildLinksOffered => BuildLink.IsOffered;
-
         public bool OpenBuildLinks
         {
             get => settings.EngineeringViewSettings.OpenBuildLinks == true;
             set
             {
-                if (value ? LinkRegistration.Register() : LinkRegistration.Remove())
-                    settings.EngineeringViewSettings.OpenBuildLinks = value;
-                else
-                    ODDialogService.ShowWithOwner(Application.Current.MainWindow, "Build Links", "Windows didn't allow that, so nothing has changed.");
+                if (!LinkRegistration.Set(settings, value))
+                    ODDialogService.ShowWithOwner(Application.Current.MainWindow, "Links", "Windows didn't allow that, so nothing has changed.");
 
                 OnPropertyChanged(nameof(OpenBuildLinks));
             }

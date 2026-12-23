@@ -44,7 +44,7 @@
                         Command="{Binding ChooseLinksCommand}"
                         CommandParameter="{StaticResource Yes}"
                         Style="{DynamicResource EliteStyleButton}" />
-                <TextBlock Text="Some websites can send a ship build straight to Elite Tracker. Do you want Windows to open those links here? It always asks before adding a build, and you can change this in the settings."
+                <TextBlock Text="Links to ship builds can open straight in Elite Tracker, from our own web page and other websites. Do you want Windows to open those links here? It always asks before adding a build, and you can change this in the settings."
                            TextWrapping="Wrap"
                            VerticalAlignment="Center" />
             </DockPanel>

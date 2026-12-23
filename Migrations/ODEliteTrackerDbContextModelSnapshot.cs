@@ -231,6 +231,27 @@ namespace ODEliteTracker.Migrations
                     b.ToTable("ColonisationRouteSystems");
                 });
 
+            modelBuilder.Entity("ODEliteTracker.Database.DTOs.ColonyPlanDTO", b =>
+                {
+                    b.Property<int>("CommanderID")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("SystemAddress")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Json")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SystemName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("CommanderID", "SystemAddress");
+
+                    b.ToTable("ColonyPlans");
+                });
+
             modelBuilder.Entity("ODEliteTracker.Database.DTOs.DepotShoppingListDTO", b =>
                 {
                     b.Property<ulong>("MarketID")
@@ -277,6 +298,53 @@ namespace ODEliteTracker.Migrations
                     b.HasKey("MarketID", "SystemAddress", "StationName");
 
                     b.ToTable("InactiveDepots");
+                });
+
+            modelBuilder.Entity("ODEliteTracker.Database.DTOs.RouteBucketSystemDTO", b =>
+                {
+                    b.Property<int>("CommanderID")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("SystemAddress")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ClaimFactions")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Colony")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ControllingFaction")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("StarClass")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SystemName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("X")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("Y")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("Z")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("CommanderID", "SystemAddress");
+
+                    b.ToTable("RouteBucketSystems");
                 });
 
             modelBuilder.Entity("ODEliteTracker.Database.DTOs.SpanshBoxelCacheDTO", b =>

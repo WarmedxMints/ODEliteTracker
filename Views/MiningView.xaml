@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
+             xmlns:controls="clr-namespace:ODEliteTracker.Controls"
              xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
              d:DataContext="{d:DesignInstance viewmodels:MiningViewModel}"
@@ -57,7 +58,7 @@
                         <StackPanel Orientation="Horizontal"
                                     VerticalAlignment="Center"
                                     Grid.Column="1">
-                            <TextBlock Text="Prospecters Fired"
+                            <TextBlock Text="Prospectors Fired"
                                        Width="165"
                                        Margin="5,0" />
                             <TextBlock Text="{Binding SelectedSession.ProspectorsFired}"
@@ -370,9 +371,11 @@
                                                Height="48"
                                                Width="48">
                                         <Rectangle.OpacityMask>
-                                            <VisualBrush>
+                                            <VisualBrush Stretch="Uniform">
                                                 <VisualBrush.Visual>
-                                                    <Image Source="/Assets/Icons/Asteroid.png" />
+                                                    <Path Data="{x:Static controls:AppIcons.Mining}"
+                                                          Stretch="Uniform"
+                                                          Fill="White" />
                                                 </VisualBrush.Visual>
                                             </VisualBrush>
                                         </Rectangle.OpacityMask>
@@ -401,9 +404,11 @@
                                                Height="48"
                                                Width="48">
                                         <Rectangle.OpacityMask>
-                                            <VisualBrush>
+                                            <VisualBrush Stretch="Uniform">
                                                 <VisualBrush.Visual>
-                                                    <Image Source="/Assets/Icons/Prospector.png" />
+                                                    <Path Data="{x:Static controls:AppIcons.Prospector}"
+                                                          Stretch="Uniform"
+                                                          Fill="White" />
                                                 </VisualBrush.Visual>
                                             </VisualBrush>
                                         </Rectangle.OpacityMask>

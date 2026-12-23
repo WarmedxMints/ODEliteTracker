@@ -5,6 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views.PopOuts"
+             xmlns:appcontrols="clr-namespace:ODEliteTracker.Controls"
              xmlns:odcompass="clr-namespace:ODCompass;assembly=ODCompass"
              xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
              xmlns:controls="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
@@ -127,7 +128,9 @@
                         ToolTip="Bookmarks"
                         Visibility="{Binding TitleBarVisibility}"
                         VerticalAlignment="Center">
-                    <Image Source="/Assets/Icons/bookmark.png" />
+                    <Path Data="{x:Static appcontrols:AppIcons.Bookmark}"
+                          Stretch="Uniform"
+                          Fill="White" />
                 </Button>
 
                 <ToggleButton Style="{DynamicResource EliteSytleImageToggleBtn}"
@@ -140,8 +143,10 @@
                               ToolTip="Settings"
                               Visibility="{Binding TitleBarVisibility}"
                               VerticalAlignment="Center">
-                    <Image Source="/Assets/Icons/settings.png"
-                           Margin="2" />
+                    <Path Data="{x:Static appcontrols:AppIcons.Settings}"
+                          Stretch="Uniform"
+                          Margin="2"
+                          Fill="White" />
                 </ToggleButton>
 
                 <Popup IsOpen="{Binding IsChecked, ElementName=SettingsBtn}"

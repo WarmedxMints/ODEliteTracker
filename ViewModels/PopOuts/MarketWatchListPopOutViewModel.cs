@@ -1,4 +1,6 @@
-﻿using Newtonsoft.Json.Linq;
+﻿using ODEliteTracker.Controls;
+using System.Windows.Media;
+using Newtonsoft.Json.Linq;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Market;
 using ODEliteTracker.Models.Settings;
@@ -58,7 +60,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         public override bool IsLive => colonisationStore.IsLive;
 
-        public override Uri TitleBarIcon => new("/Assets/Icons/watchlist.png", UriKind.Relative);
+        public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.Watchlist);
         public ICommand OnToggleStationMarket { get; }
         public ICommand ToggleCategoryColumnCommand { get; }
         public CommoditySorting CommoditySorting

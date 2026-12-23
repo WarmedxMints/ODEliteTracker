@@ -1,0 +1,238 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.SystemMap.GameDatePicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels.ModelViews.SystemMap"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewmodels:GameDatePickerVM}"
+             FontSize="{DynamicResource AppFontRegular}"
+             Foreground="{DynamicResource PrimaryForeground}"
+             IsVisibleChanged="UserControl_IsVisibleChanged">
+    <UserControl.Resources>
+        <!--Looks like the arrows of the date time selector-->
+        <Style x:Key="UpButton"
+               TargetType="{x:Type RepeatButton}">
+            <Setter Property="Focusable"
+                    Value="False" />
+            <Setter Property="Height"
+                    Value="20" />
+            <Setter Property="Background"
+                    Value="{DynamicResource NavBtnBackground}" />
+            <Setter Property="Foreground"
+                    Value="{DynamicResource NavBtnForeground}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type RepeatButton}">
+                        <Border Background="{TemplateBinding Background}">
+                            <Rectangle Fill="{TemplateBinding Foreground}">
+                                <Rectangle.OpacityMask>
+                                    <ImageBrush Stretch="Uniform"
+                                                ImageSource="/ODMVVM;component/Resources/UpArrow.png" />
+                                </Rectangle.OpacityMask>
+                            </Rectangle>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver"
+                         Value="True">
+                    <Setter Property="Background"
+                            Value="{DynamicResource NavBtnForeground}" />
+                    <Setter Property="Foreground"
+                            Value="{DynamicResource NavBtnBackground}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="DownButton"
+               TargetType="{x:Type RepeatButton}">
+            <Setter Property="Focusable"
+                    Value="False" />
+            <Setter Property="Height"
+                    Value="20" />
+            <Setter Property="Background"
+                    Value="{DynamicResource NavBtnBackground}" />
+            <Setter Property="Foreground"
+                    Value="{DynamicResource NavBtnForeground}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type RepeatButton}">
+                        <Border Background="{TemplateBinding Background}">
+                            <Rectangle Fill="{TemplateBinding Foreground}">
+                                <Rectangle.OpacityMask>
+                                    <ImageBrush Stretch="Uniform"
+                                                ImageSource="/ODMVVM;component/Resources/DownArrow.png" />
+                                </Rectangle.OpacityMask>
+                            </Rectangle>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver"
+                         Value="True">
+                    <Setter Property="Background"
+                            Value="{DynamicResource NavBtnForeground}" />
+                    <Setter Property="Foreground"
+                            Value="{DynamicResource NavBtnBackground}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <DataTemplate x:Key="DatePart">
+            <StackPanel Width="{Binding Width}"
+                        Background="Transparent"
+                        MouseWheel="DatePart_MouseWheel"
+                        PreviewKeyDown="DatePart_PreviewKeyDown">
+                <RepeatButton Command="{Binding MoreCommand}"
+                              ToolTip="Forwards"
+                              Style="{StaticResource UpButton}" />
+                <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="{Binding Name}"
+                         GotKeyboardFocus="TextBox_GotKeyboardFocus"
+                         HorizontalContentAlignment="Center"
+                         Style="{DynamicResource EliteTextBox}"
+                         Margin="0,3" />
+                <RepeatButton Command="{Binding LessCommand}"
+                              ToolTip="Back"
+                              Style="{StaticResource DownButton}" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <UserControl.InputBindings>
+        <KeyBinding Key="Enter"
+                    Command="{Binding GoCommand}" />
+        <KeyBinding Key="Escape"
+                    Command="{Binding CloseCommand}" />
+    </UserControl.InputBindings>
+    <Border Background="{DynamicResource CardBackground}"
+            BorderBrush="{DynamicResource PrimaryControlBorder}"
+            BorderThickness="1"
+            Padding="10">
+        <StackPanel>
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Center">
+                <ContentControl Content="{Binding Day}"
+                                ContentTemplate="{StaticResource DatePart}"
+                                Focusable="False"
+                                Margin="0,0,6,0" />
+                <ContentControl Content="{Binding Month}"
+                                ContentTemplate="{StaticResource DatePart}"
+                                Focusable="False"
+                                Margin="0,0,6,0" />
+                <ContentControl Content="{Binding Year}"
+                                ContentTemplate="{StaticResource DatePart}"
+                                Focusable="False"
+                                Margin="0,0,16,0" />
+                <ContentControl Content="{Binding Hour}"
+                                ContentTemplate="{StaticResource DatePart}"
+                                Focusable="False"
+                                Margin="0" />
+                <TextBlock Text=":"
+                           VerticalAlignment="Center"
+                           Margin="4,0" />
+                <ContentControl Content="{Binding Minute}"
+                                ContentTemplate="{StaticResource DatePart}"
+                                Focusable="False"
+                                Margin="0" />
+            </StackPanel>
+
+            <DockPanel Margin="0,8,0,0">
+                <TextBlock Text="Local Time"
+                           Margin="0,0,10,0" />
+                <TextBlock Text="{Binding LocalTime}"
+                           Foreground="{DynamicResource Header}"
+                           HorizontalAlignment="Right" />
+            </DockPanel>
+
+            <ItemsControl ItemsSource="{Binding WeekDays}"
+                          Focusable="False"
+                          Margin="0,10,0,2">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="7" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}"
+                                   HorizontalAlignment="Center" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl ItemsSource="{Binding Days}"
+                          Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="7" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding Number}"
+                                Command="{Binding DataContext.DayCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"
+                                Focusable="False"
+                                Height="30"
+                                Margin="1">
+                            <Button.Template>
+                                <ControlTemplate TargetType="{x:Type Button}">
+                                    <Border x:Name="Back"
+                                            Background="Transparent"
+                                            CornerRadius="1">
+                                        <TextBlock x:Name="Number"
+                                                   Text="{Binding Number}"
+                                                   Foreground="{DynamicResource Header}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver"
+                                                 Value="True">
+                                            <Setter TargetName="Back"
+                                                    Property="Background"
+                                                    Value="{DynamicResource EliteBtnBG}" />
+                                            <Setter TargetName="Number"
+                                                    Property="Foreground"
+                                                    Value="{DynamicResource EliteBtnFG}" />
+                                        </Trigger>
+                                        <DataTrigger Binding="{Binding IsSelected}"
+                                                     Value="True">
+                                            <Setter TargetName="Back"
+                                                    Property="Background"
+                                                    Value="{DynamicResource EliteBtnFG}" />
+                                            <Setter TargetName="Number"
+                                                    Property="Foreground"
+                                                    Value="{DynamicResource EliteBtnBG}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsDay}"
+                                                     Value="False">
+                                            <Setter Property="Visibility"
+                                                    Value="Hidden" />
+                                        </DataTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <DockPanel Margin="0,8,0,0">
+                <Button DockPanel.Dock="Right"
+                        Content="Go"
+                        Command="{Binding GoCommand}"
+                        ToolTip="Go to the date typed in and close"
+                        Style="{DynamicResource EliteStyleButton}"
+                        Height="30"
+                        VerticalAlignment="Top"
+                        Padding="16,0" />
+                <TextBlock Text="{Binding Problem}"
+                           TextWrapping="Wrap"
+                           Width="230"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Center" />
+            </DockPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

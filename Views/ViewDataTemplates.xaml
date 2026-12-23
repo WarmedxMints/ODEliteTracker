@@ -69,6 +69,12 @@
     <DataTemplate DataType="{x:Type viewmodels:EngineeringViewModel}">
         <views:EngineeringView />
     </DataTemplate>
+    <DataTemplate DataType="{x:Type viewmodels:SystemMapViewModel}">
+        <views:SystemMapView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type viewmodels:ColonyPlannerViewModel}">
+        <views:ColonyPlannerView />
+    </DataTemplate>
     
     <DataTemplate DataType="{x:Type exploration:ExoBioCheckListContainer}">
         <explorationControls:OrganicCheckListControl />

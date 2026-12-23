@@ -5,6 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
+             xmlns:controls="clr-namespace:ODEliteTracker.Controls"
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
              xmlns:wpfconverters="clr-namespace:ODEliteTracker.WPFConverters"
              xmlns:buttons="clr-namespace:ODEliteTracker.Controls.Buttons"
@@ -398,7 +399,9 @@
                                                 Margin="5,0"
                                                 Padding="5"
                                                 ToolTip="Open Overlay">
-                                            <Image Source="/Assets/Icons/PopOutBtn.png" />
+                                            <Path Data="{x:Static controls:AppIcons.PopOut}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </Button>
                                         <Button Command="{Binding AddShoppingListCommand}"
                                                 CommandParameter="{Binding SelectedDepot}"
@@ -407,7 +410,9 @@
                                                 Margin="0,0,5,0"
                                                 Padding="2,0,0,0"
                                                 ToolTip="Add/Remove From Shopping List">
-                                            <Image Source="/Assets/Icons/ShoppingCart.png" />
+                                            <Path Data="{x:Static controls:AppIcons.ShoppingCart}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </Button>
                                         <Button Content="{Binding ActiveButtonText}"
                                                 Command="{Binding SetActiveStateCommand}"
@@ -556,7 +561,9 @@
                                                 Margin="0,0,5,0"
                                                 Padding="5"
                                                 ToolTip="Open Overlay">
-                                            <Image Source="/Assets/Icons/PopOutBtn.png" />
+                                            <Path Data="{x:Static controls:AppIcons.PopOut}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </Button>
                                     </StackPanel>
                                 </Grid>
@@ -708,7 +715,9 @@
                                                 Margin="0,0,5,0"
                                                 Padding="5"
                                                 ToolTip="Open Overlay">
-                                            <Image Source="/Assets/Icons/PopOutBtn.png" />
+                                            <Path Data="{x:Static controls:AppIcons.PopOut}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </Button>
                                     </StackPanel>
                                 </Grid>
@@ -1532,12 +1541,12 @@
                                                                         <DataTrigger Binding="{Binding CostTier}"
                                                                                      Value="{x:Static colonisationModel:PointTier.Tier2}">
                                                                             <Setter Property="Source"
-                                                                                    Value="/Assets/Icons/T2Point.png" />
+                                                                                    Value="{StaticResource Tier2Point}" />
                                                                         </DataTrigger>
                                                                         <DataTrigger Binding="{Binding CostTier}"
                                                                                      Value="{x:Static colonisationModel:PointTier.Tier3}">
                                                                             <Setter Property="Source"
-                                                                                    Value="/Assets/Icons/T3Point.png" />
+                                                                                    Value="{StaticResource Tier3Point}" />
                                                                             <Setter Property="Margin"
                                                                                     Value="5,0" />
                                                                         </DataTrigger>
@@ -1572,12 +1581,12 @@
                                                                         <DataTrigger Binding="{Binding GainTier}"
                                                                                      Value="{x:Static colonisationModel:PointTier.Tier2}">
                                                                             <Setter Property="Source"
-                                                                                    Value="/Assets/Icons/T2Point.png" />
+                                                                                    Value="{StaticResource Tier2Point}" />
                                                                         </DataTrigger>
                                                                         <DataTrigger Binding="{Binding GainTier}"
                                                                                      Value="{x:Static colonisationModel:PointTier.Tier3}">
                                                                             <Setter Property="Source"
-                                                                                    Value="/Assets/Icons/T3Point.png" />
+                                                                                    Value="{StaticResource Tier3Point}" />
                                                                             <Setter Property="Margin"
                                                                                     Value="5,0" />
                                                                         </DataTrigger>
@@ -1919,6 +1928,9 @@
                         </TabItem>
                         <TabItem Header="Route Planner">
                             <colonisation:ColoniationRoutePlannerControl DataContext="{Binding RoutePlanner}" />
+                        </TabItem>
+                        <TabItem Header="Route Finder">
+                            <colonisation:ColonyRouteFinderControl DataContext="{Binding RoutePlanner}" />
                         </TabItem>
                     </TabControl>
                 </Border>

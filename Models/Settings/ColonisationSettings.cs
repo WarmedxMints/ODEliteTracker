@@ -17,6 +17,19 @@ namespace ODEliteTracker.Models.Settings
         [Description("Copy Previous System")]
         CopyPrevious,
     }
+    public enum ColonySorting
+    {
+        Name,
+        MostBuilds,
+        FewestBuilds,
+    }
+    /// <summary>A system the user wants to find again in the planner, which doesn't have to be theirs.</summary>
+    public sealed class PlannerBookmark
+    {
+        public ulong Address { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Note { get; set; } = string.Empty;
+    }
     public sealed class ColonisationSettings
     {
         public ODEventHandler<CommoditySorting> CommoditySortingChanged = new();
@@ -74,6 +87,15 @@ namespace ODEliteTracker.Models.Settings
         public GridSize ColonisationGridSize { get; set; } = new() { GridLengths = [new(1, GridUnitType.Star), new(15, GridUnitType.Pixel), new(292.5, GridUnitType.Pixel)] };
         public ColonisationBuild SelectedBuild { get; set; } = ColonisationBuild.OutpostP;
 
+        #region Colony list
+        public HashSet<ulong> FavouriteColonies { get; set; } = [];
+        public bool FavouriteColoniesOnly { get; set; }
+        public ColonySorting ColonySorting { get; set; } = ColonySorting.Name;
+        /// <summary>Those with fewer builds aren't listed, unless they are favourites.</summary>
+        public int ColonyMinBuilds { get; set; }
+        public List<PlannerBookmark> PlannerBookmarks { get; set; } = [];
+        #endregion
+
         #region Routeplanner Settings
         public Position? LineStart { get => lineStart; set { lineStart = value; StraightLineStarPosChanged?.Invoke(this, System.EventArgs.Empty); } }
         public Position? LineEnd { get => lineEnd; set { lineEnd = value; StraightLineEndPosChanged?.Invoke(this, System.EventArgs.Empty); } }
@@ -82,6 +104,12 @@ namespace ODEliteTracker.Models.Settings
         public bool AutoSelect { get; set; }
         public ColonisationRouteClipboardBehavior RouteClipboardBehavior { get; set; } = ColonisationRouteClipboardBehavior.DoNothing;
         public bool FilterBeforeLastCompletedHub { get; set; } = true;
+        /// <summary>For the route finder.</summary>
+        public bool CollectPlottedRoutes { get; set; } = true;
+        /// <summary>Only begins from stations of one faction, so that it controls every colony on the way.</summary>
+        public bool FactionBridge { get; set; }
+        public string BridgeFaction { get; set; } = string.Empty;
+        public bool UseUnfinishedColonies { get; set; }
         #endregion
     }
 }

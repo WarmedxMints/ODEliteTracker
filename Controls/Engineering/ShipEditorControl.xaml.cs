@@ -1,6 +1,7 @@
 ﻿using ODEliteTracker.ViewModels;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
 
@@ -11,6 +12,7 @@ namespace ODEliteTracker.Controls.Engineering
         //Runs while the mouse may open or close the rows for choosing a ship
         private readonly DispatcherTimer peekTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
         private bool isLeaving;
+        private ContextMenu? shareMenu;
 
         public ShipEditorControl()
         {
@@ -35,6 +37,18 @@ namespace ODEliteTracker.Controls.Engineering
 
             if (Math.Abs(Stats.MaxHeight - height) > 1 || double.IsInfinity(Stats.MaxHeight))
                 Stats.MaxHeight = height;
+        }
+
+        private void Share_Click(object sender, RoutedEventArgs e)
+        {
+            if (ViewModel is not { } viewModel)
+                return;
+
+            shareMenu = new() { PlacementTarget = (Button)sender, Placement = PlacementMode.Bottom };
+            shareMenu.Items.Add(new MenuItem { Header = "Copy Share Code", Command = viewModel.ShareCommand });
+            shareMenu.Items.Add(new MenuItem { Header = "Copy Link", Command = viewModel.CopyLinkCommand });
+            shareMenu.Items.Add(new MenuItem { Header = "Open Link", Command = viewModel.OpenLinkCommand });
+            shareMenu.IsOpen = true;
         }
 
         private void Header_MouseEnter(object sender, MouseEventArgs e)
@@ -71,7 +85,7 @@ namespace ODEliteTracker.Controls.Engineering
             isLeaving = !isInUse;
         }
 
-        private bool IsListOpen => OwnShipChoice.IsDropDownOpen || HullChoice.IsDropDownOpen || ShipChoice.IsDropDownOpen;
+        private bool IsListOpen => shareMenu?.IsOpen == true || OwnShipChoice.IsDropDownOpen || HullChoice.IsDropDownOpen || ShipChoice.IsDropDownOpen;
 
         private void StopPeeking()
         {

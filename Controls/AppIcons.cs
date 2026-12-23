@@ -16,6 +16,29 @@ namespace ODEliteTracker.Controls
         public static Geometry Bookmark { get; } = CreateFrozen(
             "M6,2 H18 V22 L12,17.5 L6,22 Z");
 
+        public static Geometry Favourite { get; } = CreateFrozen(
+            "M12,1.5 L15.1,8.3 22.5,9.2 17,14.3 18.5,21.6 12,17.9 5.5,21.6 7,14.3 1.5,9.2 8.9,8.3 Z");
+
+        public static Geometry Bookmarks { get; } = CreateFrozen(
+            // One in front of another
+            "F1 M8.5,6 H21 V23 L14.75,18 8.5,23 Z M3,1 H16.5 V4 H6.5 V17 L3,19.8 Z");
+
+        public static Geometry Colonies { get; } = CreateFrozen(
+            // A flag on a planet
+            "F1 M2,22 A10,8.5 0 0 1 22,22 Z M11.2,2 H12.8 V14.5 H11.2 Z M12.8,2 H20.5 L18.3,5 20.5,8 H12.8 Z");
+
+        public static Geometry OrbitalBuilds { get; } = CreateFrozen(
+            "F0 M3,1.5 H21 L22.5,3 V21 L21,22.5 H3 L1.5,21 V3 Z M3.7,3.7 V20.3 H20.3 V3.7 Z " +
+            "M12,4.5 L19.5,12 12,19.5 4.5,12 Z M12,7.3 L7.3,12 12,16.7 16.7,12 Z M9.5,11.1 H14.5 V12.9 H9.5 Z");
+
+        public static Geometry SurfaceBuilds { get; } = CreateFrozen(
+            "F0 M1.5,20 H22.5 V22.5 H1.5 Z M3.5,11 H9.7 V19 H3.5 Z M10.7,2 H16.2 V19 H10.7 Z M17.2,13.5 H21 V19 H17.2 Z " +
+            "M5.5,13 H7.7 V15 H5.5 Z M12.6,5 H14.3 V7.2 H12.6 Z M12.6,9 H14.3 V11.2 H12.6 Z");
+
+        public static Geometry ConstructionSite { get; } = CreateFrozen(
+            // A crane
+            "F1 M2,3 H22 V6 H2 Z M6.5,6 H9.8 V20 H6.5 Z M3,20 H13.5 V22.5 H3 Z M17.3,6 H18.9 V11 H17.3 Z M15.2,11 H21 V15 H15.2 Z");
+
         public static Geometry Clipboard { get; } = CreateFrozen(
             "F0 M8,2 H14 V3.5 H17.5 C18.3,3.5 19,4.2 19,5 V12.5 H17.2 V5.3 H14 V6.5 H8 V5.3 H4.8 V20.7 H17.2 V18.5 H19 V21 C19,21.8 18.3,22.5 17.5,22.5 H4.5 C3.7,22.5 3,21.8 3,21 V5 C3,4.2 3.7,3.5 4.5,3.5 H8 Z M6.5,8.5 H15.5 V9.8 H6.5 Z M6.5,11 H15.5 V12.3 H6.5 Z M6.5,13.5 H12.5 V14.8 H6.5 Z M15.5,12.2 L9.5,15.8 L15.5,19.4 V17.2 H22 V14.4 H15.5 Z");
 
@@ -59,6 +82,15 @@ namespace ODEliteTracker.Controls
             // Hex nut
             "F0 M7,3 H17 L22,12 L17,21 H7 L2,12 Z M12,7.5 A4.5,4.5 0 1 0 12.01,7.5 Z");
 
+        public static Geometry SystemMap { get; } = CreateFrozen(
+            // A star, two planets on its line and a moon below
+            "F1 M6,3 A5,5 0 1 1 5.99,3 Z M11,7.3 H13.2 V8.7 H11 Z M15.5,5.7 A2.3,2.3 0 1 1 15.49,5.7 Z M17.8,7.3 H19.4 V8.7 H17.8 Z M21.2,6.2 A1.8,1.8 0 1 1 21.19,6.2 Z " +
+            "M14.8,10.3 H16.2 V15 H14.8 Z M15.5,15 A2,2 0 1 1 15.49,15 Z");
+
+        public static Geometry ColonyPlanner { get; } = CreateFrozen(
+            // A planet with a dashed slot above it and a list beside it
+            "F1 M8.5,11 A5.2,5.2 0 1 1 8.49,11 Z M8.5,2 L11.3,4.8 8.5,7.6 5.7,4.8 Z M16,4 H22 V6 H16 Z M16,9 H22 V11 H16 Z M16,14 H22 V16 H16 Z M16,19 H22 V21 H16 Z");
+
         public static Geometry Zoom { get; } = CreateFrozen(
             "F0 M10.5,2.5 A8,8 0 1 1 10.49,2.5 Z M10.5,4.7 A5.8,5.8 0 1 0 10.51,4.7 Z M16.4,15.1 C17.1,14.4 18.2,14.4 18.9,15.1 L21.7,17.9 C22.4,18.6 22.4,19.7 21.7,20.4 C21,21.1 19.9,21.1 19.2,20.4 L16.4,17.6 C15.7,16.9 15.7,15.8 16.4,15.1 Z");
 
@@ -90,6 +122,65 @@ namespace ODEliteTracker.Controls
 
         /// <summary>Null for anything other than grades 1 to 5.</summary>
         public static Geometry? GetMaterialGrade(int grade) => grade >= 1 && grade <= materialGrades.Length ? materialGrades[grade - 1] : null;
+
+        public static Geometry ShoppingCart { get; } = CreateFrozen(
+            "F0 M23,2 V4 H20.2 L17.6,16.5 H5 V14.5 H16 L16.4,12.6 H4.2 L2,5.5 H17.9 L18.6,2 Z M4.6,7 H7.2 V8.6 H4.6 Z M8.4,7 H11.3 V8.6 H8.4 Z M12.5,7 H15.4 V8.6 H12.5 Z M4.6,9.7 H7.2 V11.3 H4.6 Z M8.4,9.7 H11.3 V11.3 H8.4 Z M12.5,9.7 H15.4 V11.3 H12.5 Z M4.9,19.8 A2.1,2.1 0 1 1 9.1,19.8 A2.1,2.1 0 1 1 4.9,19.8 Z M6.2,19.8 A0.8,0.8 0 1 1 7.8,19.8 A0.8,0.8 0 1 1 6.2,19.8 Z M13.1,19.8 A2.1,2.1 0 1 1 17.3,19.8 A2.1,2.1 0 1 1 13.1,19.8 Z M14.4,19.8 A0.8,0.8 0 1 1 16,19.8 A0.8,0.8 0 1 1 14.4,19.8 Z");
+
+        public static Geometry Watchlist { get; } = CreateFrozen(
+            "F0 M2,1 H18 V12.2 H16.2 V2.8 H3.8 V19.2 H9.2 V21 H2 Z M6,6 H14 V7.6 H6 Z M6,9.3 H14 V10.9 H6 Z M6,12.6 H10.5 V14.2 H6 Z M10,18 C12,14.8 14.4,13.6 17,13.6 C19.6,13.6 22,14.8 24,18 C22,21.2 19.6,22.4 17,22.4 C14.4,22.4 12,21.2 10,18 Z M12.1,18 C13.6,15.9 15.2,15.2 17,15.2 C18.8,15.2 20.4,15.9 21.9,18 C20.4,20.1 18.8,20.8 17,20.8 C15.2,20.8 13.6,20.1 12.1,18 Z M15.2,18 A1.8,1.8 0 1 1 18.8,18 A1.8,1.8 0 1 1 15.2,18 Z");
+
+        public static Geometry Compass { get; } = CreateFrozen(
+            "F0 M1,12 A11,11 0 1 1 23,12 A11,11 0 1 1 1,12 Z M2.8,12 A9.2,9.2 0 1 1 21.2,12 A9.2,9.2 0 1 1 2.8,12 Z M6.5,6.5 L13.9,10.1 L17.5,17.5 L10.1,13.9 Z M13.1,11.7 L15.3,15.3 L11.7,13.1 Z");
+
+        public static Geometry Prospector { get; } = CreateFrozen(
+            "F0 M9,1 H15 L17,3.5 V17 H7 V3.5 Z M9.8,2.8 L8.8,4.2 V7 H15.2 V4.2 L14.2,2.8 Z M8.8,10.6 H15.2 V15.2 H12.9 V13 H11.1 V15.2 H8.8 Z M11.1,17 H12.9 V21 H13.7 V22.8 H10.3 V21 H11.1 Z M7,12.5 V14.9 L5.2,17 L5.6,21 H6.6 V22.8 H3 V21 H3.8 L3.3,16.4 Z M17,12.5 V14.9 L18.8,17 L18.4,21 H17.4 V22.8 H21 V21 H20.2 L20.7,16.4 Z");
+
+        public static Geometry Settlement { get; } = CreateFrozen(
+            "F0 M0,18.2 H1.5 V8.5 H13 V10.5 H15 V6 H17 V10.5 H19.5 V2 H21.5 V10.5 H23 V18.2 H24 V20.2 H0 Z M3.3,10.3 H11.2 V18.2 H3.3 Z M13,12.3 H21.2 V18.2 H13 Z");
+
+        public static Geometry Planet { get; } = CreateFrozen(
+            "F0 M1,12 A11,11 0 1 1 23,12 A11,11 0 1 1 1,12 Z M2.1,12 A9.9,9.9 0 1 1 21.9,12 A9.9,9.9 0 1 1 2.1,12 Z M12.1,4.6 A1.1,1.1 0 1 1 14.3,4.6 A1.1,1.1 0 1 1 12.1,4.6 Z M12.75,4.6 A0.45,0.45 0 1 1 13.65,4.6 A0.45,0.45 0 1 1 12.75,4.6 Z M5.4,9.2 A1.7,1.7 0 1 1 8.8,9.2 A1.7,1.7 0 1 1 5.4,9.2 Z M6.3,9.2 A0.8,0.8 0 1 1 7.9,9.2 A0.8,0.8 0 1 1 6.3,9.2 Z M14.3,12.8 A2.6,2.6 0 1 1 19.5,12.8 A2.6,2.6 0 1 1 14.3,12.8 Z M15.3,12.8 A1.6,1.6 0 1 1 18.5,12.8 A1.6,1.6 0 1 1 15.3,12.8 Z M10.2,14.2 A1.4,1.4 0 1 1 13,14.2 A1.4,1.4 0 1 1 10.2,14.2 Z M11,14.2 A0.6,0.6 0 1 1 12.2,14.2 A0.6,0.6 0 1 1 11,14.2 Z M5.3,16.4 A1.6,1.6 0 1 1 8.5,16.4 A1.6,1.6 0 1 1 5.3,16.4 Z M6.2,16.4 A0.7,0.7 0 1 1 7.6,16.4 A0.7,0.7 0 1 1 6.2,16.4 Z M12.9,19.6 A1.1,1.1 0 1 1 15.1,19.6 A1.1,1.1 0 1 1 12.9,19.6 Z M13.55,19.6 A0.45,0.45 0 1 1 14.45,19.6 A0.45,0.45 0 1 1 13.55,19.6 Z");
+
+        public static Geometry Radar { get; } = CreateFrozen(
+            "F1 M1,12 A11,11 0 1 1 23,12 A11,11 0 1 1 1,12 Z M2.3,12 A9.7,9.7 0 1 0 21.7,12 A9.7,9.7 0 1 0 2.3,12 Z M5.2,12 A6.8,6.8 0 1 1 18.8,12 A6.8,6.8 0 1 1 5.2,12 Z M6.4,12 A5.6,5.6 0 1 0 17.6,12 A5.6,5.6 0 1 0 6.4,12 Z M11.5,11.5 L19.1,3.9 L20.1,4.9 L12.5,12.5 Z M6.7,12.8 A1.5,1.5 0 1 1 9.7,12.8 A1.5,1.5 0 1 1 6.7,12.8 Z M14.5,11.4 A1.5,1.5 0 1 1 17.5,11.4 A1.5,1.5 0 1 1 14.5,11.4 Z M11.7,15.4 A1.5,1.5 0 1 1 14.7,15.4 A1.5,1.5 0 1 1 11.7,15.4 Z");
+
+        public static Geometry Route { get; } = CreateFrozen(
+            "F1 M1.3,4 A1.3,1.3 0 1 1 3.9,4 A1.3,1.3 0 1 1 1.3,4 Z M5.2,3.2 H22.5 V4.8 H5.2 Z M5.1,9.3 A1.3,1.3 0 1 1 7.7,9.3 A1.3,1.3 0 1 1 5.1,9.3 Z M9,8.5 H22.5 V10.1 H9 Z M5.1,14.7 A1.3,1.3 0 1 1 7.7,14.7 A1.3,1.3 0 1 1 5.1,14.7 Z M9,13.9 H22.5 V15.5 H9 Z M1.3,20 A1.3,1.3 0 1 1 3.9,20 A1.3,1.3 0 1 1 1.3,20 Z M5.2,19.2 H22.5 V20.8 H5.2 Z");
+
+        public static Geometry ShowInTaskBar { get; } = CreateFrozen(
+            "F0 M3,2 H21 V14 H3 Z M4.6,5.6 H19.4 V12.4 H4.6 Z M1,17 H23 V22.5 H1 Z M2.6,18.6 H6.2 V20.9 H2.6 Z M7.8,18.6 H21.4 V20.9 H7.8 Z");
+
+        public static Geometry AlwaysOnTop { get; } = CreateFrozen(
+            "F1 M9.5,1.5 H22.5 V14.5 H9.5 Z M11.3,3.3 V12.7 H20.7 V3.3 Z M1.5,8.5 H4.7 V10.3 H1.5 Z M6,8.5 H8 V10.3 H6 Z M1.5,8.5 H3.3 V11.7 H1.5 Z M1.5,13.8 H3.3 V17.2 H1.5 Z M1.5,19.3 H3.3 V22.5 H1.5 Z M1.5,20.7 H4.7 V22.5 H1.5 Z M6.3,20.7 H9.7 V22.5 H6.3 Z M11.3,20.7 H14.5 V22.5 H11.3 Z M12.7,16.2 H14.5 V17.8 H12.7 Z M12.7,19.3 H14.5 V22.5 H12.7 Z");
+
+        public static Geometry Transparency { get; } = CreateFrozen(
+            "F0 M7,9 A8,8 0 1 1 23,9 A8,8 0 1 1 7,9 Z M1,15 A8,8 0 1 1 17,15 A8,8 0 1 1 1,15 Z M2.6,15 A6.4,6.4 0 1 1 15.4,15 A6.4,6.4 0 1 1 2.6,15 Z");
+
+        public static Geometry ClickThrough { get; } = CreateFrozen(
+            "F1 M1.5,1.5 H5.1 V3.3 H1.5 Z M8.2,1.5 H11.8 V3.3 H8.2 Z M14.9,1.5 H18.5 V3.3 H14.9 Z M1.5,1.5 H3.3 V5.1 H1.5 Z M1.5,8.2 H3.3 V11.8 H1.5 Z M1.5,14.9 H3.3 V18.5 H1.5 Z M1.5,16.7 H5.1 V18.5 H1.5 Z M7.2,16.7 H10 V18.5 H7.2 Z M16.7,1.5 H18.5 V5.1 H16.7 Z M16.7,7.3 H18.5 V10.1 H16.7 Z M10,9 L22,14 L17,15.8 L20.6,20.8 L18.6,22.2 L15,17.2 L12,21.4 Z");
+
+        public static Geometry ResetWindow { get; } = CreateFrozen(
+            "F0 M1.5,2 H22.5 V22 H1.5 Z M3.3,3.8 H20.7 V6 H3.3 Z M3.3,7.8 H20.7 V20.2 H3.3 Z M5.2,9.7 H11.4 V13.5 H5.2 Z M5.2,15.3 H11.4 V18.3 H5.2 Z M13.3,9.7 H18.8 V18.3 H13.3 Z");
+
+        public static Geometry BodyMap { get; } = CreateFrozen(
+            "F1 M1,8 A5,5 0 1 1 11,8 A5,5 0 1 1 1,8 Z M13.2,8 A1.8,1.8 0 1 1 16.8,8 A1.8,1.8 0 1 1 13.2,8 Z M18.1,8 A2.9,2.9 0 1 1 23.9,8 A2.9,2.9 0 1 1 18.1,8 Z M10,7.4 h9 v1.2 h-9 Z M5.4,12 h1.2 v4 h-1.2 Z M3.5,18.3 A2.5,2.5 0 1 1 8.5,18.3 A2.5,2.5 0 1 1 3.5,18.3 Z M14.4,11.2 h1.2 v1.2 h-1.2 Z M20.4,12.4 h1.2 v1.2 h-1.2 Z M20.4,15.1 h1.2 v1.2 h-1.2 Z M20.4,17.8 h1.2 v1.2 h-1.2 Z");
+
+        public static Geometry Orrery { get; } = CreateFrozen(
+            "F1 M1,12 A11,11 0 1 1 23,12 A11,11 0 1 1 1,12 Z M2.2,12 A9.8,9.8 0 1 0 21.8,12 A9.8,9.8 0 1 0 2.2,12 Z M7.3,12 A4.7,11 0 1 1 16.7,12 A4.7,11 0 1 1 7.3,12 Z M8.4,12 A3.6,9.9 0 1 0 15.6,12 A3.6,9.9 0 1 0 8.4,12 Z M1,12 A11,4.7 0 1 1 23,12 A11,4.7 0 1 1 1,12 Z M2.1,12 A9.9,3.6 0 1 0 21.9,12 A9.9,3.6 0 1 0 2.1,12 Z M9.5,12 A2.5,2.5 0 1 1 14.5,12 A2.5,2.5 0 1 1 9.5,12 Z M10.1,6 A1.9,1.9 0 1 1 13.9,6 A1.9,1.9 0 1 1 10.1,6 Z M19.1,9.2 A1.9,1.9 0 1 1 22.9,9.2 A1.9,1.9 0 1 1 19.1,9.2 Z M1.3,14.6 A1.9,1.9 0 1 1 5.1,14.6 A1.9,1.9 0 1 1 1.3,14.6 Z M14.3,18 A1.9,1.9 0 1 1 18.1,18 A1.9,1.9 0 1 1 14.3,18 Z");
+
+        public static Geometry BodyNames { get; } = CreateFrozen(
+            "F1 M1.4,12 A4.6,4.6 0 1 1 10.6,12 A4.6,4.6 0 1 1 1.4,12 Z M13,8.2 h10 v1.9 h-10 Z M13,13.4 h7 v1.9 h-7 Z");
+
+        public static Geometry FitToView { get; } = CreateFrozen(
+            "F1 M1.5,1.5 H8 V3.5 H3.5 V8 H1.5 Z M16,1.5 H22.5 V8 H20.5 V3.5 H16 Z M1.5,16 H3.5 V20.5 H8 V22.5 H1.5 Z M20.5,16 H22.5 V22.5 H16 V20.5 H20.5 Z M8.4,12 A3.6,3.6 0 1 1 15.6,12 A3.6,3.6 0 1 1 8.4,12 Z");
+
+        /// <summary>Makes an image of an icon, for places which only take an image.</summary>
+        public static ImageSource ToImage(Geometry geometry)
+        {
+            var image = new DrawingImage(new GeometryDrawing(Brushes.White, null, geometry));
+            image.Freeze();
+            return image;
+        }
 
         private static Geometry CreateFrozen(string pathData)
         {

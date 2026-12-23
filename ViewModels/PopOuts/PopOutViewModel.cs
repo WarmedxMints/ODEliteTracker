@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json.Linq;
+﻿using System.Windows.Media;
+using Newtonsoft.Json.Linq;
 using ODEliteTracker.Models.Settings;
 using ODMVVM.Commands;
 using ODMVVM.Events;
@@ -29,7 +30,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
         public abstract bool IsLive { get; }
         public virtual bool IsBusy => !IsLive;
         public bool PauseWindowListener { get; set; }
-        public abstract Uri TitleBarIcon { get; }
+        public abstract ImageSource TitleBarIcon { get; }
         public ICommand HideToolButtonBar { get; }
         public ICommand ResetUIScaleCommand { get; }
         public ICommand ResetWindowPositionCommand { get; }

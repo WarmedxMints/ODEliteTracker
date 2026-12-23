@@ -99,6 +99,30 @@ namespace ODEliteTracker.Models.Galaxy
             Source = StarSystemSource.Route;
         }
 
+        /// <summary>For a system that nothing else is known about, so the position is approximate.</summary>
+        public StarSystem(ulong address, string name)
+        {
+            Address = address;
+            Name = name;
+            var pos = RegionMap.FindRegionForBoxel(Address);
+            Position = new(pos.X, pos.Y, pos.Z);
+            Region = pos.Region;
+            Source = StarSystemSource.FSDTarget;
+        }
+
+        /// <summary>For looking at a system the user may never have been to.</summary>
+        public StarSystem(Spansh.SpanshSystem system)
+        {
+            Name = system.Name;
+            Address = system.Id64;
+            Position = new(system.Coords);
+            SystemAllegiance = system.Allegiance;
+            Security = system.Security;
+            ControllingFaction = system.ControllingFaction?.Name;
+            Region = RegionMap.FindRegion(Position);
+            KnownToApi = true;
+        }
+
         public string Name { get; private set; }
         public ulong Address { get; private set; }
         public Position Position { get; private set; }

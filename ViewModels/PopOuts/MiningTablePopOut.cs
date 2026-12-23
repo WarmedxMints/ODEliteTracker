@@ -1,4 +1,6 @@
-﻿using ODEliteTracker.Models.Ship;
+﻿using ODEliteTracker.Controls;
+using System.Windows.Media;
+using ODEliteTracker.Models.Ship;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews;
 using ODEliteTracker.ViewModels.ModelViews.Mining;
@@ -40,7 +42,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         public override bool IsLive => miningData.IsLive;
 
-        public override Uri TitleBarIcon => new("/Assets/Icons/Asteroid.png", UriKind.Relative);
+        public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.Mining);
 
         public MiningCurrentSessionContainer CurrentContainer => sessionLease.Instance;
 

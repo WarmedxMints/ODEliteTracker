@@ -725,7 +725,7 @@
 
                             <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
                                       Content="Allow Network Access"
-                                      ToolTip="Sets if the web server should brocast on LAN or Localhost"
+                                      ToolTip="Sets if the web server should broadcast on LAN or Localhost"
                                       Grid.Column="1"
                                       Margin="5 4"
                                       VerticalAlignment="Center"
@@ -812,13 +812,12 @@
                                   IsChecked="{Binding MinimiseToTray}"
                                   IsThreeState="False" />
                         <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
-                                  Content="Open Build Links"
-                                  ToolTip="Lets websites send ship builds to Elite Tracker with odet links. It always asks before adding one. Untick to remove them from Windows"
+                                  Content="Open Links From Websites"
+                                  ToolTip="Lets the colony plan and ship build pages, and other websites, send plans and builds to Elite Tracker with odet links. It always asks before adding one. Untick to remove them from Windows"
                                   Grid.Row="2"
                                   Margin="5"
                                   VerticalAlignment="Center"
                                   IsChecked="{Binding OpenBuildLinks}"
-                                  Visibility="{Binding AreBuildLinksOffered, Converter={StaticResource BoolToVis}}"
                                   IsThreeState="False" />
                     </Grid>
                 </Border>

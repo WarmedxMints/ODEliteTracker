@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views.PopOuts"
+             xmlns:controls="clr-namespace:ODEliteTracker.Controls"
              xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
              xmlns:settings="clr-namespace:ODEliteTracker.Models.Settings"
              xmlns:spinner="clr-namespace:ODEliteTracker.Controls.Spinners"
@@ -146,8 +147,10 @@
                                   Visibility="{Binding TitleBarVisibility}"
                                   x:Name="SettingsBtn"
                                   Grid.Column="1">
-                        <Image Source="/Assets/Icons/settings.png"
-                               Margin="2" />
+                        <Path Data="{x:Static controls:AppIcons.Settings}"
+                              Stretch="Uniform"
+                              Margin="2"
+                              Fill="White" />
                     </ToggleButton>
 
                     <Popup  IsOpen="{Binding IsChecked, ElementName=SettingsBtn}"

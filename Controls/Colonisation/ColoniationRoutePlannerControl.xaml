@@ -5,6 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Colonisation"
+             xmlns:appcontrols="clr-namespace:ODEliteTracker.Controls"
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
              xmlns:galaxy="clr-namespace:ODEliteTracker.Controls.Galaxy"
              xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
@@ -321,7 +322,7 @@
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
                                 Style="{DynamicResource EliteStyleButton}" />
-                        <TextBlock Text="Rechecks system body counts and built status from your logs (will also check spansh if enabled)"
+                        <TextBlock Text="Rechecks system body counts and built status from your logs (will also check Spansh and EDSM if enabled)"
                                    FontSize="{DynamicResource AppFontSmall}"
                                    TextWrapping="Wrap"
                                    VerticalAlignment="Center"
@@ -332,11 +333,11 @@
                         <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
                                   Margin="10,0"
                                   IsChecked="{Binding UseSpansh}"
-                                  Content="Check Spansh"
+                                  Content="Check Spansh/EDSM"
                                   HorizontalAlignment="Left"
                                   VerticalAlignment="Center"
                                   Grid.Row="2" />
-                        <TextBlock Text="Set if Spansh will be used to check system body counts and built status if they aren't found in your logs"
+                        <TextBlock Text="Set if Spansh and EDSM will be used to check system body counts and built status if they aren't found in your logs"
                                    TextWrapping="Wrap"
                                    FontSize="{DynamicResource AppFontSmall}"
                                    VerticalAlignment="Center"
@@ -777,7 +778,9 @@
                                     Margin="5,0"
                                     Padding="2"
                                     ToolTip="Open Overlay">
-                                <Image Source="/Assets/Icons/PopOutBtn.png" />
+                                <Path Data="{x:Static appcontrols:AppIcons.PopOut}"
+                                      Stretch="Uniform"
+                                      Fill="White" />
                             </Button>
 
                         </StackPanel>

@@ -121,6 +121,7 @@
         <ResourceDictionary Source="../Controls/Styles/ComboBoxStyle.xaml" />
         <ResourceDictionary Source="../Controls/Styles/ListBoxStyles.xaml" />
         <ResourceDictionary Source="../Controls/Styles/ButtonStyles.xaml" />
+        <ResourceDictionary Source="../Controls/Styles/MapButtonStyles.xaml" />
         <ResourceDictionary Source="../Controls/Styles/TabControlStyles.xaml" />
         <ResourceDictionary Source="../Controls/Styles/RadioButton.xaml" />
         <ResourceDictionary Source="../Controls/Styles/TextBoxStyles.xaml" />
@@ -136,6 +137,7 @@
         <ResourceDictionary Source="../Controls/Styles/ProgressBarStyles.xaml" />
         <ResourceDictionary Source="../Controls/Styles/CheckBoxStyles.xaml" />
         <ResourceDictionary Source="../Controls/Styles/SiteLogos.xaml" />
+        <ResourceDictionary Source="../Controls/Styles/PointIcons.xaml" />
         
         <ResourceDictionary Source="../Controls/Spansh/SpanshRouteDetailsTemplates.xaml" />
     </ResourceDictionary.MergedDictionaries>

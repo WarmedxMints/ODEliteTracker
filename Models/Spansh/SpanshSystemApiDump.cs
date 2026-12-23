@@ -32,6 +32,10 @@ namespace ODEliteTracker.Models.Spansh
     }
     public sealed class SpanshSystem
     {
+        /// <summary>EDSM doesn't give the position along with the bodies.</summary>
+        [JsonIgnore]
+        public bool HasPosition { get; set; } = true;
+
         [JsonProperty("allegiance")]
         public string? Allegiance { get; set; }
 
@@ -116,6 +120,10 @@ namespace ODEliteTracker.Models.Spansh
 
     public sealed class SpanshBody
     {
+        /// <summary>EDSM has nearly the same details, so they are read the same way.</summary>
+        [JsonIgnore]
+        public bool IsFromEdsm { get; set; }
+
         [JsonProperty("argOfPeriapsis")]
         public double ArgOfPeriapsis { get; set; }
 

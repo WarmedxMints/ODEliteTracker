@@ -1,4 +1,6 @@
-﻿using Newtonsoft.Json.Linq;
+﻿using ODEliteTracker.Controls;
+using System.Windows.Media;
+using Newtonsoft.Json.Linq;
 using ODEliteTracker.Models.Ship;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews;
@@ -14,7 +16,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         public override bool IsLive => sharedDataStore.IsLive;
 
-        public override Uri TitleBarIcon => new("/Assets/Icons/shipstatsbtnimage.png", UriKind.Relative);
+        public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.ShipStats);
 
         private ShipInfoVM? currentShip;
         public ShipInfoVM? CurrentShip { get => currentShip; set { currentShip = value; OnPropertyChanged(nameof(CurrentShip)); } }

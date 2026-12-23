@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Engineering;
+﻿using ODEliteTracker.Models.Colonisation.Planner;
+using ODEliteTracker.Models.Engineering;
 using ODEliteTracker.ViewModels;
 using ODEliteTracker.Views.Dialogs;
 using ODMVVM.Helpers;
@@ -9,10 +10,11 @@ using System.Windows;
 
 namespace ODEliteTracker.Services
 {
-    /// <summary>Adds builds from links on websites to the ship editor, a wishlist or both. Any website can have one, so it always asks first.</summary>
+    /// <summary>Adds builds from links on websites to the ship editor, a wishlist or both, and colony plans to the planner. Any website can have one, so it always asks first.</summary>
     public sealed class BuildLinkService(MainViewModel main, NavigationService navigation, ISharedInstancePool pool)
     {
         private const string Title = "Import Build";
+        private const string PlanTitle = "Import Colony Plan";
         private const int MaxNameLength = 60;
 
         private string? link;
@@ -61,6 +63,12 @@ namespace ODEliteTracker.Services
 
             try
             {
+                if (ColonyShare.IsLink(newLink))
+                {
+                    ImportPlan(newLink);
+                    return;
+                }
+
                 if (ShipDesign.Read(newLink, out var error) is not { } design)
                 {
                     Show(error!);
@@ -84,6 +92,28 @@ namespace ODEliteTracker.Services
             finally
             {
                 isBusy = false;
+            }
+        }
+
+        private void ImportPlan(string newLink)
+        {
+            if (!main.IsJournalLive)
+            {
+                Show("Elite Tracker needs to read your journals before it can import a plan.", PlanTitle);
+                return;
+            }
+
+            //The same one that the view uses
+            var lease = pool.Acquire<ColonyPlannerViewModel>();
+
+            try
+            {
+                if (lease.Instance.ImportPlan(newLink))
+                    navigation.NavigateTo<ColonyPlannerViewModel>();
+            }
+            finally
+            {
+                lease.Dispose();
             }
         }
 
@@ -131,7 +161,7 @@ namespace ODEliteTracker.Services
             }
         }
 
-        private static void Show(string message) => ODDialogService.ShowWithOwner(Application.Current.MainWindow, Title, message);
+        private static void Show(string message, string title = Title) => ODDialogService.ShowWithOwner(Application.Current.MainWindow, title, message);
 
         /// <summary>The name is someone else's, so keep it to one short line.</summary>
         private static string GetName(string name)

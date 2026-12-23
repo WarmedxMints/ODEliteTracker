@@ -1,0 +1,76 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.SystemMap.SystemSearchBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewmodels:SystemViewModelBase}"
+             d:DesignWidth="1200">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Right"
+                    Orientation="Horizontal"
+                    VerticalAlignment="Center">
+            <TextBlock Text="Find a system"
+                       VerticalAlignment="Center"
+                       Margin="0,0,8,0" />
+            <Grid>
+                <TextBox x:Name="SearchBox"
+                         Width="260"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{DynamicResource EliteTextBox}"
+                         VerticalContentAlignment="Center">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Enter"
+                                    Command="{Binding SearchCommand}" />
+                    </TextBox.InputBindings>
+                </TextBox>
+                <Popup IsOpen="{Binding ShowResults, Mode=TwoWay}"
+                       StaysOpen="False"
+                       AllowsTransparency="True"
+                       PlacementTarget="{Binding ElementName=SearchBox}"
+                       Placement="Bottom">
+                    <Border Background="{DynamicResource PrimaryControlBackground}"
+                            BorderBrush="{DynamicResource PrimaryControlBorder}"
+                            BorderThickness="1"
+                            MinWidth="{Binding ActualWidth, ElementName=SearchBox}">
+                        <ListBox ItemsSource="{Binding Results}"
+                                 SelectedItem="{Binding SelectedResult, Mode=TwoWay}"
+                                 DisplayMemberPath="Name"
+                                 MaxHeight="400"
+                                 Background="Transparent"
+                                 Foreground="{DynamicResource PrimaryControlForeground}"
+                                 FontSize="{DynamicResource AppFontRegular}"
+                                 BorderThickness="0" />
+                    </Border>
+                </Popup>
+            </Grid>
+            <Button Content="Current System"
+                    Command="{Binding CurrentSystemCommand}"
+                    Style="{DynamicResource EliteStyleButton}"
+                    Padding="10,4"
+                    Margin="8,0,0,0" />
+        </StackPanel>
+
+        <DockPanel HorizontalAlignment="Left"
+                   Margin="0,0,16,0">
+            <Button DockPanel.Dock="Right"
+                    Command="{Binding CopyNameCommand}"
+                    Style="{DynamicResource ClipboardBtn}"
+                    ToolTip="Copy the system name"
+                    VerticalAlignment="Center"
+                    Height="25"
+                    Width="25"
+                    Margin="5,0,0,0">
+                <Image Source="/Assets/Icons/Clipboard.png"
+                       Margin="3" />
+            </Button>
+            <TextBlock Text="{Binding SystemName}"
+                       FontSize="{DynamicResource AppFontExLarge}"
+                       Foreground="{DynamicResource Header}"
+                       TextTrimming="CharacterEllipsis"
+                       ToolTip="{Binding SystemName}"
+                       VerticalAlignment="Center" />
+        </DockPanel>
+    </DockPanel>
+</UserControl>

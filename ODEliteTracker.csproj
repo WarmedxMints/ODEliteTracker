@@ -213,6 +213,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<EmbeddedResource Include="Assets\Colonisation\ClosedSystems.bin" LogicalName="ClosedSystems.bin" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<Resource Include="Assets\Exploration\JumponiumBasic.png" />
 		<Resource Include="Assets\Exploration\JumponiumPremium.png" />
 		<Resource Include="Assets\Exploration\JumponiumStandard.png" />

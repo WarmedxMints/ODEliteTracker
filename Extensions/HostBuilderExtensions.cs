@@ -92,12 +92,15 @@ namespace ODEliteTracker.Extensions
             services.AddScoped<SpanshViewModel>();
             services.AddScoped<MiningViewModel>();
             services.AddScoped<ColonisationRoutePlannerViewModel>();
+            services.AddSingleton<ColonyRouteFinderViewModel>();
             services.AddScoped<ExplorationViewModel>();
 
             services.AddScoped<BookmarkManagerViewModel>();
             services.AddScoped<ToolsViewModel>();
             services.AddScoped<HistoryViewModel>();
             services.AddScoped<EngineeringViewModel>();
+            services.AddScoped<SystemMapViewModel>();
+            services.AddScoped<ColonyPlannerViewModel>();
             services.AddScoped<FootEngineeringViewModel>();
 
             services.AddSingleton<PopOutControlViewModel>();
@@ -193,6 +196,8 @@ namespace ODEliteTracker.Extensions
                         ConnectTimeout = TimeSpan.FromSeconds(10),
                     };
                 });
+
+            services.AddSingleton<EdsmSystemSearch>();
 
             // One shared instance, the settings view and log processor must use the same credentials and queue
             services.AddSingleton<EdsmApiService>(sp =>

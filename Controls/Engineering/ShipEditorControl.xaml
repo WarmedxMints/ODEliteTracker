@@ -673,8 +673,8 @@
                                 Padding="8,2"
                                 MinWidth="70"
                                 Margin="5,0,0,0"
-                                ToolTip="Copies a code for this build. Anyone with Elite Tracker can copy it and use Import Build"
-                                Command="{Binding ShareCommand}"
+                                ToolTip="Copy a code or a link for this build. Anyone with Elite Tracker can copy either one and use Import Build, and the link shows the build to everyone else"
+                                Click="Share_Click"
                                 Style="{DynamicResource EliteStyleButton}" />
                         <Button DockPanel.Dock="Right"
                                 Content="Duplicate"

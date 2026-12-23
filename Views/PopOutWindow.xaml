@@ -5,6 +5,7 @@
                      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                      xmlns:local="clr-namespace:ODEliteTracker.Views"
+                     xmlns:controls="clr-namespace:ODEliteTracker.Controls"
                      xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
                      mc:Ignorable="d"
                      WindowStyle="None"
@@ -33,6 +34,10 @@
                       ResizeBorderThickness="6"
                       UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
+    <Window.InputBindings>
+        <KeyBinding Gesture="CTRL+R"
+                    Command="{Binding ResetWindowPositionCommand}" />
+    </Window.InputBindings>
     <Window.Resources>
         <SolidColorBrush x:Key="IndicatorForeground"
                          Color="{DynamicResource Overlay_Foreground}" />
@@ -109,7 +114,9 @@
                                       Margin="10,10"
                                       Width="25"
                                       Height="25">
-                            <Image Source="/Assets/Icons/ShowInTaskBar.png" />
+                            <Path Data="{x:Static controls:AppIcons.ShowInTaskBar}"
+                                  Stretch="Uniform"
+                                  Fill="White" />
                         </ToggleButton>
 
                         <ToggleButton Style="{DynamicResource NavigationImageToggleBtn}"
@@ -120,18 +127,22 @@
                                       Margin="10,10"
                                       Width="25"
                                       Height="25">
-                            <Image Source="/Assets/Icons/TopMost.png" />
+                            <Path Data="{x:Static controls:AppIcons.AlwaysOnTop}"
+                                  Stretch="Uniform"
+                                  Fill="White" />
                         </ToggleButton>
 
                         <ToggleButton Style="{DynamicResource NavigationImageToggleBtn}"
                                       IsChecked="{Binding ClickThrough}"
                                       HorizontalAlignment="Center"
                                       VerticalAlignment="Center"
-                                      ToolTip="Click Through&#x0a;&#x0a;When activate the window is made transparent to the mouse cursor.&#x0a;&#x0a;Hold Left Shift when the cursor is over the window to re-activate"
+                                      ToolTip="Click Through&#x0a;&#x0a;When activated, the window is made transparent to the mouse cursor.&#x0a;&#x0a;Hold Left Shift when the cursor is over the window to re-activate"
                                       Margin="10,10"
                                       Width="25"
                                       Height="25">
-                            <Image Source="/Assets/Icons/ClickThrough.png" />
+                            <Path Data="{x:Static controls:AppIcons.ClickThrough}"
+                                  Stretch="Uniform"
+                                  Fill="White" />
                         </ToggleButton>
 
                         <ToggleButton Style="{DynamicResource NavigationImageToggleBtn}"
@@ -143,7 +154,9 @@
                                       Margin="10,10"
                                       Width="25"
                                       Height="25">
-                            <Image Source="/Assets/Icons/Transparency.png" />
+                            <Path Data="{x:Static controls:AppIcons.Transparency}"
+                                  Stretch="Uniform"
+                                  Fill="White" />
                         </ToggleButton>
 
                         <ToggleButton Style="{DynamicResource NavigationImageToggleBtn}"
@@ -154,7 +167,9 @@
                                       Margin="10,10"
                                       Width="25"
                                       Height="25">
-                            <Image Source="/Assets/Icons/zoom.png" />
+                            <Path Data="{x:Static controls:AppIcons.Zoom}"
+                                  Stretch="Uniform"
+                                  Fill="White" />
                         </ToggleButton>
 
                         <Popup  x:Name="UiScalePopUp"

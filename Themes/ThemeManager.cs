@@ -63,8 +63,16 @@ namespace ODEliteTracker.Themes
                     resources["AppFontRegular"] = 18d;
                     resources["AppFontSmall"] = 14d;
                     break;
+                case AppFont.System:
+                    // The one Windows uses for its own windows, which is what a browser calls system-ui
+                    resources["AppFont"] = SystemFonts.MessageFontFamily;
+                    resources["AppFontExLarge"] = 20d;
+                    resources["AppFontLarge"] = 18d;
+                    resources["AppFontRegular"] = 16d;
+                    resources["AppFontSmall"] = 12d;
+                    break;
                 default:
-                case AppFont.Sintonty:
+                case AppFont.Sintony:
                     resources["AppFont"] = new FontFamily(FontBaseUri, "./#Sintony");
                     resources["AppFontExLarge"] = 20d;
                     resources["AppFontLarge"] = 18d;

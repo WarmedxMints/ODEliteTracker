@@ -52,6 +52,27 @@ namespace ODEliteTracker.Models.Colonisation.Builds
             return ColonisationBuild.Unknown;
         }
 
+        /// <summary>
+        /// Also finds depots from before November 2025, when the amounts were a few percent different for each one
+        /// </summary>
+        internal ColonisationBuild FindBuildType(List<ConstructionResource> resources)
+        {
+            const double maxDifference = 0.12;
+
+            if (resources.Count == 0)
+                return ColonisationBuild.Unknown;
+
+            if (GetBuildType(resources) is var exact && exact != ColonisationBuild.Unknown)
+                return exact;
+
+            var closest = buildStats.Where(x => x.Value.Stats.Count == resources.Count && resources.All(y => x.Value.Stats.ContainsKey(y.FDEVName)))
+                                    .Select(x => (x.Key, Difference: resources.Average(y => Math.Abs((y.RequiredAmount / (double)Math.Max(x.Value.Stats[y.FDEVName], 1)) - 1))))
+                                    .OrderBy(x => x.Difference)
+                                    .FirstOrDefault((ColonisationBuild.Unknown, 0));
+
+            return closest.Difference <= maxDifference ? closest.Key : ColonisationBuild.Unknown;
+        }
+
         internal bool TryGetBuild(ColonisationBuild build, [MaybeNullWhen(false)] out BuildStats stats)
         {
             if (buildStats.TryGetValue(build, out var buildStat))

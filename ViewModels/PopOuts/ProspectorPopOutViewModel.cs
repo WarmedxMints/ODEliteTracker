@@ -1,4 +1,6 @@
-﻿using ODEliteTracker.Stores;
+﻿using ODEliteTracker.Controls;
+using System.Windows.Media;
+using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Mining;
 using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
@@ -32,7 +34,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         public override bool IsLive => miningData.IsLive;
 
-        public override Uri TitleBarIcon => new("/Assets/Icons/Prospector.png", UriKind.Relative);
+        public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.Prospector);
 
         public MiningProspectorContainer ProspectorContainer => prospectorLease.Instance;
 

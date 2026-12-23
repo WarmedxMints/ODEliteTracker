@@ -1,4 +1,6 @@
-﻿using EliteJournalReader;
+﻿using ODEliteTracker.Controls;
+using System.Windows.Media;
+using EliteJournalReader;
 using EliteJournalReader.Events;
 using Newtonsoft.Json.Linq;
 using ODCompass;
@@ -44,7 +46,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         public override string Name => "Bio Radar";
         public override bool IsLive => _isLive;
-        public override Uri TitleBarIcon => new("/Assets/Exploration/Radar.png", UriKind.Relative);
+        public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.Radar);
         public bool UseImperialUnits => settings.ExplorationViewSettings.DistanceUnit == Distance.Miles;
         private double _heading;
         public double Heading

@@ -1,4 +1,6 @@
-﻿using ODEliteTracker.Stores;
+﻿using ODEliteTracker.Controls;
+using System.Windows.Media;
+using ODEliteTracker.Stores;
 using ODMVVM.SharedInstance;
 
 namespace ODEliteTracker.ViewModels.PopOuts
@@ -25,7 +27,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         public override bool IsLive => colonisationStore.IsLive;
 
-        public override Uri TitleBarIcon => new("/Assets/Icons/ColonisationBtn.png", UriKind.Relative);
+        public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.Colonisation);
 
         protected override void Dispose()
         {

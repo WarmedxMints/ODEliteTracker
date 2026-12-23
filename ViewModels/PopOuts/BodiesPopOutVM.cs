@@ -1,4 +1,6 @@
-﻿using Newtonsoft.Json.Linq;
+﻿using ODEliteTracker.Controls;
+using System.Windows.Media;
+using Newtonsoft.Json.Linq;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Exploration;
 using ODEliteTracker.ViewModels.ModelViews.Galaxy;
@@ -50,7 +52,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         public override string Name => "Bodies Overlay";
         public override bool IsLive => ViewContainer.IsLive;
-        public override Uri TitleBarIcon => new("/Assets/Exploration/NotificationIcons/planet.png", UriKind.Relative);
+        public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.Planet);
         public ICommand SetBodyFilterCommand { get; }
         public ExplorationViewContainer ViewContainer { get; }
         private BodyOverlayFilterOptions filterOptions = BodyOverlayFilterOptions.All;

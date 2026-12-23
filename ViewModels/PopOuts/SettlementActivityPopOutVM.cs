@@ -1,4 +1,6 @@
-﻿using ODEliteTracker.Models.BGS;
+﻿using ODEliteTracker.Controls;
+using System.Windows.Media;
+using ODEliteTracker.Models.BGS;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.BGS;
 using ODMVVM.ViewModels;
@@ -24,7 +26,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         public override bool IsLive => dataStore.IsLive;
 
-        public override Uri TitleBarIcon => new("/Assets/Notifications/Stations/settlement_sm.png", UriKind.Relative);
+        public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.Settlement);
 
         private SettlementActivityVM? settlementActivityVM;
         public SettlementActivityVM? SettlementActivityVM

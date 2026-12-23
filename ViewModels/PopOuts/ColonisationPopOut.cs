@@ -1,4 +1,6 @@
-﻿using Newtonsoft.Json.Linq;
+﻿using ODEliteTracker.Controls;
+using System.Windows.Media;
+using Newtonsoft.Json.Linq;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Stores;
@@ -50,7 +52,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         public override bool IsLive => colonisationStore.IsLive;
 
-        public override Uri TitleBarIcon => new("/Assets/Icons/ColonisationBtn.png", UriKind.Relative);
+        public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.Colonisation);
 
         public ColonisationPopOutSettingsVM Settings { get; } = new();
         /// <summary>

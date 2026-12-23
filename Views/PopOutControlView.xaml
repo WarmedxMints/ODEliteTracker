@@ -5,6 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
+             xmlns:controls="clr-namespace:ODEliteTracker.Controls"
              xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
              xmlns:overlay="clr-namespace:ODEliteTracker.Themes.Overlay"
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
@@ -107,9 +108,11 @@
                                        Height="48"
                                        Width="48">
                                 <Rectangle.OpacityMask>
-                                    <VisualBrush>
+                                    <VisualBrush Stretch="Uniform">
                                         <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/assassin.png" />
+                                            <Path Data="{x:Static controls:AppIcons.Massacre}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </VisualBrush.Visual>
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
@@ -138,9 +141,11 @@
                                        Height="48"
                                        Width="48">
                                 <Rectangle.OpacityMask>
-                                    <VisualBrush>
+                                    <VisualBrush Stretch="Uniform">
                                         <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/trade.png" />
+                                            <Path Data="{x:Static controls:AppIcons.Trade}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </VisualBrush.Visual>
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
@@ -169,9 +174,11 @@
                                        Height="48"
                                        Width="48">
                                 <Rectangle.OpacityMask>
-                                    <VisualBrush>
+                                    <VisualBrush Stretch="Uniform">
                                         <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/ColonisationBtn.png" />
+                                            <Path Data="{x:Static controls:AppIcons.Colonisation}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </VisualBrush.Visual>
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
@@ -200,9 +207,11 @@
                                        Height="48"
                                        Width="48">
                                 <Rectangle.OpacityMask>
-                                    <VisualBrush>
+                                    <VisualBrush Stretch="Uniform">
                                         <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/ShoppingCart.png" />
+                                            <Path Data="{x:Static controls:AppIcons.ShoppingCart}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </VisualBrush.Visual>
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
@@ -231,9 +240,11 @@
                                        Height="48"
                                        Width="48">
                                 <Rectangle.OpacityMask>
-                                    <VisualBrush>
+                                    <VisualBrush Stretch="Uniform">
                                         <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/watchlist.png" />
+                                            <Path Data="{x:Static controls:AppIcons.Watchlist}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </VisualBrush.Visual>
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
@@ -262,9 +273,11 @@
                                        Height="48"
                                        Width="48">
                                 <Rectangle.OpacityMask>
-                                    <VisualBrush>
+                                    <VisualBrush Stretch="Uniform">
                                         <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/compass.png" />
+                                            <Path Data="{x:Static controls:AppIcons.Compass}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </VisualBrush.Visual>
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
@@ -293,9 +306,11 @@
                                        Height="48"
                                        Width="48">
                                 <Rectangle.OpacityMask>
-                                    <VisualBrush>
+                                    <VisualBrush Stretch="Uniform">
                                         <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/spanshbtn.png" />
+                                            <Path Data="{x:Static controls:AppIcons.Spansh}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </VisualBrush.Visual>
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
@@ -324,9 +339,11 @@
                                        Height="48"
                                        Width="48">
                                 <Rectangle.OpacityMask>
-                                    <VisualBrush>
+                                    <VisualBrush Stretch="Uniform">
                                         <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/Asteroid.png" />
+                                            <Path Data="{x:Static controls:AppIcons.Mining}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </VisualBrush.Visual>
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
@@ -355,9 +372,11 @@
                                        Height="48"
                                        Width="48">
                                 <Rectangle.OpacityMask>
-                                    <VisualBrush>
+                                    <VisualBrush Stretch="Uniform">
                                         <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/Prospector.png" />
+                                            <Path Data="{x:Static controls:AppIcons.Prospector}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </VisualBrush.Visual>
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
@@ -386,9 +405,11 @@
                                        Height="48"
                                        Width="48">
                                 <Rectangle.OpacityMask>
-                                    <VisualBrush>
+                                    <VisualBrush Stretch="Uniform">
                                         <VisualBrush.Visual>
-                                            <Image Source="/Assets/Notifications/Stations/settlement_sm.png" />
+                                            <Path Data="{x:Static controls:AppIcons.Settlement}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </VisualBrush.Visual>
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
@@ -417,9 +438,11 @@
                                        Height="48"
                                        Width="48">
                                 <Rectangle.OpacityMask>
-                                    <VisualBrush>
+                                    <VisualBrush Stretch="Uniform">
                                         <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/ColonisationBtn.png" />
+                                            <Path Data="{x:Static controls:AppIcons.Colonisation}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </VisualBrush.Visual>
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
@@ -448,9 +471,11 @@
                                        Height="48"
                                        Width="48">
                                 <Rectangle.OpacityMask>
-                                    <VisualBrush>
+                                    <VisualBrush Stretch="Uniform">
                                         <VisualBrush.Visual>
-                                            <Image Source="/Assets/Icons/shipstatsbtnimage.png" />
+                                            <Path Data="{x:Static controls:AppIcons.ShipStats}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </VisualBrush.Visual>
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
@@ -479,10 +504,11 @@
                                        Height="48"
                                        Width="48">
                                 <Rectangle.OpacityMask>
-                                    <VisualBrush>
+                                    <VisualBrush Stretch="Uniform">
                                         <VisualBrush.Visual>
-                                            <Image Source="/Assets/Exploration/NotificationIcons/planet.png"
-                                                   SnapsToDevicePixels="True" />
+                                            <Path Data="{x:Static controls:AppIcons.Planet}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </VisualBrush.Visual>
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
@@ -511,10 +537,11 @@
                                        Height="48"
                                        Width="48">
                                 <Rectangle.OpacityMask>
-                                    <VisualBrush>
+                                    <VisualBrush Stretch="Uniform">
                                         <VisualBrush.Visual>
-                                            <Image Source="/Assets/Exploration/NotificationIcons/exobtn.png"
-                                                   SnapsToDevicePixels="True" />
+                                            <Path Data="{x:Static controls:AppIcons.Exobiology}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </VisualBrush.Visual>
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
@@ -543,10 +570,11 @@
                                        Height="48"
                                        Width="48">
                                 <Rectangle.OpacityMask>
-                                    <VisualBrush>
+                                    <VisualBrush Stretch="Uniform">
                                         <VisualBrush.Visual>
-                                            <Image Source="/Assets/Exploration/Radar.png"
-                                                   SnapsToDevicePixels="True" />
+                                            <Path Data="{x:Static controls:AppIcons.Radar}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </VisualBrush.Visual>
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
@@ -575,10 +603,11 @@
                                        Height="48"
                                        Width="48">
                                 <Rectangle.OpacityMask>
-                                    <VisualBrush>
+                                    <VisualBrush Stretch="Uniform">
                                         <VisualBrush.Visual>
-                                            <Image Source="/Assets/Exploration/RouteBtn.png"
-                                                   SnapsToDevicePixels="True" />
+                                            <Path Data="{x:Static controls:AppIcons.Route}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
                                         </VisualBrush.Visual>
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
@@ -637,7 +666,9 @@
                                             Command="{Binding ResetWindowPositionCommand}"
                                             Margin="5,0"
                                             Width="35">
-                                        <Image Source="/Assets/Icons/ResetWindow.png" />
+                                        <Path Data="{x:Static controls:AppIcons.ResetWindow}"
+                                              Stretch="Uniform"
+                                              Fill="White" />
                                     </Button>
 
                                     <Button Style="{DynamicResource EliteStyleButton}"
@@ -759,8 +790,12 @@
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center">
                                     <Rectangle.OpacityMask>
-                                        <ImageBrush  Stretch="Uniform"
-                                                     ImageSource="/Assets/Icons/PopOutBtn.png" />
+                                        <VisualBrush Stretch="Uniform">
+                                            <VisualBrush.Visual>
+                                                <Path Data="{x:Static controls:AppIcons.PopOut}"
+                                                      Fill="White" />
+                                            </VisualBrush.Visual>
+                                        </VisualBrush>
                                     </Rectangle.OpacityMask>
                                 </Rectangle>
                                 <TextBlock Text="Overlay"
@@ -822,9 +857,11 @@
                                     Padding="3">
                                 <Rectangle Fill="{DynamicResource EliteBtnFG}">
                                     <Rectangle.OpacityMask>
-                                        <VisualBrush>
+                                        <VisualBrush Stretch="Uniform">
                                             <VisualBrush.Visual>
-                                                <Image Source="/Assets/Icons/ShowInTaskBar.png" />
+                                                <Path Data="{x:Static controls:AppIcons.ShowInTaskBar}"
+                                                      Stretch="Uniform"
+                                                      Fill="White" />
                                             </VisualBrush.Visual>
                                         </VisualBrush>
                                     </Rectangle.OpacityMask>
@@ -847,9 +884,11 @@
                                     Padding="3">
                                 <Rectangle Fill="{DynamicResource EliteBtnFG}">
                                     <Rectangle.OpacityMask>
-                                        <VisualBrush>
+                                        <VisualBrush Stretch="Uniform">
                                             <VisualBrush.Visual>
-                                                <Image Source="/Assets/Icons/TopMost.png" />
+                                                <Path Data="{x:Static controls:AppIcons.AlwaysOnTop}"
+                                                      Stretch="Uniform"
+                                                      Fill="White" />
                                             </VisualBrush.Visual>
                                         </VisualBrush>
                                     </Rectangle.OpacityMask>
@@ -872,9 +911,11 @@
                                     Padding="3">
                                 <Rectangle Fill="{DynamicResource EliteBtnFG}">
                                     <Rectangle.OpacityMask>
-                                        <VisualBrush>
+                                        <VisualBrush Stretch="Uniform">
                                             <VisualBrush.Visual>
-                                                <Image Source="/Assets/Icons/Transparency.png" />
+                                                <Path Data="{x:Static controls:AppIcons.Transparency}"
+                                                      Stretch="Uniform"
+                                                      Fill="White" />
                                             </VisualBrush.Visual>
                                         </VisualBrush>
                                     </Rectangle.OpacityMask>
@@ -897,9 +938,11 @@
                                     Padding="3">
                                 <Rectangle Fill="{DynamicResource EliteBtnFG}">
                                     <Rectangle.OpacityMask>
-                                        <VisualBrush>
+                                        <VisualBrush Stretch="Uniform">
                                             <VisualBrush.Visual>
-                                                <Image Source="/Assets/Icons/zoom.png" />
+                                                <Path Data="{x:Static controls:AppIcons.Zoom}"
+                                                      Stretch="Uniform"
+                                                      Fill="White" />
                                             </VisualBrush.Visual>
                                         </VisualBrush>
                                     </Rectangle.OpacityMask>
@@ -922,16 +965,18 @@
                                     Padding="3">
                                 <Rectangle Fill="{DynamicResource EliteBtnFG}">
                                     <Rectangle.OpacityMask>
-                                        <VisualBrush>
+                                        <VisualBrush Stretch="Uniform">
                                             <VisualBrush.Visual>
-                                                <Image Source="/Assets/Icons/ClickThrough.png" />
+                                                <Path Data="{x:Static controls:AppIcons.ClickThrough}"
+                                                      Stretch="Uniform"
+                                                      Fill="White" />
                                             </VisualBrush.Visual>
                                         </VisualBrush>
                                     </Rectangle.OpacityMask>
                                 </Rectangle>
                             </Border>
 
-                            <TextBlock Text="Click Through&#x0a;When activate the window is made transparent to the mouse cursor.&#x0a;Hold Left Shift when the cursor is over the window to re-activate"
+                            <TextBlock Text="Click Through&#x0a;When activated, the window is made transparent to the mouse cursor.&#x0a;Hold Left Shift when the cursor is over the window to re-activate"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
                                        FontSize="{DynamicResource AppFontLarge}"

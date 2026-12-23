@@ -316,12 +316,50 @@ namespace ODEliteTracker.Models.Engineering
         }
 
         /// <summary>A code that another commander can import. It has nothing about who made it, apart from the name of the ship.</summary>
-        public string GetShareCode() => ShareCode.Pack(new JObject
+        public string GetShareCode() => ShareCode.Pack(ToJson().ToString(Formatting.None));
+
+        /// <summary>A link to a web page that shows the build, and can open it in Elite Tracker.</summary>
+        public string GetLink()
+        {
+            var json = ToJson();
+            json[Figures] = GetFigures();
+
+            //Most are switched on in the first group, which is what they are without these. Links have to be short
+            foreach (var module in json["Modules"]!.OfType<JObject>())
+            {
+                if (module["On"]!.Value<bool>())
+                    module.Remove("On");
+
+                if (module["Priority"]!.Value<int>() == 0)
+                    module.Remove("Priority");
+            }
+
+            return BuildLink.GetPageLink(json.ToString(Formatting.None));
+        }
+
+        //Only in our own links. The page can't work them out
+        private const string Figures = "Figures";
+
+        /// <summary>In the order that the page reads them. Empty if the ship is newer than our data.</summary>
+        private JArray GetFigures()
+        {
+            if (ShipDesignStats.Calculate(Ship, Modules) is not { } stats)
+                return [];
+
+            double[] figures =
+            [
+                stats.MaxJump, stats.LadenJump, stats.Speed.TopSpeed, stats.Speed.Boost, stats.Shields.Strength, stats.Armour.Strength,
+                stats.Weapons?.Sustained ?? 0, stats.Cargo, stats.Fuel, stats.UnladenMass, stats.Cost
+            ];
+            return new(figures.Select(x => double.IsFinite(x) ? x < 1000 ? Math.Round(x, 2) : Math.Round(x) : 0));
+        }
+
+        private JObject ToJson() => new()
         {
             ["Ship"] = Ship,
             ["ShipName"] = Name,
             ["Modules"] = new JArray(Modules.Where(x => !x.IsEmpty).Select(x => x.ToJson()))
-        }.ToString(Formatting.None));
+        };
 
         /// <summary>A Loadout for another site, with any changes.</summary>
         public JObject GetLoadout(ShipyardWebSite site) => new()
@@ -333,7 +371,7 @@ namespace ODEliteTracker.Models.Engineering
             ["Modules"] = new JArray(Modules.Where(x => !x.IsEmpty).Select(x => x.ToJson(site)))
         };
 
-        /// <summary>Reads a share code, a SLEF export, or a Loadout from the journal.</summary>
+        /// <summary>Reads a share code, a link, a SLEF export, or a Loadout from the journal.</summary>
         /// <param name="error">What to tell the user, or null if it worked.</param>
         public static ShipDesign? Read(string? text, out string? error)
         {
@@ -348,8 +386,8 @@ namespace ODEliteTracker.Models.Engineering
                 return null;
             }
 
-            //Links only have the stats that can't be worked out, as they have to be short
-            if (BuildLink.IsLink(text))
+            //Links from other sites only have the stats that can't be worked out, as they have to be short
+            if (BuildLink.IsLink(text) && build[Figures] == null)
                 modules.ForEach(x => x.Modifiers?.Add(new JObject { ["Label"] = ShipDesignModule.SomeModifiers, ["Value"] = 1 }));
 
             var design = new ShipDesign { Ship = ShipBuild.GetText(build["Ship"]), Name = ShipBuild.GetText(build["ShipName"]), Modules = modules };

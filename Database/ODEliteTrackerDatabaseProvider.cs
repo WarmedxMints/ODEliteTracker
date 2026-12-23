@@ -8,6 +8,7 @@ using NLog.Config;
 using ODEliteTracker.Database.DTOs;
 using ODEliteTracker.Models.Bookmarks;
 using ODEliteTracker.Models.Colonisation;
+using ODEliteTracker.Models.Colonisation.Planner;
 using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Models.Spansh;
 using ODEliteTracker.Services;
@@ -184,6 +185,8 @@ namespace ODEliteTracker.Database
             await context.IgnoredBounties.Where(x => x.CommanderID == commanderID).ExecuteDeleteAsync().ConfigureAwait(true);
             await context.SpanshRoutes.Where(x => x.CommanderID == commanderID).ExecuteDeleteAsync().ConfigureAwait(true);
             await context.WatchedMarkets.Where(x => x.CommanderID == commanderID).ExecuteDeleteAsync().ConfigureAwait(true);
+            await context.ColonyPlans.Where(x => x.CommanderID == commanderID).ExecuteDeleteAsync().ConfigureAwait(true);
+            await context.RouteBucketSystems.Where(x => x.CommanderID == commanderID).ExecuteDeleteAsync().ConfigureAwait(true);
 
             context.JournalCommanders.Remove(cmdr);
 
@@ -196,6 +199,8 @@ namespace ODEliteTracker.Database
                 await context.IgnoredBounties.Where(x => x.CommanderID == migratedCommander.Id).ExecuteDeleteAsync().ConfigureAwait(true);
                 await context.SpanshRoutes.Where(x => x.CommanderID == migratedCommander.Id).ExecuteDeleteAsync().ConfigureAwait(true);
                 await context.WatchedMarkets.Where(x => x.CommanderID == migratedCommander.Id).ExecuteDeleteAsync().ConfigureAwait(true);
+                await context.ColonyPlans.Where(x => x.CommanderID == migratedCommander.Id).ExecuteDeleteAsync().ConfigureAwait(true);
+                await context.RouteBucketSystems.Where(x => x.CommanderID == migratedCommander.Id).ExecuteDeleteAsync().ConfigureAwait(true);
             }
             await context.SaveChangesAsync(true);
         }
@@ -215,7 +220,9 @@ namespace ODEliteTracker.Database
                 @$"UPDATE JournalEntries SET CommanderID = {newCommander.Id} WHERE CommanderID = {oldCommander.Id};
                 UPDATE IgnoredBounties SET CommanderID = {newCommander.Id} WHERE CommanderID = {oldCommander.Id};
                 UPDATE SpanshRoutes SET CommanderID = {newCommander.Id} WHERE CommanderID = {oldCommander.Id};
-                UPDATE WatchedMarkets SET CommanderID = {newCommander.Id} WHERE CommanderID = {oldCommander.Id};").ConfigureAwait(true);
+                UPDATE WatchedMarkets SET CommanderID = {newCommander.Id} WHERE CommanderID = {oldCommander.Id};
+                UPDATE OR IGNORE ColonyPlans SET CommanderID = {newCommander.Id} WHERE CommanderID = {oldCommander.Id};
+                UPDATE OR IGNORE RouteBucketSystems SET CommanderID = {newCommander.Id} WHERE CommanderID = {oldCommander.Id};").ConfigureAwait(true);
 
             oldCommander.MigratedTo = newCommander.Id;
 
@@ -891,6 +898,199 @@ namespace ODEliteTracker.Database
             context.ColonisationWishList.AddRange(dict.Select(x => new ColonisationBuildWishlistItemDTO() { CommanderID = commanderId, Build = x.Key, Count = x.Value }));
 
             context.SaveChanges();
+        }
+        #endregion
+
+        #region Colony plans
+        public ColonyPlan? GetColonyPlan(int commanderId, ulong systemAddress)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            var json = context.ColonyPlans.Where(x => x.CommanderID == commanderId && x.SystemAddress == systemAddress)
+                                          .Select(x => x.Json)
+                                          .FirstOrDefault();
+
+            return json is null ? null : JsonConvert.DeserializeObject<ColonyPlan>(json);
+        }
+
+        public List<RouteBucketSystemDTO> GetRouteBucket(int commanderId)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            return [.. context.RouteBucketSystems.AsNoTracking().Where(x => x.CommanderID == commanderId)];
+        }
+
+        /// <summary>Replaces everything that was in it.</summary>
+        public void SaveRouteBucket(int commanderId, IReadOnlyCollection<RouteBucketSystemDTO> systems)
+        {
+            using var context = _contextFactory.CreateDbContext();
+            using var transaction = context.Database.BeginTransaction();
+
+            context.RouteBucketSystems.Where(x => x.CommanderID == commanderId).ExecuteDelete();
+            context.RouteBucketSystems.AddRange(systems);
+            context.SaveChanges();
+            transaction.Commit();
+        }
+
+        /// <summary>The systems the commander has a plan for.</summary>
+        public Dictionary<ulong, string> GetColonyPlanSystems(int commanderId)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            return context.ColonyPlans.Where(x => x.CommanderID == commanderId).ToDictionary(x => x.SystemAddress, x => x.SystemName);
+        }
+
+        /// <summary>An empty plan is removed.</summary>
+        public void SaveColonyPlan(int commanderId, ColonyPlan plan)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            var known = context.ColonyPlans.FirstOrDefault(x => x.CommanderID == commanderId && x.SystemAddress == plan.SystemAddress);
+
+            if (plan.IsEmpty)
+            {
+                if (known is null)
+                    return;
+                context.ColonyPlans.Remove(known);
+                context.SaveChanges();
+                return;
+            }
+
+            if (known is null)
+            {
+                known = new() { CommanderID = commanderId, SystemAddress = plan.SystemAddress };
+                context.ColonyPlans.Add(known);
+            }
+            known.SystemName = plan.SystemName;
+            known.Json = JsonConvert.SerializeObject(plan);
+            context.SaveChanges();
+        }
+
+        /// <summary>
+        /// Everything in the journals of every commander about what is built in a system, for each of them in order.
+        /// Depots don't say which system they are in, so that comes from the last docking before.
+        /// </summary>
+        public async Task<List<List<JObject>>> GetColonyEvents(ulong systemAddress)
+        {
+            const int docked = (int)JournalTypeEnum.Docked;
+            const int depot = (int)JournalTypeEnum.ColonisationConstructionDepot;
+
+            var address = $"%\"SystemAddress\":{systemAddress},%";
+            var ret = new List<List<JObject>>();
+
+            await using var context = _contextFactory.CreateDbContext();
+            var entries = context.JournalEntries.AsNoTracking();
+
+            foreach (var commander in await context.JournalCommanders.Select(x => x.Id).ToListAsync())
+            {
+                var found = await entries.Where(x => x.CommanderID == commander && x.EventTypeId == docked && EF.Functions.Like(x.EventData, address))
+                                         .Select(x => new { x.TimeStamp, x.Offset, x.EventData })
+                                         .ToListAsync();
+                // Merged when they are stored. Most are in systems where nothing was ever docked at
+                var signals = await entries.Where(x => x.CommanderID == commander && x.EventTypeId == (int)JournalTypeEnum.FSSSignalsDiscovered && EF.Functions.Like(x.EventData, address))
+                                           .Select(x => new { x.TimeStamp, x.Offset, x.EventData })
+                                           .ToListAsync();
+                if (found.Count == 0 && signals.Count == 0)
+                    continue;
+
+                var approaches = await entries.Where(x => x.CommanderID == commander && x.EventTypeId == (int)JournalTypeEnum.ApproachSettlement && EF.Functions.Like(x.EventData, address))
+                                              .Select(x => new { x.TimeStamp, x.Offset, x.EventData })
+                                              .ToListAsync();
+                var depots = await entries.Where(x => x.CommanderID == commander && x.EventTypeId == depot)
+                                          .Select(x => new { x.TimeStamp, x.Offset, x.EventData })
+                                          .ToListAsync();
+                var dockings = await entries.Where(x => x.CommanderID == commander && x.EventTypeId == docked)
+                                            .OrderBy(x => x.TimeStamp)
+                                            .Select(x => x.TimeStamp)
+                                            .ToListAsync();
+
+                var here = found.Select(x => x.TimeStamp).ToHashSet();
+                foreach (var item in depots)
+                {
+                    var index = dockings.BinarySearch(item.TimeStamp);
+                    if (index < 0)
+                        index = ~index - 1;
+                    if (index >= 0 && here.Contains(dockings[index]))
+                        found.Add(item);
+                }
+
+                ret.Add([.. found.Concat(approaches).Concat(signals).OrderBy(x => x.TimeStamp).ThenBy(x => x.Offset).Select(x => JObject.Parse(x.EventData))]);
+            }
+            return ret;
+        }
+
+        /// <summary>
+        /// The same for many systems at once, which reads the journals only one time.
+        /// </summary>
+        public async Task<Dictionary<ulong, List<List<JObject>>>> GetColonyEvents(IReadOnlyCollection<ulong> systemAddresses)
+        {
+            const int docked = (int)JournalTypeEnum.Docked;
+            const int depot = (int)JournalTypeEnum.ColonisationConstructionDepot;
+
+            var ret = new Dictionary<ulong, List<List<JObject>>>();
+            if (systemAddresses.Count == 0)
+                return ret;
+
+            // Taken from the text, as SQLite's JSON functions fail on anything that isn't valid. The numbers are safe to put in the query
+            var sql = $"""
+                SELECT * FROM JournalEntries
+                WHERE EventTypeId IN ({docked}, {(int)JournalTypeEnum.FSSSignalsDiscovered}, {(int)JournalTypeEnum.ApproachSettlement})
+                  AND CAST(substr(EventData, instr(EventData, '"SystemAddress":') + 16, 21) AS INTEGER) IN ({string.Join(',', systemAddresses)})
+                UNION ALL
+                SELECT * FROM JournalEntries WHERE EventTypeId = {depot}
+                """;
+
+            await using var context = _contextFactory.CreateDbContext();
+            var entries = await context.JournalEntries.FromSqlRaw(sql)
+                                                      .AsNoTracking()
+                                                      .Select(x => new { x.CommanderID, x.TimeStamp, x.Offset, x.EventTypeId, x.EventData })
+                                                      .ToListAsync();
+
+            foreach (var commander in entries.GroupBy(x => x.CommanderID).OrderBy(x => x.Key))
+            {
+                var systems = new Dictionary<ulong, List<JObject>>();
+                // Where a market was last docked at, as depots don't say which system they are in
+                var markets = new Dictionary<ulong, ulong>();
+                foreach (var entry in commander.OrderBy(x => x.TimeStamp).ThenBy(x => x.Offset))
+                {
+                    var evt = JObject.Parse(entry.EventData);
+                    ulong system;
+                    if (entry.EventTypeId == depot)
+                    {
+                        if (!markets.TryGetValue(evt.Value<ulong>("MarketID"), out system))
+                            continue;
+                    }
+                    else
+                    {
+                        system = evt.Value<ulong>("SystemAddress");
+                        if (entry.EventTypeId == docked)
+                            markets[evt.Value<ulong>("MarketID")] = system;
+                    }
+
+                    if (!systems.TryGetValue(system, out var events))
+                        systems.Add(system, events = []);
+                    events.Add(evt);
+                }
+
+                foreach (var (system, events) in systems)
+                {
+                    if (!ret.TryGetValue(system, out var commanders))
+                        ret.Add(system, commanders = []);
+                    commanders.Add(events);
+                }
+            }
+            return ret;
+        }
+
+        public List<ColonyPlan> GetColonyPlans(int commanderId)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            return [.. context.ColonyPlans.Where(x => x.CommanderID == commanderId)
+                                          .Select(x => x.Json)
+                                          .AsEnumerable()
+                                          .Select(x => JsonConvert.DeserializeObject<ColonyPlan>(x))
+                                          .OfType<ColonyPlan>()];
         }
         #endregion
 

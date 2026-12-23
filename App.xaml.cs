@@ -5,6 +5,7 @@ using NLog;
 using ODCapi.Services;
 using ODEliteTracker.Extensions;
 using ODEliteTracker.Helpers;
+using ODEliteTracker.Models.Colonisation.Planner;
 using ODEliteTracker.Models.Engineering;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
@@ -58,7 +59,7 @@ namespace ODEliteTracker
         private async void OnStartup(object sender, StartupEventArgs e)
         {
             //Must come first, before anything touches the settings or database
-            var link = BuildLink.IsOffered ? e.Args.FirstOrDefault(BuildLink.IsLink) : null;
+            var link = e.Args.FirstOrDefault(BuildLink.IsLink);
 
             if (AcquireSingleInstance(link) == false)
             {
@@ -156,7 +157,7 @@ namespace ODEliteTracker
             //Only for the first time. Showing it from the tray fails if it is maximised otherwise
             mainWindow.ShowActivated = true;
 
-            if (BuildLink.IsOffered && settings.EngineeringViewSettings.OpenBuildLinks == true)
+            if (settings.EngineeringViewSettings.OpenBuildLinks == true)
                 LinkRegistration.Register();
 
             buildLinks = _host.Services.GetRequiredService<BuildLinkService>();
@@ -224,7 +225,7 @@ namespace ODEliteTracker
 
         private void OpenLink(string link)
         {
-            if (!BuildLink.IsOffered || !BuildLink.IsLink(link))
+            if (!BuildLink.IsLink(link))
                 return;
 
             if (buildLinks == null)

@@ -10,7 +10,7 @@ namespace ODEliteTracker.Models.Engineering
     /// <param name="Skipped">Engineered modules with nothing to make, such as ones bought ready made, or that we have no recipe for.</param>
     public sealed record ShipBuild(string Ship, string Name, string Ident, IReadOnlyList<EngineeringWishlistItem> Items, IReadOnlyList<string> Skipped)
     {
-        private const string HowTo = "Copy a share code, or a build's SLEF export from EDSY or Coriolis, then try again.";
+        private const string HowTo = "Copy a share code or link, or a build's SLEF export from EDSY or Coriolis, then try again.";
 
         /// <summary>Reads a share code, a link from a website, a SLEF export, or a Loadout from the journal, which they are all based on.</summary>
         /// <param name="error">What to tell the user, or null if it worked.</param>
@@ -33,6 +33,8 @@ namespace ODEliteTracker.Models.Engineering
             if (string.IsNullOrEmpty(text))
                 return null;
 
+            text = BuildLink.FromPage(text) ?? text;
+
             if (ShareCode.Unpack(text, out var codeError) is { } shared)
                 text = shared;
             else if (codeError != null)
@@ -52,7 +54,7 @@ namespace ODEliteTracker.Models.Engineering
 
             if (text.StartsWith("http", StringComparison.OrdinalIgnoreCase))
             {
-                error = $"That is a link to a build. {HowTo}";
+                error = "That link can't be imported. Copy a share code or a link from Elite Tracker, or a build's SLEF export from EDSY or Coriolis, then try again.";
                 return null;
             }
 

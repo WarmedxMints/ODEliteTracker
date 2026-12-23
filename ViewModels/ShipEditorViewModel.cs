@@ -57,6 +57,10 @@ namespace ODEliteTracker.ViewModels
         private readonly SharedDataStore sharedData;
         private readonly SettingsStore settings;
 
+        private static readonly NLog.Logger logger = NLog.LogManager.GetCurrentClassLogger();
+        //Windows doesn't open longer ones
+        private const int MaxOpenLink = 2000;
+
         private ShipDesigns designs = new();
         //Null until a commander's ships are loaded, so that the empty ones above are never saved over them
         private int? commanderId;
@@ -80,7 +84,9 @@ namespace ODEliteTracker.ViewModels
             NewShipCommand = new ODRelayCommand(_ => Add(ShipDesign.Create(SelectedHull!)), _ => commanderId != null && SelectedHull != null);
             ImportCommand = new ODRelayCommand(_ => ImportFromClipboard(), _ => commanderId != null);
             DuplicateCommand = new ODRelayCommand(_ => Duplicate(), _ => HasShip);
-            ShareCommand = new ODRelayCommand(_ => Share(), _ => HasShip);
+            ShareCommand = new ODRelayCommand(_ => Share(Selected?.GetShareCode()), _ => HasShip);
+            CopyLinkCommand = new ODRelayCommand(_ => Share(Selected?.GetLink()), _ => HasShip);
+            OpenLinkCommand = new ODRelayCommand(_ => OpenLink(), _ => HasShip);
             OpenShipyardCommand = new ODRelayCommand<ShipyardWebSite>(OpenShipyard, _ => HasShip);
             DeleteCommand = new ODRelayCommand(_ => AskDelete(), _ => HasShip);
             UndoAllCommand = new ODRelayCommand(_ => UndoAll(), _ => modules.Any(x => x.IsChanged));
@@ -92,6 +98,8 @@ namespace ODEliteTracker.ViewModels
         public ICommand ImportCommand { get; }
         public ICommand DuplicateCommand { get; }
         public ICommand ShareCommand { get; }
+        public ICommand CopyLinkCommand { get; }
+        public ICommand OpenLinkCommand { get; }
         public ICommand OpenShipyardCommand { get; }
         public ICommand DeleteCommand { get; }
         public ICommand UndoAllCommand { get; }
@@ -268,14 +276,14 @@ namespace ODEliteTracker.ViewModels
         /// <summary>What is on the share button.</summary>
         public string ShareText { get; private set; } = "Share";
 
-        private async void Share()
+        private async void Share(string? text)
         {
-            if (Selected is not { } ship)
+            if (text == null)
                 return;
 
-            if (!ODMVVM.Helpers.OperatingSystem.SetStringToClipboard(ship.GetShareCode()))
+            if (!ODMVVM.Helpers.OperatingSystem.SetStringToClipboard(text))
             {
-                ODDialogService.ShowWithOwner(Application.Current.MainWindow, "Share", "Another program is using the clipboard. Please try again.");
+                ShowShareMessage("Another program is using the clipboard. Please try again.");
                 return;
             }
 
@@ -283,6 +291,31 @@ namespace ODEliteTracker.ViewModels
             await Task.Delay(2000);
             SetShareText("Share");
         }
+
+        /// <summary>Shows the build's web page, as others will see it.</summary>
+        private void OpenLink()
+        {
+            if (Selected?.GetLink() is not { } link)
+                return;
+
+            if (link.Length > MaxOpenLink)
+            {
+                ShowShareMessage("The link is too long for Windows to open. Use Copy Link, then paste it in your browser.");
+                return;
+            }
+
+            try
+            {
+                ODMVVM.Helpers.OperatingSystem.OpenUrl(link);
+            }
+            catch (Exception ex)
+            {
+                logger.Warn(ex, "Failed to open a ship build link");
+                ShowShareMessage("The link could not be opened. Use Copy Link, then paste it in your browser.");
+            }
+        }
+
+        private static void ShowShareMessage(string message) => ODDialogService.ShowWithOwner(Application.Current.MainWindow, "Share", message);
 
         private void SetShareText(string text)
         {

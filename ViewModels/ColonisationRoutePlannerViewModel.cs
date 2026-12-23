@@ -41,25 +41,33 @@ namespace ODEliteTracker.ViewModels
         private readonly NotificationService notification;
         private readonly SettingsStore settings;
         private readonly PopOutService popOutService;
+        private static readonly NLog.Logger logger = NLog.LogManager.GetCurrentClassLogger();
+
         private readonly SpanshClient spanshClient;
+        private readonly EdsmSystemSearch edsm;
         private readonly JournalManager journalManager;
         private bool isBusy = true;
         public bool IsBusy { get => isBusy; set { isBusy = value; SharedInstanceLive.Invoke(this, value); OnPropertyChanged(nameof(IsBusy)); OnPropertyChanged(nameof(IsLoaded)); } }
         public bool IsLoaded => !IsBusy;
+        public ColonyRouteFinderViewModel RouteFinder { get; }
         public ColonisationRoutePlannerViewModel(ColonisationStore store,
                                                  SharedDataStore sharedData,
                                                  NotificationService notification,
                                                  SettingsStore settings,
                                                  PopOutService popOutService,
                                                  SpanshClient spanshClient,
-                                                 IManageJournalEvents journalManager)
+                                                 EdsmSystemSearch edsm,
+                                                 IManageJournalEvents journalManager,
+                                                 ColonyRouteFinderViewModel routeFinder)
         {
+            RouteFinder = routeFinder;
             this.store = store;
             this.sharedData = sharedData;
             this.notification = notification;
             this.settings = settings;
             this.popOutService = popOutService;
             this.spanshClient = spanshClient;
+            this.edsm = edsm;
             this.journalManager = (JournalManager)journalManager;
             store.StoreLive += Store_StoreLive;
 
@@ -166,26 +174,26 @@ namespace ODEliteTracker.ViewModels
 
         private void OnSystemUpdated(object? sender, SystemUpdatedEventArgs e)
         {
-            if (e.EventType != EliteJournalReader.JournalTypeEnum.FSSDiscoveryScan)
+            // The rest of the stars may only be found with the FSS
+            if (e.EventType is not (EliteJournalReader.JournalTypeEnum.FSSDiscoveryScan or EliteJournalReader.JournalTypeEnum.FSSAllBodiesFound))
                 return;
             var routeSystem = RouteSystems.FirstOrDefault(x => x.SystemAddress == e.System.Address);
 
             if (routeSystem == null)
                 return;
 
-            UpdateBodyCountFromDSSScan(routeSystem, e.System);
+            UpdateBodyCountFromScan(routeSystem, e.System);
         }
 
-        private void UpdateBodyCountFromDSSScan(ColonisationRouteSystemVM routeSystem, StarSystem system)
+        private void UpdateBodyCountFromScan(ColonisationRouteSystemVM routeSystem, StarSystem system)
         {
             Application.Current.Dispatcher.InvokeAsync(async () =>
             {
-                //The game will fire the dss event before the scan events
+                //The game will fire the event before the scan events
                 //We are in no rush to update the data so we will give it a second
                 await Task.Delay(1000);
-                routeSystem.BodyCount = system.DiscoveredBodyCount;
-                routeSystem.StarCount = system.Bodies.Where(x => x.Value is not null).Count(x => x.Value.StarType != EliteJournalReader.StarType.Unknown);
-                DataChanged = true;
+                if (RouteSystems.Contains(routeSystem))
+                    SetCounts(routeSystem, system.DiscoveredBodyCount, GetStarCount(system), false);
             });
         }
 
@@ -358,51 +366,128 @@ namespace ODEliteTracker.ViewModels
 
         internal bool ShouldCheckSpansh => settings.ColonisationSettings.CheckSpansh;
 
-        internal async Task<bool> CheckAllSystemCounts(bool checkSpansh)
-        {
-            bool updated = false;
-            foreach (var routesystem in routeSystems)
-            {
-                if (routesystem.BodyCount > 0 && routesystem.StarCount > 0 && routesystem.Built)
-                    continue;
+        internal Task<bool> CheckAllSystemCounts(bool checkOnline) => UpdateSystemCounts([.. RouteSystems], checkOnline);
 
-                if (await UpdateSystemBodyCounts(routesystem, checkSpansh))
-                    updated = true;
+        internal Task<bool> UpdateSystemBodyCounts(ColonisationRouteSystemVM routeSystem, bool checkOnline) => UpdateSystemCounts([routeSystem], checkOnline);
+
+        /// <summary>From the journals first, then Spansh, and EDSM for what is still missing.</summary>
+        /// <returns>True when anything changed.</returns>
+        private async Task<bool> UpdateSystemCounts(IReadOnlyList<ColonisationRouteSystemVM> toCheck, bool checkOnline)
+        {
+            // Where it is known that some bodies haven't been scanned, so there could be more stars
+            var partlyScanned = new HashSet<ulong>();
+            var updated = false;
+
+            bool NeedsCounts(ColonisationRouteSystemVM system) => system.BodyCount <= 0 || system.StarCount <= 0 || partlyScanned.Contains(system.SystemAddress);
+            bool NeedsCheck(ColonisationRouteSystemVM system) => NeedsCounts(system) || !system.Built;
+
+            void Update(ColonisationRouteSystemVM system, int bodies, int stars, bool allScanned, bool built)
+            {
+                // The route can be changed or reloaded while waiting for a website
+                if (!RouteSystems.Contains(system))
+                    return;
+
+                if (allScanned)
+                    partlyScanned.Remove(system.SystemAddress);
+                else if (bodies > 0)
+                    partlyScanned.Add(system.SystemAddress);
+                updated |= SetCounts(system, bodies, stars, built);
             }
+
+            foreach (var system in toCheck.Where(NeedsCheck))
+            {
+                if (sharedData.Systems.TryGetValue(system.SystemAddress, out var known))
+                    Update(system, known.DiscoveredBodyCount, GetStarCount(known), known.AllBodiesFound, IsColonised(known.ControllingFaction));
+            }
+
+            if (checkOnline)
+            {
+                foreach (var system in toCheck.Where(NeedsCheck).ToList())
+                {
+                    if (isDisposing)
+                        return updated;
+                    if (await GetFromSpansh(system.SystemAddress) is not { } found)
+                        continue;
+
+                    var stars = found.Bodies.Count(x => x.Type == "Star");
+                    var scanned = stars + found.Bodies.Count(x => x.Type == "Planet");
+                    Update(system, found.BodyCount, stars, found.BodyCount > 0 && scanned >= found.BodyCount, IsColonised(found.ControllingFaction?.Name));
+                }
+                await UpdateFromEdsm(toCheck.Where(NeedsCheck).ToList(), NeedsCounts, Update);
+            }
+
             if (updated)
                 CalcDistances();
             return updated;
         }
-        internal async Task<bool> UpdateSystemBodyCounts(ColonisationRouteSystemVM routesystem, bool checkSpansh)
+
+        private async Task UpdateFromEdsm(List<ColonisationRouteSystemVM> toCheck, Func<ColonisationRouteSystemVM, bool> needsCounts, Action<ColonisationRouteSystemVM, int, int, bool, bool> update)
         {
-            var shouldCheck = !(routesystem.BodyCount > 0 && routesystem.StarCount > 0 && routesystem.Built);
-            if (!shouldCheck)
-                return false;
+            if (toCheck.Count == 0 || isDisposing)
+                return;
 
-            if (sharedData.Systems.TryGetValue(routesystem.SystemAddress, out var system) && shouldCheck)
+            try
             {
-                routesystem.BodyCount = system.DiscoveredBodyCount;
-                routesystem.StarCount = system.Bodies.Count(x => x.Value.StarType != EliteJournalReader.StarType.Unknown);
-                if (!routesystem.Built)
-                    routesystem.Built = system.FactionCount > 1;
-                DataChanged = true;
-                shouldCheck = !(routesystem.BodyCount > 0 && routesystem.StarCount > 0 && routesystem.Built);
+                var found = (await edsm.GetSystemsAsync(toCheck.Select(x => x.SystemName))).DistinctBy(x => x.Id64).ToDictionary(x => x.Id64);
+
+                foreach (var system in toCheck)
+                {
+                    if (isDisposing)
+                        return;
+                    if (!found.TryGetValue(system.SystemAddress, out var known))
+                        continue;
+
+                    var counts = needsCounts(system) ? await edsm.GetBodyCountsAsync(system.SystemAddress) : null;
+                    update(system, counts?.Total ?? 0, counts?.Stars ?? 0, counts is { Total: > 0 } && counts.Known >= counts.Total, IsColonised(known.ControllingFaction));
+                }
             }
-
-            if (!checkSpansh || !shouldCheck)
-                return DataChanged;
-
-            var spanshDump = await spanshClient.GetSystemDump(routesystem.SystemAddress);
-
-            if (spanshDump == null || spanshDump.System == null)
-                return false;
-
-            routesystem.StarCount = Math.Max(spanshDump.System.Bodies.Count(x => x.Type.Contains("star", StringComparison.OrdinalIgnoreCase)), routesystem.StarCount);
-            routesystem.BodyCount = Math.Max(spanshDump.System.BodyCount, routesystem.BodyCount);
-            routesystem.Built = spanshDump.System.Factions?.Count > 1;
-            DataChanged = true;
-            return true;
+            catch (Exception ex)
+            {
+                logger.Warn(ex, "EDSM could not be asked for the systems on the route");
+            }
         }
+
+        private async Task<SpanshSystem?> GetFromSpansh(ulong address)
+        {
+            try
+            {
+                return (await spanshClient.GetSystemDump(address))?.System;
+            }
+            catch (Exception ex)
+            {
+                logger.Warn(ex, "Spansh could not be asked for a system on the route");
+                return null;
+            }
+        }
+
+        /// <summary>Only ever adds to what is known: a source that is out of date has fewer bodies, and a colony is never undone.</summary>
+        private bool SetCounts(ColonisationRouteSystemVM system, int bodies, int stars, bool built)
+        {
+            var changed = false;
+            if (bodies > system.BodyCount)
+            {
+                system.BodyCount = bodies;
+                changed = true;
+            }
+            if (stars > system.StarCount)
+            {
+                system.StarCount = stars;
+                changed = true;
+            }
+            if (built && !system.Built)
+            {
+                system.Built = true;
+                changed = true;
+            }
+            if (changed)
+                DataChanged = true;
+            return changed;
+        }
+
+        private static int GetStarCount(StarSystem system) => system.Bodies.Values.Count(x => x is not null && x.StarType != EliteJournalReader.StarType.Unknown);
+
+        /// <summary>A system under construction has a controlling faction too, but only until its first station is finished.</summary>
+        private static bool IsColonised(string? controllingFaction) => !string.IsNullOrEmpty(controllingFaction) && controllingFaction != RouteBucketSystemVM.ConstructionFaction;
 
         private bool unsavedWarningShown;
         /// <summary>
@@ -480,6 +565,32 @@ namespace ODEliteTracker.ViewModels
             RouteSystems.AddRange(route.Route.Select(x => new ColonisationRouteSystemVM(x, this)));
             CalcDistances();
             return true;
+        }
+
+        /// <param name="addToRoute">Otherwise it replaces the route.</param>
+        internal void UseFoundRoute(FoundRouteVM route, bool addToRoute)
+        {
+            if (!addToRoute)
+            {
+                TargetSystem = null;
+                SelectedSystem = null;
+                RouteSystems.ClearCollection();
+            }
+
+            foreach (var hop in route.Route.Stars.Zip(route.Hops))
+            {
+                if (RouteSystems.Any(x => x.SystemAddress == hop.First.Address))
+                    continue;
+                RouteSystems.AddItem(new(new ColonisationRouteSystem()
+                {
+                    SystemAddress = hop.First.Address,
+                    SystemName = hop.First.Name,
+                    Position = new(hop.First.X, hop.First.Y, hop.First.Z),
+                    StarClass = hop.Second.StarClass,
+                }, this));
+            }
+            CalcDistances();
+            DataChanged = true;
         }
 
         internal bool ParseSpanshRoute(string fileName, bool addToRoute)

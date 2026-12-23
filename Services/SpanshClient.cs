@@ -21,6 +21,17 @@ namespace ODEliteTracker.Services
         public List<SpanshSystemSearchResult> Results { get; set; } = [];
     }
 
+    public sealed class SpanshSystemSearchStation
+    {
+        [JsonProperty("controlling_minor_faction")]
+        public string? ControllingFaction { get; set; }
+
+        [JsonProperty("services")]
+        public List<string>? Services { get; set; }
+
+        public bool SellsClaims => Services?.Contains("System Colonisation") == true;
+    }
+
     public sealed class SpanshSystemSearchResult
     {
         [JsonProperty("id64")]
@@ -37,6 +48,28 @@ namespace ODEliteTracker.Services
 
         [JsonProperty("z")]
         public double Z { get; set; }
+
+        [JsonProperty("is_colonised")]
+        public bool? IsColonised { get; set; }
+
+        [JsonProperty("is_being_colonised")]
+        public bool? IsBeingColonised { get; set; }
+
+        [JsonProperty("population")]
+        public long? Population { get; set; }
+
+        [JsonProperty("controlling_minor_faction")]
+        public string? ControllingFaction { get; set; }
+
+        [JsonProperty("stations")]
+        public List<SpanshSystemSearchStation>? Stations { get; set; }
+
+        // The boxel map saves these, and has no use for the rest
+        public bool ShouldSerializeIsColonised() => false;
+        public bool ShouldSerializeIsBeingColonised() => false;
+        public bool ShouldSerializePopulation() => false;
+        public bool ShouldSerializeControllingFaction() => false;
+        public bool ShouldSerializeStations() => false;
 
         //[JsonProperty("estimated_mapping_value")]
         //public int EstimatedMappingValue { get; set; }

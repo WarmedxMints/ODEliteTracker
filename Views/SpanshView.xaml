@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
+             xmlns:appcontrols="clr-namespace:ODEliteTracker.Controls"
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
              xmlns:spanshModels="clr-namespace:ODEliteTracker.Models.Spansh"
              xmlns:controls="clr-namespace:ODEliteTracker.Controls.Spansh"
@@ -202,7 +203,9 @@
                         Padding="5"
                         Grid.Column="3"
                         ToolTip="Open Overlay">
-                    <Image Source="/Assets/Icons/PopOutBtn.png" />
+                    <Path Data="{x:Static appcontrols:AppIcons.PopOut}"
+                          Stretch="Uniform"
+                          Fill="White" />
                 </Button>
             </Grid>
         </Border>
@@ -366,7 +369,7 @@
                                     </buttons:ToggleButonWithPopup.PopupContent>
                                 </buttons:ToggleButonWithPopup>
 
-                                <Button Content="Revrese Route"
+                                <Button Content="Reverse Route"
                                         Grid.Row="5"
                                         HorizontalAlignment="Right"
                                         VerticalAlignment="Center"
@@ -796,7 +799,9 @@
                                 Margin="5 0"
                                 Padding="5"
                                 ToolTip="Open Overlay">
-                            <Image Source="/Assets/Icons/PopOutBtn.png" />
+                            <Path Data="{x:Static appcontrols:AppIcons.PopOut}"
+                                  Stretch="Uniform"
+                                  Fill="White" />
                         </Button>
                         <ScrollViewer HorizontalScrollBarVisibility="Auto"
                                       VerticalScrollBarVisibility="Auto"

@@ -1,4 +1,6 @@
-﻿using ODEliteTracker.Stores;
+﻿using ODEliteTracker.Controls;
+using System.Windows.Media;
+using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Exploration;
 using ODEliteTracker.ViewModels.ModelViews.Galaxy;
 using ODMVVM.SharedInstance;
@@ -32,7 +34,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         public override string Name => "Exobiology Overlay";
         public override bool IsLive => ViewContainer.IsLive;
-        public override Uri TitleBarIcon => new("/Assets/Exploration/NotificationIcons/exobtn.png", UriKind.Relative);
+        public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.Exobiology);
 
         public ExplorationViewContainer ViewContainer { get; }
         private CollectionViewSource? bodiesViewSource;

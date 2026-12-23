@@ -15,7 +15,8 @@ namespace ODEliteTracker.Themes
         Exo2,
         Dosis,
         Jura,
-        Sintonty
+        Sintony,
+        System
     }
     public sealed class ThemeDictionary : ResourceDictionary
     {

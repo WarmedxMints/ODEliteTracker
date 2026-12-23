@@ -1,4 +1,6 @@
-﻿using ODEliteTracker.Stores;
+﻿using ODEliteTracker.Controls;
+using System.Windows.Media;
+using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Massacre;
 using ODMVVM.SharedInstance;
 using System.Collections.ObjectModel;
@@ -30,7 +32,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         public override string Name => "Massacre Overlay";
         public override bool IsLive => massacreStore.IsLive;
-        public override Uri TitleBarIcon => new("/Assets/Icons/assassin.png", UriKind.Relative);
+        public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.Massacre);
 
         public ObservableCollection<FactionStackVM> FactionStacks => stacksLease.Instance.FactionStacks;
 

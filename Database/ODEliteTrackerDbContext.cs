@@ -19,6 +19,8 @@ namespace ODEliteTracker.Database
         public DbSet<CartoIgnoredSystemsDTO> CartoIgnoredSystems { get; set; }
         public DbSet<BoxelBookmarkDTO> BoxelBookmarks => Set<BoxelBookmarkDTO>();
         public DbSet<SpanshBoxelCacheDTO> SpanshBoxelCache => Set<SpanshBoxelCacheDTO>();
+        public DbSet<ColonyPlanDTO> ColonyPlans => Set<ColonyPlanDTO>();
+        public DbSet<RouteBucketSystemDTO> RouteBucketSystems => Set<RouteBucketSystemDTO>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder

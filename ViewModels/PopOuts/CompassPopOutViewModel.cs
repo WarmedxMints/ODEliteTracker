@@ -1,4 +1,6 @@
-﻿using EliteJournalReader.Events;
+﻿using ODEliteTracker.Controls;
+using System.Windows.Media;
+using EliteJournalReader.Events;
 using Newtonsoft.Json.Linq;
 using ODCompass;
 using ODEliteTracker.Models.Galaxy;
@@ -73,7 +75,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         public override string Name => $"Compass";
         public override bool IsLive => sharedData.IsLive;
-        public override Uri TitleBarIcon => new("/Assets/Icons/compass.png", UriKind.Relative);
+        public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.Compass);
 
         private CompassSettingsViewModel compassSettings = new();
         public CompassSettingsViewModel CompassSettings

@@ -26,6 +26,8 @@ namespace ODEliteTracker.Models.Galaxy
         private const double SolarRadiusKm = 695_500;
         private const double PascalsPerAtmosphere = 101_325;
 
+        /// <summary>Rather than Spansh, when the user hasn't scanned it.</summary>
+        public bool IsFromEdsm { get; }
         public double AbsoluteMagnitude { get; private set; }
         public double Age_MY { get; private set; }
         public AtmosphereDescription Atmosphere { get; private set; }
@@ -49,6 +51,8 @@ namespace ODEliteTracker.Models.Galaxy
         public double SurfaceTemp { get; private set; }
         public TerraformState TerraformState { get; private set; }
         public bool TidalLock { get; private set; }
+        /// <summary>Only given for bodies with rings and stars with belts, but it is the same for the whole system.</summary>
+        public ReserveLevel Reserves { get; private set; }
         public bool WasMapped { get; private set; }
         public bool WasDiscovered { get; private set; }
         public bool WasFootfalled { get; private set; }
@@ -108,6 +112,7 @@ namespace ODEliteTracker.Models.Galaxy
             Landable = e.IsLandable;
             MassEM = e.EarthMasses ?? 0;
             MeanAnomaly = e.MeanAnomaly;
+            OrbitDate = e.Timestamps?.MeanAnomaly.UtcDateTime ?? DateTime.MinValue;
             //TODO
             Materials = ParseSpanshMaterials(e.Materials);
             OrbitalInclination = e.OrbitalInclination;
@@ -118,10 +123,11 @@ namespace ODEliteTracker.Models.Galaxy
             PlanetClass = SpanshHelpers.SpanshToPlanetClass(e.SubType ?? string.Empty);
             //Planets are in km already, stars are in solar radii
             Radius = e.Radius ?? (e.SolarRadius * SolarRadiusKm) ?? 0;
-            Rings = e.Rings is null ? null : [.. e.Rings.Select(x => new PlanetRing()
+            //The journal lists a star's belts with its rings
+            Rings = e.Rings is null && e.Belts is null ? null : [.. (e.Rings ?? []).Concat(e.Belts ?? []).Select(x => new PlanetRing()
             {
                 Name = x.Name,
-                RingClass = x.Type,
+                RingClass = SpanshHelpers.SpanshToRingClass(x.Type),
                 MassMT = x.Mass,
                 InnerRad = x.InnerRadius,
                 OuterRad = x.OuterRadius,
@@ -141,13 +147,16 @@ namespace ODEliteTracker.Models.Galaxy
             SurfaceTemp = e.SurfaceTemperature ?? 0;
             StellarMass = e.SolarMasses ?? 0;
 
-            //TODO
-            //TerraformState = e.TerraformingState;
+            TerraformState = SpanshHelpers.SpanshToTerraformState(e.TerraformingState);
             TidalLock = e.RotationalPeriodTidallyLocked ?? false;
+            Reserves = Enum.TryParse<ReserveLevel>(e.ReserveLevel, true, out var reserves) ? reserves : ReserveLevel.Unknown;
+            Volcanism = SpanshHelpers.SpanshToVolcanism(e.VolcanismType);
+            BioSignalCount = (int)(e.Signals?.Signals?.GetValueOrDefault("$SAA_SignalType_Biological;") ?? 0);
+            GeoSignalCount = (int)(e.Signals?.Signals?.GetValueOrDefault("$SAA_SignalType_Geological;") ?? 0);
             //TODO
-            //Volcanism = e.VolcanismType;
             //WasFootfalled =;
             //WasMapped =;
+            IsFromEdsm = e.IsFromEdsm;
             SetScanState(ScanState.SpanshDumpApi);
         }
 
@@ -218,6 +227,7 @@ namespace ODEliteTracker.Models.Galaxy
             Landable = e.Landable;
             MassEM = e.MassEM ?? 0;
             MeanAnomaly = e.MeanAnomaly;
+            OrbitDate = e.Timestamp;
             Materials = e.Materials is null ? null : new(e.Materials);
             OrbitalInclination = e.OrbitalInclination;
             //Convert period in seconds to days
@@ -238,6 +248,7 @@ namespace ODEliteTracker.Models.Galaxy
             SurfaceTemp = e.SurfaceTemperature ?? 0;
             TerraformState = e.TerraformState;
             TidalLock = e.TidalLock;
+            Reserves = e.ReserveLevel;
             Volcanism = e.Volcanism;
             WasFootfalled = e.WasFootfalled;
             WasMapped = e.WasMapped;

@@ -368,6 +368,20 @@ namespace ODEliteTracker.Services
                     toolTip = "Engineering Wishlist";
                     label = "Engineering Wishlist";
                     break;
+                case nameof(SystemMapViewModel):
+                    buttonImage = new DrawingImage(new GeometryDrawing(Brushes.White, null, AppIcons.SystemMap));
+                    btnGeometry = AppIcons.SystemMap;
+                    targetView = typeof(SystemMapViewModel);
+                    toolTip = "System Map";
+                    label = "System Map";
+                    break;
+                case nameof(ColonyPlannerViewModel):
+                    buttonImage = new DrawingImage(new GeometryDrawing(Brushes.White, null, AppIcons.ColonyPlanner));
+                    btnGeometry = AppIcons.ColonyPlanner;
+                    targetView = typeof(ColonyPlannerViewModel);
+                    toolTip = "Colony Planner";
+                    label = "Colony Planner";
+                    break;
                 default:
                     button = new();
                     return false;

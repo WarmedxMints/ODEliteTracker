@@ -26,6 +26,11 @@ namespace ODEliteTracker.Stores
 
         private readonly IManageJournalEvents journalManager;
         private readonly ODEliteTrackerDatabaseProvider databaseProvider;
+        /// <summary>
+        /// Views can read these while the journals are being read on another thread. Changes and reads from outside
+        /// are locked, and views get copies
+        /// </summary>
+        private readonly Lock dataLock = new();
         private readonly Dictionary<Tuple<ulong, ulong>, ConstructionDepot> depots = [];
         private readonly Dictionary<ulong, CommanderSystem> commanderSystems = [];
         private HashSet<Tuple<ulong, ulong>> inactiveDepots = [];
@@ -41,22 +46,46 @@ namespace ODEliteTracker.Stores
         private ulong dockedMarketID;
 
         public override string StoreName => "Colonisation";
-        public IEnumerable<ConstructionDepot> Depots => depots.Values.OrderBy(x => x.SystemName);
+        public IEnumerable<ConstructionDepot> Depots
+        {
+            get
+            {
+                lock (dataLock)
+                    return [.. depots.Values.OrderBy(x => x.SystemName)];
+            }
+        }
         public HashSet<Tuple<ulong, ulong>> ShoppingList => shoppingListDepots;
-        public IEnumerable<CommanderSystem> CommanderSystems => commanderSystems.Values.OrderBy(x => x.SystemName);
-        public Dictionary<string, ulong> ConstructionTotals => constructionTotals;
+        public IEnumerable<CommanderSystem> CommanderSystems
+        {
+            get
+            {
+                lock (dataLock)
+                    return [.. commanderSystems.Values.OrderBy(x => x.SystemName)];
+            }
+        }
+        public Dictionary<string, ulong> ConstructionTotals
+        {
+            get
+            {
+                lock (dataLock)
+                    return new(constructionTotals);
+            }
+        }
 
         /// <summary>
         /// Tonnage delivered per system since the given UTC time, split into depots and carriers
         /// </summary>
         public IEnumerable<ConstructionDeliveryTotal> GetDeliveryTotals(DateTime sinceUtc)
         {
-            return constructionDeliveries.Where(x => x.TimeUtc >= sinceUtc)
-                                         .GroupBy(x => x.SystemName)
-                                         .Select(g => new ConstructionDeliveryTotal(g.Key,
-                                                                                    g.Where(x => x.ToCarrier == false).Aggregate(0UL, (sum, x) => sum + x.Amount),
-                                                                                    g.Where(x => x.ToCarrier).Aggregate(0UL, (sum, x) => sum + x.Amount)))
-                                         .OrderBy(x => x.SystemName);
+            List<ConstructionDelivery> deliveries;
+            lock (dataLock)
+                deliveries = [.. constructionDeliveries.Where(x => x.TimeUtc >= sinceUtc)];
+
+            return deliveries.GroupBy(x => x.SystemName)
+                             .Select(g => new ConstructionDeliveryTotal(g.Key,
+                                                                        g.Where(x => x.ToCarrier == false).Aggregate(0UL, (sum, x) => sum + x.Amount),
+                                                                        g.Where(x => x.ToCarrier).Aggregate(0UL, (sum, x) => sum + x.Amount)))
+                             .OrderBy(x => x.SystemName);
         }
 
         public IEnumerable<ColonisationRouteSystem> RouteSystems => routeSystems.OrderBy(x => x.HopNumber);
@@ -95,9 +124,12 @@ namespace ODEliteTracker.Stores
         public override void ClearData()
         {
             routeSystems.Clear();
-            depots.Clear();
-            commanderSystems.Clear();
-            constructionDeliveries.Clear();
+            lock (dataLock)
+            {
+                depots.Clear();
+                commanderSystems.Clear();
+                constructionDeliveries.Clear();
+            }
             carrierMarketIDs.Clear();
             inactiveDepots.Clear();
             shoppingListDepots.Clear();
@@ -114,8 +146,11 @@ namespace ODEliteTracker.Stores
         {
             inactiveDepots = databaseProvider.GetInactiveDepots();
             shoppingListDepots = databaseProvider.GetDepotShoppingList();
-            constructionTotals.Clear();
-            constructionDeliveries.Clear();
+            lock (dataLock)
+            {
+                constructionTotals.Clear();
+                constructionDeliveries.Clear();
+            }
             carrierMarketIDs.Clear();
             currentCommanderId = currentCmdrId;
         }
@@ -158,7 +193,8 @@ namespace ODEliteTracker.Stores
                     if (commanderSystems.ContainsKey(currentSystem.Address) == false)
                     {
                         var newClaim = new CommanderSystem(currentSystem.Address, currentSystem.Name);
-                        commanderSystems.TryAdd(currentSystem.Address, newClaim);
+                        lock (dataLock)
+                            commanderSystems.TryAdd(currentSystem.Address, newClaim);
                         TriggerNewCommanderSystemIfLive(newClaim);
                     }
                     break;
@@ -166,14 +202,16 @@ namespace ODEliteTracker.Stores
                     if (commanderSystems.ContainsKey(colonisationSystemClaim.SystemAddress) == false)
                     {
                         var newClaim = new CommanderSystem(colonisationSystemClaim.SystemAddress, colonisationSystemClaim.StarSystem);
-                        commanderSystems.TryAdd(colonisationSystemClaim.SystemAddress, newClaim);
+                        lock (dataLock)
+                            commanderSystems.TryAdd(colonisationSystemClaim.SystemAddress, newClaim);
                         TriggerNewCommanderSystemIfLive(newClaim);
                     }
                     break;
                 case ColonisationSystemClaimReleaseEvent.ColonisationSystemClaimReleaseEventArgs colonisationSystemClaimRelease:
                     if (commanderSystems.TryGetValue(colonisationSystemClaimRelease.SystemAddress, out var system))
                     {
-                        commanderSystems.Remove(colonisationSystemClaimRelease.SystemAddress);
+                        lock (dataLock)
+                            commanderSystems.Remove(colonisationSystemClaimRelease.SystemAddress);
                         if (IsLive)
                             ReleaseCommanderSystem?.Invoke(this, system);
                     }
@@ -195,7 +233,10 @@ namespace ODEliteTracker.Stores
                         break;
                     }
                     var newDepot = new ConstructionDepot(depot, currentSystem, CurrentStationName, inactiveDepots.Contains(key));
-                    if (depots.TryAdd(key, newDepot))
+                    bool added;
+                    lock (dataLock)
+                        added = depots.TryAdd(key, newDepot);
+                    if (added)
                     {
                         ActivateDepotIfLive(newDepot);
                         TriggerNewDepotIfLive(newDepot);
@@ -211,14 +252,11 @@ namespace ODEliteTracker.Stores
                     {
                         delivered += item.Amount;
                     }
-                    constructionDeliveries.Add(new(contribution.Timestamp.ToUniversalTime(), currentSystem.Name, carrierMarketIDs.Contains(contribution.MarketID), delivered));
+                    lock (dataLock)
+                        constructionDeliveries.Add(new(contribution.Timestamp.ToUniversalTime(), currentSystem.Name, carrierMarketIDs.Contains(contribution.MarketID), delivered));
 
-                    if (constructionTotals.ContainsKey(currentSystem.Name))
-                    {
-                        constructionTotals[currentSystem.Name] += delivered;
-                        break;
-                    }
-                    constructionTotals.TryAdd(currentSystem.Name, delivered);
+                    lock (dataLock)
+                        constructionTotals[currentSystem.Name] = constructionTotals.GetValueOrDefault(currentSystem.Name) + delivered;
                     break;
                 case DockedEvent.DockedEventArgs docked:
                     CurrentStationName = string.IsNullOrEmpty(docked.StationName_Localised) ? docked.StationName : docked.StationName_Localised;
@@ -235,7 +273,8 @@ namespace ODEliteTracker.Stores
                     //Only construction commodities count as delivered, so other stock sold at a carrier's market is ignored
                     if (currentSystem == null || carrierMarketIDs.Contains(sell.MarketID) == false || constructionCommodities.Contains(sell.Type) == false)
                         break;
-                    constructionDeliveries.Add(new(sell.Timestamp.ToUniversalTime(), currentSystem.Name, true, Convert.ToUInt64(sell.Count)));
+                    lock (dataLock)
+                        constructionDeliveries.Add(new(sell.Timestamp.ToUniversalTime(), currentSystem.Name, true, Convert.ToUInt64(sell.Count)));
                     TriggerDeliveriesUpdatedIfLive();
                     break;
                 case CargoTransferEvent.CargoTransferEventArgs cargoTransfer:
@@ -243,7 +282,8 @@ namespace ODEliteTracker.Stores
                         break;
                     foreach (var transfer in cargoTransfer.Transfers.Where(x => x.Direction == CargoTransferDirection.ToCarrier && constructionCommodities.Contains(x.Type)))
                     {
-                        constructionDeliveries.Add(new(cargoTransfer.Timestamp.ToUniversalTime(), currentSystem.Name, true, Convert.ToUInt64(transfer.Count)));
+                        lock (dataLock)
+                            constructionDeliveries.Add(new(cargoTransfer.Timestamp.ToUniversalTime(), currentSystem.Name, true, Convert.ToUInt64(transfer.Count)));
                     }
                     TriggerDeliveriesUpdatedIfLive();
                     break;
@@ -318,7 +358,10 @@ namespace ODEliteTracker.Stores
             SetDepot(vM);
             inactiveDepots = databaseProvider.GetInactiveDepots();
 
-            if (depots.TryGetValue(Tuple.Create(vM.MarketID, vM.SystemAddress), out var depot))
+            ConstructionDepot? depot;
+            lock (dataLock)
+                depots.TryGetValue(Tuple.Create(vM.MarketID, vM.SystemAddress), out depot);
+            if (depot is not null)
             {
                 depot.Inactive = vM.Inactive;
             }

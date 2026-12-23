@@ -47,7 +47,7 @@
 
             <StackPanel Orientation="Horizontal"
                         Grid.Row="1">
-                <TextBlock Text="Remaing Distance"
+                <TextBlock Text="Remaining Distance"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />
@@ -145,7 +145,7 @@
 
             <StackPanel Orientation="Horizontal"
                         Grid.Row="1">
-                <TextBlock Text="Remaing Distance"
+                <TextBlock Text="Remaining Distance"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />
@@ -198,7 +198,7 @@
 
             <StackPanel Orientation="Horizontal"
                         Grid.Row="1">
-                <TextBlock Text="Remaing Distance"
+                <TextBlock Text="Remaining Distance"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />
@@ -273,7 +273,7 @@
 
             <StackPanel Orientation="Horizontal"
                         Grid.Row="1">
-                <TextBlock Text="Remaing Distance"
+                <TextBlock Text="Remaining Distance"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />

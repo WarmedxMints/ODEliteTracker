@@ -36,6 +36,7 @@ namespace ODEliteTracker.ViewModels
         BuildStats = 5,
         ConstructionTotals = 6,
         RoutePlanner = 7,
+        RouteFinder = 8,
     }
 
     public sealed class ColonisationViewModel : ODViewModel

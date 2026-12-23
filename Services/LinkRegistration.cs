@@ -1,6 +1,7 @@
 ﻿using Microsoft.Win32;
 using NLog;
 using ODEliteTracker.Models.Engineering;
+using ODEliteTracker.Stores;
 using System.IO;
 using System.Security;
 
@@ -14,6 +15,16 @@ namespace ODEliteTracker.Services
         private static readonly Logger logger = LogManager.GetCurrentClassLogger();
 
         private const string KeyPath = $@"Software\Classes\{BuildLink.Scheme}";
+
+        /// <summary>Changes the user's choice, which is left as it was if Windows didn't allow it.</summary>
+        public static bool Set(SettingsStore settings, bool open)
+        {
+            if (!(open ? Register() : Remove()))
+                return false;
+
+            settings.EngineeringViewSettings.OpenBuildLinks = open;
+            return true;
+        }
 
         /// <summary>Done each time the app starts, as the portable version has no installer and can be moved.</summary>
         /// <returns>False if Windows didn't allow it.</returns>

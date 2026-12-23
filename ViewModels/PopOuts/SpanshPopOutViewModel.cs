@@ -1,4 +1,6 @@
-﻿using ODEliteTracker.Models;
+﻿using ODEliteTracker.Controls;
+using System.Windows.Media;
+using ODEliteTracker.Models;
 using ODEliteTracker.Models.Spansh;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Spansh;
@@ -36,7 +38,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         public override bool IsLive => spanshStore.IsLive;
 
-        public override Uri TitleBarIcon => new("/Assets/Icons/spanshbtn.png", UriKind.Relative);
+        public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.Spansh);
 
         public SpanshRouteTypeComboBox CurrentTypeBox
         {

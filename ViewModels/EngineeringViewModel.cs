@@ -95,7 +95,7 @@ namespace ODEliteTracker.ViewModels
 
         #region Links
         /// <summary>Asks once whether to open build links from websites. It can be changed in the settings.</summary>
-        public bool AskAboutLinks => BuildLink.IsOffered && settingsStore.EngineeringViewSettings.OpenBuildLinks == null;
+        public bool AskAboutLinks => settingsStore.EngineeringViewSettings.OpenBuildLinks == null;
         public ICommand ChooseLinksCommand { get; }
 
         private void ChooseLinks(bool open)

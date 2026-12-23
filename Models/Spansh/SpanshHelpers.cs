@@ -37,6 +37,38 @@ namespace ODEliteTracker.Models.Spansh
             return PlanetClass.Unknown;
         }
 
+        internal static TerraformState SpanshToTerraformState(string? state)
+        {
+            return state?.ToLowerInvariant() switch
+            {
+                "terraformable" or "candidate for terraforming" => TerraformState.Terraformable,
+                "terraforming" or "being terraformed" => TerraformState.Terraforming,
+                "terraformed" => TerraformState.Terraformed,
+                _ => TerraformState.Unknown,
+            };
+        }
+
+        //Spansh has "Major Water Geysers" where the journal has "major water geysers volcanism"
+        internal static Volcanism SpanshToVolcanism(string? volcanism)
+        {
+            if (string.IsNullOrEmpty(volcanism))
+                return Volcanism.None;
+
+            return Enum.TryParse<Volcanism>($"{volcanism.Replace(' ', '_')}_volcanism", true, out var result) ? result : Volcanism.None;
+        }
+
+        internal static string SpanshToRingClass(string ringType)
+        {
+            return ringType switch
+            {
+                "Icy" => "eRingClass_Icy",
+                "Metallic" => "eRingClass_Metalic",
+                "Metal Rich" => "eRingClass_MetalRich",
+                "Rocky" => "eRingClass_Rocky",
+                _ => ringType,
+            };
+        }
+
         private static readonly Dictionary<string, StarType> spanshToStarType = new(StringComparer.OrdinalIgnoreCase)
         {
             { "O (Blue-White) Star", StarType.O },

@@ -1,0 +1,347 @@
+﻿<UserControl x:Class="ODEliteTracker.Views.SystemMapView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
+             xmlns:appcontrols="clr-namespace:ODEliteTracker.Controls"
+             xmlns:modelviews="clr-namespace:ODEliteTracker.ViewModels.ModelViews.SystemMap"
+             xmlns:systemmap="clr-namespace:ODEliteTracker.Controls.SystemMap"
+             xmlns:map="clr-namespace:ODMVVM.SystemMap;assembly=ODMVVM"
+             xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewmodels:SystemMapViewModel}"
+             FontSize="{DynamicResource AppFontRegular}"
+             Foreground="{DynamicResource PrimaryForeground}"
+             d:DesignHeight="1080"
+             d:DesignWidth="1920">
+    <UserControl.Resources>
+        <DataTemplate x:Key="DetailRow">
+            <Grid Margin="0,1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="3*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Label}"
+                           TextWrapping="Wrap"
+                           Margin="0,0,6,0" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding Value}"
+                           TextWrapping="Wrap"
+                           TextAlignment="Right" />
+            </Grid>
+        </DataTemplate>
+
+        <Style x:Key="TimeButton"
+               TargetType="{x:Type Button}"
+               BasedOn="{StaticResource MapButton}">
+            <Setter Property="Height"
+                    Value="32" />
+            <Setter Property="Margin"
+                    Value="0,0,4,0" />
+            <Setter Property="ToolTipService.Placement"
+                    Value="Top" />
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="{Binding GridSize[0], Mode=TwoWay}"
+                              MinWidth="400" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="{Binding GridSize[1], Mode=TwoWay}"
+                              MinWidth="260" />
+        </Grid.ColumnDefinitions>
+
+        <Border Background="{DynamicResource CardBackground}"
+                CornerRadius="5"
+                Margin="5"
+                Padding="10">
+            <DockPanel>
+                <systemmap:SystemSearchBar DockPanel.Dock="Top"
+                                           Margin="0,0,0,8" />
+
+                <Grid>
+                    <map:OrreryControl x:Name="Orrery"
+                                       Visibility="{Binding ShowOrrery, Converter={StaticResource BoolToVis}}"
+                                       SystemKey="{Binding SystemKey}"
+                                       SystemName="{Binding SystemName}"
+                                       Bodies="{Binding MapBodies}"
+                                       SelectedBodyId="{Binding SelectedBodyId}"
+                                       CompareBodyId="{Binding CompareBodyId}"
+                                       ShowNames="{Binding ShowNames}"
+                                       Time="{Binding OrreryTime.Time}"
+                                       IsPlaying="{Binding OrreryTime.IsPlaying}"
+                                       Speed="{Binding OrreryTime.Speed}"
+                                       ViewPadding="68,34,8,64"
+                                       SelectionBrush="White" />
+                    <map:SystemMapControl x:Name="Map"
+                                          Visibility="{Binding ShowMap, Converter={StaticResource BoolToVis}}"
+                                          CompareBodyId="{Binding CompareBodyId}"
+                                          SystemKey="{Binding SystemKey}"
+                                          Bodies="{Binding MapBodies}"
+                                          SelectedBodyId="{Binding SelectedBodyId}"
+                                          ShowNames="{Binding ShowNames}"
+                                          ViewPadding="68,34,8,8"
+                                          SelectionBrush="White" />
+                    <!--Kept on top of the map so that it stays the same size whichever is shown-->
+                    <StackPanel HorizontalAlignment="Left"
+                                VerticalAlignment="Top"
+                                Margin="18,12,0,0"
+                                Width="40">
+                        <RadioButton IsChecked="{Binding ShowMap}"
+                                     ToolTip="Map"
+                                     Style="{DynamicResource MapViewButton}">
+                            <Path Data="{x:Static appcontrols:AppIcons.BodyMap}"
+                                  Style="{DynamicResource MapIcon}" />
+                        </RadioButton>
+                        <RadioButton IsChecked="{Binding ShowOrrery}"
+                                     ToolTip="Orrery"
+                                     Style="{DynamicResource MapViewButton}">
+                            <Path Data="{x:Static appcontrols:AppIcons.Orrery}"
+                                  Style="{DynamicResource MapIcon}" />
+                        </RadioButton>
+                        <Rectangle Style="{DynamicResource MapButtonLine}" />
+                        <ToggleButton IsChecked="{Binding ShowNames}"
+                                      ToolTip="Names"
+                                      Style="{DynamicResource MapButton}">
+                            <Path Data="{x:Static appcontrols:AppIcons.BodyNames}"
+                                  Style="{DynamicResource MapIcon}" />
+                        </ToggleButton>
+                        <Button Click="FitToView_Click"
+                                ToolTip="Show the whole system"
+                                Style="{DynamicResource MapButton}">
+                            <Path Data="{x:Static appcontrols:AppIcons.FitToView}"
+                                  Style="{DynamicResource MapIcon}" />
+                        </Button>
+                    </StackPanel>
+                    <StackPanel IsHitTestVisible="False"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                TextElement.Foreground="{DynamicResource MapText}"
+                                Margin="70,8,10,0">
+                        <TextBlock Text="{Binding Status}"
+                                   TextTrimming="CharacterEllipsis"
+                                   HorizontalAlignment="Right" />
+                        <TextBlock Text="{Binding OrreryNote}"
+                                   Visibility="{Binding Visibility, ElementName=Orrery}"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Right"
+                                   HorizontalAlignment="Right" />
+                    </StackPanel>
+
+                    <!--Orrery time. The space on the left is for the grid's size-->
+                    <Border Style="{DynamicResource MapPanel}"
+                            Visibility="{Binding Visibility, ElementName=Orrery}"
+                            TextElement.Foreground="{DynamicResource MapText}"
+                            DataContext="{Binding OrreryTime}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Bottom"
+                            Margin="130,0,8,8">
+                        <WrapPanel>
+                            <StackPanel Orientation="Horizontal"
+                                        Margin="0,2,10,2">
+                                <Button Command="{Binding SlowerCommand}"
+                                        ToolTip="Slower, or faster backwards"
+                                        Style="{StaticResource TimeButton}">
+                                    <Path Data="M8,0 L0,6 8,12 Z M16,0 L8,6 16,12 Z"
+                                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                </Button>
+                                <Button Command="{Binding BackwardsCommand}"
+                                        ToolTip="Real time, backwards"
+                                        Style="{StaticResource TimeButton}">
+                                    <Path Data="M9,0 L0,6 9,12 Z"
+                                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                </Button>
+                                <Button Command="{Binding StopCommand}"
+                                        ToolTip="Stop"
+                                        Style="{StaticResource TimeButton}">
+                                    <Path Data="M0,0 H11 V11 H0 Z"
+                                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                </Button>
+                                <Button Command="{Binding ForwardsCommand}"
+                                        ToolTip="Real time"
+                                        Style="{StaticResource TimeButton}">
+                                    <Path Data="M0,0 L9,6 0,12 Z"
+                                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                </Button>
+                                <Button Command="{Binding FasterCommand}"
+                                        ToolTip="Faster, or slower backwards"
+                                        Style="{StaticResource TimeButton}">
+                                    <Path Data="M0,0 L8,6 0,12 Z M8,0 L16,6 8,12 Z"
+                                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                </Button>
+                            </StackPanel>
+                            <controls:SteadyText Text="{Binding TimeText}"
+                                                 TextElement.FontSize="{DynamicResource AppFontLarge}"
+                                                 TextElement.Foreground="White"
+                                                 VerticalAlignment="Center"
+                                                 Margin="0,2,14,2" />
+                            <StackPanel Orientation="Horizontal"
+                                        Margin="0,2,14,2">
+                                <Button x:Name="DateButton"
+                                        Content="Go to Date"
+                                        Command="{Binding DatePicker.OpenCommand}"
+                                        Style="{StaticResource TimeButton}"
+                                        Width="Auto"
+                                        Padding="10,0" />
+                                <Button Content="Now"
+                                        Command="{Binding NowCommand}"
+                                        ToolTip="Go back to the present, in real time"
+                                        Style="{StaticResource TimeButton}"
+                                        Width="Auto"
+                                        Padding="10,0" />
+                                <Popup IsOpen="{Binding DatePicker.IsOpen, Mode=TwoWay}"
+                                       StaysOpen="False"
+                                       AllowsTransparency="True"
+                                       PlacementTarget="{Binding ElementName=DateButton}"
+                                       Placement="Top">
+                                    <systemmap:GameDatePicker x:Name="DatePicker"
+                                                              DataContext="{Binding DatePicker}" />
+                                </Popup>
+                            </StackPanel>
+                            <!--The hidden one leaves room for the longest, or the buttons would move as it changes-->
+                            <Grid VerticalAlignment="Center"
+                                  Margin="0,2">
+                                <TextBlock Text="{x:Static modelviews:OrreryTimeVM.LongestSpeedText}"
+                                           Visibility="Hidden" />
+                                <TextBlock Text="{Binding SpeedText}" />
+                            </Grid>
+                        </WrapPanel>
+                    </Border>
+                    <TextBlock Text="{Binding Message}"
+                               Foreground="{DynamicResource MapText}"
+                               IsHitTestVisible="False"
+                               FontSize="{DynamicResource AppFontLarge}"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Margin="40" />
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <GridSplitter Grid.Column="1"
+                      Style="{DynamicResource VerticalSpliiter}" />
+
+        <Border Grid.Column="2"
+                Background="{DynamicResource CardBackground}"
+                CornerRadius="5"
+                Margin="5"
+                Padding="10">
+            <Grid>
+                <!--Nothing selected-->
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="{x:Type StackPanel}">
+                            <Setter Property="Visibility"
+                                    Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Details}"
+                                             Value="{x:Null}">
+                                    <Setter Property="Visibility"
+                                            Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Text="System"
+                               FontSize="{DynamicResource AppFontLarge}"
+                               Foreground="{DynamicResource Header}"
+                               Margin="0,0,0,8" />
+                    <TextBlock Text="{Binding Region}"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding SurfaceSlots}"
+                               TextWrapping="Wrap"
+                               Margin="0,4,0,0" />
+                    <TextBlock Text="Click a body for its details, then Ctrl and click another for the distance between them."
+                               Foreground="{DynamicResource PrimaryForegroundDisabled}"
+                               TextWrapping="Wrap"
+                               Margin="0,16,0,0" />
+                    <TextBlock Text="Double click a body to go to it. Drag to move and scroll to zoom."
+                               Visibility="{Binding Visibility, ElementName=Map}"
+                               Foreground="{DynamicResource PrimaryForegroundDisabled}"
+                               TextWrapping="Wrap"
+                               Margin="0,8,0,0" />
+                    <TextBlock Text="Double click a body to follow it, or empty space to see everything. Drag to turn, right drag to move and scroll to zoom. A + means there is more to see when you zoom in."
+                               Visibility="{Binding Visibility, ElementName=Orrery}"
+                               Foreground="{DynamicResource PrimaryForegroundDisabled}"
+                               TextWrapping="Wrap"
+                               Margin="0,8,0,0" />
+                </StackPanel>
+
+                <DockPanel DataContext="{Binding Details}">
+                    <DockPanel.Style>
+                        <Style TargetType="{x:Type DockPanel}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding}"
+                                             Value="{x:Null}">
+                                    <Setter Property="Visibility"
+                                            Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DockPanel.Style>
+                    <StackPanel DockPanel.Dock="Top"
+                                Margin="0,0,0,8">
+                        <TextBlock Text="{Binding Name}"
+                                   FontSize="{DynamicResource AppFontLarge}"
+                                   Foreground="{DynamicResource Header}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Type}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Source}"
+                                   Foreground="{DynamicResource PrimaryForegroundDisabled}" />
+                    </StackPanel>
+                    <!--Distance to another body-->
+                    <StackPanel DockPanel.Dock="Top"
+                                DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                Margin="0,0,8,12">
+                        <StackPanel.Style>
+                            <Style TargetType="{x:Type StackPanel}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CompareChoices.Count}"
+                                                 Value="0">
+                                        <Setter Property="Visibility"
+                                                Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <DockPanel Margin="0,0,0,4">
+                            <TextBlock Text="Distance to"
+                                       Foreground="{DynamicResource Header}"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,10,0" />
+                            <ComboBox ItemsSource="{Binding CompareChoices}"
+                                      SelectedItem="{Binding SelectedCompare, Mode=TwoWay}"
+                                      DisplayMemberPath="Name"
+                                      ToolTip="Or Ctrl and click a body" />
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Distance.Details}"
+                                      ItemTemplate="{StaticResource DetailRow}"
+                                      Focusable="False" />
+                    </StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Groups}"
+                                      Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,8,12">
+                                        <TextBlock Text="{Binding Title}"
+                                                   Foreground="{DynamicResource Header}"
+                                                   Margin="0,0,0,3" />
+                                        <ItemsControl ItemsSource="{Binding Details}"
+                                                      ItemTemplate="{StaticResource DetailRow}"
+                                                      Focusable="False" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -451,7 +451,7 @@
                                                       IsChecked="{Binding ShowNeighbourBoxels}"
                                                       Margin="{StaticResource CheckBoxMargin}" />
 
-                                            <CheckBox Content="Only Show Contained NeighBour Boxels"
+                                            <CheckBox Content="Only Show Contained Neighbour Boxels"
                                                       Style="{DynamicResource EliteStyleCheckBox}"
                                                       IsChecked="{Binding OnlyShowContainedNeighbourBoxels}"
                                                       Margin="{StaticResource CheckBoxMargin}" />
@@ -573,9 +573,9 @@
                                                           Margin="{StaticResource CheckBoxMargin}"
                                                           HorizontalAlignment="Left"
                                                           VerticalAlignment="Center">
-                                                    <ComboBoxItem Content="UNVISTED"
+                                                    <ComboBoxItem Content="UNVISITED"
                                                                   Tag="{x:Static models:BoxelAutoCopyMode.Unvisited}" />
-                                                    <ComboBoxItem Content="UNDISCOVERD"
+                                                    <ComboBoxItem Content="UNDISCOVERED"
                                                                   Tag="{x:Static models:BoxelAutoCopyMode.Undiscovered}" />
                                                     <ComboBoxItem Content="BOTH"
                                                                   Tag="{x:Static models:BoxelAutoCopyMode.Both}" />

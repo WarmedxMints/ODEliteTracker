@@ -60,7 +60,7 @@
                     <TextBlock Text="{Binding CurrentContainer.CurrentSession.SessionTime}" />
                     <StackPanel Orientation="Horizontal"
                                 Grid.Column="1">
-                        <TextBlock Text="Prospecters Fired"
+                        <TextBlock Text="Prospectors Fired"
                                    Width="165"
                                    Margin="5,0" />
                         <TextBlock Text="{Binding CurrentContainer.CurrentSession.ProspectorsFired}"

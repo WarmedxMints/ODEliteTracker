@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
+             xmlns:controls="clr-namespace:ODEliteTracker.Controls"
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
              xmlns:wpfconverters="clr-namespace:ODMVVM.WpfConverters;assembly=ODMVVM"
              xmlns:bounties="clr-namespace:ODEliteTracker.Controls.Bounties"
@@ -663,7 +664,9 @@
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Top"
                                 ToolTip="Open Overlay">
-                            <Image Source="/Assets/Icons/PopOutBtn.png" />
+                            <Path Data="{x:Static controls:AppIcons.PopOut}"
+                                  Stretch="Uniform"
+                                  Fill="White" />
                         </Button>
                     </Grid>
                 </TabItem>

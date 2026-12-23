@@ -1,4 +1,5 @@
-﻿using System.Buffers.Text;
+﻿using System.Buffers;
+using System.Buffers.Text;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
@@ -10,16 +11,37 @@ namespace ODEliteTracker.Models.Engineering
     {
         public const string Scheme = "odet";
         private const string Data = "data=";
+        private static readonly SearchValues<char> DataCharacters = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_");
 
-        /// <summary>Whether to offer to open links. Only for testing until a website has a button for them, then make it true for every build.</summary>
-        public static bool IsOffered =>
-#if DEBUG
-            true;
-#else
-            false;
-#endif
+        /// <summary>Shows a build to anyone, with a button that opens it here. The same data goes after the #, which browsers don't send to the site.</summary>
+        public const string PageUrl = "https://odelitetracker.github.io/build/";
 
         public static bool IsLink(string? text) => text?.TrimStart().StartsWith($"{Scheme}:", StringComparison.OrdinalIgnoreCase) == true;
+
+        /// <summary>A link to the web page.</summary>
+        public static string GetPageLink(string text)
+        {
+            using var packed = new MemoryStream();
+
+            using (var zlib = new ZLibStream(packed, CompressionLevel.SmallestSize, true))
+                zlib.Write(Encoding.UTF8.GetBytes(text));
+
+            return $"{PageUrl}#{Base64Url.EncodeToString(packed.ToArray())}";
+        }
+
+        /// <summary>Turns a link to the web page, which can have other text around it, into one that opens here.</summary>
+        /// <returns>Null if there isn't one.</returns>
+        public static string? FromPage(string? text)
+        {
+            var start = text?.IndexOf($"{PageUrl}#", StringComparison.OrdinalIgnoreCase) ?? -1;
+
+            if (start < 0)
+                return null;
+
+            var data = text![(start + PageUrl.Length + 1)..];
+            var end = data.AsSpan().IndexOfAnyExcept(DataCharacters);
+            return $"{Scheme}://import?{Data}{(end < 0 ? data : data[..end])}";
+        }
 
         /// <param name="error">What to tell the user, or null if it was read.</param>
         /// <returns>Null if it can't be read.</returns>
@@ -52,7 +74,7 @@ namespace ODEliteTracker.Models.Engineering
                 //Reported below
             }
 
-            error = "Part of that link is missing or has changed. Try it again from the website, or copy the build's SLEF export and choose Import Build.";
+            error = "Part of that link is missing or has changed. Try it again from the website, or copy a share code or the build's SLEF export and choose Import Build.";
             return null;
         }
     }

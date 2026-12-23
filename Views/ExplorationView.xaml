@@ -482,7 +482,7 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition />
                             </Grid.RowDefinitions>
-                            <TextBlock Text="Systems listed here will be ignored from carto value calcuations and not shown in the unsold list"
+                            <TextBlock Text="Systems listed here will be ignored from carto value calculations and not shown in the unsold list"
                                        Foreground="{DynamicResource Header}"
                                        FontSize="{DynamicResource AppFontSmall}"
                                        Margin="5" />
@@ -867,7 +867,7 @@
                                     <StackPanel Orientation="Vertical"
                                                 Margin="{StaticResource CheckBoxMargin}"
                                                 Width="{StaticResource BodyIconPanelWidth}">
-                                        <TextBlock Text="Earthkike Body"
+                                        <TextBlock Text="Earthlike Body"
                                                    FontSize="{DynamicResource AppFontSmall}"
                                                    HorizontalAlignment="Center"
                                                    Width="100"
@@ -1005,7 +1005,7 @@
                                         </Border>
                                         <CheckBox HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
-                                                  Content="First Fottfall"
+                                                  Content="First Footfall"
                                                   Style="{DynamicResource CheckBoxStyle}"
                                                   IsChecked="{Binding BodyDisplayOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyInfoDisplay.Footfall}, Mode=OneWay}"
                                                   Command="{Binding SetBodyInfoDisplayCommand}"
@@ -1998,7 +1998,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.LargeRocky}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.LargeRocky}, Mode=OneWay}"
-                                              Content="Large Radius Lanable Rocky Body" />
+                                              Content="Large Radius Landable Rocky Body" />
                                     <sliders:SliderWithTextBox Grid.Row="1"
                                                                Value="{Binding ViewSettings.BodyNotificationOptions.LargeRadiusRocky}"
                                                                Minimum="1000"
@@ -2031,7 +2031,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.ShepherdMoon}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.ShepherdMoon}, Mode=OneWay}"
-                                              Content="Sheperd Moon" />
+                                              Content="Shepherd Moon" />
 
                                     <CheckBox Style="{DynamicResource CheckBoxStyle}"
                                               IsThreeState="False"
@@ -2041,7 +2041,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.GeoSignals}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.GeoSignals}, Mode=OneWay}"
-                                              Content="Geologival Signals" />
+                                              Content="Geological Signals" />
 
                                     <CheckBox Style="{DynamicResource CheckBoxStyle}"
                                               IsThreeState="False"

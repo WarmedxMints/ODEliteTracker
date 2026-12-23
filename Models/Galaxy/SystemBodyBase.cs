@@ -32,6 +32,7 @@ namespace ODEliteTracker.Models.Galaxy
             Owner = owner;
             BodyId = e.BodyId;
             BodyName = e.Name;
+            IsBarycentre = e.Type == "Barycentre";
         }
 
         public SystemBodyBase(StarSystem owner, SpanshApiBody e)
@@ -52,8 +53,10 @@ namespace ODEliteTracker.Models.Galaxy
             OrbitalPeriod = scan.OrbitalPeriod / 86400;
             AscendingNode = scan.AscendingNode;
             MeanAnomaly = scan.MeanAnomaly;
+            OrbitDate = scan.Timestamp;
             DistanceFromArrivalLs = scan.SemiMajorAxis / 299792458;
             BodyName = "Barycenter";
+            IsBarycentre = true;
         }
 
         public SystemBodyBase(FSSBodySignalsEvent.FSSBodySignalsEventArgs fssBodySignals, StarSystem starSystem)
@@ -81,11 +84,17 @@ namespace ODEliteTracker.Models.Galaxy
         }
 
         public StarSystem Owner { get; protected set; }
+        /// <summary>The point two or more bodies orbit, not a body.</summary>
+        public bool IsBarycentre { get; }
         public double AscendingNode { get; protected set; }
         public int BodyId { get; protected set; }
         public string BodyName { get; protected set; }
         public double Eccentricity { get; protected set; }
         public double MeanAnomaly { get; protected set; }
+        /// <summary>When the body was at its mean anomaly.</summary>
+        public DateTime OrbitDate { get; protected set; } = DateTime.MinValue;
+        /// <summary>Journals from before 2021 don't have these two, so there is no telling where the body was.</summary>
+        public bool HasOrbitPosition => OrbitDate > DateTime.MinValue && (MeanAnomaly != 0 || AscendingNode != 0);
         public double OrbitalInclination { get; protected set; }
         public double OrbitalPeriod { get; protected set; }
         public double Periapsis { get; protected set; }

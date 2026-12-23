@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.ExplorationView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:appcontrols="clr-namespace:ODEliteTracker.Controls"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
@@ -845,15 +846,12 @@
                                                 Width="{StaticResource BodyIconPanelWidth}">
                                         <Border Background="{DynamicResource DataGridRowUnknownBodyBackground}"
                                                 Width="20">
-                                            <Rectangle Fill="{DynamicResource DataGridRowUnknownBodyForeGround}"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center"
-                                                       Height="18"
-                                                       Width="18">
-                                                <Rectangle.OpacityMask>
-                                                    <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/planet.png" />
-                                                </Rectangle.OpacityMask>
-                                            </Rectangle>
+                                            <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.RockyBody}"
+                                                                   Fill="{DynamicResource DataGridRowUnknownBodyForeGround}"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"
+                                                                   Height="18"
+                                                                   Width="18" />
                                         </Border>
                                         <CheckBox Content="Body Icon"
                                                   HorizontalAlignment="Left"
@@ -945,15 +943,12 @@
                                                 Width="{StaticResource BodyIconPanelWidth}">
                                         <Border Background="{DynamicResource DataGridRowUnknownBodyBackground}"
                                                 Width="30">
-                                            <Rectangle Fill="{DynamicResource DataGridRowUnknownBodyForeGround}"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center"
-                                                       Height="18"
-                                                       Width="18">
-                                                <Rectangle.OpacityMask>
-                                                    <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/binoculars.png" />
-                                                </Rectangle.OpacityMask>
-                                            </Rectangle>
+                                            <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Telescope}"
+                                                                   Fill="{DynamicResource DataGridRowUnknownBodyForeGround}"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"
+                                                                   Height="18"
+                                                                   Width="18" />
                                         </Border>
                                         <CheckBox HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
@@ -969,15 +964,12 @@
                                                 Width="{StaticResource BodyIconPanelWidth}">
                                         <Border Background="{DynamicResource DataGridRowUnknownBodyBackground}"
                                                 Width="30">
-                                            <Rectangle Fill="{DynamicResource DataGridRowUnknownBodyForeGround}"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center"
-                                                       Height="18"
-                                                       Width="18">
-                                                <Rectangle.OpacityMask>
-                                                    <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/moon-landing.png" />
-                                                </Rectangle.OpacityMask>
-                                            </Rectangle>
+                                            <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.FlagOnMoon}"
+                                                                   Fill="{DynamicResource DataGridRowUnknownBodyForeGround}"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"
+                                                                   Height="18"
+                                                                   Width="18" />
                                         </Border>
                                         <CheckBox HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
@@ -993,15 +985,12 @@
                                                 Width="{StaticResource BodyIconPanelWidth}">
                                         <Border Background="{DynamicResource DataGridRowUnknownBodyBackground}"
                                                 Width="30">
-                                            <Rectangle Fill="{DynamicResource DataGridRowUnknownBodyForeGround}"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center"
-                                                       Height="18"
-                                                       Width="18">
-                                                <Rectangle.OpacityMask>
-                                                    <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/footfall.png" />
-                                                </Rectangle.OpacityMask>
-                                            </Rectangle>
+                                            <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.BootPrint}"
+                                                                   Fill="{DynamicResource DataGridRowUnknownBodyForeGround}"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"
+                                                                   Height="18"
+                                                                   Width="18" />
                                         </Border>
                                         <CheckBox HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
@@ -1017,15 +1006,12 @@
                                                 Width="{StaticResource BodyIconPanelWidth}">
                                         <Border Background="{DynamicResource DataGridRowUnknownBodyBackground}"
                                                 Width="30">
-                                            <Rectangle Fill="{DynamicResource DataGridRowUnknownBodyForeGround}"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center"
-                                                       Height="18"
-                                                       Width="18">
-                                                <Rectangle.OpacityMask>
-                                                    <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/cooling-tower.png" />
-                                                </Rectangle.OpacityMask>
-                                            </Rectangle>
+                                            <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Sprout}"
+                                                                   Fill="{DynamicResource DataGridRowUnknownBodyForeGround}"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"
+                                                                   Height="18"
+                                                                   Width="18" />
                                         </Border>
                                         <CheckBox HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
@@ -1041,15 +1027,12 @@
                                                 Width="{StaticResource BodyIconPanelWidth}">
                                         <Border Background="{DynamicResource DataGridRowUnknownBodyBackground}"
                                                 Width="30">
-                                            <Rectangle Fill="{DynamicResource DataGridRowUnknownBodyForeGround}"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center"
-                                                       Height="18"
-                                                       Width="18">
-                                                <Rectangle.OpacityMask>
-                                                    <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/saturn.png" />
-                                                </Rectangle.OpacityMask>
-                                            </Rectangle>
+                                            <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Rings}"
+                                                                   Fill="{DynamicResource DataGridRowUnknownBodyForeGround}"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"
+                                                                   Height="18"
+                                                                   Width="18" />
                                         </Border>
                                         <CheckBox HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
@@ -1066,15 +1049,12 @@
                                         <StackPanel Orientation="Horizontal"
                                                     Background="{DynamicResource DataGridRowUnknownBodyBackground}"
                                                     Width="40">
-                                            <Rectangle Fill="{DynamicResource DataGridRowUnknownBodyForeGround}"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center"
-                                                       Height="18"
-                                                       Width="18">
-                                                <Rectangle.OpacityMask>
-                                                    <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/volcano.png" />
-                                                </Rectangle.OpacityMask>
-                                            </Rectangle>
+                                            <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Volcano}"
+                                                                   Fill="{DynamicResource DataGridRowUnknownBodyForeGround}"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"
+                                                                   Height="18"
+                                                                   Width="18" />
                                             <TextBlock Text="3"
                                                        Margin="3,0,0,0"
                                                        HorizontalAlignment="Center"
@@ -1097,15 +1077,12 @@
                                         <StackPanel Orientation="Horizontal"
                                                     Background="{DynamicResource DataGridRowUnknownBodyBackground}"
                                                     Width="40">
-                                            <Rectangle Fill="{DynamicResource DataGridRowUnknownBodyForeGround}"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center"
-                                                       Height="18"
-                                                       Width="18">
-                                                <Rectangle.OpacityMask>
-                                                    <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/DNA.png" />
-                                                </Rectangle.OpacityMask>
-                                            </Rectangle>
+                                            <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Helix}"
+                                                                   Fill="{DynamicResource DataGridRowUnknownBodyForeGround}"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"
+                                                                   Height="18"
+                                                                   Width="18" />
                                             <TextBlock Text="8"
                                                        Margin="3,0,0,0"
                                                        HorizontalAlignment="Center"
@@ -1128,15 +1105,12 @@
                                         <StackPanel Orientation="Horizontal"
                                                     Background="{DynamicResource DataGridRowUnknownBodyBackground}"
                                                     Width="40">
-                                            <Rectangle Fill="{DynamicResource DataGridRowUnknownBodyForeGround}"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center"
-                                                       Height="18"
-                                                       Width="18">
-                                                <Rectangle.OpacityMask>
-                                                    <ImageBrush ImageSource="/Assets/Icons/pickaxe.png" />
-                                                </Rectangle.OpacityMask>
-                                            </Rectangle>
+                                            <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Pickaxe}"
+                                                                   Fill="{DynamicResource DataGridRowUnknownBodyForeGround}"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"
+                                                                   Height="18"
+                                                                   Width="18" />
                                             <TextBlock Text="8"
                                                        Margin="3,0,0,0"
                                                        HorizontalAlignment="Center"
@@ -1533,11 +1507,11 @@
                                                                         CellStyle="{StaticResource ExplorationCellCenterContentRightBorder}">
                                                     <DataGridTemplateColumn.CellTemplate>
                                                         <DataTemplate>
-                                                            <Rectangle Style="{StaticResource BodyRectangle}"
-                                                                       HorizontalAlignment="Center"
-                                                                       VerticalAlignment="Center"
-                                                                       Height="20"
-                                                                       Width="20" />
+                                                            <appcontrols:DrawnIcon Style="{StaticResource BodyRectangle}"
+                                                                                   HorizontalAlignment="Center"
+                                                                                   VerticalAlignment="Center"
+                                                                                   Height="20"
+                                                                                   Width="20" />
                                                         </DataTemplate>
                                                     </DataGridTemplateColumn.CellTemplate>
                                                 </DataGridTemplateColumn>
@@ -1668,11 +1642,11 @@
                                                                                         CellStyle="{StaticResource ExplorationCellCenterContentRightBorder}">
                                                                     <DataGridTemplateColumn.CellTemplate>
                                                                         <DataTemplate>
-                                                                            <Rectangle Style="{StaticResource BodyRectangle}"
-                                                                                       HorizontalAlignment="Center"
-                                                                                       VerticalAlignment="Center"
-                                                                                       Height="20"
-                                                                                       Width="20" />
+                                                                            <appcontrols:DrawnIcon Style="{StaticResource BodyRectangle}"
+                                                                                                   HorizontalAlignment="Center"
+                                                                                                   VerticalAlignment="Center"
+                                                                                                   Height="20"
+                                                                                                   Width="20" />
                                                                         </DataTemplate>
                                                                     </DataGridTemplateColumn.CellTemplate>
                                                                 </DataGridTemplateColumn>

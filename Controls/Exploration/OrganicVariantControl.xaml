@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Exploration.OrganicVariantControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:appcontrols="clr-namespace:ODEliteTracker.Controls"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration" 
@@ -24,15 +25,13 @@
         <ListBox.ItemTemplate>
             <DataTemplate>
                 <StackPanel Orientation="Horizontal">                  
-                    <Rectangle Height="20"
-                               Width="20"
-                               ToolTip="Possible new personal Codex entry"
-                               Fill="{DynamicResource Header}">
-                        <Rectangle.OpacityMask>
-                            <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/organic-structure.png" />
-                        </Rectangle.OpacityMask>
-                        <Rectangle.Style>
-                            <Style TargetType="{x:Type Rectangle}">
+                    <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Microbe}"
+                                           Height="20"
+                                           Width="20"
+                                           ToolTip="Possible new personal Codex entry"
+                                           Fill="{DynamicResource Header}">
+                        <appcontrols:DrawnIcon.Style>
+                            <Style TargetType="{x:Type appcontrols:DrawnIcon}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding NewCodex}"
                                                  Value="False">
@@ -51,8 +50,8 @@
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
-                        </Rectangle.Style>
-                    </Rectangle>
+                        </appcontrols:DrawnIcon.Style>
+                    </appcontrols:DrawnIcon>
                     
                     <TextBlock Text="{Binding Colour}"
                                Margin="5,0" />

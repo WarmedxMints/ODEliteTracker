@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.PopOuts.BodiesPopOutView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:appcontrols="clr-namespace:ODEliteTracker.Controls"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views.PopOuts"
@@ -102,14 +103,11 @@
                                                     CellStyle="{DynamicResource BodyGridNonGridline}">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Rectangle Style="{DynamicResource Rectangle Style}"
-                                                   Visibility="{Binding GeoSignals, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}"
-                                                   Height="18"
-                                                   Width="18">
-                                            <Rectangle.OpacityMask>
-                                                <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/volcano.png" />
-                                            </Rectangle.OpacityMask>
-                                        </Rectangle>
+                                        <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Volcano}"
+                                                               Style="{DynamicResource Rectangle Style}"
+                                                               Visibility="{Binding GeoSignals, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}"
+                                                               Height="18"
+                                                               Width="18" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
@@ -130,14 +128,11 @@
                                                     CellStyle="{DynamicResource ExplorationCellCenterContent}">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Rectangle Style="{DynamicResource Rectangle Style}"
-                                                   Visibility="{Binding BiologicalSignals, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}"
-                                                   Height="18"
-                                                   Width="18">
-                                            <Rectangle.OpacityMask>
-                                                <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/DNA.png" />
-                                            </Rectangle.OpacityMask>
-                                        </Rectangle>
+                                        <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Helix}"
+                                                               Style="{DynamicResource Rectangle Style}"
+                                                               Visibility="{Binding BiologicalSignals, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}"
+                                                               Height="18"
+                                                               Width="18" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>

@@ -31,16 +31,6 @@ namespace ODEliteTracker.Controls.Navigation
             DependencyProperty.Register(nameof(ButtonIconGeometry), typeof(Geometry), typeof(EliteStyleNavigationButton), new PropertyMetadata());
 
 
-        public ImageSource ButtonImage
-        {
-            get { return (ImageSource)GetValue(ButtonImageProperty); }
-            set { SetValue(ButtonImageProperty, value); }
-        }
-
-        // Using a DependencyProperty as the backing store for ButtonImage.  This enables animation, styling, binding, etc...
-        public static readonly DependencyProperty ButtonImageProperty =
-            DependencyProperty.Register("ButtonImage", typeof(ImageSource), typeof(EliteStyleNavigationButton), new PropertyMetadata());
-
         public EliteStyleNavigationButton()
         {
             DataContext = this;

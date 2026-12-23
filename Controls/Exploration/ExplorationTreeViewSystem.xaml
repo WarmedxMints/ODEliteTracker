@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Exploration.ExplorationTreeViewSystem"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:appcontrols="clr-namespace:ODEliteTracker.Controls"
              xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
@@ -107,13 +108,10 @@
                     Grid.Row="1"
                     Margin="0,0,2,0"
                     Style="{StaticResource CurrentSystemGrid}">
-                <Rectangle Stretch="Uniform"
-                           SnapsToDevicePixels="True"
-                           Height="25"
-                           Width="25"
-                           Style="{StaticResource JumponiumStyle}"
-                           ToolTip="{Binding JumponiumToolTip}">
-                </Rectangle>
+                <appcontrols:DrawnIcon Height="25"
+                                       Width="25"
+                                       Style="{StaticResource JumponiumStyle}"
+                                       ToolTip="{Binding JumponiumToolTip}" />
             </Border>
 
             <TextBlock Grid.Column="4"
@@ -265,13 +263,13 @@
                                         Source={StaticResource proxy},
                                         Converter={StaticResource EnumFlagToVisibilty}, 
                                         ConverterParameter={x:Static models:BodyInfoDisplay.BodyIcon}, Mode=OneWay}">
-                                    <Rectangle Style="{DynamicResource BodyRectangle}"
-                                               DataContext="{Binding Body}"
-                                               Visibility="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=DataContext.IsBarycentre, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
-                                               HorizontalAlignment="Left"
-                                               VerticalAlignment="Center"
-                                               Height="18"
-                                               Width="18" />
+                                    <appcontrols:DrawnIcon Style="{DynamicResource BodyRectangle}"
+                                                           DataContext="{Binding Body}"
+                                                           Visibility="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=DataContext.IsBarycentre, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
+                                                           HorizontalAlignment="Left"
+                                                           VerticalAlignment="Center"
+                                                           Height="18"
+                                                           Width="18" />
                                     <!--Two bodies going round one point-->
                                     <Path Data="M 9,0 A 9,9 0 1 1 8.99,0 Z M 3,9 A 2.5,2.5 0 1 1 3,9.01 Z M 15,9 A 2.5,2.5 0 1 1 15,9.01 Z"
                                           Stroke="{DynamicResource Header}"
@@ -340,16 +338,13 @@
                                         CellStyle="{StaticResource ExplorationCellCenterContentNoBorder}">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Rectangle Style="{StaticResource Rectangle Style}"
-                                       Height="18"
-                                       Width="18"
-                                       DataContext="{Binding Body}"
-                                       Visibility="{Binding WasDiscovered, FallbackValue=Collapsed, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
-                                       Margin="0,0,3,0">
-                                <Rectangle.OpacityMask>
-                                    <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/binoculars.png" />
-                                </Rectangle.OpacityMask>
-                            </Rectangle>
+                            <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Telescope}"
+                                                   Style="{StaticResource Rectangle Style}"
+                                                   Height="18"
+                                                   Width="18"
+                                                   DataContext="{Binding Body}"
+                                                   Visibility="{Binding WasDiscovered, FallbackValue=Collapsed, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
+                                                   Margin="0,0,3,0" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
@@ -360,16 +355,13 @@
                                         CellStyle="{StaticResource ExplorationCellCenterContentNoBorder}">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Rectangle Style="{StaticResource Rectangle Style}"
-                                       Height="18"
-                                       Width="18"
-                                       DataContext="{Binding Body}"
-                                       Visibility="{Binding WasMapped, FallbackValue=Collapsed, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
-                                       Margin="0,0,3,0">
-                                <Rectangle.OpacityMask>
-                                    <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/moon-landing.png" />
-                                </Rectangle.OpacityMask>
-                            </Rectangle>
+                            <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.FlagOnMoon}"
+                                                   Style="{StaticResource Rectangle Style}"
+                                                   Height="18"
+                                                   Width="18"
+                                                   DataContext="{Binding Body}"
+                                                   Visibility="{Binding WasMapped, FallbackValue=Collapsed, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
+                                                   Margin="0,0,3,0" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
@@ -380,16 +372,13 @@
                                         CellStyle="{StaticResource ExplorationCellCenterContentNoBorder}">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Rectangle Style="{StaticResource Rectangle Style}"
-                                       Height="18"
-                                       Width="18"
-                                       DataContext="{Binding Body}"
-                                       Visibility="{Binding WasFootfalled, FallbackValue=Collapsed, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
-                                       Margin="0,0,3,0">
-                                <Rectangle.OpacityMask>
-                                    <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/footfall.png" />
-                                </Rectangle.OpacityMask>
-                            </Rectangle>
+                            <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.BootPrint}"
+                                                   Style="{StaticResource Rectangle Style}"
+                                                   Height="18"
+                                                   Width="18"
+                                                   DataContext="{Binding Body}"
+                                                   Visibility="{Binding WasFootfalled, FallbackValue=Collapsed, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
+                                                   Margin="0,0,3,0" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
@@ -400,16 +389,13 @@
                                         CellStyle="{StaticResource ExplorationCellCenterContentNoBorder}">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Rectangle Style="{StaticResource Rectangle Style}"
-                                       Height="18"
-                                       Width="18"
-                                       DataContext="{Binding Body}"
-                                       Visibility="{Binding Terraformable, FallbackValue=Collapsed, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}"
-                                       Margin="0,0,3,0">
-                                <Rectangle.OpacityMask>
-                                    <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/cooling-tower.png" />
-                                </Rectangle.OpacityMask>
-                            </Rectangle>
+                            <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Sprout}"
+                                                   Style="{StaticResource Rectangle Style}"
+                                                   Height="18"
+                                                   Width="18"
+                                                   DataContext="{Binding Body}"
+                                                   Visibility="{Binding Terraformable, FallbackValue=Collapsed, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}"
+                                                   Margin="0,0,3,0" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
@@ -420,15 +406,12 @@
                                         CellStyle="{StaticResource ExplorationCellCenterContentNoBorder}">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Rectangle Style="{StaticResource Rectangle Style}"
-                                       Visibility="{Binding HasRings, FallbackValue=Collapsed, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}"
-                                       Height="18"
-                                       DataContext="{Binding Body}"
-                                       Width="18">
-                                <Rectangle.OpacityMask>
-                                    <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/saturn.png" />
-                                </Rectangle.OpacityMask>
-                            </Rectangle>
+                            <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Rings}"
+                                                   Style="{StaticResource Rectangle Style}"
+                                                   Visibility="{Binding HasRings, FallbackValue=Collapsed, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}"
+                                                   Height="18"
+                                                   DataContext="{Binding Body}"
+                                                   Width="18" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
@@ -441,14 +424,11 @@
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal"
                                         Visibility="{Binding Body.GeoSignals, FallbackValue=Collapsed, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}">
-                                <Rectangle Style="{StaticResource Rectangle Style}"
-                                           Height="18"
-                                           DataContext="{Binding Body}"
-                                           Width="18">
-                                    <Rectangle.OpacityMask>
-                                        <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/volcano.png" />
-                                    </Rectangle.OpacityMask>
-                                </Rectangle>
+                                <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Volcano}"
+                                                       Style="{StaticResource Rectangle Style}"
+                                                       Height="18"
+                                                       DataContext="{Binding Body}"
+                                                       Width="18" />
                                 <TextBlock
                                            Margin="2"
                                            Text="{Binding Body.GeoSignals}" />
@@ -465,14 +445,11 @@
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal"
                                         Visibility="{Binding Body.BiologicalSignals, FallbackValue=Collapsed, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}">
-                                <Rectangle Style="{StaticResource Rectangle Style}"
-                                           Height="18"
-                                           DataContext="{Binding Body}"
-                                           Width="18">
-                                    <Rectangle.OpacityMask>
-                                        <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/DNA.png" />
-                                    </Rectangle.OpacityMask>
-                                </Rectangle>
+                                <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Helix}"
+                                                       Style="{StaticResource Rectangle Style}"
+                                                       Height="18"
+                                                       DataContext="{Binding Body}"
+                                                       Width="18" />
                                 <TextBlock
                                            Margin="2"
                                            Text="{Binding Body.BiologicalSignals}" />
@@ -492,14 +469,11 @@
                                     <ColumnDefinition Width="20" />
                                     <ColumnDefinition Width="25" />
                                 </Grid.ColumnDefinitions>
-                                <Rectangle Style="{StaticResource Rectangle Style}"
-                                           Height="18"
-                                           DataContext="{Binding Body}"
-                                           Width="18">
-                                    <Rectangle.OpacityMask>
-                                        <ImageBrush ImageSource="/Assets/Icons/pickaxe.png" />
-                                    </Rectangle.OpacityMask>
-                                </Rectangle>
+                                <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Pickaxe}"
+                                                       Style="{StaticResource Rectangle Style}"
+                                                       Height="18"
+                                                       DataContext="{Binding Body}"
+                                                       Width="18" />
                                 <TextBlock
                                            Grid.Column="1"
                                            HorizontalAlignment="Right"

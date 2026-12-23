@@ -182,7 +182,7 @@ namespace ODEliteTracker.Controls
             return image;
         }
 
-        private static Geometry CreateFrozen(string pathData)
+        internal static Geometry CreateFrozen(string pathData)
         {
             var geometry = Geometry.Parse(pathData);
             geometry.Freeze();

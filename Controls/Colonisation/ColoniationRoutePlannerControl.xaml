@@ -539,21 +539,12 @@
                                              Header=" ">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Rectangle Opacity="1"
-                                           Height="18"
-                                           Width="18"
-                                           Fill="ForestGreen"
-                                           Visibility="{Binding Hub, Converter={StaticResource BoolToVis}}">
-                                    <Rectangle.OpacityMask>
-                                        <VisualBrush Stretch="Uniform">
-                                            <VisualBrush.Visual>
-                                                <Viewbox Stretch="Uniform">
-                                                    <Image Source="/Assets/Icons/cooling-tower.png" />
-                                                </Viewbox>
-                                            </VisualBrush.Visual>
-                                        </VisualBrush>
-                                    </Rectangle.OpacityMask>
-                                </Rectangle>
+                                <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.CoolingTower}"
+                                                       Opacity="1"
+                                                       Height="18"
+                                                       Width="18"
+                                                       Fill="ForestGreen"
+                                                       Visibility="{Binding Hub, Converter={StaticResource BoolToVis}}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>

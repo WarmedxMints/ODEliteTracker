@@ -277,7 +277,6 @@ namespace ODEliteTracker.Services
 
         private bool GetButton(Type type, out EliteStyleNavigationButton button)
         {
-            ImageSource buttonImage;
             Type targetView;
             string toolTip;
             string label;
@@ -285,98 +284,84 @@ namespace ODEliteTracker.Services
             switch (type.Name)
             {
                 case nameof(MassacreMissionsViewModel):
-                    buttonImage = new BitmapImage(new Uri("/Assets/Icons/assassin.png", UriKind.Relative));
                     targetView = typeof(MassacreMissionsViewModel);
                     btnGeometry = AppIcons.Massacre;
                     toolTip = "Massacre Mission Tracker";
                     label = "Massacre Mission Tracker";
                     break;
                 case nameof(TradeMissionViewModel):
-                    buttonImage = new BitmapImage(new Uri("/Assets/Icons/trade.png", UriKind.Relative));
                     btnGeometry = AppIcons.Trade;
                     targetView = typeof(TradeMissionViewModel);
                     toolTip = "Trade Mission Tracker";
                     label = "Trade Mission Tracker";
                     break;
                 case nameof(ColonisationViewModel):
-                    buttonImage = new BitmapImage(new Uri("/Assets/Icons/ColonisationBtn.png", UriKind.Relative));
                     btnGeometry = AppIcons.Colonisation;
                     targetView = typeof(ColonisationViewModel);
                     toolTip = "Colonisation Tracker";
                     label = "Colonisation Tracker";
                     break;
                 case nameof(BGSViewModel):
-                    buttonImage = new BitmapImage(new Uri("/Assets/Icons/bgs.png", UriKind.Relative));
                     btnGeometry = AppIcons.Bgs;
                     targetView = typeof(BGSViewModel);
                     toolTip = "BGS Tracker";
                     label = "BGS Tracker";
                     break;
                 case nameof(PowerPlayViewModel):
-                    buttonImage = new BitmapImage(new Uri("/Assets/Icons/powerplay.png", UriKind.Relative));
                     btnGeometry = AppIcons.Powerplay;
                     targetView = typeof(PowerPlayViewModel);
                     toolTip = "Powerplay Tracker";
                     label = "Powerplay Tracker";
                     break;
                 case nameof(MiningViewModel):
-                    buttonImage = new BitmapImage(new Uri("/Assets/Icons/Asteroid.png", UriKind.Relative));
                     btnGeometry = AppIcons.Mining;
                     targetView = typeof(MiningViewModel);
                     toolTip = "Mining Tracker";
                     label = "Mining Tracker";
                     break;
                 case nameof(FleetCarrierViewModel):
-                    buttonImage = new BitmapImage(new Uri("/Assets/Icons/fleetcarrier.png", UriKind.Relative));
                     btnGeometry = AppIcons.FleetCarrier;
                     targetView = typeof(FleetCarrierViewModel);
                     toolTip = "Fleet Carrier Tracker";
                     label = "Fleet Carrier Tracker";
                     break;
                 case nameof(SpanshViewModel):
-                    buttonImage = new BitmapImage(new Uri("/Assets/Icons/spanshbtn.png", UriKind.Relative));
                     btnGeometry = AppIcons.Spansh;
                     targetView = typeof(SpanshViewModel);
                     toolTip = "Spansh Route Parser";
                     label = "Spansh Route Parser";
                     break;
                 case nameof(ExplorationViewModel):
-                    buttonImage = new BitmapImage(new Uri("/Assets/Icons/Exploration.png", UriKind.Relative));
                     btnGeometry = AppIcons.Exploration;
                     targetView = typeof(ExplorationViewModel);
                     toolTip = "Exploration Tracker";
                     label = "Exploration Tracker";
                     break;
                 case nameof(ToolsViewModel):
-                    buttonImage = Application.Current.TryFindResource("ToolsSpannerGeometry") as DrawingImage ?? new();
                     btnGeometry = AppIcons.Tools;
                     targetView = typeof(ToolsViewModel);
                     toolTip = "Tools View";
                     label = "Tools View";
                     break;
                 case nameof(HistoryViewModel):
-                    buttonImage = new DrawingImage(new GeometryDrawing(Brushes.White, null, AppIcons.History));
                     btnGeometry = AppIcons.History;
                     targetView = typeof(HistoryViewModel);
                     toolTip = "History";
                     label = "History";
                     break;
                 case nameof(EngineeringViewModel):
-                    buttonImage = new DrawingImage(new GeometryDrawing(Brushes.White, null, AppIcons.Engineering));
                     btnGeometry = AppIcons.Engineering;
                     targetView = typeof(EngineeringViewModel);
                     toolTip = "Engineering Wishlist";
                     label = "Engineering Wishlist";
                     break;
                 case nameof(SystemMapViewModel):
-                    buttonImage = new DrawingImage(new GeometryDrawing(Brushes.White, null, AppIcons.SystemMap));
                     btnGeometry = AppIcons.SystemMap;
                     targetView = typeof(SystemMapViewModel);
                     toolTip = "System Map";
                     label = "System Map";
                     break;
                 case nameof(ColonyPlannerViewModel):
-                    buttonImage = new DrawingImage(new GeometryDrawing(Brushes.White, null, AppIcons.ColonyPlanner));
                     btnGeometry = AppIcons.ColonyPlanner;
                     targetView = typeof(ColonyPlannerViewModel);
                     toolTip = "Colony Planner";
@@ -392,7 +377,6 @@ namespace ODEliteTracker.Services
             button = new EliteStyleNavigationButton
             {
                 Name = $"{toolTip.Replace(" ", "").ToLower()}btn",
-                ButtonImage = buttonImage,
                 TargetView = targetView,
                 ToolTip = toolTip,
                 Label = label,

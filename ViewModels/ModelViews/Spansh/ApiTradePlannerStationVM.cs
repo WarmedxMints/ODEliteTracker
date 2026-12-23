@@ -98,7 +98,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
                     "Dockable Planet Station" or "Planetary Outpost" or "Planetary Port" => "/Assets/Icons/SmallStations/SurfacePort.png",
                     "Settlement" => "/Assets/Icons/SmallStations/Settlement.png",
                     "Mega Ship" => "/Assets/Icons/SmallStations/Mega-Ship_Icon.png",
-                    "Space Construction Depot" or "Planetary Construction Depot" => "/Assets/Icons/SmallStations/ConstructionDepot",
+                    "Space Construction Depot" or "Planetary Construction Depot" => "/Assets/Icons/SmallStations/ConstructionDepot.png",
                     "Asteroid Base" => "/Assets/Icons/SmallStations/Asteroid.png",
                     "Dodec Starport" => "/Assets/Icons/SmallStations/Dodec.png",
                     _ => "/Assets/Icons/SmallStations/Coriolis_sm.png",

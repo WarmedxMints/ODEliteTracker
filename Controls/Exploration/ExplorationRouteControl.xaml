@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Exploration.ExplorationRouteControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:appcontrols="clr-namespace:ODEliteTracker.Controls"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
@@ -97,14 +98,14 @@
                                            VerticalAlignment="Center"
                                            Style="{StaticResource CurrentSystemTextBlock}" />
                             </StackPanel>
-                            <Rectangle Style="{StaticResource BodyRectangleRoute}"
-                                       DataContext="{Binding Body}"
-                                       Visibility="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=DataContext.IsBody, Converter={StaticResource BoolToVis}}"
-                                       HorizontalAlignment="Left"
-                                       Margin="42,0,0,0"
-                                       VerticalAlignment="Center"
-                                       Height="20"
-                                       Width="20" />
+                            <appcontrols:DrawnIcon Style="{StaticResource BodyRectangleRoute}"
+                                                   DataContext="{Binding Body}"
+                                                   Visibility="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=DataContext.IsBody, Converter={StaticResource BoolToVis}}"
+                                                   HorizontalAlignment="Left"
+                                                   Margin="42,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   Height="20"
+                                                   Width="20" />
                         </Grid>
                     </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>

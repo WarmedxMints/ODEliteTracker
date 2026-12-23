@@ -2,6 +2,7 @@
                                x:Class="ODEliteTracker.Notifications.BasicNotificationPart"
                                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                               xmlns:appcontrols="clr-namespace:ODEliteTracker.Controls"
                                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                                xmlns:local="clr-namespace:ODEliteTracker.Notifications"
@@ -27,16 +28,12 @@
                 <RowDefinition />
             </Grid.RowDefinitions>
 
-            <Rectangle Fill="{DynamicResource NotificationForeground}"
-                       HorizontalAlignment="Stretch"
-                       VerticalAlignment="Stretch"
-                       Grid.RowSpan="10"
-                       Margin="10,10,20,10">
-                <Rectangle.OpacityMask>
-                    <ImageBrush  Stretch="Uniform"
-                                 ImageSource="{Binding ImageSource}" />
-                </Rectangle.OpacityMask>
-            </Rectangle>
+            <appcontrols:DrawnIcon Icon="{Binding Icon}"
+                                   Fill="{DynamicResource NotificationForeground}"
+                                   HorizontalAlignment="Stretch"
+                                   VerticalAlignment="Stretch"
+                                   Grid.RowSpan="10"
+                                   Margin="10,10,20,10" />
 
             <TextBlock Text="{Binding Args.Header}"
                        TextWrapping="Wrap"

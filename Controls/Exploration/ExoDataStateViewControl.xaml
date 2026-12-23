@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Exploration.ExoDataStateViewControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:appcontrols="clr-namespace:ODEliteTracker.Controls"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
@@ -89,14 +90,11 @@
                                Foreground="{DynamicResource Header}"
                                FontSize="{DynamicResource AppFontLarge}" />
 
-                    <Rectangle Fill="{DynamicResource PrimaryForeground}"
-                               Width="30"
-                               Grid.Row="1"
-                               Height="30">
-                        <Rectangle.OpacityMask>
-                            <ImageBrush ImageSource="pack://application:,,,/ODEliteTracker;component/Assets/Icons/zoom.png" />
-                        </Rectangle.OpacityMask>
-                    </Rectangle>
+                    <appcontrols:DrawnIcon Icon="{x:Static appcontrols:AppIcons.Zoom}"
+                                           Fill="{DynamicResource PrimaryForeground}"
+                                           Width="30"
+                                           Grid.Row="1"
+                                           Height="30" />
                     <TextBox Style="{DynamicResource EliteTextBox}"
                              x:Name="FilterTextBox"
                              Margin="5"
@@ -167,16 +165,13 @@
                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                 Width="30">
                                 <DataGridTextColumn.Header>
-                                    <Rectangle ToolTip="Signal Count"
-                                               Fill="{DynamicResource PrimaryForeground}"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center"
-                                               Height="20"
-                                               Width="20">
-                                        <Rectangle.OpacityMask>
-                                            <ImageBrush ImageSource="pack://application:,,,/ODEliteTracker;component/Assets/Exploration/NotificationIcons/exobtn.png" />
-                                        </Rectangle.OpacityMask>
-                                    </Rectangle>
+                                    <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Helix}"
+                                                           ToolTip="Signal Count"
+                                                           Fill="{DynamicResource PrimaryForeground}"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           Height="20"
+                                                           Width="20" />
                                 </DataGridTextColumn.Header>
                             </DataGridTextColumn>
                             <DataGridTextColumn Header="Distance"

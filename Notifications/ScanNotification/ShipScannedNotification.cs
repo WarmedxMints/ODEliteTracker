@@ -1,10 +1,12 @@
-﻿using ODEliteTracker.Models.Settings;
+﻿using ODEliteTracker.Controls;
+using ODEliteTracker.Models.Settings;
 using ODMVVM.Commands;
+using ODMVVM.Helpers;
+using System.ComponentModel;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows;
 using ToastNotifications.Core;
-using System.ComponentModel;
-using ODMVVM.Helpers;
 
 namespace ODEliteTracker.Notifications.ScanNotification
 {
@@ -33,7 +35,7 @@ namespace ODEliteTracker.Notifications.ScanNotification
         {
             ClickCommand = new ODRelayCommand(OnClick);
 
-            ImageSource = "/Assets/Icons/assassin-large.png";
+            Icon = AppIcons.Massacre;
 
             var thinBorder = 2;
             var thickBorder = 6;
@@ -80,7 +82,7 @@ namespace ODEliteTracker.Notifications.ScanNotification
         public override NotificationDisplayPart DisplayPart => _displayPart ??= new ShipScannedNotificationPart(this);
 
         public ICommand ClickCommand { get; }
-        public string ImageSource { get; }
+        public Geometry Icon { get; }
         public double? HeaderFontSize => Options.FontSize * 1.2;
         public Thickness TextMargin => Options.FontSize is null ? new(0, 0, 0, 2) : new(0, 0, 0, (double)Options.FontSize / 7);
         public Thickness BorderThickness { get; }

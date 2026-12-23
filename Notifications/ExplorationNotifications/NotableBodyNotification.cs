@@ -1,7 +1,9 @@
-﻿using ODEliteTracker.Models;
+﻿using ODEliteTracker.Controls;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Settings;
+using ODEliteTracker.Models;
 using System.ComponentModel;
+using System.Windows.Media;
 using System.Windows;
 using ToastNotifications.Core;
 
@@ -52,17 +54,17 @@ namespace ODEliteTracker.Notifications.ExplorationNotifications
                     break;
             }
 
-            ImageSource = notification switch
+            Icon = notification switch
             {
-                BodyNotification.GreenGasGiant => "/Assets/Exploration/NotificationIcons/saturn.png",
-                BodyNotification.WideRings or BodyNotification.LandableWithRings =>"/Assets/Exploration/NotificationIcons/saturn.png",
-                BodyNotification.NestedMoon => "/Assets/Exploration/NotificationIcons/nestedmoon.png",
-                BodyNotification.ShepherdMoon => "/Assets/Exploration/NotificationIcons/shepherdmoon.png",
-                BodyNotification.BioSignals => "/Assets/Exploration/NotificationIcons/exobtn.png",
-                BodyNotification.GeoSignals => "/Assets/Exploration/NotificationIcons/volcano.png",
-                BodyNotification.WorthMapping => "/Assets/Exploration/NotificationIcons/UCsmall.png",
-                BodyNotification.MiningSignals => "/Assets/Exploration/NotificationIcons/pickaxe.png",
-                _ => "/Assets/Exploration/NotificationIcons/planet.png",
+                BodyNotification.GreenGasGiant => NotificationIcons.RingedPlanet,
+                BodyNotification.WideRings or BodyNotification.LandableWithRings => NotificationIcons.RingedPlanet,
+                BodyNotification.NestedMoon => NotificationIcons.NestedMoon,
+                BodyNotification.ShepherdMoon => NotificationIcons.ShepherdMoon,
+                BodyNotification.BioSignals => NotificationIcons.Dna,
+                BodyNotification.GeoSignals => NotificationIcons.Eruption,
+                BodyNotification.WorthMapping => NotificationIcons.WorthMapping,
+                BodyNotification.MiningSignals => BodyIcons.Pickaxe,
+                _ => NotificationIcons.CrateredPlanet,
             };
         }
 
@@ -79,7 +81,7 @@ namespace ODEliteTracker.Notifications.ExplorationNotifications
         public BodyNotification Notification { get; }
         public string Header { get; }
         //public string BodyName { get; }
-        public string ImageSource { get; }
+        public Geometry Icon { get; }
         public List<string> Messages { get; }
         public double ImageMinSize { get; }
     }

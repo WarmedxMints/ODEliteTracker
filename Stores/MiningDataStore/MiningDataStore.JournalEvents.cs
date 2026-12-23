@@ -1,38 +1,12 @@
 ﻿using EliteJournalReader;
 using EliteJournalReader.Events;
 using ODEliteTracker.Models.Mining;
-using ODEliteTracker.Models.Ship;
 using ODJournalDatabase.JournalManagement;
-using ODMVVM.Events;
 
 namespace ODEliteTracker.Stores
 {
-    public sealed class MiningDataStore : LogProcessorBase
+    public sealed partial class MiningDataStore
     {
-        public MiningDataStore(IManageJournalEvents journalManager, SharedDataStore sharedData)
-        {
-            this.journalManager = journalManager;
-            this.sharedData = sharedData;
-
-            this.journalManager.RegisterLogProcessor(this);
-            this.sharedData.ShipCargoUpdatedEvent += OnShipCargoUpdated;
-        }
-
-        private readonly IManageJournalEvents journalManager;
-        private readonly SharedDataStore sharedData;
-
-        private MiningSession? currentSession;
-        private readonly List<MiningSession> sessions = [];
-        private MiningProspector? latestProspector;
-        internal MiningSession? CurrentSession => currentSession;
-        internal List<MiningSession> Sessions => sessions;
-        internal MiningProspector? LatestProspector => latestProspector;
-
-        internal ODEventHandler CurrentSessionUpdated = new();
-        internal ODEventHandler SessionsUpdated = new();
-        internal ODEventHandler LatestProspectorUpdated = new();
-
-        public override string StoreName => "Mining";
         public override Dictionary<JournalTypeEnum, bool> EventsToParse
         {
             get => new()
@@ -51,20 +25,6 @@ namespace ODEliteTracker.Stores
                 { JournalTypeEnum.MiningRefined, true},
                 { JournalTypeEnum.ProspectedAsteroid, true},
             };
-        }
-
-        public override void ClearData()
-        {
-            currentSession = null;
-            sessions.Clear();
-            latestProspector = null;
-            IsLive = false;
-        }
-
-        public override void Dispose()
-        {
-            this.journalManager.UnregisterLogProcessor(this);
-            this.sharedData.ShipCargoUpdatedEvent -= OnShipCargoUpdated;
         }
 
         public override void ParseJournalEvent(JournalEntry evt)
@@ -164,71 +124,5 @@ namespace ODEliteTracker.Stores
 
             return MiningContent.Low;
         }
-
-        private void TiggerProspectorUpdateEvent()
-        {
-            if (IsLive == false)
-                return;
-
-            LatestProspectorUpdated?.Invoke(this, EventArgs.Empty);
-        }
-
-        private void TriggerCurrentSessionEvent()
-        {
-            if (IsLive == false || currentSession == null)
-            {
-                return;
-            }
-
-            CurrentSessionUpdated?.Invoke(this, EventArgs.Empty);
-        }
-
-        private void CheckSession(DateTime time)
-        {
-            if (currentSession == null)
-            {
-                return;
-            }
-
-            if (currentSession.HasData == false)
-            {
-                currentSession = null;
-                latestProspector = null;
-                if (IsLive)
-                {
-                    LatestProspectorUpdated?.Invoke(this, EventArgs.Empty);
-                    CurrentSessionUpdated?.Invoke(this, EventArgs.Empty);
-                }
-                return;
-            }
-            currentSession.TimeFinished = time;
-            if (latestProspector != null)
-            {
-                currentSession.AddProspector(latestProspector);
-            }
-            var clone = currentSession.Clone();
-
-            if (clone == null)
-            {
-                return;
-            }
-
-            sessions.Add(clone);
-            currentSession = null;
-            latestProspector = null;
-            if (IsLive)
-            {
-                LatestProspectorUpdated?.Invoke(this, EventArgs.Empty);
-                CurrentSessionUpdated?.Invoke(this, EventArgs.Empty);
-                SessionsUpdated?.Invoke(this, EventArgs.Empty);
-            }
-        }
-
-        #region Event Listeners
-        private void OnShipCargoUpdated(object? sender, ShipInfo? e)
-        {
-            //throw new NotImplementedException();
-        }
-        #endregion
     }
 }

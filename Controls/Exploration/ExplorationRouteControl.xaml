@@ -16,7 +16,7 @@
              d:DesignHeight="450"
              d:DesignWidth="800">
     <DataGrid x:Name="SystemGrid"
-              ItemsSource="{Binding Route}"
+              ItemsSource="{Binding RouteRows}"
               Background="Transparent"
               Style="{StaticResource BaseDataGridStyle}"
               CellStyle="{StaticResource ExplorationCell}"
@@ -25,53 +25,87 @@
               RowHeight="22"
               EnableRowVirtualization="True"
               HorizontalScrollBarVisibility="Disabled"
-              VerticalScrollBarVisibility="Auto"
-              Loaded="DataGrid_Loaded"
-              Unloaded="DataGrid_Unloaded">
+              VerticalScrollBarVisibility="Auto">
         <DataGrid.Resources>
             <odmvvm:WpfBindingProxy x:Key="proxy"
                                     Data="{Binding }" />
             <odmvvm:WpfBindingProxy x:Key="controlProxy"
-                                    Data="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ExplorationRouteControl}} }" />           
-
+                                    Data="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ExplorationRouteControl}} }" />
+            <ContextMenu x:Key="RouteMenu"
+                         Placement="Top">
+                <MenuItem Header="Open On Spansh"
+                          Command="{Binding Data.OpenSpanshCommand, Source={StaticResource proxy}}"
+                          CommandParameter="{Binding Owner}"
+                          Style="{StaticResource EliteContextMenuItemStyle}" />
+                <MenuItem Header="Copy Name To Clipboard"
+                          Command="{Binding Data.CopyToClipboardCommand, Source={StaticResource proxy}}"
+                          CommandParameter="{Binding Owner.Name}"
+                          Style="{StaticResource EliteContextMenuItemStyle}" />
+                <MenuItem Header="Copy Address To Clipboard"
+                          Command="{Binding Data.CopyToClipboardCommand, Source={StaticResource proxy}}"
+                          CommandParameter="{Binding Owner.Address}"
+                          Style="{StaticResource EliteContextMenuItemStyle}" />
+            </ContextMenu>
         </DataGrid.Resources>
-        <DataGrid.RowStyle>
-            <Style TargetType="{x:Type DataGridRow}"
-                   BasedOn="{StaticResource ExplorationSystemRows}">
-                <Setter Property="ContextMenu">
-                    <Setter.Value>
-                        <ContextMenu Placement="Top">
-                            <MenuItem Header="Open On Spansh"
-                                      Command="{Binding Data.OpenSpanshCommand, Source={StaticResource proxy}}"
-                                      CommandParameter="{Binding }"
-                                      Style="{StaticResource EliteContextMenuItemStyle}" />
-                            <MenuItem Header="Copy Name To Clipboard"
-                                      Command="{Binding Data.CopyToClipboardCommand, Source={StaticResource proxy}}"
-                                      CommandParameter="{Binding Name}"
-                                      Style="{StaticResource EliteContextMenuItemStyle}" />
-                            <MenuItem Header="Copy Address To Clipboard"
-                                      Command="{Binding Data.CopyToClipboardCommand, Source={StaticResource proxy}}"
-                                      CommandParameter="{Binding Address}"
-                                      Style="{StaticResource EliteContextMenuItemStyle}" />
-                        </ContextMenu>
-                    </Setter.Value>
-                </Setter>
-            </Style>
-        </DataGrid.RowStyle>
+        <DataGrid.RowStyleSelector>
+            <local:RouteRowStyleSelector>
+                <local:RouteRowStyleSelector.System>
+                    <Style TargetType="{x:Type DataGridRow}">
+                        <Setter Property="BorderThickness"
+                                Value="0" />
+                        <Setter Property="Margin"
+                                Value="0 2" />
+                        <Setter Property="ContextMenu"
+                                Value="{StaticResource RouteMenu}" />
+                        <Setter Property="Background"
+                                Value="{DynamicResource DataGridRowUnknownBodyBackground}" />
+                        <Setter Property="Foreground"
+                                Value="{DynamicResource DataGridRowUnknownBodyForeGround}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding System.KnownToApi}"
+                                         Value="True">
+                                <Setter Property="Background"
+                                        Value="{DynamicResource DataGridRowKnownBodyBackground}" />
+                                <Setter Property="Foreground"
+                                        Value="{DynamicResource DataGridRowKnownBodyForeGround}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </local:RouteRowStyleSelector.System>
+                <local:RouteRowStyleSelector.Body>
+                    <Style TargetType="{x:Type DataGridRow}"
+                           BasedOn="{StaticResource ExplorationRouteBodyRows}">
+                        <Setter Property="ContextMenu"
+                                Value="{StaticResource RouteMenu}" />
+                    </Style>
+                </local:RouteRowStyleSelector.Body>
+            </local:RouteRowStyleSelector>
+        </DataGrid.RowStyleSelector>
         <DataGrid.Columns>
             <!--0-->
             <DataGridTemplateColumn Width="70">
                 <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate>
-                        <StackPanel Orientation="Horizontal"
-                                    HorizontalAlignment="Left">
-                            <Border Background="{Binding StarType, Converter={StaticResource ScoopColourConverter}, Mode=OneWay}"
-                                    Width="5" />
-                            <TextBlock Text="{Binding Path=StarClass, Mode=OneWay}"
-                                       Margin="10,0,0,0"
+                        <Grid>
+                            <StackPanel Orientation="Horizontal"
+                                        Visibility="{Binding IsBody, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
+                                        HorizontalAlignment="Left">
+                                <Border Background="{Binding System.StarType, Converter={StaticResource ScoopColourConverter}, Mode=OneWay}"
+                                        Width="5" />
+                                <TextBlock Text="{Binding Path=System.StarClass, Mode=OneWay}"
+                                           Margin="10,0,0,0"
+                                           VerticalAlignment="Center"
+                                           Style="{StaticResource CurrentSystemTextBlock}" />
+                            </StackPanel>
+                            <Rectangle Style="{StaticResource BodyRectangleRoute}"
+                                       DataContext="{Binding Body}"
+                                       Visibility="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=DataContext.IsBody, Converter={StaticResource BoolToVis}}"
+                                       HorizontalAlignment="Left"
+                                       Margin="42,0,0,0"
                                        VerticalAlignment="Center"
-                                       Style="{StaticResource CurrentSystemTextBlock}" />
-                        </StackPanel>
+                                       Height="20"
+                                       Width="20" />
+                        </Grid>
                     </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
@@ -79,29 +113,50 @@
             <DataGridTemplateColumn Header="NAME"
                                     HeaderStyle="{Binding Source={StaticResource controlProxy}, Path=Data.DataGridHeadLeftStyle, Mode=OneWay}"
                                     Width="*">
+                <DataGridTemplateColumn.CellStyle>
+                    <Style TargetType="{x:Type DataGridCell}"
+                           BasedOn="{StaticResource ExplorationCell}">
+                        <Setter Property="Panel.ZIndex"
+                                Value="1" />
+                    </Style>
+                </DataGridTemplateColumn.CellStyle>
                 <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate>
-                        <Border>
-                            <Grid>
-                                <TextBlock Text="{Binding Path=Name, Mode=OneWay}"
-                                           HorizontalAlignment="Left"
-                                           VerticalAlignment="Center"
-                                           Margin="5,0,0,0">
-                                    <TextBlock.Style>
-                                        <Style TargetType="{x:Type TextBlock}"
-                                               BasedOn="{StaticResource CurrentSystemTextBlock}">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding VisitedByCommander}"
-                                                             Value="True">
-                                                    <Setter Property="Foreground"
-                                                            Value="{StaticResource LowGravity}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                            </Grid>
-                        </Border>
+                        <Grid>
+                            <TextBlock Text="{Binding Path=System.Name, Mode=OneWay}"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Center"
+                                       Margin="5,0,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="{x:Type TextBlock}"
+                                           BasedOn="{StaticResource CurrentSystemTextBlock}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding System.VisitedByCommander}"
+                                                         Value="True">
+                                                <Setter Property="Foreground"
+                                                        Value="{StaticResource LowGravity}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <!--Moved across so it reads as part of the system above.
+                            The next two cells are empty for a body, and a canvas lets a long type run over them-->
+                            <Canvas VerticalAlignment="Center"
+                                    Height="20"
+                                    Visibility="{Binding IsBody, Converter={StaticResource BoolToVis}}">
+                                <StackPanel Orientation="Horizontal"
+                                            Canvas.Left="14"
+                                            Height="20">
+                                    <TextBlock Text="{Binding Body.BodyNameLocal, Mode=OneWay}"
+                                               MinWidth="55"
+                                               Margin="0,0,10,0"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Body.Type, Mode=OneWay}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Canvas>
+                        </Grid>
                     </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
@@ -109,88 +164,40 @@
             <DataGridTextColumn Width="50"
                                 FontSize="{DynamicResource AppFontSmall}"
                                 CellStyle="{StaticResource ExplorationCellRightContentNoBorder}"
-                                Binding="{Binding Path=ApiPercentageKnown, Mode=OneWay}" />
-            
-            <DataGridTextColumn Width="90"
-                                FontSize="{DynamicResource AppFontSmall}"
-                                CellStyle="{StaticResource ExplorationCellRightContentNoBorder}"
-                                Binding="{Binding Path=JumpDistanceToSystemString, Mode=OneWay}" />
+                                Binding="{Binding Path=System.ApiPercentageKnown, Mode=OneWay}" />
 
             <DataGridTextColumn Width="90"
                                 FontSize="{DynamicResource AppFontSmall}"
                                 CellStyle="{StaticResource ExplorationCellRightContentNoBorder}"
-                                Binding="{Binding Path=JumpDistanceRemainingString, Mode=OneWay}" />
+                                Binding="{Binding Path=System.JumpDistanceToSystemString, Mode=OneWay}" />
 
-            <DataGridTextColumn Header="VALUE"
-                                Width="100"
-                                Binding="{Binding EsimatedValueString}"
-                                HeaderStyle="{Binding Source={StaticResource controlProxy}, Path=Data.DataGridHeaderCenter, Mode=OneWay}"
-                                CellStyle="{StaticResource ExplorationCellRightContentNoBorder}" />
+            <DataGridTemplateColumn Width="90"
+                                    CellStyle="{StaticResource ExplorationCellRightContentNoBorder}">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <TextBlock Text="{Binding System.JumpDistanceRemainingString, Mode=OneWay}"
+                                       FontSize="{DynamicResource AppFontSmall}" />
+                            <TextBlock Text="{Binding Body.DistanceFromArrivalLs, Mode=OneWay}"
+                                       FontSize="{DynamicResource AppFontSmall}" />
+                        </Grid>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+
+            <DataGridTemplateColumn Header="VALUE"
+                                    Width="100"
+                                    HeaderStyle="{Binding Source={StaticResource controlProxy}, Path=Data.DataGridHeaderCenter, Mode=OneWay}"
+                                    CellStyle="{StaticResource ExplorationCellRightContentNoBorder}">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <TextBlock Text="{Binding System.EsimatedValueString, Mode=OneWay}" />
+                            <TextBlock Text="{Binding Body.ValueString, Mode=OneWay}" />
+                        </Grid>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
         </DataGrid.Columns>
-        <DataGrid.RowDetailsTemplate>
-            <DataTemplate>
-                <Grid Background="{Binding RelativeSource={RelativeSource AncestorType=UserControl}, Path=Background}">
-                    <DataGrid Grid.Row="1"
-                              Margin="28,5,0,5"
-                              x:Name="BodiesGrid"
-                              ItemsSource="{Binding Bodies, Mode=OneWay}"
-                              Style="{StaticResource BaseDataGridStyle}"
-                              CellStyle="{StaticResource ExplorationCell}"
-                              RowStyle="{StaticResource ExplorationRouteBodyRows}"
-                              HeadersVisibility="None"
-                              RowHeight="22"
-                              IsReadOnly="True"
-                              ScrollViewer.CanContentScroll="False"
-                              PreviewMouseWheel="DataGrid_PreviewMouseWheel"
-                              Loaded="BodiesDataGrid_Loaded"
-                              Unloaded="DataGrid_Unloaded"
-                              HorizontalScrollBarVisibility="Disabled"
-                              VerticalScrollBarVisibility="Disabled">
-                        <DataGrid.RowHeaderStyle>
-                            <Style TargetType="{x:Type DataGridRowHeader}">
-                                <Setter Property="Background"
-                                        Value="Transparent" />
-                                <Setter Property="HorizontalContentAlignment"
-                                        Value="Right" />
-                            </Style>
-                        </DataGrid.RowHeaderStyle>
-                        <DataGrid.Columns>
-                            <DataGridTemplateColumn Width="30"
-                                                    CellStyle="{StaticResource ExplorationCellCenterContent}">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <Rectangle Style="{StaticResource BodyRectangleRoute}"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center"
-                                                   Height="20"
-                                                   Width="20" />
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Name"
-                                                MinWidth="55"
-                                                HeaderStyle="{Binding Source={StaticResource controlProxy}, Path=Data.DataGridHeadLeftStyle, Mode=OneWay}"
-                                                Binding="{Binding BodyNameLocal}"
-                                                CellStyle="{StaticResource ExplorationCellLeftContentNoBorder}"
-                                                IsReadOnly="True" />
-                            <DataGridTextColumn Header="Type"
-                                                Width="*"
-                                                HeaderStyle="{Binding Source={StaticResource controlProxy}, Path=Data.DataGridHeadLeftStyle, Mode=OneWay}"
-                                                Binding="{Binding Type}" />
-                            <DataGridTextColumn Header="Distance"
-                                                Width="130"
-                                                HeaderStyle="{Binding Source={StaticResource controlProxy}, Path=Data.DataGridHeaderCenter, Mode=OneWay}"
-                                                Binding="{Binding DistanceFromArrivalLs}"
-                                                CellStyle="{StaticResource ExplorationCellRightContentNoBorder}" />
-                            <DataGridTextColumn Header="Max Value"
-                                                Width="130"
-                                                HeaderStyle="{Binding Source={StaticResource controlProxy}, Path=Data.DataGridHeaderCenter, Mode=OneWay}"
-                                                Binding="{Binding ValueString}"
-                                                CellStyle="{StaticResource ExplorationCellRightContentNoBorder}" />
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </Grid>
-            </DataTemplate>
-        </DataGrid.RowDetailsTemplate>
     </DataGrid>
 </UserControl>

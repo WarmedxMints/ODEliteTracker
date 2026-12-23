@@ -7,6 +7,7 @@
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
              xmlns:models="clr-namespace:ODEliteTracker.Models"
              xmlns:odmvvm="clr-namespace:ODMVVM.Helpers;assembly=ODMVVM"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              mc:Ignorable="d"
              x:Name="BodiesGridControl"
              d:DesignHeight="450"
@@ -18,10 +19,16 @@
                               IsLiveSortingRequested="True"
                               IsLiveFilteringRequested="True"
                               Filter="CollectionViewSource_Filter">
+            <CollectionViewSource.LiveFilteringProperties>
+                <sys:String>ScanState</sys:String>
+                <sys:String>PlanetClass</sys:String>
+                <sys:String>IsStar</sys:String>
+                <sys:String>IsNonBody</sys:String>
+            </CollectionViewSource.LiveFilteringProperties>
         </CollectionViewSource>
     </UserControl.Resources>
     <DataGrid x:Name="BodiesDataGrid"
-              ItemsSource="{Binding Source={StaticResource BodiesCVS}, Mode=OneWay, IsAsync=True}"
+              ItemsSource="{Binding Source={StaticResource BodiesCVS}, Mode=OneWay}"
               SelectedItem="{Binding ElementName=BodiesGridControl, Path=SelectedBody, Mode=TwoWay}"
               Style="{StaticResource BaseDataGridStyle}"
               CellStyle="{Binding ElementName=BodiesGridControl, Path=CellStyle}"

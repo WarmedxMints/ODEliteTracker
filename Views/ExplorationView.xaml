@@ -2319,7 +2319,9 @@
             <TabItem Header="Boxel Map"
                      Tag="{x:Static models:ExplorationSelectedTab.BoxelMap2D}"
                      Style="{DynamicResource HeaderStyleTabItem}">
-                <boxel:BoxelSurveyMapView DataContext="{Binding BoxelMapContainer}" />
+                <!--Empty until the tab is opened-->
+                <ContentControl Content="{Binding BoxelMapContainer}"
+                                Focusable="False" />
             </TabItem>
         </TabControl>
     </Grid>

@@ -16,7 +16,6 @@ namespace ODEliteTracker.Controls.Exploration
         public ExoGenusDataGridControl()
         {
             InitializeComponent();
-            OrganicGrid.Loaded += OrganicGrid_Loaded;
         }
 
         public Predicate<object> OrganicFilter
@@ -33,23 +32,6 @@ namespace ODEliteTracker.Controls.Exploration
         {
             if (d is ExoGenusDataGridControl control && control.TryFindResource("SortedGenar") is CollectionViewSource source)
                 source.View?.Refresh();
-        }
-
-        private void OrganicGrid_Loaded(object sender, RoutedEventArgs e)
-        {
-            Application.Current.Dispatcher.InvokeAsync(() =>
-            {
-                if (TryFindResource("SortedGenar") is CollectionViewSource source)
-                {
-                    source.SortDescriptions.Clear();
-                    source.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(OrganicScanItemViewModel.GenusEnglish), System.ComponentModel.ListSortDirection.Ascending));
-                    source.LiveFilteringProperties.Clear();
-                    source.LiveFilteringProperties.Add(nameof(OrganicScanItemViewModel.Filter));
-                    source.LiveFilteringProperties.Add(nameof(OrganicScanItemViewModel.ScanStageEnum));
-                    source.IsLiveFilteringRequested = true;
-                    source?.View?.Refresh();
-                }
-            }, System.Windows.Threading.DispatcherPriority.Render);
         }
 
         private void BioFilter(object sender, FilterEventArgs e)

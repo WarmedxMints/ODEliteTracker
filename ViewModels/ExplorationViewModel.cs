@@ -11,7 +11,9 @@ using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Windows;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace ODEliteTracker.ViewModels
 {
@@ -22,19 +24,23 @@ namespace ODEliteTracker.ViewModels
             return "Exploration Tracker";
         }
 
+        private readonly ISharedInstancePool pool;
         private readonly SharedDataStore sharedData;
         private readonly SettingsStore settings;
         private readonly NotificationService notificationService;
         private readonly InstanceLease<ExplorationViewContainer> explorationViewContainerLease;
         private readonly ExplorationViewContainer explorationViewContainer;
         private readonly InstanceLease<ExoBioCheckListContainer> exoCheckListLease;
-        private readonly InstanceLease<BoxelMapContainer> boxelMapContainerLease;
+        private InstanceLease<BoxelMapContainer>? boxelMapContainerLease;
         private readonly ExoBioCheckListContainer exoCheckList;
         private readonly InstanceLease<BookmarkManagerViewModel> bookmarkManagerLease;
         private readonly BookmarkManagerViewModel bookmarkManagerViewModel;
         public override bool IsLive => sharedData.IsLive;
         public ExplorationViewContainer ExplorationViewContainer => explorationViewContainer;
-        public BoxelMapContainer BoxelMapContainer => boxelMapContainerLease.Instance;
+        /// <summary>
+        /// Null until the Boxel Map tab is opened. The pool shares it with any other window showing the map.
+        /// </summary>
+        public BoxelMapContainer? BoxelMapContainer => boxelMapContainerLease?.Instance;
         public BookmarkManagerViewModel BookmarkManagerViewModel => bookmarkManagerViewModel;
         public ICommand SetBodyFilterOptionsCommand { get; }
         public ICommand SetBodyNotificationsCommand { get; }
@@ -47,6 +53,7 @@ namespace ODEliteTracker.ViewModels
                                     NotificationService notificationService,
                                     ISharedInstancePool pool)
         {
+            this.pool = pool;
             this.sharedData = sharedData;
             this.settings = settings;
             this.notificationService = notificationService;
@@ -54,7 +61,6 @@ namespace ODEliteTracker.ViewModels
             explorationViewContainer = explorationViewContainerLease.Instance;
             exoCheckListLease = pool.Acquire<ExoBioCheckListContainer>();
             exoCheckList = exoCheckListLease.Instance;
-            boxelMapContainerLease = pool.Acquire<BoxelMapContainer>();
 
             bookmarkManagerLease = pool.Acquire<BookmarkManagerViewModel>();
             bookmarkManagerViewModel = bookmarkManagerLease.Instance;
@@ -77,24 +83,28 @@ namespace ODEliteTracker.ViewModels
 
         public override void Dispose()
         {
+            disposed = true;
             sharedData.StoreLive.Unsubscribe(OnStoreLive);
             sharedData.OnBioDataSold.Unsubscribe(OnBioSold);
             sharedData.CartoDataSold.Unsubscribe(OnCartoDataSold);
             explorationViewContainerLease.Dispose();
             exoCheckListLease.Dispose();
             bookmarkManagerLease.Dispose();
-            boxelMapContainerLease.Dispose();
+            boxelMapContainerLease?.Dispose();
         }
 
         private void OnCartoDataSold(object? sender, EventArgs e)
         {
+            if (!cartoLoaded)
+                return;
             PopulateUnsold();
             PopulateSold();
         }
 
         private void OnBioSold(object? sender, EventArgs e)
         {
-            PopulateExoSystems();
+            if (exoLoaded)
+                PopulateExoSystems();
         }
 
         private void OnStoreLive(object? sender, bool e)
@@ -102,12 +112,54 @@ namespace ODEliteTracker.ViewModels
             if (e)
             {
                 explorationViewContainer.Initialise();
-                PopulateUnsold();
-                PopulateSold();
-                PopulateLost();
-                PopulatedIgnored();
-                PopulateExoSystems();
+                cartoLoaded = false;
+                exoLoaded = false;
+                LoadSelectedTab();
+
+                //Copying the next system works from any tab, so the map has to be running for it
+                if (settings.BoxelMapSettings.AutoCopyMode != AutoCopyMode.None)
+                    Application.Current.Dispatcher.InvokeAsync(LoadBoxelMap, DispatcherPriority.ApplicationIdle);
             }
+        }
+
+        private bool disposed;
+        private bool cartoLoaded;
+        private bool exoLoaded;
+
+        /// <summary>
+        /// The data tabs hold every system scanned and the boxel map does its own searching, so they wait until they are needed
+        /// </summary>
+        private void LoadSelectedTab()
+        {
+            if (!sharedData.IsLive)
+                return;
+
+            switch (SelectedTab)
+            {
+                case ExplorationSelectedTab.CartoData when !cartoLoaded:
+                    cartoLoaded = true;
+                    PopulateUnsold();
+                    PopulateSold();
+                    PopulateLost();
+                    PopulatedIgnored();
+                    break;
+                case ExplorationSelectedTab.ExoData when !exoLoaded:
+                    exoLoaded = true;
+                    PopulateExoSystems();
+                    break;
+                case ExplorationSelectedTab.BoxelMap2D:
+                    LoadBoxelMap();
+                    break;
+            }
+        }
+
+        private void LoadBoxelMap()
+        {
+            if (disposed || boxelMapContainerLease != null)
+                return;
+
+            boxelMapContainerLease = pool.Acquire<BoxelMapContainer>();
+            OnPropertyChanged(nameof(BoxelMapContainer));
         }
 
         private void SetBodyNotifications(BodyNotification notification)
@@ -259,6 +311,7 @@ namespace ODEliteTracker.ViewModels
                 }
                 settings.ExplorationViewSettings.SelectedTab = value;
                 OnPropertyChanged(nameof(SelectedTab));
+                LoadSelectedTab();
             }
         }
         public ExplorationViewSettings ViewSettings => explorationViewContainer.ViewSettings;
@@ -428,7 +481,7 @@ namespace ODEliteTracker.ViewModels
 
             UnsoldCarto.ClearCollection();
             UnsoldCarto.AddRange(unsold);
-            SelectedUnsoldSystem ??= UnsoldCarto.FirstOrDefault();
+            SelectedUnsoldSystem = UnsoldCarto.FirstOrDefault();
         }
 
         private void PopulateSold()
@@ -439,7 +492,7 @@ namespace ODEliteTracker.ViewModels
 
             SoldCarto.ClearCollection();
             SoldCarto.AddRange(sold);
-            SelectedUnsoldSystem ??= UnsoldCarto.FirstOrDefault();
+            SelectedSoldSystem = SoldCarto.FirstOrDefault();
         }
 
         private void PopulateLost()
@@ -450,7 +503,7 @@ namespace ODEliteTracker.ViewModels
 
             LostCarto.ClearCollection();
             LostCarto.AddRange(lost);
-            SelectedUnsoldSystem ??= UnsoldCarto.FirstOrDefault();
+            SelectedLostSystem = LostCarto.FirstOrDefault();
         }
 
         private void PopulatedIgnored()

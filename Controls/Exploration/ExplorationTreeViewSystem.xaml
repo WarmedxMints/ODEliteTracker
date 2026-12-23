@@ -170,7 +170,7 @@
                   x:Name="BodiesGrid"
                   MaxWidth="2560"
                   MaxHeight="1600"
-                  ItemsSource="{Binding CurrentSystem.TreeViewBodies, Mode=OneWay, IsAsync=True}"
+                  ItemsSource="{Binding CurrentSystem.TreeViewBodies, Mode=OneWay}"
                   SelectedItem="{Binding TvSelectedBody, Mode=OneWay}"
                   Style="{StaticResource BaseDataGridStyle}"
                   CellStyle="{StaticResource ExplorationCell}"
@@ -184,14 +184,34 @@
                   HorizontalScrollBarVisibility="Disabled"
                   VerticalScrollBarVisibility="Auto">
             <DataGrid.Resources>
+                <DrawingBrush x:Key="TreeLines"
+                              TileMode="Tile"
+                              Viewport="0,0,18,18"
+                              ViewportUnits="Absolute"
+                              Viewbox="0,0,18,18"
+                              ViewboxUnits="Absolute"
+                              Opacity="0.4">
+                    <DrawingBrush.Drawing>
+                        <GeometryDrawing Brush="{DynamicResource PrimaryForeground}">
+                            <GeometryDrawing.Geometry>
+                                <RectangleGeometry Rect="8,0,1,18" />
+                            </GeometryDrawing.Geometry>
+                        </GeometryDrawing>
+                    </DrawingBrush.Drawing>
+                </DrawingBrush>
                 <odmvvm:WpfBindingProxy x:Key="proxy"
                                         Data="{Binding }" />
             </DataGrid.Resources>
             <DataGrid.RowStyle>
                 <Style TargetType="{x:Type DataGridRow}"
                        BasedOn="{StaticResource ExplorationBodyRowsTree}">
-                    <Setter Property="DetailsVisibility"
-                            Value="{Binding Children.Count, ConverterParameter={x:Static Visibility.Collapsed}, Converter={StaticResource IntToVisibilty}}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsBarycentre}"
+                                     Value="True">
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource Header}" />
+                        </DataTrigger>
+                    </Style.Triggers>
                     <EventSetter Event="PreviewMouseDown"
                                  Handler="DataGridRow_PreviewMouseDown" />
                 </Style>
@@ -229,31 +249,57 @@
                             ConverterParameter={x:Static models:BodyInfoDisplay.BodyId}, Mode=OneWay}"
                                     CellStyle="{StaticResource ExplorationCellRightContentRightBorder}"
                                     Binding="{Binding Body.BodyID}" />
-                <DataGridTemplateColumn Width="{StaticResource BodyIconWidth}"
-                                        Visibility="{Binding Data.BodyDisplayOptions, 
-                                Source={StaticResource proxy},
-                                Converter={StaticResource EnumFlagToVisibilty}, 
-                                ConverterParameter={x:Static models:BodyInfoDisplay.BodyIcon}, Mode=OneWay}"
-                                        CellStyle="{StaticResource ExplorationCellCenterContentRightBorder}">
+                <DataGridTemplateColumn Header="Name"
+                                        Width="Auto"
+                                        MinWidth="60"
+                                        HeaderStyle="{StaticResource DataGridHeaderLeft}"
+                                        CellStyle="{StaticResource ExplorationCellLeftContentRightBorder}">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Rectangle Style="{DynamicResource BodyRectangle}"
-                                       DataContext="{Binding Body}"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       Height="18"
-                                       Width="18" />
+                            <StackPanel Orientation="Horizontal">
+                                <!--One line for each level the body is down-->
+                                <Border Width="{Binding Indent}"
+                                        Background="{StaticResource TreeLines}" />
+                                <Grid Width="24"
+                                      Visibility="{Binding Data.BodyDisplayOptions, 
+                                        Source={StaticResource proxy},
+                                        Converter={StaticResource EnumFlagToVisibilty}, 
+                                        ConverterParameter={x:Static models:BodyInfoDisplay.BodyIcon}, Mode=OneWay}">
+                                    <Rectangle Style="{DynamicResource BodyRectangle}"
+                                               DataContext="{Binding Body}"
+                                               Visibility="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=DataContext.IsBarycentre, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
+                                               HorizontalAlignment="Left"
+                                               VerticalAlignment="Center"
+                                               Height="18"
+                                               Width="18" />
+                                    <!--Two bodies going round one point-->
+                                    <Path Data="M 9,0 A 9,9 0 1 1 8.99,0 Z M 3,9 A 2.5,2.5 0 1 1 3,9.01 Z M 15,9 A 2.5,2.5 0 1 1 15,9.01 Z"
+                                          Stroke="{DynamicResource Header}"
+                                          Visibility="{Binding IsBarycentre, Converter={StaticResource BoolToVis}}"
+                                          HorizontalAlignment="Left"
+                                          VerticalAlignment="Center"
+                                          Stretch="Uniform"
+                                          Height="16"
+                                          Width="16" />
+                                </Grid>
+                                <TextBlock Text="{Binding Body.BodyNameLocal}"
+                                           Margin="0,0,8,0"
+                                           Visibility="{Binding IsBarycentre, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding BarycentreName, Mode=OneTime}"
+                                           ToolTip="{Binding BarycentreName, Mode=OneTime}"
+                                           Margin="0,0,8,0"
+                                           MaxWidth="220"
+                                           TextTrimming="CharacterEllipsis"
+                                           Visibility="{Binding IsBarycentre, Converter={StaticResource BoolToVis}}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="Name"
-                                    Width="*"
-                                    HeaderStyle="{StaticResource DataGridHeaderLeft}"
-                                    CellStyle="{StaticResource ExplorationCellLeftContentRightBorder}"
-                                    Binding="{Binding Body.BodyNameLocal}"
-                                    IsReadOnly="True" />
                 <DataGridTextColumn Header="Type"
-                                    Width="{StaticResource BodyTypeWidth}"
+                                    Width="*"
+                                    MinWidth="100"
                                     CellStyle="{StaticResource ExplorationCellLeftContentRightBorder}"
                                     HeaderStyle="{StaticResource DataGridHeaderLeft}"
                                     Visibility="{Binding Data.BodyDisplayOptions, 
@@ -262,6 +308,9 @@
                             ConverterParameter={x:Static models:BodyInfoDisplay.BodyType}, Mode=OneWay}"
                                     Binding="{Binding Body.Type}"
                                     IsReadOnly="True" />
+                <!--Fills the space when the type is hidden, so the rest stay on the right-->
+                <DataGridTemplateColumn Width="0.0001*"
+                                        MinWidth="0" />
                 <DataGridTextColumn Binding="{Binding Body.AtmosphereFormula}"
                                     Width="{StaticResource AtmosphereForumulaWidth}"
                                     FontSize="{DynamicResource AppFontSmall}"
@@ -295,7 +344,7 @@
                                        Height="18"
                                        Width="18"
                                        DataContext="{Binding Body}"
-                                       Visibility="{Binding WasDiscovered, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
+                                       Visibility="{Binding WasDiscovered, FallbackValue=Collapsed, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
                                        Margin="0,0,3,0">
                                 <Rectangle.OpacityMask>
                                     <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/binoculars.png" />
@@ -315,7 +364,7 @@
                                        Height="18"
                                        Width="18"
                                        DataContext="{Binding Body}"
-                                       Visibility="{Binding WasMapped, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
+                                       Visibility="{Binding WasMapped, FallbackValue=Collapsed, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
                                        Margin="0,0,3,0">
                                 <Rectangle.OpacityMask>
                                     <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/moon-landing.png" />
@@ -335,7 +384,7 @@
                                        Height="18"
                                        Width="18"
                                        DataContext="{Binding Body}"
-                                       Visibility="{Binding WasFootfalled, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
+                                       Visibility="{Binding WasFootfalled, FallbackValue=Collapsed, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
                                        Margin="0,0,3,0">
                                 <Rectangle.OpacityMask>
                                     <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/footfall.png" />
@@ -355,7 +404,7 @@
                                        Height="18"
                                        Width="18"
                                        DataContext="{Binding Body}"
-                                       Visibility="{Binding Terraformable, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}"
+                                       Visibility="{Binding Terraformable, FallbackValue=Collapsed, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}"
                                        Margin="0,0,3,0">
                                 <Rectangle.OpacityMask>
                                     <ImageBrush ImageSource="/Assets/Exploration/SystemGridIcons/cooling-tower.png" />
@@ -372,7 +421,7 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <Rectangle Style="{StaticResource Rectangle Style}"
-                                       Visibility="{Binding HasRings, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}"
+                                       Visibility="{Binding HasRings, FallbackValue=Collapsed, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}"
                                        Height="18"
                                        DataContext="{Binding Body}"
                                        Width="18">
@@ -391,7 +440,7 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal"
-                                        Visibility="{Binding Body.GeoSignals, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}">
+                                        Visibility="{Binding Body.GeoSignals, FallbackValue=Collapsed, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}">
                                 <Rectangle Style="{StaticResource Rectangle Style}"
                                            Height="18"
                                            DataContext="{Binding Body}"
@@ -415,7 +464,7 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal"
-                                        Visibility="{Binding Body.BiologicalSignals, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}">
+                                        Visibility="{Binding Body.BiologicalSignals, FallbackValue=Collapsed, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}">
                                 <Rectangle Style="{StaticResource Rectangle Style}"
                                            Height="18"
                                            DataContext="{Binding Body}"
@@ -438,7 +487,7 @@
                                         CellStyle="{StaticResource ExplorationCellLeftContentNoBorder}">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Grid  Visibility="{Binding Body.PlanetaryMiningSignals, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}">
+                            <Grid  Visibility="{Binding Body.PlanetaryMiningSignals, FallbackValue=Collapsed, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="20" />
                                     <ColumnDefinition Width="25" />
@@ -470,7 +519,7 @@
                                     HorizontalAlignment="Stretch"
                                     Background="Black"
                                     DataContext="{Binding Body}"
-                                    Visibility="{Binding LandableBool, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}">
+                                    Visibility="{Binding LandableBool, FallbackValue=Collapsed, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}">
                                 <TextBlock Text="{Binding Gravity}"
                                            VerticalAlignment="Center"
                                            HorizontalAlignment="Center"
@@ -498,15 +547,6 @@
                                     CellStyle="{StaticResource ExplorationCellRightContentLeftBorder}"
                                     IsReadOnly="True" />
             </DataGrid.Columns>
-            <DataGrid.RowDetailsTemplate>
-                <DataTemplate>
-                    <Grid Background="{DynamicResource ViewBackground}" Margin="{StaticResource BodiesBackingGridMargin}">
-                        <local:TreeViewBodies DataContext="{Binding }"
-                                              Margin="{DynamicResource BodiesDataGridMargin}"
-                                              ViewContainer="{Binding ElementName=Root, Path=DataContext}"/>
-                    </Grid>
-                </DataTemplate>
-            </DataGrid.RowDetailsTemplate>
         </DataGrid>
     </Grid>
 </UserControl>

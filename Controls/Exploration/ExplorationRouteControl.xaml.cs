@@ -1,13 +1,20 @@
-﻿using ODEliteTracker.Extensions;
-using ODEliteTracker.Helpers;
-using ODEliteTracker.Models.Galaxy;
-using ODEliteTracker.ViewModels.ModelViews.Galaxy;
+﻿using ODEliteTracker.ViewModels.ModelViews.Exploration;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 
 namespace ODEliteTracker.Controls.Exploration
 {
+    /// <summary>
+    /// Systems and bodies share one grid, so their rows need different styles
+    /// </summary>
+    public sealed class RouteRowStyleSelector : StyleSelector
+    {
+        public Style? System { get; set; }
+        public Style? Body { get; set; }
+
+        public override Style? SelectStyle(object item, DependencyObject container) => item is RouteRowVM { IsBody: true } ? Body : System;
+    }
+
     /// <summary>
     /// Interaction logic for ExplorationRouteControl.xaml
     /// </summary>
@@ -16,6 +23,8 @@ namespace ODEliteTracker.Controls.Exploration
         public ExplorationRouteControl()
         {
             InitializeComponent();
+            //The value worth mapping may have been changed in the options
+            Loaded += (_, _) => (DataContext as ExplorationViewContainer)?.UpdateRouteRows();
         }
 
         public Style DataGridHeadLeftStyle
@@ -40,57 +49,5 @@ namespace ODEliteTracker.Controls.Exploration
             DependencyProperty.Register(nameof(DataGridHeaderCenter), typeof(Style), typeof(ExplorationRouteControl)
                 , new PropertyMetadata(Application.Current.TryFindResource("ExplorationDataGridHeaderCenter")));
 
-
-        private void DataGrid_Loaded(object sender, RoutedEventArgs e)
-        {
-            if (sender is DataGrid dataGrid)
-            {
-                dataGrid.ItemContainerGenerator.StatusChanged += (container, e) => ItemContainerGenerator_StatusChanged(container, dataGrid);
-            }
-        }
-        private void DataGrid_Unloaded(object sender, RoutedEventArgs e)
-        {
-            if (sender is DataGrid dataGrid)
-                dataGrid.ItemContainerGenerator.StatusChanged -= (container, e) => ItemContainerGenerator_StatusChanged(container, dataGrid);
-        }
-
-        private static void ItemContainerGenerator_StatusChanged(object? container, DataGrid dataGrid)
-        {
-            if (container is ItemContainerGenerator icg && icg.Status == System.Windows.Controls.Primitives.GeneratorStatus.ContainersGenerated)
-            {
-                foreach (DataGridColumn col in dataGrid.Columns)
-                {
-                    DataGridLength width = col.Width;
-                    col.Width = 0;
-                    col.Width = width;
-                }
-            }
-        }
-
-        private void DataGrid_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
-        {
-            WpfUiHelpers.BubbleUpMouseWheeel(sender, e);
-        }
-
-        private void BodiesDataGrid_Loaded(object sender, RoutedEventArgs e)
-        {
-            if (sender is DataGrid dataGrid)
-            {
-                dataGrid.ItemContainerGenerator.StatusChanged += (container, e) => ItemContainerGenerator_StatusChanged(container, dataGrid);
-                dataGrid.Items.SortDescriptions.Clear();
-                dataGrid.Items.SortDescriptions.Add(new System.ComponentModel.SortDescription("BodyID", System.ComponentModel.ListSortDirection.Ascending));
-                dataGrid.Items.Filter = BodiesFilter;
-            }
-        }
-
-        private bool BodiesFilter(object obj)
-        {
-            if (obj is not SystemBodyVM vm
-                || vm.IsNonBody
-                || vm.ScanState == ScanState.Dss
-                || !vm.Valuable)
-                return false;
-            return true;
-        }
     }
 }

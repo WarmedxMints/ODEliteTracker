@@ -165,7 +165,7 @@
             </Border>
         </Grid>
 
-        <local:BodiesGrid Bodies="{Binding CurrentSystem.Bodies, Mode=OneWay, IsAsync=True}"
+        <local:BodiesGrid Bodies="{Binding CurrentSystem.Bodies, Mode=OneWay}"
                           SelectedBody="{Binding SelectedBody, Mode=TwoWay}"
                           Grid.Row="1"
                           x:Name="BodiesGrid"

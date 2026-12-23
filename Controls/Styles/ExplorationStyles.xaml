@@ -32,8 +32,6 @@
     <sys:Double x:Key="GravityWidthDouble">60</sys:Double>
     <sys:Double x:Key="DistanceWidthDouble">119</sys:Double>
     <sys:Double x:Key="ValueWidthDouble">130</sys:Double>
-    <Thickness x:Key="BodiesBackingGridMargin">-20 0 0 0</Thickness>
-    <Thickness x:Key="BodiesDataGridMargin">30 4 0 0</Thickness>
     <!--#endregion-->
     
     <!--#region Converters-->
@@ -733,7 +731,7 @@
         <Setter Property="Foreground"
                 Value="{DynamicResource DataGridRowKnownBodyForeGround}" />
         <Style.Triggers>
-            <DataTrigger Binding="{Binding Status}"
+            <DataTrigger Binding="{Binding Body.Status}"
                          Value="{x:Static models:DiscoveryStatus.Discovered}">
                 <Setter Property="Background"
                         Value="{DynamicResource DataGridRowKnownBodyBackground}" />
@@ -742,7 +740,7 @@
                 <Setter Property="Opacity"
                         Value="1" />
             </DataTrigger>
-            <DataTrigger Binding="{Binding Status}"
+            <DataTrigger Binding="{Binding Body.Status}"
                          Value="{x:Static models:DiscoveryStatus.UnDiscovered}">
                 <Setter Property="Background"
                         Value="{DynamicResource DataGridRowUnknownBodyBackground}" />
@@ -751,14 +749,14 @@
                 <Setter Property="Opacity"
                         Value="1" />
             </DataTrigger>
-            <DataTrigger Binding="{Binding Status}"
+            <DataTrigger Binding="{Binding Body.Status}"
                          Value="{x:Static models:DiscoveryStatus.MappedByUser}">
                 <Setter Property="Background"
                         Value="{DynamicResource DataGridRowUserMappedBodyBackground}" />
                 <Setter Property="Foreground"
                         Value="{DynamicResource DataGridRowUserMappedBodyForeGround}" />
             </DataTrigger>
-            <DataTrigger Binding="{Binding Status}"
+            <DataTrigger Binding="{Binding Body.Status}"
                          Value="{x:Static models:DiscoveryStatus.MappedAndSold}">
                 <Setter Property="Background"
                         Value="{DynamicResource DataGridRowSoldMappedBodyBackground}" />

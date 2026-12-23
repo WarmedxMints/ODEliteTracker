@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models;
+﻿using ODEliteTracker.Extensions;
+using ODEliteTracker.Models;
 using ODEliteTracker.Models.EventArgs;
 using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Models.Galaxy;
@@ -129,6 +130,30 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         }
 
         public ObservableCollection<StarSystemVM> Route { get; private set; } = [];
+        /// <summary>
+        /// The systems in the route, each followed by its valuable bodies
+        /// </summary>
+        public ObservableCollection<RouteRowVM> RouteRows { get; } = [];
+
+        internal void UpdateRouteRows()
+        {
+            if (!Application.Current.Dispatcher.CheckAccess())
+            {
+                Application.Current.Dispatcher.Invoke(UpdateRouteRows);
+                return;
+            }
+
+            List<(StarSystemVM System, SystemBodyVM? Body)> wanted = [];
+            foreach (var system in Route)
+            {
+                wanted.Add((system, null));
+                wanted.AddRange(system.Bodies.Where(x => !x.IsNonBody && x.ScanState != ScanState.Dss && x.Valuable)
+                                             .OrderBy(x => x.BodyID)
+                                             .Select(x => (system, (SystemBodyVM?)x)));
+            }
+
+            RouteRows.MatchTo(wanted, x => (x.Owner, x.Body), x => (x.System, x.Body), x => new RouteRowVM(x.System, x.Body));
+        }
 
         private ulong baseCartoValue;
         public ulong CartoValue => baseCartoValue + currentSystem?.CommanderCartoValue ?? 0;
@@ -252,7 +277,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
         public void SetSelectedBody(TreeViewBodyVM? e)
         {
-            if (e == null)
+            if (e?.Body == null)
             {
                 selectedBody = null;
                 TvSelectedBody = null;
@@ -261,7 +286,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 return;
             }
             TvSelectedBody = e;
-            selectedBody = currentSystem?.Bodies.FirstOrDefault(x => x.BodyID == e.BodyID);
+            selectedBody = e.Body;
             OnPropertyChanged(nameof(SelectedBody));
             OnPropertyChanged(nameof(TvSelectedBody));
         }
@@ -351,10 +376,12 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 {
                     CurrentSystem = inRoute;
                     var index = Route.IndexOf(inRoute);
+                    //That system and any passed on the way
                     for (var i = 0; i < index + 1; i++)
                     {
-                        Route.RemoveAt(i);
+                        Route.RemoveAt(0);
                     }
+                    UpdateRouteRows();
                     return;
                 }
                 CurrentSystem = new(e, settings, false);
@@ -373,6 +400,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 Route.ClearCollection();
                 if (systems is null || systems.Count == 0)
                 {
+                    UpdateRouteRows();
                     return;
                 }
 
@@ -382,8 +410,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                     var index = systems.IndexOf(inRoute) + 1;
                     systems = systems.GetRange(index, systems.Count - index);
                 }
-                var systemsToAdd = systems.Select(x => new StarSystemVM(x, settings, false));
+                var systemsToAdd = systems.Select(x => new StarSystemVM(x, settings, false)).ToList();
                 Route.AddRange(systemsToAdd);
+                UpdateRouteRows();
 
                 Task.Run(async () =>
                 {
@@ -425,7 +454,10 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             var inRoute = Route.FirstOrDefault(x => x.Address == e.Address);
 
             if (inRoute != null)
+            {
                 UpdateSystemBodies(inRoute);
+                UpdateRouteRows();
+            }
         }
 
         private void BodyUpdated(object? sender, BodyUpdatedEventArgs e)

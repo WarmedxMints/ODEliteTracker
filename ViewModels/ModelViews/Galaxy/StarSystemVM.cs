@@ -9,6 +9,8 @@ using ODEliteTracker.Stores;
 using ODMVVM.Extensions;
 using ODMVVM.Helpers;
 using ODMVVM.ViewModels;
+using System.Collections.ObjectModel;
+using System.Windows;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
 {
@@ -29,11 +31,6 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
                 system.Bodies.Where(body => body.Value is not null).Select(x => new SystemBodyVM(x.Value, this, settings, true));
 
             Bodies = [.. bodies];
-
-            if (justPlanets)
-                return;
-
-            BuildTreeView();
         }
 
         public StarType StarType => StarSystem.StarType;
@@ -49,98 +46,44 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
         public string? Security => StarSystem.Security;
         public int ScannedExoCount => Bodies.Sum(x => x.ScannedExoCount);
         public ODObservableCollection<SystemBodyVM> Bodies { get; }
-        public ODObservableCollection<TreeViewBodyVM> TreeViewBodies { get; } = [];
 
-        private void BuildTreeView()
+        private ObservableCollection<TreeViewBodyVM>? treeViewBodies;
+        public ObservableCollection<TreeViewBodyVM> TreeViewBodies
         {
-            var ret = new List<TreeViewBodyVM>();
-
-            var bodies = Bodies.Where(x => !x.IsNonBody).OrderBy(x => x.BodyID).ToList();
-
-            foreach (var body in bodies)
+            get
             {
-                var newTvBody = new TreeViewBodyVM(body);
-                if (body.Parents is null || !body.Parents.Any(x => x.Type != ParentType.Null))
+                if (treeViewBodies is null)
                 {
-                    ret.Add(newTvBody);
-                    continue;
+                    treeViewBodies = [];
+                    UpdateTree();
                 }
-
-                var parentfound = false;
-                foreach (var tvBody in ret)
-                {
-                    var found = tvBody.FindParent(newTvBody);
-
-                    if (found != null)
-                    {
-                        newTvBody.Parent = found;
-                        found.Children.AddItem(newTvBody);
-                        parentfound = true;
-                        break;
-                    }
-                }
-                if (!parentfound)
-                    ret.Add(newTvBody);
-            }
-
-            TreeViewBodies.AddRange(ret);
-
-            foreach (var body in TreeViewBodies)
-            {
-                CheckForOrphans();
+                return treeViewBodies;
             }
         }
 
-        private void AddToTreeView(SystemBodyVM body)
+        /// <summary>
+        /// Moves, adds and removes only the rows that need it, so the ones on screen stay as they are
+        /// </summary>
+        private void UpdateTree()
         {
-            if (body.IsNonBody)
+            //Built the first time it's shown
+            if (treeViewBodies is not { } rows)
                 return;
 
-            TreeViewBodyVM newTvBody = new(body);
-
-            if (body.Parents is null || !body.Parents.Any(x => x.Type != ParentType.Null))
+            if (!Application.Current.Dispatcher.CheckAccess())
             {
-                TreeViewBodies.AddItem(newTvBody);
+                Application.Current.Dispatcher.Invoke(UpdateTree);
                 return;
             }
 
-            foreach (var tvBody in TreeViewBodies)
-            {
-                var found = tvBody.FindParent(newTvBody);
+            var wanted = SystemTreeBuilder.Build(Bodies);
 
-                if (found != null)
-                {
-                    newTvBody.Parent = found;
-                    found.Children.AddItem(newTvBody);
-                    CheckForOrphans();
-                    return;
-                }
-            }
+            rows.MatchTo(wanted, x => (x.Body, x.Stars), x => (x.Body, x.Stars), x => new TreeViewBodyVM(x.Body, x.Stars));
 
-            TreeViewBodies.AddItem(newTvBody);
-            CheckForOrphans();
+            for (var i = 0; i < wanted.Count; i++)
+                rows[i].Depth = wanted[i].Depth;
         }
 
-        internal void CheckForOrphans()
-        {
-            var orphans = TreeViewBodies.Where(x => x.HasNonNullParents()).ToList();
-            var notorphans = TreeViewBodies.Where(x => !orphans.Contains(x)).ToList();
-            if (orphans.Count == 0)
-                return;
-
-            foreach (var tvBody in orphans)
-            {
-                foreach (var body in notorphans)
-                {
-                    var found = body.FindParent(tvBody);
-                    if (found != null)
-                    {
-                        found.Children.AddItem(tvBody);
-                        TreeViewBodies.Remove(tvBody);
-                    }
-                }
-            }
-        }
         public bool HasValuableBodies => Bodies.Any(x => x.Valuable);
         public string? EdsmUrl { get; internal set; }
         public int DiscoveredBodiesCount => StarSystem.DiscoveredBodyCount;
@@ -247,32 +190,21 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
                 StarSystem.Bodies.Where(body => body.Value.IsPlanet) :
                 StarSystem.Bodies;
 
-            var bodiesUpdated = true;
             lock (bodies)
             {
                 foreach (var body in bodies)
-                {
-                    var known = AddBody(body.Value);
+                    AddBody(body.Value, false);
+            }
+            UpdateTree();
 
-                    if (known.bodiesUpdated)
-                        bodiesUpdated = true;
-                }
-            }
-            if (bodiesUpdated)
-            {
-                OnPropertyChanged(nameof(EsimatedValueString));
-                OnPropertyChanged(nameof(GreenSystem));
-                OnPropertyChanged(nameof(HasValuableBodies));
-                OnPropertyChanged(nameof(PercentageScanned));
-                OnPropertyChanged(nameof(ApiPercentageKnown));
-                OnPropertyChanged(nameof(TreeViewBodies));
-                OnPropertyChanged(nameof(StarClass));
-                OnPropertyChanged(nameof(StarType));
-                OnPropertyChanged(nameof(ScannedExoCount));
-                Bodies.RaiseCollectionChanged();
-                TreeViewBodies.RaiseCollectionChanged();
-                CheckForOrphans();
-            }
+            OnPropertyChanged(nameof(EsimatedValueString));
+            OnPropertyChanged(nameof(GreenSystem));
+            OnPropertyChanged(nameof(HasValuableBodies));
+            OnPropertyChanged(nameof(PercentageScanned));
+            OnPropertyChanged(nameof(ApiPercentageKnown));
+            OnPropertyChanged(nameof(StarClass));
+            OnPropertyChanged(nameof(StarType));
+            OnPropertyChanged(nameof(ScannedExoCount));
             return ret;
         }
 
@@ -287,37 +219,30 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
             }
 
             body.Update(e);
-            if (body.IsStar)
-                TreeViewBodies.RaiseCollectionChanged();
             if (e.EventType == JournalTypeEnum.Scan)
-                CheckForOrphans();
+                UpdateTree();
 
             OnPropertyChanged(string.Empty);
             return (true, body);
         }
 
-        internal (bool bodiesUpdated, bool bodyAdded, SystemBodyVM body) AddBody(SystemBody body)
+        internal (bool bodiesUpdated, bool bodyAdded, SystemBodyVM body) AddBody(SystemBody body, bool updateTree = true)
         {
             var known = Bodies.FirstOrDefault(x => x.BodyID == body.BodyId);
 
             if (known != null)
             {
                 known.UpdateStatus();
-                if (known.IsStar)
-                {
-                    //Raise a collection changed so the icon updates
-                    TreeViewBodies.RaiseCollectionChanged();
-                }
-                if (!justPlanets)
-                    CheckForOrphans();
+                if (updateTree)
+                    UpdateTree();
                 OnPropertyChanged(nameof(PercentageScanned));
                 OnPropertyChanged(nameof(EsimatedValueString));
                 return (true, false, known);
             }
             var ret = new SystemBodyVM(body, this, settings, true);
             Bodies.AddItem(ret);
-            if (!justPlanets)
-                AddToTreeView(ret);
+            if (updateTree)
+                UpdateTree();
             OnPropertyChanged(nameof(PercentageScanned));
             OnPropertyChanged(nameof(EsimatedValueString));
             return (false, true, ret);
@@ -385,17 +310,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
             return (a & b) == b;
         }
 
-        internal TreeViewBodyVM? FindTreeBody(SystemBodyVM e)
-        {
-            foreach (var body in TreeViewBodies)
-            {
-                TreeViewBodyVM? found = body.FindBody(e);
-                if (found != null)
-                    return found;
-            }
-
-            return null;
-        }
+        internal TreeViewBodyVM? FindTreeBody(SystemBodyVM e) => TreeViewBodies.FirstOrDefault(x => x.Body?.BodyID == e.BodyID);
 
         internal void RefreshBios()
         {

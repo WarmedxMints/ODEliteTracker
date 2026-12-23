@@ -16,9 +16,13 @@ namespace ODEliteTracker.Controls.Exploration
     public partial class ExplorationCurrentSystemControl : UserControl
     {
         private ExplorationViewSettings? viewSettings;
+        private BodyFilterOptions? appliedFilters;
         public ExplorationCurrentSystemControl()
         {
             InitializeComponent();
+            BodiesGrid.ItemsFilter = BodiesFilter;
+            //This comes before the rows are made. Sorting or filtering once loaded would make them all twice
+            DataContextChanged += (_, _) => ApplyViewSettings();
             Loaded += ExplorationCurrentSystemControl_Loaded;
             Unloaded += ExplorationCurrentSystemControl_Unloaded;
         }
@@ -38,14 +42,26 @@ namespace ODEliteTracker.Controls.Exploration
         {
             if (DataContext is IExplorationView vm)
             {
-                viewSettings = vm.ViewSettings;
                 vm.ChangeSelectedBody += OnChangeSelectedBody;
-                var dpd = DependencyPropertyDescriptor.FromProperty(ItemsControl.ItemsSourceProperty, typeof(DataGrid));
-                dpd?.AddValueChanged(BodiesGrid, SetupDataGridCollectionView);
-                SetupDataGridCollectionView(null, EventArgs.Empty);
+                //The sorting and filter options may have been changed on another tab
+                ApplyViewSettings();
                 if (vm is ExplorationViewContainer container)
                     container.PropertyChanged += Container_PropertyChanged;
             }
+        }
+
+        private void ApplyViewSettings()
+        {
+            if (DataContext is not IExplorationView vm)
+                return;
+
+            viewSettings = vm.ViewSettings;
+            SortCurrentSystemBodiesGrid();
+
+            if (appliedFilters == viewSettings.BodyFilters)
+                return;
+            appliedFilters = viewSettings.BodyFilters;
+            BodiesGrid.RefreshGrid();
         }
 
         private void Container_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -55,12 +71,6 @@ namespace ODEliteTracker.Controls.Exploration
                 if (vm.SelectedBody != null && BodiesGrid.Contains(vm.SelectedBody))
                     BodiesGrid.ScrollIntoView(vm.SelectedBody);
             }
-        }
-
-        private void SetupDataGridCollectionView(object? sender, EventArgs e)
-        {
-            SortCurrentSystemBodiesGrid();
-            BodiesGrid.ItemsFilter = BodiesFilter;
         }
 
         private void SortCurrentSystemBodiesGrid()

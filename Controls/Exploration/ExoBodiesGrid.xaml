@@ -5,6 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
              xmlns:galaxyvm="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Galaxy"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              xmlns:scm="clr-namespace:System.ComponentModel;assembly=WindowsBase"
              xmlns:controls="clr-namespace:ODEliteTracker.Controls.Exploration"
              xmlns:ejr="clr-namespace:EliteJournalReader;assembly=EliteJournalReader"
@@ -14,8 +15,13 @@
              d:DesignWidth="800">
     <UserControl.Resources>
         <CollectionViewSource x:Key="BioBodies"
-                              Source="{Binding ElementName=ExoGridControl, Path=StarSystem.Bodies, IsAsync=True}"
+                              Source="{Binding ElementName=ExoGridControl, Path=StarSystem.Bodies}"
+                              IsLiveSortingRequested="True"
+                              IsLiveFilteringRequested="True"
                               Filter="CollectionViewSource_Filter">
+            <CollectionViewSource.LiveFilteringProperties>
+                <sys:String>BiologicalSignals</sys:String>
+            </CollectionViewSource.LiveFilteringProperties>
             <CollectionViewSource.SortDescriptions>
                 <scm:SortDescription PropertyName="BodyID"
                                      Direction="Ascending" />

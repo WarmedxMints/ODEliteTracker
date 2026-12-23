@@ -1,8 +1,6 @@
-﻿using ODEliteTracker.Extensions;
-using ODEliteTracker.ViewModels.Interfaces;
+﻿using ODEliteTracker.ViewModels.Interfaces;
 using ODEliteTracker.ViewModels.ModelViews.Exploration;
 using ODEliteTracker.ViewModels.ModelViews.Galaxy;
-using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -37,54 +35,13 @@ namespace ODEliteTracker.Controls.Exploration
             {
                 vm.ChangeSelectedBody -= OnChangeSelectedBody;
                 vm.ChangedTvSelectedBody -= Vm_ChangedTvSelectedBody;
-                var dpd = DependencyPropertyDescriptor.FromProperty(ItemsControl.ItemsSourceProperty, typeof(DataGrid));
-                dpd?.AddValueChanged(BodiesGrid, SetupDataGridCollectionView);
-                SetupDataGridCollectionView(null, EventArgs.Empty);
             }
         }
 
-        private void SetupDataGridCollectionView(object? sender, EventArgs e)
+        private void Vm_ChangedTvSelectedBody(object? sender, TreeViewBodyVM e)
         {
-            BodiesGrid.SortDataGrid([new SortDescription(nameof(SystemBodyVM.BodyID), ListSortDirection.Ascending)]);
-        }
-
-        private async void Vm_ChangedTvSelectedBody(object? sender, TreeViewBodyVM e)
-        {
-            var path = e.GetPath();
-
-            var currentGrid = BodiesGrid;
-            DataGridRow? targetRow = null;
-
-            for (var i = 0; i < path.Count; i++)
-            {
-                TreeViewBodyVM currentItem = path[i];
-                bool isLastItem = (i == path.Count - 1);
-
-                currentGrid.ScrollIntoView(currentItem);
-
-                await currentGrid.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Loaded);
-
-                targetRow = (DataGridRow)currentGrid.ItemContainerGenerator.ContainerFromItem(currentItem);
-                if (targetRow == null)
-                    break;
-
-                if (!isLastItem)
-                {
-                    targetRow.UpdateLayout();
-
-                    // 3. Wait for the RowDetailsTemplate and reusable UserControl to load
-                    await targetRow.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Loaded);
-
-                    // 4. Find the reusable UserControl inside this row, then get its DataGrid
-                    var childControl = DependencyObjectExtenstions.FindVisualChild<TreeViewBodies>(targetRow);
-                    if (childControl == null)
-                        break;
-
-                    currentGrid = childControl.BodiesGrid;
-                    if (currentGrid == null)
-                        break;
-                }
-            }
+            //A body that was just found needs its row laid out first
+            Dispatcher.InvokeAsync(() => BodiesGrid.ScrollIntoView(e), DispatcherPriority.Loaded);
         }
 
         private void OnChangeSelectedBody(object? sender, SystemBodyVM e)
@@ -99,22 +56,12 @@ namespace ODEliteTracker.Controls.Exploration
 
         private void DataGridRow_PreviewMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-            if (sender is DataGridRow row && row.DataContext is TreeViewBodyVM vm && DataContext is ExplorationViewContainer viewModel)
+            if (sender is DataGridRow { DataContext: TreeViewBodyVM vm } && DataContext is ExplorationViewContainer viewModel)
             {
-                Point mousePos = Mouse.GetPosition(row);
-                Rect bounds = new(0, 0, row.ActualWidth, 22);
-
-                bool isInside = bounds.Contains(mousePos);
-
-                if (!isInside)
-                {
-                    return;
-                }
-                viewModel.SetSelectedBody(vm);
+                if (!vm.IsBarycentre)
+                    viewModel.SetSelectedBody(vm);
                 e.Handled = true;
             }
         }
-
-
     }
 }

@@ -35,6 +35,8 @@ namespace ODEliteTracker.Controls.Exploration
             BodiesDataGrid.Unloaded += (s, e) => RaiseEvent(new RoutedEventArgs(DataGridUnloadedEvent, s));
 
             collectionView = TryFindResource("BodiesCVS") as CollectionViewSource;
+            //Before the rows are made, as they are all made again if this changes afterwards
+            SetValueBinding();
         }
 
         public static readonly DependencyProperty ItemsSortDescriptionsProperty =
@@ -54,7 +56,7 @@ namespace ODEliteTracker.Controls.Exploration
                                             nameof(ItemsFilter),
                                             typeof(Predicate<object>),
                                             typeof(BodiesGrid),
-                                            new PropertyMetadata(null));
+                                            new PropertyMetadata(null, (d, _) => ((BodiesGrid)d).RefreshGrid()));
         public Predicate<object> ItemsFilter
         {
             get => (Predicate<object>)GetValue(ItemsFilterProperty);
@@ -146,14 +148,10 @@ namespace ODEliteTracker.Controls.Exploration
         }
         // Using a DependencyProperty as the backing store for BodyGridValueBinding.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty BodyGridValueBindingProperty =
-            DependencyProperty.Register(nameof(BodyGridValueBinding), typeof(BodyGridValueBinding), typeof(BodiesGrid), new PropertyMetadata(BodyGridValueBinding.MaxValue));
+            DependencyProperty.Register(nameof(BodyGridValueBinding), typeof(BodyGridValueBinding), typeof(BodiesGrid), new PropertyMetadata(BodyGridValueBinding.MaxValue, (d, _) => ((BodiesGrid)d).SetValueBinding()));
 
-        private void OnDataGridLoaded(object sender, RoutedEventArgs e)
+        private void SetValueBinding()
         {
-            var dpd = DependencyPropertyDescriptor.FromProperty(ItemsControl.ItemsSourceProperty, typeof(DataGrid));
-            dpd?.AddValueChanged(BodiesDataGrid, SetupDataGridCollectionView);
-            SetupDataGridCollectionView(null, EventArgs.Empty);
-
             string bindingName = BodyGridValueBinding switch
             {
                 BodyGridValueBinding.CommanderValue => nameof(SystemBodyVM.CommanderValueString),
@@ -167,6 +165,11 @@ namespace ODEliteTracker.Controls.Exploration
             };
 
             ValueColumn.Binding = valueBinding;
+        }
+
+        private void OnDataGridLoaded(object sender, RoutedEventArgs e)
+        {
+            ApplySortDescriptions();
 
             if (BodiesDataGrid.DataContext is ExplorationViewModel vm)
             {
@@ -193,9 +196,7 @@ namespace ODEliteTracker.Controls.Exploration
 
         public void RefreshGrid()
         {
-            if (collectionView == null)
-                return;
-            collectionView.View.Refresh();
+            collectionView?.View?.Refresh();
         }
 
         public bool Contains(SystemBodyVM vm)
@@ -217,19 +218,21 @@ namespace ODEliteTracker.Controls.Exploration
 
         private void CollectionViewSource_Filter(object sender, FilterEventArgs e)
         {
-            e.Accepted = ItemsFilter.Invoke(e.Item);
+            //The filter can be asked for before the owner has set it
+            e.Accepted = ItemsFilter?.Invoke(e.Item) ?? true;
         }
 
         private void ApplySortDescriptions()
         {
-            if (collectionView == null)
+            if (collectionView == null || collectionView.SortDescriptions.SequenceEqual(ItemsSortDescriptions))
                 return;
 
-            collectionView.SortDescriptions.Clear();
-
-            foreach (var sort in ItemsSortDescriptions)
+            using (collectionView.DeferRefresh())
             {
-                collectionView.SortDescriptions.Add(sort);
+                collectionView.SortDescriptions.Clear();
+
+                foreach (var sort in ItemsSortDescriptions)
+                    collectionView.SortDescriptions.Add(sort);
             }
         }
 
@@ -269,11 +272,6 @@ namespace ODEliteTracker.Controls.Exploration
                 InfoColumn.Width = newWidth;
                 return;
             }
-        }
-
-        private void SetupDataGridCollectionView(object? sender, EventArgs e)
-        {
-            ApplySortDescriptions();
         }
     }
 }

@@ -200,6 +200,7 @@ namespace ODEliteTracker.ViewModels
             bucket.Clear();
             start = target = null;
             plots = 0;
+            lastPlot = [];
 
             foreach (var system in database.GetRouteBucket(commanderId))
             {
@@ -315,6 +316,7 @@ namespace ODEliteTracker.ViewModels
         private void Remove(RouteBucketSystemVM system)
         {
             bucket.Remove(system.System.SystemAddress);
+            lastPlot = [];
             if (system == start)
                 start = null;
             if (system == target)
@@ -334,6 +336,7 @@ namespace ODEliteTracker.ViewModels
             bucket.Clear();
             start = target = null;
             plots = 0;
+            lastPlot = [];
             if (newStart is not null)
                 SetEnd(newStart, RouteBucketRole.Start, false);
             if (newTarget is not null)
@@ -495,6 +498,8 @@ namespace ODEliteTracker.ViewModels
 
             if (!find)
                 return;
+            // The same plot can add different systems now
+            lastPlot = [];
             Status = string.Empty;
             Save();
             QueueFind();
@@ -511,10 +516,10 @@ namespace ODEliteTracker.ViewModels
         #endregion
 
         #region Corridor
-        /// <summary>A system can be known from a jump target alone, which has no position.</summary>
+        /// <summary>A system can be known from a jump target alone, which only has an approximate position.</summary>
         private static bool HasPosition(StarSystem system)
         {
-            return system.Position is { } position && (position.X != 0 || position.Y != 0 || position.Z != 0 || system.Name == "Sol");
+            return system.Source != StarSystemSource.FSDTarget && system.Position is { } position && (position.X != 0 || position.Y != 0 || position.Z != 0 || system.Name == "Sol");
         }
 
         private async Task SearchCorridorAsync()

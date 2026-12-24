@@ -286,6 +286,7 @@ namespace ODEliteTracker.Models.Galaxy
             if (Source == StarSystemSource.FSDTarget)
             {
                 Position = new Position(routeSys.StarPos);
+                Source = StarSystemSource.Route;
                 systemUpdated = true;
             }
             if (starType == StarType.Unknown)
@@ -304,6 +305,7 @@ namespace ODEliteTracker.Models.Galaxy
             if (Source == StarSystemSource.FSDTarget)
             {
                 Position = new Position(system.Coords);
+                Source = StarSystemSource.Spansh;
                 systemUpdated = true;
             }
             KnownToApi = system.BodyCount > 0;
@@ -328,6 +330,7 @@ namespace ODEliteTracker.Models.Galaxy
             if (Source == StarSystemSource.FSDTarget)
             {
                 Position = new Position(system.X, system.Y, system.Z);
+                Source = StarSystemSource.Spansh;
                 systemUpdated = true;
             }
             var knownToApi = system.Bodies.Count > 0;

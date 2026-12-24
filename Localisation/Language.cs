@@ -40,7 +40,16 @@ namespace ODEliteTracker.Localisation
         public static Language Read(Stream stream)
         {
             using var reader = new StreamReader(stream);
-            return JsonConvert.DeserializeObject<Language>(reader.ReadToEnd()) ?? throw new JsonSerializationException("The language file is empty");
+            var language = JsonConvert.DeserializeObject<Language>(reader.ReadToEnd()) ?? throw new JsonSerializationException("The language file is empty");
+
+            // Written by hand, so a text can be null, which is the same as leaving it out
+            return new()
+            {
+                Code = language.Code,
+                Name = language.Name,
+                Author = language.Author ?? string.Empty,
+                Texts = (language.Texts ?? []).Where(x => x.Value is not null).ToDictionary()
+            };
         }
 
         public override string ToString() => Name;

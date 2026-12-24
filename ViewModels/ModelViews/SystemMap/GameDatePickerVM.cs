@@ -115,7 +115,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
         {
             isFilling = true;
             Day.Text = $"{date.Day}";
-            Month.Text = $"{date:MMM}";
+            // Some regions have a calendar with other months
+            var month = $"{date:MMM}";
+            Month.Text = FindMonth(month) == date.Month ? month : $"{date.Month}";
             Year.Text = $"{date.Year + OrreryTimeVM.YearsAhead}";
             Hour.Text = $"{date:HH}";
             Minute.Text = $"{date:mm}";
@@ -228,21 +230,15 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
             if (TryParse(text, 1, 12, out var number))
                 return number;
 
-            // Three letters are enough to tell them apart in English, and other languages can need more
             var name = text.Trim().TrimEnd('.');
-            if (name.Length < 3)
-                return null;
-
             var format = CultureInfo.CurrentCulture.DateTimeFormat;
-            for (var i = 0; i < 12; i++)
-            {
-                if (format.MonthNames[i].StartsWith(name, StringComparison.CurrentCultureIgnoreCase)
-                    || format.AbbreviatedMonthNames[i].TrimEnd('.').Equals(name, StringComparison.CurrentCultureIgnoreCase))
-                {
-                    return i + 1;
-                }
-            }
-            return null;
+
+            // What the box is filled with, which is only two letters in some languages
+            var month = Array.FindIndex(format.AbbreviatedMonthNames, 0, 12, x => x.TrimEnd('.').Equals(name, StringComparison.CurrentCultureIgnoreCase));
+            // Three letters are enough to tell them apart in English, and other languages can need more
+            if (month < 0 && name.Length >= 3)
+                month = Array.FindIndex(format.MonthNames, 0, 12, x => x.StartsWith(name, StringComparison.CurrentCultureIgnoreCase));
+            return month < 0 ? null : month + 1;
         }
         #endregion
     }

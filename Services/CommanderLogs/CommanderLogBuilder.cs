@@ -336,7 +336,7 @@ namespace ODEliteTracker.Services.CommanderLogs
                 Event = name.Length + ship.Length > 0 ? CombatEvent.DestroyedBy : CombatEvent.Died,
                 Name = isThargoid || name.Length == 0 ? ship : name,
                 IsPlayer = isPlayer,
-                IsThargoid = isThargoid || name.Length == 0,
+                IsThargoid = isThargoid,
                 Ship = isThargoid || name.Length == 0 ? string.Empty : ship,
                 Rank = isThargoid ? string.Empty : string.Join(", ", killers.Select(x => GetRank(x.Item4)).Where(x => x.Length > 0).Distinct())
             });

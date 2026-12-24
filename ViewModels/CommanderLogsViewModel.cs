@@ -73,7 +73,7 @@ namespace ODEliteTracker.ViewModels
                            new(Loc.Get("Expired"), x => x.State == MissionState.Expired));
             Combat = new(new(Loc.Get("All"), _ => true),
                          new(Loc.Get("Players"), x => x.IsPlayer),
-                         new(Loc.Get("NPCs"), x => !x.IsPlayer && !x.IsThargoid),
+                         new(Loc.Get("NPCs"), x => !x.IsPlayer && !x.IsThargoid && x.Name.Length > 0),
                          new(Loc.Get("Thargoids"), x => x.IsThargoid));
 
             CopySystemCommand = new ODRelayCommand<LogRow>(x => notificationService.SetClipboard(x.SystemName));

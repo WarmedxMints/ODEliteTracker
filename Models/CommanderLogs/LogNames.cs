@@ -28,6 +28,7 @@ namespace ODEliteTracker.Models.CommanderLogs
             ("scythe", "Thargoid Hunter"),
             ("tg_banshee", "Thargoid Banshee"),
             ("tg_skimmer", "Thargoid Revenant"),
+            ("titan_", "Thargoid Titan"),
             ("ps_turret", "Turret"),
         ];
 

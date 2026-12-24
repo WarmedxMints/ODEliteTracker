@@ -80,6 +80,12 @@ namespace ODEliteTracker.Views
                                 || GetPopupRect(OpacityPopUp).Contains(mousePos.X, mousePos.Y)
                                 || GetPopupRect(UiScalePopUp).Contains(mousePos.X, mousePos.Y);
 
+                if (!containsMouse && HasLeftPopup(mousePos.X, mousePos.Y))
+                {
+                    //Losing the mouse closes the popup. The rest hides on the next check
+                    Mouse.Capture(null);
+                    return;
+                }
 
                 if (viewModel.ClickThrough)
                 {
@@ -139,6 +145,23 @@ namespace ODEliteTracker.Views
             var rect = ScreenRectOf(child);
             rect.Inflate(20, 20);
             return rect;
+        }
+
+        /// <summary>
+        /// A popup that closes when clicking elsewhere captures the mouse until then, and stays open wherever the pointer goes.
+        /// Something being dragged in the popup has the capture instead, so that isn't interrupted
+        /// </summary>
+        private bool HasLeftPopup(double x, double y)
+        {
+            //The other overlays can have popups open too
+            if (Mouse.Captured is not FrameworkElement captured
+                || LogicalTreeHelper.GetParent(captured) is not Popup popup
+                || GetWindow(popup) != this)
+                return false;
+
+            var rect = ScreenRectOf(captured);
+            rect.Inflate(20, 20);
+            return !rect.Contains(x, y);
         }
 
         private static Rect ScreenRectOf(Visual element)

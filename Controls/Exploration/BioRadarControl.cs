@@ -22,8 +22,6 @@ namespace ODEliteTracker.Controls.Exploration
 
     public class ODBioRadar : Control
     {
-        // Milliseconds. Fast monitors ask for far more frames than are needed to look smooth
-        private const double ShortestFrame = 12;
         // Degrees, about 20 km on a small planet. Further than this between updates and it isn't travel worth showing
         private const double LongestMove = 1;
 
@@ -33,6 +31,7 @@ namespace ODEliteTracker.Controls.Exploration
         private double _currentRangeMeters = 300.0;
         private double _shownAt;
         private double _lastFrame;
+        private TimeSpan _lastRenderingTime;
         private bool _rendering;
         private Point? _mousePosition;
         private Pen? _cachedRingPen;
@@ -426,12 +425,17 @@ namespace ODEliteTracker.Controls.Exploration
 
         private void OnRendering(object? sender, EventArgs e)
         {
+            // It can be raised more than once for a frame
+            if (e is RenderingEventArgs args)
+            {
+                if (args.RenderingTime == _lastRenderingTime)
+                    return;
+
+                _lastRenderingTime = args.RenderingTime;
+            }
+
             var now = Now;
             var elapsed = now - _lastFrame;
-
-            if (elapsed < ShortestFrame)
-                return;
-
             _lastFrame = now;
 
             if (_positionChanged)

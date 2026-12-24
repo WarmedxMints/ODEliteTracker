@@ -40,7 +40,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Compass
             }
         }
 
-        private bool hideTargetInfo;
+        private bool hideTargetInfo = true;
         public bool HideTargetInfo
         {
             get => hideTargetInfo;
@@ -67,7 +67,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Compass
             HideInSrv = settings.Bools.HasFlag(CompassBools.HideWhenInSRV);
             HideOnFoot = settings.Bools.HasFlag(CompassBools.HideWhenOnFoot);
             HideWhenNoLatLon = settings.Bools.HasFlag(CompassBools.HideWhenNoLongLat);
-            HideTargetInfo = settings.Bools.HasFlag(CompassBools.HideTargetWhenNotActive);
+            HideTargetInfo = !settings.Bools.HasFlag(CompassBools.ShowTargetWhenNotActive);
         }
 
         public CompassSettings GetSettings()
@@ -83,8 +83,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Compass
             if (hideWhenNoLatLon)
                 bools |= CompassBools.HideWhenNoLongLat;
 
-            if (HideTargetInfo)
-                bools |= CompassBools.HideTargetWhenNotActive;
+            if (!HideTargetInfo)
+                bools |= CompassBools.ShowTargetWhenNotActive;
 
             return new CompassSettings()
             {

@@ -1,0 +1,132 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.CommanderLogs.FlightLogControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
+             xmlns:odmvvm="clr-namespace:ODMVVM.Helpers;assembly=ODMVVM"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewmodels:CommanderLogsViewModel}"
+             FontSize="{DynamicResource AppFontRegular}"
+             Foreground="{DynamicResource PrimaryForeground}"
+             UseLayoutRounding="True"
+             d:DesignHeight="900"
+             d:DesignWidth="1850">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ODEliteTracker;component/Controls/CommanderLogs/LogStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <odmvvm:WpfBindingProxy x:Key="proxy"
+                                    Data="{Binding}" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Border Style="{StaticResource Card}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <DockPanel Margin="0,0,0,8">
+                <ComboBox ItemsSource="{Binding Flights.Filters}"
+                          SelectedItem="{Binding Flights.SelectedFilter}"
+                          DisplayMemberPath="Name"
+                          Height="28"
+                          Width="180"
+                          VerticalContentAlignment="Center" />
+                <TextBlock Text="{loc:Text 'Search:'}"
+                           VerticalAlignment="Center"
+                           Margin="20,0,8,0" />
+                <TextBox Text="{Binding Flights.SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="{loc:Text 'Searches the systems, stations and ships'}"
+                         Style="{DynamicResource EliteTextBox}"
+                         Height="28"
+                         Width="320"
+                         VerticalContentAlignment="Center" />
+                <TextBlock Text="{Binding Flights.Status}"
+                           VerticalAlignment="Center"
+                           Margin="20,0,0,0" />
+            </DockPanel>
+            <DataGrid Grid.Row="1"
+                      ItemsSource="{Binding Flights.Rows}"
+                      CanUserSortColumns="True"
+                      Style="{StaticResource LogGrid}">
+                <DataGrid.RowStyle>
+                    <Style TargetType="{x:Type DataGridRow}"
+                           BasedOn="{StaticResource LogGridRow}">
+                        <Setter Property="ContextMenu">
+                            <Setter.Value>
+                                <ContextMenu>
+                                    <MenuItem Header="{loc:Text 'Copy System Name To Clipboard'}"
+                                              Command="{Binding Data.CopySystemCommand, Source={StaticResource proxy}}"
+                                              CommandParameter="{Binding}"
+                                              IsEnabled="{Binding HasSystem}"
+                                              Style="{DynamicResource EliteContextMenuItemStyle}" />
+                                </ContextMenu>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </DataGrid.RowStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{loc:Text 'Event'}"
+                                        Width="150"
+                                        Binding="{Binding EventName, Mode=OneWay}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                        ElementStyle="{StaticResource Cell}" />
+                    <DataGridTextColumn Header="{loc:Text 'System'}"
+                                        Width="2*"
+                                        Binding="{Binding SystemName, Mode=OneWay}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                        ElementStyle="{StaticResource Cell}" />
+                    <DataGridTextColumn Header="{loc:Text 'Station'}"
+                                        Width="2*"
+                                        Binding="{Binding StationName, Mode=OneWay}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                        ElementStyle="{StaticResource Cell}" />
+                    <DataGridTextColumn Header="{loc:Text 'Ship'}"
+                                        Width="2*"
+                                        Binding="{Binding Ship, Mode=OneWay}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderLeft}">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="{x:Type TextBlock}"
+                                   BasedOn="{StaticResource Cell}">
+                                <Setter Property="ToolTip"
+                                        Value="{Binding ShipType}" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="{loc:Text 'Jump (ly)'}"
+                                        Width="110"
+                                        Binding="{Binding Jump, Mode=OneWay, StringFormat='{}{0:N2}'}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderRight}"
+                                        ElementStyle="{DynamicResource DataGridElementRightMargin}" />
+                    <DataGridTextColumn Header="{loc:Text 'Distance (ly)'}"
+                                        Width="130"
+                                        Binding="{Binding Distance, Mode=OneWay, StringFormat='{}{0:N2}'}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderRight}">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="{x:Type TextBlock}"
+                                   BasedOn="{StaticResource Cell}">
+                                <Setter Property="TextAlignment"
+                                        Value="Right" />
+                                <Setter Property="ToolTip"
+                                        Value="{loc:Text 'From where you are now'}" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="{loc:Text 'Date'}"
+                                        Width="190"
+                                        SortMemberPath="Time"
+                                        Binding="{Binding DisplayTime, Mode=OneWay}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderRight}"
+                                        ElementStyle="{StaticResource TimeCell}" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Grid.Row="1"
+                       Text="{loc:Text 'No flights to show'}"
+                       Style="{StaticResource EmptyText}"
+                       Visibility="{Binding Flights.IsEmpty, Converter={StaticResource BoolToVis}}" />
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,0 +1,200 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.CommanderLogs.MissionLogControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
+             xmlns:odmvvm="clr-namespace:ODMVVM.Helpers;assembly=ODMVVM"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewmodels:CommanderLogsViewModel}"
+             FontSize="{DynamicResource AppFontRegular}"
+             Foreground="{DynamicResource PrimaryForeground}"
+             UseLayoutRounding="True"
+             d:DesignHeight="900"
+             d:DesignWidth="1850">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ODEliteTracker;component/Controls/CommanderLogs/LogStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <odmvvm:WpfBindingProxy x:Key="proxy"
+                                    Data="{Binding}" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Border Style="{StaticResource Card}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <DockPanel Margin="0,0,0,8">
+                <ComboBox ItemsSource="{Binding Missions.Filters}"
+                          SelectedItem="{Binding Missions.SelectedFilter}"
+                          DisplayMemberPath="Name"
+                          Height="28"
+                          Width="180"
+                          VerticalContentAlignment="Center" />
+                <TextBlock Text="{loc:Text 'Search:'}"
+                           VerticalAlignment="Center"
+                           Margin="20,0,8,0" />
+                <TextBox Text="{Binding Missions.SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="{loc:Text 'Searches the missions, factions and places'}"
+                         Style="{DynamicResource EliteTextBox}"
+                         Height="28"
+                         Width="320"
+                         VerticalContentAlignment="Center" />
+                <TextBlock Text="{Binding Missions.Status}"
+                           VerticalAlignment="Center"
+                           Margin="20,0,0,0" />
+            </DockPanel>
+            <DataGrid Grid.Row="1"
+                      ItemsSource="{Binding Missions.Rows}"
+                      CanUserSortColumns="True"
+                      Style="{StaticResource LogGrid}">
+                <DataGrid.RowStyle>
+                    <Style TargetType="{x:Type DataGridRow}"
+                           BasedOn="{StaticResource LogGridRow}">
+                        <Setter Property="Cursor"
+                                Value="Hand" />
+                        <Setter Property="DetailsVisibility"
+                                Value="{Binding IsExpanded, Converter={StaticResource BoolToVis}}" />
+                        <EventSetter Event="PreviewMouseLeftButtonUp"
+                                     Handler="Row_Click" />
+                        <Setter Property="ContextMenu">
+                            <Setter.Value>
+                                <ContextMenu>
+                                    <MenuItem Header="{loc:Text 'Copy System Name To Clipboard'}"
+                                              Command="{Binding Data.CopySystemCommand, Source={StaticResource proxy}}"
+                                              CommandParameter="{Binding}"
+                                              IsEnabled="{Binding HasSystem}"
+                                              Style="{DynamicResource EliteContextMenuItemStyle}" />
+                                </ContextMenu>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </DataGrid.RowStyle>
+                <DataGrid.RowDetailsTemplate>
+                    <DataTemplate>
+                        <Border Background="{DynamicResource ViewBackground}"
+                                CornerRadius="5"
+                                Margin="30,2,10,8"
+                                Padding="10,6">
+                            <ItemsControl ItemsSource="{Binding Details}"
+                                          Focusable="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="2" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,3,20,3">
+                                            <TextBlock Text="{Binding Name}"
+                                                       Foreground="{DynamicResource Header}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Width="150" />
+                                            <TextBlock Text="{Binding Value}"
+                                                       TextWrapping="Wrap" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                    </DataTemplate>
+                </DataGrid.RowDetailsTemplate>
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Width="30">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Path Data="M0,0 L5,5 L0,10"
+                                      Stroke="{DynamicResource PrimaryForeground}"
+                                      StrokeThickness="2"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      RenderTransformOrigin="0.5,0.5">
+                                    <Path.Style>
+                                        <Style TargetType="{x:Type Path}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsExpanded}"
+                                                             Value="True">
+                                                    <Setter Property="RenderTransform">
+                                                        <Setter.Value>
+                                                            <RotateTransform Angle="90" />
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="{loc:Text 'Mission'}"
+                                        Width="3*"
+                                        Binding="{Binding Name, Mode=OneWay}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                        ElementStyle="{StaticResource Cell}" />
+                    <DataGridTextColumn Header="{loc:Text 'Faction'}"
+                                        Width="2*"
+                                        Binding="{Binding Faction, Mode=OneWay}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                        ElementStyle="{StaticResource Cell}" />
+                    <DataGridTextColumn Header="{loc:Text 'Origin'}"
+                                        Width="2*"
+                                        Binding="{Binding Location, Mode=OneWay}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                        ElementStyle="{StaticResource Cell}" />
+                    <DataGridTextColumn Header="{loc:Text 'State'}"
+                                        Width="130"
+                                        Binding="{Binding StateName, Mode=OneWay}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderLeft}">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="{x:Type TextBlock}"
+                                   BasedOn="{StaticResource Cell}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding State}"
+                                                 Value="Completed">
+                                        <Setter Property="Foreground"
+                                                Value="{DynamicResource StatusGood}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding State}"
+                                                 Value="Failed">
+                                        <Setter Property="Foreground"
+                                                Value="{DynamicResource StatusBad}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding State}"
+                                                 Value="Abandoned">
+                                        <Setter Property="Foreground"
+                                                Value="{DynamicResource StatusWarning}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding State}"
+                                                 Value="Expired">
+                                        <Setter Property="Foreground"
+                                                Value="{DynamicResource StatusWarning}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="{loc:Text 'Reward (cr)'}"
+                                        Width="140"
+                                        Binding="{Binding Reward, Mode=OneWay, StringFormat='{}{0:#,#}'}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderRight}"
+                                        ElementStyle="{DynamicResource DataGridElementRightMargin}" />
+                    <DataGridTextColumn Header="{loc:Text 'Date'}"
+                                        Width="190"
+                                        SortMemberPath="LastChange"
+                                        Binding="{Binding DisplayTime, Mode=OneWay}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderRight}"
+                                        ElementStyle="{StaticResource TimeCell}" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Grid.Row="1"
+                       Text="{loc:Text 'No missions to show'}"
+                       Style="{StaticResource EmptyText}"
+                       Visibility="{Binding Missions.IsEmpty, Converter={StaticResource BoolToVis}}" />
+        </Grid>
+    </Border>
+</UserControl>

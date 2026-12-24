@@ -112,6 +112,11 @@
                                               CommandParameter="{x:Type viewmodels:HistoryViewModel}"
                                               Margin="5" />
 
+                        <btns:ViewAdderButton Text="{loc:Text 'Commander&#10;Logs'}"
+                                              ButtonIconGeometry="{x:Static controls:AppIcons.CommanderLogs}"
+                                              CommandParameter="{x:Type viewmodels:CommanderLogsViewModel}"
+                                              Margin="5" />
+
                         <btns:ViewAdderButton Text="{loc:Text 'Engineering&#10;Wishlist'}"
                                               ButtonIconGeometry="{x:Static controls:AppIcons.Engineering}"
                                               CommandParameter="{x:Type viewmodels:EngineeringViewModel}"

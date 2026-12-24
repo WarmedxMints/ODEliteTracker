@@ -214,7 +214,15 @@ namespace ODEliteTracker.Services
 
                 foreach (var parser in currentParsers)
                 {
-                    parser.SetStoreLiveStatus(true);
+                    try
+                    {
+                        parser.SetStoreLiveStatus(true);
+                    }
+                    catch (Exception ex)
+                    {
+                        // The views are told here, and one failing shouldn't leave the other stores loading forever
+                        appLog.Error(appLogName, $"Failed to set {parser.StoreName} live", ex);
+                    }
                 }
             }
             finally

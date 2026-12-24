@@ -99,6 +99,7 @@ namespace ODEliteTracker.Extensions
             services.AddScoped<BookmarkManagerViewModel>();
             services.AddScoped<ToolsViewModel>();
             services.AddScoped<HistoryViewModel>();
+            services.AddScoped<CommanderLogsViewModel>();
             services.AddScoped<EngineeringViewModel>();
             services.AddScoped<SystemMapViewModel>();
             services.AddScoped<ColonyPlannerViewModel>();

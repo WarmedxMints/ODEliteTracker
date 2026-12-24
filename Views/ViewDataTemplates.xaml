@@ -69,6 +69,9 @@
     <DataTemplate DataType="{x:Type viewmodels:HistoryViewModel}">
         <views:HistoryView />
     </DataTemplate>
+    <DataTemplate DataType="{x:Type viewmodels:CommanderLogsViewModel}">
+        <views:CommanderLogsView />
+    </DataTemplate>
     <DataTemplate DataType="{x:Type viewmodels:EngineeringViewModel}">
         <views:EngineeringView />
     </DataTemplate>

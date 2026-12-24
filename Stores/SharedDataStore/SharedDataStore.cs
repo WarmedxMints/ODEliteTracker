@@ -79,7 +79,7 @@ namespace ODEliteTracker.Stores
         private readonly Dictionary<ColonisationBuild, int> colonisationWishList = [];
         private int currentCommanderId = -1;
         private readonly Dictionary<string, string> stationTypes = new(StringComparer.InvariantCultureIgnoreCase);
-        private readonly Dictionary<string, string> carrierNames = new(StringComparer.InvariantCultureIgnoreCase);
+        private readonly ConcurrentDictionary<string, string> carrierNames = new(StringComparer.InvariantCultureIgnoreCase);
         private readonly Dictionary<ulong, string> carrierNamesByMarketID = [];
         //Views list the ships while journal events change them
         private readonly ConcurrentDictionary<int, ShipInfo> commandersShips = [];

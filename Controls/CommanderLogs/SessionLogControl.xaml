@@ -1,0 +1,267 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.CommanderLogs.SessionLogControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:converters="clr-namespace:ODEliteTracker.WPFConverters"
+             xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewmodels:CommanderLogsViewModel}"
+             FontSize="{DynamicResource AppFontRegular}"
+             Foreground="{DynamicResource PrimaryForeground}"
+             UseLayoutRounding="True"
+             d:DesignHeight="900"
+             d:DesignWidth="1850">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ODEliteTracker;component/Controls/CommanderLogs/LogStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <converters:IntToVisibilityConverter x:Key="CountToVis" />
+            <Style x:Key="KillCell"
+                   TargetType="{x:Type TextBlock}"
+                   BasedOn="{StaticResource Cell}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsChild}"
+                                 Value="True">
+                        <Setter Property="Margin"
+                                Value="25,0,5,0" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="{Binding Session.Summary}"
+                   TextTrimming="CharacterEllipsis"
+                   Margin="10,8,10,3" />
+
+        <ItemsControl Grid.Row="1"
+                      ItemsSource="{Binding Session.Tiles}"
+                      Focusable="False">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="6" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name}"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{DynamicResource Header}" />
+                            <TextBlock Text="{Binding Value}"
+                                       FontSize="{DynamicResource AppFontExLarge}"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Note}"
+                                       FontSize="{DynamicResource AppFontSmall}"
+                                       ToolTip="{Binding Note}"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!--Lists with nothing in them leave their room to the others, and the cards under them-->
+        <Grid x:Name="Lists"
+              Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition>
+                    <ColumnDefinition.Style>
+                        <Style TargetType="{x:Type ColumnDefinition}">
+                            <Setter Property="Width"
+                                    Value="1.2*" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Kills.Count}"
+                                             Value="0">
+                                    <Setter Property="Width"
+                                            Value="0" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ColumnDefinition.Style>
+                </ColumnDefinition>
+                <ColumnDefinition>
+                    <ColumnDefinition.Style>
+                        <Style TargetType="{x:Type ColumnDefinition}">
+                            <Setter Property="Width"
+                                    Value="*" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Thargoids.Count}"
+                                             Value="0">
+                                    <Setter Property="Width"
+                                            Value="0" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ColumnDefinition.Style>
+                </ColumnDefinition>
+                <ColumnDefinition>
+                    <ColumnDefinition.Style>
+                        <Style TargetType="{x:Type ColumnDefinition}">
+                            <Setter Property="Width"
+                                    Value="2.2*" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Trades.Count}"
+                                             Value="0">
+                                    <Setter Property="Width"
+                                            Value="0" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ColumnDefinition.Style>
+                </ColumnDefinition>
+            </Grid.ColumnDefinitions>
+            <Border Visibility="{Binding Kills.Count, Converter={StaticResource CountToVis}, ConverterParameter=Collapsed}"
+                    Style="{StaticResource Card}">
+                <DockPanel>
+                    <TextBlock Text="{loc:Text 'Kills'}"
+                               Style="{StaticResource CardHeader}" />
+                    <DataGrid ItemsSource="{Binding Kills}"
+                              Style="{StaticResource LogGrid}">
+                        <DataGrid.Columns>
+                                <DataGridTextColumn Header="{loc:Text 'Type'}"
+                                                    Width="*"
+                                                    Binding="{Binding Name, Mode=OneWay}"
+                                                    HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                                    ElementStyle="{StaticResource KillCell}" />
+                                <DataGridTextColumn Header="{loc:Text 'NPCs'}"
+                                                    Width="60"
+                                                    Binding="{Binding Npcs, Mode=OneWay, StringFormat='{}{0:#,#}'}"
+                                                    HeaderStyle="{DynamicResource DataGridHeaderRight}"
+                                                    ElementStyle="{DynamicResource DataGridElementRightMargin}" />
+                                <DataGridTextColumn Header="{loc:Text 'Players'}"
+                                                    Width="75"
+                                                    Binding="{Binding Players, Mode=OneWay, StringFormat='{}{0:#,#}'}"
+                                                    HeaderStyle="{DynamicResource DataGridHeaderRight}"
+                                                    ElementStyle="{DynamicResource DataGridElementRightMargin}" />
+                                <DataGridTextColumn Header="{loc:Text 'Total'}"
+                                                    Width="60"
+                                                    Binding="{Binding Total, Mode=OneWay, StringFormat='{}{0:N0}'}"
+                                                    HeaderStyle="{DynamicResource DataGridHeaderRight}"
+                                                    ElementStyle="{DynamicResource DataGridElementRightMargin}" />
+                                <DataGridTextColumn Header="{loc:Text 'Reward (cr)'}"
+                                                    Width="120"
+                                                    Binding="{Binding Reward, Mode=OneWay, StringFormat='{}{0:#,#}'}"
+                                                    HeaderStyle="{DynamicResource DataGridHeaderRight}"
+                                                    ElementStyle="{DynamicResource DataGridElementRightMargin}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="1"
+                    Visibility="{Binding Thargoids.Count, Converter={StaticResource CountToVis}, ConverterParameter=Collapsed}"
+                    Style="{StaticResource Card}">
+                <DockPanel>
+                    <TextBlock Text="{loc:Text 'Thargoid Kills'}"
+                               Style="{StaticResource CardHeader}" />
+                    <DataGrid ItemsSource="{Binding Thargoids}"
+                              Style="{StaticResource LogGrid}">
+                        <DataGrid.Columns>
+                                <DataGridTextColumn Header="{loc:Text 'Type'}"
+                                                    Width="*"
+                                                    Binding="{Binding Name, Mode=OneWay}"
+                                                    HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                                    ElementStyle="{StaticResource Cell}" />
+                                <DataGridTextColumn Header="{loc:Text 'Kills'}"
+                                                    Width="110"
+                                                    Binding="{Binding Kills, Mode=OneWay, StringFormat='{}{0:N0}'}"
+                                                    HeaderStyle="{DynamicResource DataGridHeaderRight}"
+                                                    ElementStyle="{DynamicResource DataGridElementRightMargin}" />
+                                <DataGridTextColumn Header="{loc:Text 'Bonds (cr)'}"
+                                                    Width="150"
+                                                    Binding="{Binding Reward, Mode=OneWay, StringFormat='{}{0:N0}'}"
+                                                    HeaderStyle="{DynamicResource DataGridHeaderRight}"
+                                                    ElementStyle="{DynamicResource DataGridElementRightMargin}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="2"
+                    Visibility="{Binding Trades.Count, Converter={StaticResource CountToVis}, ConverterParameter=Collapsed}"
+                    Style="{StaticResource Card}">
+                <DockPanel>
+                    <TextBlock Text="{loc:Text 'Trade'}"
+                               Style="{StaticResource CardHeader}" />
+                    <DataGrid ItemsSource="{Binding Trades}"
+                              Style="{StaticResource LogGrid}">
+                        <DataGrid.Columns>
+                                <DataGridTextColumn Header="{loc:Text 'Commodity'}"
+                                                    Width="1.2*"
+                                                    Binding="{Binding Commodity, Mode=OneWay}"
+                                                    HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                                    ElementStyle="{StaticResource Cell}" />
+                                <DataGridTextColumn Header="{loc:Text 'Station'}"
+                                                    Width="1.1*"
+                                                    Binding="{Binding Station, Mode=OneWay}"
+                                                    HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                                    ElementStyle="{StaticResource Cell}" />
+                                <DataGridTextColumn Header="{loc:Text 'System'}"
+                                                    Width="1.4*"
+                                                    Binding="{Binding SystemName, Mode=OneWay}"
+                                                    HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                                    ElementStyle="{StaticResource Cell}" />
+                                <DataGridTextColumn Header="{loc:Text 'Bought (t)'}"
+                                                    Width="85"
+                                                    Binding="{Binding Bought, Mode=OneWay, StringFormat='{}{0:#,#}'}"
+                                                    HeaderStyle="{DynamicResource DataGridHeaderRight}"
+                                                    ElementStyle="{DynamicResource DataGridElementRightMargin}" />
+                                <DataGridTextColumn Header="{loc:Text 'Spent (cr)'}"
+                                                    Width="118"
+                                                    Binding="{Binding Spent, Mode=OneWay, StringFormat='{}{0:#,#}'}"
+                                                    HeaderStyle="{DynamicResource DataGridHeaderRight}"
+                                                    ElementStyle="{DynamicResource DataGridElementRightMargin}" />
+                                <DataGridTextColumn Header="{loc:Text 'Sold (t)'}"
+                                                    Width="80"
+                                                    Binding="{Binding Sold, Mode=OneWay, StringFormat='{}{0:#,#}'}"
+                                                    HeaderStyle="{DynamicResource DataGridHeaderRight}"
+                                                    ElementStyle="{DynamicResource DataGridElementRightMargin}" />
+                                <DataGridTextColumn Header="{loc:Text 'Earned (cr)'}"
+                                                    Width="118"
+                                                    Binding="{Binding Earned, Mode=OneWay, StringFormat='{}{0:#,#}'}"
+                                                    HeaderStyle="{DynamicResource DataGridHeaderRight}"
+                                                    ElementStyle="{DynamicResource DataGridElementRightMargin}" />
+                                <DataGridTextColumn Header="{loc:Text 'Profit (cr)'}"
+                                                    Width="118"
+                                                    Binding="{Binding Profit, Mode=OneWay, StringFormat='{}{0:#,#}'}"
+                                                    HeaderStyle="{DynamicResource DataGridHeaderRight}"
+                                                    ElementStyle="{DynamicResource DataGridElementRightMargin}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <ScrollViewer Grid.Row="3"
+                      VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding SessionGroups}"
+                          Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ItemsControl ItemsSource="{Binding}"
+                                      ItemTemplate="{StaticResource LogGroup}"
+                                      VerticalAlignment="Top"
+                                      Focusable="False" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -331,6 +331,11 @@ namespace ODEliteTracker.Services
                     targetView = typeof(HistoryViewModel);
                     text = Loc.GetLive("History");
                     break;
+                case nameof(CommanderLogsViewModel):
+                    btnGeometry = AppIcons.CommanderLogs;
+                    targetView = typeof(CommanderLogsViewModel);
+                    text = Loc.GetLive("Commander Logs");
+                    break;
                 case nameof(EngineeringViewModel):
                     btnGeometry = AppIcons.Engineering;
                     targetView = typeof(EngineeringViewModel);

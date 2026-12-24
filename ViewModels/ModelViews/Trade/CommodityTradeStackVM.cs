@@ -10,9 +10,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.Trade
             var stacks = missions.GroupBy(x => x.Commodity_Localised);
 
             //Every mission shares the same boost settings, so one subscription refreshes the totals
-            if (missions.Any())
+            if (missions.FirstOrDefault() is { } first)
+            {
                 boostChanged = OnBoostChanged;
-                missions.First().Boost.Subscribe(boostChanged);
+                first.Boost.Subscribe(boostChanged);
+            }
 
             foreach (var kvp in stacks)
             {
@@ -28,7 +30,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Trade
 
         private readonly IEnumerable<TradeMissionVM> missions;
         //Held here so the boost settings only keep a weak reference to this view model
-        private readonly EventHandler boostChanged;
+        private readonly EventHandler? boostChanged;
         public string TotalDelivered { get; private set; } = string.Empty;
         public string TotalCount { get; private set; } = string.Empty;
         public string TotalMissionCount => $"{missions?.Count() ?? 0}";

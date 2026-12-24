@@ -300,7 +300,7 @@ namespace ODEliteTracker.Database
             var latestSnapshots = ordered
                 .Where(x => SnapshotEventTypes.Contains((int)x.EventType))
                 .GroupBy(x => (x.CommanderID, EventTypeId: (int)x.EventType))
-                .Select(g => g.Last())
+                .Select(g => g.OrderBy(x => x.TimeStamp).Last())
                 .ToList();
 
             // Deduplicate keyed snapshot events in-memory (keeps newest per CommanderID + EventType + JSON Key)
@@ -320,8 +320,20 @@ namespace ODEliteTracker.Database
                     }
                 })
                 .GroupBy(x => (x.Entry.CommanderID, x.TypeId, x.Key))
-                .Select(g => g.Last())
+                .Select(g => g.OrderBy(x => x.Entry.TimeStamp).Last())
                 .ToList();
+
+            using var context = _contextFactory.CreateDbContext();
+
+            // Older journals can be read again, as what they had of these is no longer saved. They must not replace newer ones
+            latestSnapshots.RemoveAll(x => context.JournalEntries
+                .Any(y => y.CommanderID == x.CommanderID && y.EventTypeId == (int)x.EventType && y.TimeStamp > x.TimeStamp));
+            foreach (var group in latestKeyedSnapshots.GroupBy(x => (x.Entry.CommanderID, x.TypeId)).ToList())
+            {
+                var saved = GetKeyedSnapshotTimes(context, group.Key.CommanderID, group.Key.TypeId);
+                latestKeyedSnapshots.RemoveAll(x => x.Entry.CommanderID == group.Key.CommanderID && x.TypeId == group.Key.TypeId
+                    && saved.TryGetValue(x.Key, out var time) && time > x.Entry.TimeStamp);
+            }
 
             // Combine regular events, standard snapshots, and keyed snapshots
             var entriesToAdd = ordered
@@ -340,18 +352,16 @@ namespace ODEliteTracker.Database
                     x.RawJson ?? x.OriginalEvent?.ToString(Formatting.None) ?? string.Empty))
                 .ToArray();
 
-            using var context = _contextFactory.CreateDbContext();
+            if (entriesToAdd.Length == 0)
+                return;
+
             context.Database.ExecuteSqlRaw(_bulkInsertPragmaSql);
             // Remove older snapshots in SQLite for the (CommanderID, EventTypeId) pairs being updated
-            if (latestSnapshots.Count > 0)
+            // (BulkInsertOrUpdate below puts the latest ones back). One at a time, as a batch can have more than one commander
+            foreach (var snapshot in latestSnapshots)
             {
-                var snapshotTypeIds = latestSnapshots.Select(s => (int)s.EventType).Distinct().ToList();
-                var commanderIds = latestSnapshots.Select(s => s.CommanderID).Distinct().ToList();
-
-                // Deletes all old snapshots for those commanders/types in a single SQL statement
-                // (BulkInsertOrUpdate right below will immediately re-insert the latest ones)
                 context.JournalEntries
-                    .Where(x => commanderIds.Contains(x.CommanderID) && snapshotTypeIds.Contains(x.EventTypeId))
+                    .Where(x => x.CommanderID == snapshot.CommanderID && x.EventTypeId == (int)snapshot.EventType)
                     .ExecuteDelete();
             }
 
@@ -406,6 +416,26 @@ namespace ODEliteTracker.Database
             // Clear the per-file offset cache so subsequent live writes stay fresh
             _cachedOffsetsFilename = null;
             _cachedFileOffsets = null;
+        }
+
+        /// <summary>When each saved friend or construction depot of a commander was last updated.</summary>
+        private static Dictionary<string, DateTime> GetKeyedSnapshotTimes(ODEliteTrackerDbContext context, int commanderId, int typeId)
+        {
+            context.Database.OpenConnection();
+            using var command = context.Database.GetDbConnection().CreateCommand();
+            var path = typeId == (int)JournalTypeEnum.Friends ? "$.Name" : "$.MarketID";
+            command.CommandText = $"SELECT CAST(json_extract(EventData, '{path}') AS TEXT), MAX(TimeStamp) FROM \"JournalEntries\" WHERE CommanderID = @cmdr AND EventTypeId = @type GROUP BY 1";
+            command.Parameters.Add(new Microsoft.Data.Sqlite.SqliteParameter("@cmdr", commanderId));
+            command.Parameters.Add(new Microsoft.Data.Sqlite.SqliteParameter("@type", typeId));
+
+            var times = new Dictionary<string, DateTime>();
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                if (!reader.IsDBNull(0))
+                    times[reader.GetString(0)] = reader.GetDateTime(1);
+            }
+            return times;
         }
 
         public async Task<List<JournalEntry>> GetAllJournalEntries(int cmdrId)
@@ -494,6 +524,70 @@ namespace ODEliteTracker.Database
                     yield return new JournalEntryDTO(reader.GetString(0), reader.GetInt64(1), reader.GetDateTime(2), cmdrId, typeId, reader.GetString(3));
                 }
             }
+        }
+
+        /// <summary>
+        /// Reads every event of the types, one type after another and oldest first within each.
+        /// Can stop after a number of characters of the largest ones, which saves most of the reading.
+        /// </summary>
+        /// <param name="types">With how many characters to read. Zero is all of them.</param>
+        public async IAsyncEnumerable<JournalEntryDTO> GetJournalStarts(int cmdrId, IReadOnlyDictionary<JournalTypeEnum, int> types, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
+        {
+            await using var context = _contextFactory.CreateDbContext();
+            await context.Database.OpenConnectionAsync(ct);
+
+            foreach (var (type, length) in types)
+            {
+                await using var command = context.Database.GetDbConnection().CreateCommand();
+                command.CommandText = $"SELECT Filename, Offset, TimeStamp, {(length > 0 ? $"substr(EventData, 1, {length})" : "EventData")} FROM \"JournalEntries\" "
+                    + "INDEXED BY \"IX_JournalEntries_CommanderID_EventTypeId_TimeStamp\" WHERE CommanderID = @cmdr AND EventTypeId = @type ORDER BY TimeStamp";
+                command.Parameters.Add(new Microsoft.Data.Sqlite.SqliteParameter("@cmdr", cmdrId));
+                command.Parameters.Add(new Microsoft.Data.Sqlite.SqliteParameter("@type", (int)type));
+
+                await using var reader = await command.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct))
+                {
+                    yield return new JournalEntryDTO(reader.GetString(0), reader.GetInt64(1), reader.GetDateTime(2), cmdrId, (int)type, reader.GetString(3));
+                }
+            }
+        }
+
+        /// <summary>The newest event of a type, or null if there are none.</summary>
+        public JournalEntryDTO? GetLatestEvent(int cmdrId, JournalTypeEnum type)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            return context.JournalEntries
+                .AsNoTracking()
+                .Where(x => x.CommanderID == cmdrId && x.EventTypeId == (int)type)
+                .OrderByDescending(x => x.TimeStamp)
+                .FirstOrDefault();
+        }
+
+        /// <summary>The file with the commander's newest event, or null if there are none.</summary>
+        public string? GetLatestFilename(int cmdrId)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            return context.JournalEntries
+                .AsNoTracking()
+                .Where(x => x.CommanderID == cmdrId)
+                .OrderByDescending(x => x.TimeStamp)
+                .Select(x => x.Filename)
+                .FirstOrDefault();
+        }
+
+        /// <summary>The saved events of every file starting with this, in order.</summary>
+        public List<string> GetFileEvents(int cmdrId, string prefix)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            return [.. context.JournalEntries
+                .AsNoTracking()
+                .Where(x => x.Filename.CompareTo(prefix) >= 0 && x.Filename.CompareTo(prefix + "~") < 0 && x.CommanderID == cmdrId)
+                .OrderBy(x => x.Filename)
+                .ThenBy(x => x.Offset)
+                .Select(x => x.EventData)];
         }
 
         /// <summary>When the commander last had an event of this type, or null if never.</summary>

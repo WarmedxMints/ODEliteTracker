@@ -1,0 +1,59 @@
+﻿<UserControl x:Class="ODEliteTracker.Views.CommanderLogsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:logs="clr-namespace:ODEliteTracker.Controls.CommanderLogs"
+             xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewmodels:CommanderLogsViewModel}"
+             FontSize="{DynamicResource AppFontRegular}"
+             Foreground="{DynamicResource PrimaryForeground}"
+             d:DesignHeight="1080"
+             d:DesignWidth="1920">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+    <Grid>
+        <TabControl SelectedValue="{Binding SelectedTab}"
+                    SelectedValuePath="Tag"
+                    BorderThickness="0"
+                    Background="Transparent">
+            <TabItem Header="{loc:Text 'Session'}"
+                     Style="{DynamicResource HeaderStyleTabItem}"
+                     Tag="{x:Static viewmodels:CommanderLogTab.Session}">
+                <logs:SessionLogControl />
+            </TabItem>
+            <TabItem Header="{loc:Text 'Flight Log'}"
+                     Style="{DynamicResource HeaderStyleTabItem}"
+                     Tag="{x:Static viewmodels:CommanderLogTab.Flight}">
+                <logs:FlightLogControl />
+            </TabItem>
+            <TabItem Header="{loc:Text 'Missions Log'}"
+                     Style="{DynamicResource HeaderStyleTabItem}"
+                     Tag="{x:Static viewmodels:CommanderLogTab.Missions}">
+                <logs:MissionLogControl />
+            </TabItem>
+            <TabItem Header="{loc:Text 'Combat Log'}"
+                     Style="{DynamicResource HeaderStyleTabItem}"
+                     Tag="{x:Static viewmodels:CommanderLogTab.Combat}">
+                <logs:CombatLogControl />
+            </TabItem>
+            <TabItem Header="{loc:Text 'Statistics'}"
+                     Style="{DynamicResource HeaderStyleTabItem}"
+                     Tag="{x:Static viewmodels:CommanderLogTab.Statistics}">
+                <logs:GameStatisticsControl />
+            </TabItem>
+        </TabControl>
+        <Border Background="{DynamicResource CardBackground}"
+                CornerRadius="5"
+                Padding="20,12"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="{loc:Text 'Reading the journals...'}"
+                       FontSize="{DynamicResource AppFontLarge}" />
+        </Border>
+    </Grid>
+</UserControl>

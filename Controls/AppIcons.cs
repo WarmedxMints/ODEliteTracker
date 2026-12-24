@@ -78,6 +78,10 @@ namespace ODEliteTracker.Controls
         public static Geometry History { get; } = CreateFrozen(
             "M13.5,8H12V13L16.28,15.54L17,14.33L13.5,12.25V8M13,3A9,9 0 0,0 4,12H1L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3");
 
+        public static Geometry CommanderLogs { get; } = CreateFrozen(
+            // Log book with a ribbon
+            "F0 M5,2 H19 A1.5,1.5 0 0 1 20.5,3.5 V20.5 A1.5,1.5 0 0 1 19,22 H5 A1.5,1.5 0 0 1 3.5,20.5 V3.5 A1.5,1.5 0 0 1 5,2 Z M5.5,4 V20 H7 V4 Z M9,4 V20 H18.5 V4 Z M10.5,7 H17 V8.7 H10.5 Z M10.5,11 H17 V12.7 H10.5 Z M10.5,15 H14.5 V16.7 H10.5 Z");
+
         public static Geometry Engineering { get; } = CreateFrozen(
             // Hex nut
             "F0 M7,3 H17 L22,12 L17,21 H7 L2,12 Z M12,7.5 A4.5,4.5 0 1 0 12.01,7.5 Z");

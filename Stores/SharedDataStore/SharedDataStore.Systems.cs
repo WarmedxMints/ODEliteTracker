@@ -33,6 +33,9 @@ namespace ODEliteTracker.Stores
 {
     public sealed partial class SharedDataStore
     {
+        /// <summary>The name and ID of a carrier, or null if its signal has not been seen.</summary>
+        internal string? GetCarrierName(string id) => carrierNames.GetValueOrDefault(id);
+
         private void ProcessFSSSignal(FSSSignalDiscoveredEvent.FSSSignalDiscoveredEventArgs fss)
         {
             if ((!string.Equals("Outpost", fss.SignalType) || fss.IsStation == false) && string.IsNullOrEmpty(fss.SignalName))

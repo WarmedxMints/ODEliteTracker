@@ -430,6 +430,15 @@ namespace ODEliteTracker.Services
             };
         }
 
+        /// <summary>What each scanned body is worth, without building the rest.</summary>
+        public IEnumerable<(ulong Address, int BodyId, string SystemName, long Value)> GetBodyValues()
+            => bodies.Values.Where(x => x.Scan is not null)
+                            .Select(x => (x.Address, x.BodyId, GetSystemName(x.Address), CreateScanned(x).Location.Value));
+
+        /// <summary>What each biological sample is worth, by the journal's ID of the species.</summary>
+        public IEnumerable<(ulong Address, int BodyId, string Species, long Value)> GetOrganicValues()
+            => biology.Values.Select(x => (x.Address, x.BodyId, x.SpeciesCodex, CreateLocation(x).Value));
+
         private string GetSystemName(ulong address) => systems.TryGetValue(address, out var system) && system.Name.Length > 0 ? system.Name : Loc.Get("Unknown System");
 
         private string GetBodyName(BodyRecord body) => body.Name.Length > 0 ? body.Name : Loc.Format($"{GetSystemName(body.Address)} (body {body.BodyId})");
@@ -445,7 +454,8 @@ namespace ODEliteTracker.Services
             // Mapping a body scans it again in the same second, before or after. Later scans say it is mapped because of us
             var limit = (body.Mapped ?? DateTime.MinValue).AddMinutes(1);
             var before = body.MappedBefore.Where(x => x.Time <= limit).ToList();
-            return before.Count > 0 ? before.MaxBy(x => x.Time).WasMapped : body.MappedBefore.MinBy(x => x.Time).WasMapped;
+            // Scans can disagree, and the game doesn't pay for being first if any of them said it was mapped
+            return before.Count > 0 ? before.Exists(x => x.WasMapped) : body.MappedBefore.MinBy(x => x.Time).WasMapped;
         }
 
         private ScannedBody CreateScanned(BodyRecord body)

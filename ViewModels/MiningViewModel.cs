@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Ship;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Ship;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews;
@@ -16,7 +17,7 @@ namespace ODEliteTracker.ViewModels
     {
         public override string ToString()
         {
-            return "Mining Tracker";
+            return Loc.Get("Mining Tracker");
         }
 
         public MiningViewModel(MiningDataStore miningData, SharedDataStore sharedData, PopOutService popOutService, SettingsStore settings, ISharedInstancePool pool)

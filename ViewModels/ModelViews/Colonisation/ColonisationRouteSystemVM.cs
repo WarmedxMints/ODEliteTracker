@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Colonisation;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Colonisation;
 using ODEliteTracker.Models.Spansh;
 using ODEliteTracker.ViewModels.ModelViews.Galaxy;
 using ODJournalDatabase.JournalManagement;
@@ -121,7 +122,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
 
             var distance = nearestPointOnLine.DistanceFrom(position.Position);
 
-            DistanceFromLineText = $"{distance:N2} ly from a direct line between start and target";
+            DistanceFromLineText = Loc.Format($"{distance:N2} ly from a direct line between start and target");
         }
     }
 }

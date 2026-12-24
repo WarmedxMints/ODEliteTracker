@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models;
 using ODEliteTracker.Models.Exploration;
 using ODMVVM.Helpers;
 using ODMVVM.ViewModels;
@@ -30,7 +31,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             {
                 if (state == OrganicScanState.None)
                     return string.Empty;
-                return state.GetEnumDescription();
+                return state.GetText();
             }
         }
 

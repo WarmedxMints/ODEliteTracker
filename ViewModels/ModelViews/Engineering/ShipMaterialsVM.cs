@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Controls;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Engineering;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Services;
@@ -24,7 +25,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
 
         public int Owned { get; private set; }
         public int Free => Math.Max(0, Max - Owned);
-        public string Space => Free == 0 ? "Full" : $"{Free} free";
+        public string Space => Free == 0 ? Loc.Get("Full") : Loc.Format($"{Free} free");
         /// <summary>By every wishlist.</summary>
         public int Needed { get; private set; }
         public bool IsNeeded => Needed > 0;
@@ -33,7 +34,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
 
         public void Update(int owned, IReadOnlyList<MaterialNeed> needs)
         {
-            var uses = needs.Select(x => $"{x.Count} for {x.Wishlist}").ToList();
+            var uses = needs.Select(x => Loc.Format($"{x.Count} for {x.Wishlist}")).ToList();
 
             if (owned == Owned && uses.SequenceEqual(Uses))
                 return;
@@ -57,7 +58,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
 
         public void UpdateSummary()
         {
-            Summary = $"{Materials.Sum(x => x.Owned):N0} of {Materials.Sum(x => x.Max):N0}";
+            Summary = Loc.Format($"{Materials.Sum(x => x.Owned):N0} of {Materials.Sum(x => x.Max):N0}");
             OnPropertyChanged(nameof(Summary));
         }
     }
@@ -93,14 +94,14 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
         {
             copyCommand = new ODRelayCommand<string>(x => copy(x));
             //Three columns that come out about the same height
-            Columns = [[Create("Raw", MaterialType.Raw), Create("Guardian", MaterialType.GuardianManufactured, MaterialType.GuardianEncoded)],
-                       [Create("Manufactured", MaterialType.Manufactured)],
-                       [Create("Encoded", MaterialType.Encoded), Create("Thargoid", MaterialType.ThargoidManufactured, MaterialType.ThargoidEncoded)]];
+            Columns = [[Create(Loc.Get("Raw"), MaterialType.Raw), Create(Loc.Get("Guardian"), MaterialType.GuardianManufactured, MaterialType.GuardianEncoded)],
+                       [Create(Loc.Get("Manufactured"), MaterialType.Manufactured)],
+                       [Create(Loc.Get("Encoded"), MaterialType.Encoded), Create(Loc.Get("Thargoid"), MaterialType.ThargoidManufactured, MaterialType.ThargoidEncoded)]];
         }
 
         public IReadOnlyList<IReadOnlyList<ShipMaterialCardVM>> Columns { get; }
         /// <summary>In the same order as the columns.</summary>
-        public IReadOnlyList<ShipMaterialTradersVM> Traders { get; } = [new("Raw"), new("Manufactured"), new("Encoded")];
+        public IReadOnlyList<ShipMaterialTradersVM> Traders { get; } = [new(Loc.Get("Raw")), new(Loc.Get("Manufactured")), new(Loc.Get("Encoded"))];
 
         private static ShipMaterialCardVM Create(string name, params MaterialType[] types) =>
             new(name, [.. EliteShipMaterialHelper.Materials.Where(x => types.Contains(x.Type))
@@ -111,16 +112,16 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
 
         private static string GetCategoryName(MaterialCategory category) => category switch
         {
-            >= MaterialCategory.Category1 and <= MaterialCategory.Category7 => $"Category {category - MaterialCategory.Category1 + 1}",
-            MaterialCategory.MechanicalComponents => "Mechanical Components",
-            MaterialCategory.EmissionData => "Emission Data",
-            MaterialCategory.WakeScans => "Wake Scans",
-            MaterialCategory.ShieldData => "Shield Data",
-            MaterialCategory.EncryptionFiles => "Encryption Files",
-            MaterialCategory.DataArchives => "Data Archives",
-            MaterialCategory.EncodedFirmware => "Encoded Firmware",
-            MaterialCategory.GuardianManufactured or MaterialCategory.ThargoidManufactured => "Manufactured",
-            MaterialCategory.GuardianData or MaterialCategory.ThargoidData => "Encoded",
+            >= MaterialCategory.Category1 and <= MaterialCategory.Category7 => Loc.Format($"Category {category - MaterialCategory.Category1 + 1}"),
+            MaterialCategory.MechanicalComponents => Loc.Get("Mechanical Components"),
+            MaterialCategory.EmissionData => Loc.Get("Emission Data"),
+            MaterialCategory.WakeScans => Loc.Get("Wake Scans"),
+            MaterialCategory.ShieldData => Loc.Get("Shield Data"),
+            MaterialCategory.EncryptionFiles => Loc.Get("Encryption Files"),
+            MaterialCategory.DataArchives => Loc.Get("Data Archives"),
+            MaterialCategory.EncodedFirmware => Loc.Get("Encoded Firmware"),
+            MaterialCategory.GuardianManufactured or MaterialCategory.ThargoidManufactured => Loc.Get("Manufactured"),
+            MaterialCategory.GuardianData or MaterialCategory.ThargoidData => Loc.Get("Encoded"),
             _ => category.ToString()
         };
 

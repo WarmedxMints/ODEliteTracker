@@ -1,3 +1,4 @@
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Stores;
 using ODEliteTracker.Views;
 using ODEliteTracker.WebServer;
@@ -62,8 +63,8 @@ namespace ODEliteTracker.ViewModels
         }
 
         public string WebServerHeader => webServer.LastError is { } err
-            ? $"Web Server (failed: {err})"
-            : "Web Server";
+            ? Loc.Format($"Web Server (failed: {err})")
+            : Loc.Get("Web Server");
 
         public bool MinimizeToTray
         {

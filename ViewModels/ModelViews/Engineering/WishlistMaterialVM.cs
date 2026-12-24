@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Controls;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Engineering;
 using ODMVVM.Helpers;
 using ODMVVM.Helpers.Engineering;
@@ -39,32 +40,32 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
                 var trade = material.Trades.Count switch
                 {
                     0 => string.Empty,
-                    1 => $"trade {material.Trades[0].Paid} {material.Trades[0].From.EnglishName}",
-                    _ => $"{material.Trades.Count} trades"
+                    1 => Loc.Format($"trade {material.Trades[0].Paid} {material.Trades[0].From.EnglishName}"),
+                    _ => Loc.Format($"{material.Trades.Count} trades")
                 };
 
                 if (State == WishlistMaterialState.Trade)
-                    return trade.Length == 0 ? "Covered by other trades" : $"{char.ToUpper(trade[0])}{trade[1..]}";
+                    return trade.Length == 0 ? Loc.Get("Covered by other trades") : $"{char.ToUpper(trade[0])}{trade[1..]}";
 
-                return trade.Length == 0 ? $"Find {material.StillShort}" : $"Find {material.StillShort}, {trade}";
+                return trade.Length == 0 ? Loc.Format($"Find {material.StillShort}") : Loc.Format($"Find {material.StillShort}, {trade}");
             }
         }
 
         private string Type => material.Material.Type switch
         {
-            MaterialType.ThargoidManufactured or MaterialType.ThargoidEncoded => "Thargoid",
-            MaterialType.GuardianManufactured or MaterialType.GuardianEncoded => "Guardian",
+            MaterialType.ThargoidManufactured or MaterialType.ThargoidEncoded => Loc.Get("Thargoid"),
+            MaterialType.GuardianManufactured or MaterialType.GuardianEncoded => Loc.Get("Guardian"),
             _ => material.Material.Type.ToString()
         };
 
         //For the tooltip
-        public string Details => $"{Type}, grade {Grade}";
-        public string Storage => material.Material.MaxCount is { } max ? $"{Owned} of {max} in storage" : $"{Owned} in storage";
+        public string Details => Loc.Format($"{Type}, grade {Grade}");
+        public string Storage => material.Material.MaxCount is { } max ? Loc.Format($"{Owned} of {max} in storage") : Loc.Format($"{Owned} in storage");
         public bool HasTrades => material.Trades.Count > 0;
-        public IReadOnlyList<string> Trades => [.. material.Trades.Select(x => $"{x.Paid} {x.From.EnglishName} for {x.Received}")];
+        public IReadOnlyList<string> Trades => [.. material.Trades.Select(x => Loc.Format($"{x.Paid} {x.From.EnglishName} for {x.Received}"))];
         public bool HasTraders => traders.Count > 0;
         public IReadOnlyList<string> Traders => traders;
         public IReadOnlyList<string> Sources => MaterialSources.GetSources(material.Material.FDEVName);
-        public IReadOnlyList<string> Uses => [.. material.Uses.Select(x => $"{x.Count} for {WishlistItemVM.GetDescription(x.Item)}")];
+        public IReadOnlyList<string> Uses => [.. material.Uses.Select(x => Loc.Format($"{x.Count} for {WishlistItemVM.GetDescription(x.Item)}"))];
     }
 }

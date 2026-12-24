@@ -1,8 +1,9 @@
 ﻿<views:ODWindowBase x:Class="ODEliteTracker.Views.Dialogs.ColonyPlanImportDialog"
                     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
                     xmlns:views="clr-namespace:ODMVVM.Views;assembly=ODMVVM"
-                    Title="Import Colony Plan"
+                    Title="{loc:Text 'Import Colony Plan'}"
                     WindowStartupLocation="CenterOwner"
                     ShowInTaskbar="False"
                     Topmost="True"
@@ -27,11 +28,11 @@
             <StackPanel x:Name="Source">
                 <DockPanel>
                     <Button DockPanel.Dock="Right"
-                            Content="Open File"
+                            Content="{loc:Text 'Open File'}"
                             Padding="10,3"
                             Click="OpenFile_Click"
                             Style="{DynamicResource EliteStyleButton}" />
-                    <TextBlock Text="Paste a share code or link, or open a file"
+                    <TextBlock Text="{loc:Text 'Paste a share code or link, or open a file'}"
                                VerticalAlignment="Center" />
                 </DockPanel>
                 <TextBox x:Name="Code"
@@ -81,8 +82,8 @@
                            Margin="0,12,0,0" />
             </StackPanel>
             <CheckBox x:Name="OpensLinks"
-                      Content="Open plan links from the web page here"
-                      ToolTip="Tells Windows to open odet links with Elite Tracker. It always asks before adding anything, and you can change this in the settings"
+                      Content="{loc:Text 'Open plan links from the web page here'}"
+                      ToolTip="{loc:Text 'Tells Windows to open odet links with Elite Tracker. It always asks before adding anything, and you can change this in the settings'}"
                       Margin="0,14,0,0"
                       Click="OpensLinks_Click"
                       Style="{DynamicResource EliteStyleCheckBox}" />
@@ -90,20 +91,20 @@
                         HorizontalAlignment="Center"
                         Margin="0,15,0,0">
                 <Button x:Name="Add"
-                        Content="Import"
+                        Content="{loc:Text 'Import'}"
                         IsEnabled="False"
                         Padding="10,3"
                         Click="Add_Click"
                         Style="{DynamicResource EliteStyleButton}" />
                 <Button x:Name="Replace"
-                        Content="Replace My Plan"
-                        ToolTip="Removes your builds in this system and uses these instead"
+                        Content="{loc:Text 'Replace My Plan'}"
+                        ToolTip="{loc:Text 'Removes your builds in this system and uses these instead'}"
                         Visibility="Collapsed"
                         Padding="10,3"
                         Margin="5,0,0,0"
                         Click="Replace_Click"
                         Style="{DynamicResource EliteStyleButton}" />
-                <Button Content="Cancel"
+                <Button Content="{loc:Text 'Cancel'}"
                         Padding="10,3"
                         Margin="25,0,0,0"
                         IsCancel="True"

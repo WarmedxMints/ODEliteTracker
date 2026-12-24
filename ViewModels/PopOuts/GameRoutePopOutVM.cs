@@ -1,5 +1,6 @@
 ﻿using ODEliteTracker.Controls;
 using System.Windows.Media;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.ViewModels.ModelViews.Exploration;
 using ODMVVM.SharedInstance;
 
@@ -21,7 +22,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             containerLease.Dispose();
         }
 
-        public override string Name => "Game Route Overlay";
+        public override string Name => Loc.Get("Game Route Overlay");
         public override bool IsLive => ViewContainer.IsLive;
         public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.Route);
 

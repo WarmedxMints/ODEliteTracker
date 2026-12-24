@@ -2,6 +2,7 @@
 using EliteJournalReader.Events;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.EDSY;
 using ODMVVM.Helpers;
 using ODMVVM.Helpers.ShipModules;
@@ -225,7 +226,7 @@ namespace ODEliteTracker.Models.Ship
             var fsdData = FrameShiftDriveIno.GetFsd(FrameShiftDrive.Item);
 
             if (fsdData == null)
-                return (null, "Data for FSD missing");
+                return (null, Loc.Get("Data for FSD missing"));
 
             var (optimalMass, maxFuelPerJump) = GetEngineeredFsdValues(fsdData);
             var mk2Fsd = OverchargedBoost;

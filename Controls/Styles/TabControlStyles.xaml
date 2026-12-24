@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:ODEliteTracker.Controls">
 
     <Style TargetType="{x:Type TabItem}">
         <Setter Property="Template">
@@ -169,13 +170,13 @@
                                 <VisualState x:Name="Disabled" />
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
-                        <TabPanel x:Name="HeaderPanel"
-                                  Grid.Row="0"
-                                  Panel.ZIndex="1"
-                                  Margin="0,0,4,-1"
-                                  IsItemsHost="True"
-                                  KeyboardNavigation.TabIndex="1"
-                                  Background="Transparent" />
+                        <controls:FittingTabPanel x:Name="HeaderPanel"
+                                                  Grid.Row="0"
+                                                  Panel.ZIndex="1"
+                                                  Margin="0,0,4,-1"
+                                                  IsItemsHost="True"
+                                                  KeyboardNavigation.TabIndex="1"
+                                                  Background="Transparent" />
                         <Border x:Name="Border"
                                 Grid.Row="1"
                                 BorderThickness="1"

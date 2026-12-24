@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Exploration.ExplorationBodyInfoControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
@@ -17,7 +18,7 @@
                     <Setter Property="ContentTemplate">
                         <Setter.Value>
                             <DataTemplate>
-                                <TextBox Text="No Data"
+                                <TextBox Text="{loc:Text 'No Data'}"
                                          Background="Transparent"
                                          Foreground="{DynamicResource PrimaryForeground}"
                                          FontSize="{DynamicResource AppFontLarge}"
@@ -54,7 +55,7 @@
                                                        Grid.ColumnSpan="3"
                                                        Grid.Row="1" />
 
-                                            <TextBox Text="No data - Body not scanned"
+                                            <TextBox Text="{loc:Text 'No data - Body not scanned'}"
                                                      Grid.Row="3"
                                                      Grid.ColumnSpan="3"
                                                      Foreground="{DynamicResource PrimaryForeground}"
@@ -145,132 +146,132 @@
                                                         <RowDefinition Height="Auto" />
                                                         <RowDefinition Height="Auto" />
                                                     </Grid.RowDefinitions>
-                                                    <TextBlock Text="Orbital Period"
+                                                    <TextBlock Text="{loc:Text 'Orbital Period'}"
                                                                Grid.Row="0" />
                                                     <TextBlock Text="{Binding OrbitalPeriod}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="0"
                                                                Grid.Column="2" />
-                                                    <TextBlock Text="Orbital Inclination"
+                                                    <TextBlock Text="{loc:Text 'Orbital Inclination'}"
                                                                Grid.Row="1" />
                                                     <TextBlock Text="{Binding OrbitalInclination}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="1"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Rotation Period"
+                                                    <TextBlock Text="{loc:Text 'Rotation Period'}"
                                                                Grid.Row="2" />
                                                     <TextBlock Text="{Binding RotationPeriod}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="2"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Radius"
+                                                    <TextBlock Text="{loc:Text 'Radius'}"
                                                                Grid.Row="3" />
                                                     <TextBlock Text="{Binding Radius}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="3"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Earth Masses"
+                                                    <TextBlock Text="{loc:Text 'Earth Masses'}"
                                                                Grid.Row="4" />
                                                     <TextBlock Text="{Binding EarthMasses}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="4"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Axial Tile"
+                                                    <TextBlock Text="{loc:Text 'Axial Tilt'}"
                                                                Grid.Row="5" />
                                                     <TextBlock Text="{Binding AxialTilt}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="5"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Gravity"
+                                                    <TextBlock Text="{loc:Text 'Gravity'}"
                                                                Grid.Row="6" />
                                                     <TextBlock Text="{Binding SurfaceGravity, StringFormat={}{0:N3} g}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="6"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Tidally Locked"
+                                                    <TextBlock Text="{loc:Text 'Tidally Locked'}"
                                                                Grid.Row="7" />
                                                     <TextBlock Text="{Binding TidalLock}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="7"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Surface Pressure"
+                                                    <TextBlock Text="{loc:Text 'Surface Pressure'}"
                                                                Grid.Row="8" />
                                                     <TextBlock Text="{Binding SurfacePressure}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="8"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Surface Temperature"
+                                                    <TextBlock Text="{loc:Text 'Surface Temperature'}"
                                                                Grid.Row="9" />
                                                     <TextBlock Text="{Binding SurfaceTemp}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="9"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Was Discovered"
+                                                    <TextBlock Text="{loc:Text 'Was Discovered'}"
                                                                Grid.Row="10" />
                                                     <TextBlock Text="{Binding WasDiscoveredString}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="10"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Was Mapped"
+                                                    <TextBlock Text="{loc:Text 'Was Mapped'}"
                                                                Grid.Row="11" />
                                                     <TextBlock Text="{Binding WasMappedString}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="11"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Terraformable"
+                                                    <TextBlock Text="{loc:Text 'Terraformable'}"
                                                                Grid.Row="12" />
                                                     <TextBlock Text="{Binding TerraformStatus}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="12"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Landable"
+                                                    <TextBlock Text="{loc:Text 'Landable'}"
                                                                Grid.Row="13" />
                                                     <TextBlock Text="{Binding Landable}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="13"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Distance From Arrival"
+                                                    <TextBlock Text="{loc:Text 'Distance From Arrival'}"
                                                                Grid.Row="14" />
                                                     <TextBlock Text="{Binding DistanceFromArrivalLs}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="14"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Semi-major Axis"
+                                                    <TextBlock Text="{loc:Text 'Semi Major Axis'}"
                                                                Grid.Row="15" />
                                                     <TextBlock Text="{Binding SemiMajorAxis}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="15"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Atmosphere Type"
+                                                    <TextBlock Text="{loc:Text 'Atmosphere Type'}"
                                                                Grid.Row="16" />
                                                     <TextBlock Text="{Binding AtmosphereType}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="16"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Atmosphere Description"
+                                                    <TextBlock Text="{loc:Text 'Atmosphere Description'}"
                                                                Grid.Row="17" />
                                                     <TextBlock Text="{Binding AtmosphereDescription}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="17"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Atmosphere Composition :"
+                                                    <TextBlock Text="{loc:Text 'Atmosphere Composition :'}"
                                                                Margin="0,5,0,5"
                                                                Grid.Row="18"
                                                                Visibility="{Binding HasAtmosphere, Converter={StaticResource BoolToVis}}" />
@@ -298,7 +299,7 @@
                                                     </DataGrid>
 
 
-                                                    <TextBlock Text="Planet Composition :"
+                                                    <TextBlock Text="{loc:Text 'Planet Composition :'}"
                                                                Margin="0,5,0,0"
                                                                Visibility="{Binding Composition.HasValue, Converter={StaticResource BoolToVis}}"
                                                                Grid.Row="20" />
@@ -306,7 +307,7 @@
                                                     <TextBlock Grid.Row="21"
                                                                Margin="20,0,0,0"
                                                                Visibility="{Binding ComposotionHasRock, Converter={StaticResource BoolToVis}}"
-                                                               Text="Rock" />
+                                                               Text="{loc:Text 'Rock'}" />
                                                     <TextBlock Grid.Row="21"
                                                                Grid.Column="2"
                                                                Visibility="{Binding ComposotionHasRock, Converter={StaticResource BoolToVis}}"
@@ -315,7 +316,7 @@
                                                     <TextBlock Grid.Row="22"
                                                                Margin="20,0,0,0"
                                                                Visibility="{Binding ComposotionHasMetal, Converter={StaticResource BoolToVis}}"
-                                                               Text="Metal" />
+                                                               Text="{loc:Text 'Metal'}" />
                                                     <TextBlock Grid.Row="22"
                                                                Grid.Column="2"
                                                                Visibility="{Binding ComposotionHasMetal, Converter={StaticResource BoolToVis}}"
@@ -324,13 +325,13 @@
                                                     <TextBlock Grid.Row="23"
                                                                Margin="20,0,0,0"
                                                                Visibility="{Binding ComposotionHasIce, Converter={StaticResource BoolToVis}}"
-                                                               Text="Ice" />
+                                                               Text="{loc:Text 'Ice'}" />
                                                     <TextBlock Grid.Row="23"
                                                                Grid.Column="2"
                                                                Visibility="{Binding ComposotionHasIce, Converter={StaticResource BoolToVis}}"
                                                                Text="{Binding Composition.IcePercent}" />
 
-                                                    <TextBlock Text="Materials :"
+                                                    <TextBlock Text="{loc:Text 'Materials :'}"
                                                                Margin="0,5,0,0"
                                                                Grid.Row="24"
                                                                Visibility="{Binding HasMaterials, Converter={StaticResource BoolToVis}}" />
@@ -353,15 +354,15 @@
                                                               ItemsSource="{Binding Materials}">
                                                         <DataGrid.Columns>
                                                             <DataGridTextColumn Binding="{Binding Name, Converter={StaticResource EnumDescriptionConverter}}"
-                                                                                Header="Name"
+                                                                                Header="{loc:Text 'Name'}"
                                                                                 Width="216" />
                                                             <DataGridTextColumn Binding="{Binding Percent, StringFormat={}{0:N3} %}"
-                                                                                Header="Pecent" />
+                                                                                Header="{loc:Text 'Percent'}" />
                                                         </DataGrid.Columns>
                                                     </DataGrid>
 
 
-                                                    <TextBlock Text="Rings :"
+                                                    <TextBlock Text="{loc:Text 'Rings :'}"
                                                                Margin="0,5,0,0"
                                                                Grid.Row="26"
                                                                Visibility="{Binding RingsView.Count, Converter={StaticResource IntToVisibilty}, ConverterParameter=Collapsed}" />
@@ -383,19 +384,19 @@
                                                               ItemsSource="{Binding RingsView}">
                                                         <DataGrid.Columns>
                                                             <DataGridTextColumn Binding="{Binding Name}"
-                                                                                Header="Name"
+                                                                                Header="{loc:Text 'Name'}"
                                                                                 ElementStyle="{DynamicResource DataGridElementLeftMargin}"
                                                                                 Width="70" />
                                                             <DataGridTextColumn Binding="{Binding RingClass}"
-                                                                                Header="Type"
+                                                                                Header="{loc:Text 'Type'}"
                                                                                 ElementStyle="{DynamicResource DataGridElementLeftMargin}"
                                                                                 Width="150" />
                                                             <DataGridTextColumn Binding="{Binding InnRad}"
-                                                                                Header="Inner"
+                                                                                Header="{loc:Text 'Inner'}"
                                                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                                                 Width="SizeToCells" />
                                                             <DataGridTextColumn Binding="{Binding OutRad}"
-                                                                                Header="Outer"
+                                                                                Header="{loc:Text 'Outer'}"
                                                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                                                 Width="SizeToCells" />
                                                         </DataGrid.Columns>
@@ -403,7 +404,7 @@
                                                 </Grid>
                                             </ScrollViewer>
 
-                                            <TextBlock Text="FSS Value"
+                                            <TextBlock Text="{loc:Text 'FSS Value'}"
                                                        Margin="0,5,0,0"
                                                        Grid.Row="5" />
                                             <TextBlock Text="{Binding FssValue,StringFormat={}{0} cr}"
@@ -412,7 +413,7 @@
                                                        Grid.Row="5"
                                                        Grid.Column="2" />
 
-                                            <TextBlock Text="Max Mapped Value"
+                                            <TextBlock Text="{loc:Text 'Max Mapped Value'}"
                                                        Grid.Row="6" />
                                             <TextBlock Text="{Binding MappedValue,StringFormat={}{0} cr}"
                                                        HorizontalAlignment="Left"
@@ -461,28 +462,28 @@
                                                        Grid.ColumnSpan="3"
                                                        Grid.Row="1" />
 
-                                            <TextBlock Text="Solar Masses"
+                                            <TextBlock Text="{loc:Text 'Solar Masses'}"
                                                        Grid.Column="0"
                                                        Grid.Row="3" />
                                             <TextBlock Text="{Binding SolarMasses}"
                                                        Grid.Column="2"
                                                        Grid.Row="3" />
 
-                                            <TextBlock Text="Radius"
+                                            <TextBlock Text="{loc:Text 'Radius'}"
                                                        Grid.Column="0"
                                                        Grid.Row="4" />
                                             <TextBlock Text="{Binding Radius}"
                                                        Grid.Column="2"
                                                        Grid.Row="4" />
 
-                                            <TextBlock Text="Rotational Period"
+                                            <TextBlock Text="{loc:Text 'Rotation Period'}"
                                                        Grid.Column="0"
                                                        Grid.Row="5" />
                                             <TextBlock Text="{Binding RotationPeriod}"
                                                        Grid.Column="2"
                                                        Grid.Row="5" />
 
-                                            <TextBlock Text="Absolute Magnitude"
+                                            <TextBlock Text="{loc:Text 'Absolute Magnitude'}"
                                                        Grid.Column="0"
                                                        Grid.Row="6" />
                                             <TextBlock Text="{Binding AbsoluteMagnitude}"
@@ -490,42 +491,42 @@
                                                        Grid.Row="6" />
 
 
-                                            <TextBlock Text="Surface Temp"
+                                            <TextBlock Text="{loc:Text 'Surface Temp'}"
                                                        Grid.Column="0"
                                                        Grid.Row="7" />
                                             <TextBlock Text="{Binding SurfaceTemp}"
                                                        Grid.Column="2"
                                                        Grid.Row="7" />
 
-                                            <TextBlock Text="Orbital Period"
+                                            <TextBlock Text="{loc:Text 'Orbital Period'}"
                                                        Grid.Column="0"
                                                        Grid.Row="8" />
                                             <TextBlock Text="{Binding OrbitalPeriod}"
                                                        Grid.Column="2"
                                                        Grid.Row="8" />
 
-                                            <TextBlock Text="Age MY"
+                                            <TextBlock Text="{loc:Text 'Age MY'}"
                                                        Grid.Column="0"
                                                        Grid.Row="9" />
                                             <TextBlock Text="{Binding Age_MY}"
                                                        Grid.Column="2"
                                                        Grid.Row="9" />
 
-                                            <TextBlock Text="Luminosity"
+                                            <TextBlock Text="{loc:Text 'Luminosity'}"
                                                        Grid.Column="0"
                                                        Grid.Row="10" />
                                             <TextBlock Text="{Binding StarLuminosity}"
                                                        Grid.Column="2"
                                                        Grid.Row="10" />
 
-                                            <TextBlock Text="Was Discovered"
+                                            <TextBlock Text="{loc:Text 'Was Discovered'}"
                                                        Grid.Row="11" />
                                             <TextBlock Text="{Binding WasDiscoveredString}"
                                                        HorizontalAlignment="Left"
                                                        Grid.Row="11"
                                                        Grid.Column="2" />
 
-                                            <TextBlock Text="Rings :"
+                                            <TextBlock Text="{loc:Text 'Rings :'}"
                                                        Margin="0,5,0,0"
                                                        Grid.Row="12"
                                                        Visibility="{Binding RingsView.Count, Converter={StaticResource IntToVisibilty}, ConverterParameter=Collapsed}" />
@@ -547,25 +548,25 @@
                                                       ItemsSource="{Binding RingsView}">
                                                 <DataGrid.Columns>
                                                     <DataGridTextColumn Binding="{Binding Name}"
-                                                                        Header="Name"
+                                                                        Header="{loc:Text 'Name'}"
                                                                         ElementStyle="{DynamicResource DataGridElementLeftMargin}"
                                                                         Width="70" />
                                                     <DataGridTextColumn Binding="{Binding RingClass}"
-                                                                        Header="Type"
+                                                                        Header="{loc:Text 'Type'}"
                                                                         ElementStyle="{DynamicResource DataGridElementLeftMargin}"
                                                                         Width="112" />
                                                     <DataGridTextColumn Binding="{Binding InnRad}"
-                                                                        Header="Inner"
+                                                                        Header="{loc:Text 'Inner'}"
                                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                                         Width="SizeToCells" />
                                                     <DataGridTextColumn Binding="{Binding OutRad}"
-                                                                        Header="Outer"
+                                                                        Header="{loc:Text 'Outer'}"
                                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                                         Width="SizeToCells" />
                                                 </DataGrid.Columns>
                                             </DataGrid>
 
-                                            <TextBlock Text="FSS Value"
+                                            <TextBlock Text="{loc:Text 'FSS Value'}"
                                                        Margin="0,5,0,0"
                                                        Grid.Row="14" />
                                             <TextBlock Text="{Binding FssValue}"
@@ -619,35 +620,35 @@
                                                         <RowDefinition Height="Auto" />
                                                         <RowDefinition Height="Auto" />
                                                     </Grid.RowDefinitions>
-                                                    <TextBlock Text="Orbital Period"
+                                                    <TextBlock Text="{loc:Text 'Orbital Period'}"
                                                                Grid.Row="0" />
                                                     <TextBlock Text="{Binding OrbitalPeriod}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="0"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Orbital Inclination"
+                                                    <TextBlock Text="{loc:Text 'Orbital Inclination'}"
                                                                Grid.Row="1" />
                                                     <TextBlock Text="{Binding OrbitalInclination}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="1"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Periapsis"
+                                                    <TextBlock Text="{loc:Text 'Periapsis'}"
                                                                Grid.Row="2" />
                                                     <TextBlock Text="{Binding Periapsis}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="2"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Semi Major Axis"
+                                                    <TextBlock Text="{loc:Text 'Semi Major Axis'}"
                                                                Grid.Row="3" />
                                                     <TextBlock Text="{Binding SemiMajorAxis}"
                                                                HorizontalAlignment="Left"
                                                                Grid.Row="3"
                                                                Grid.Column="2" />
 
-                                                    <TextBlock Text="Mean Anomaly"
+                                                    <TextBlock Text="{loc:Text 'Mean Anomaly'}"
                                                                Grid.Row="5" />
                                                     <TextBlock Text="{Binding MeanAnomaly}"
                                                                HorizontalAlignment="Left"

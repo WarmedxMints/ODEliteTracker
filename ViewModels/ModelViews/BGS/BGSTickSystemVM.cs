@@ -1,5 +1,6 @@
 ﻿using EliteJournalReader;
 using EliteJournalReader.Events;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.BGS;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.ViewModels.ModelViews.PowerPlay;
@@ -159,14 +160,14 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
             {
                 if (system.Factions.Count <= 0 || string.IsNullOrEmpty(system.ControllingFaction))
                 {
-                    return "None";
+                    return Loc.Get("None");
                 }
 
                 var faction = system.Factions.FirstOrDefault(x => string.Equals(x.Name, system.ControllingFaction));
 
                 if (faction is null || faction.ActiveStates.Count == 0)
                 {
-                    return "None";
+                    return Loc.Get("None");
                 }
 
                 var states = faction.ActiveStates.Select(x => x.State.SplitCamelCase());
@@ -177,7 +178,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
         public string SystemAllegiance => system.SystemAllegiance;
         public string Power => system.Power;
         public PowerplayState PowerState => system.PowerState;
-        public string PowerStateString => system.PowerState.GetEnumDescription();
+        public string PowerStateString => system.PowerState.GetText();
         public string PowerplayStateControlProgress => $"{system.PowerplayStateControlProgress * 100:N2} %";
         public string PowerplayStateReinforcement => $"{system.PowerplayStateReinforcement:N0}";
         public string PowerplayStateUndermining => $"{system.PowerplayStateUndermining:N0}";
@@ -192,7 +193,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
 
                 if (opposing is null || !opposing.Any())
                 {
-                    return ["No Opposing Power"];
+                    return [Loc.Get("No Opposing Power")];
                 }
                 var ret = opposing.ToList();
                 ret.Sort();
@@ -230,13 +231,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
 
             if (ordered.Count == 0)
             {
-                PowerPlayConflictData.LosingPowers = [new(new("No Opposing Power", -1))];
-                PowerPlayConflictData.ConflictState = "Expansion";
+                PowerPlayConflictData.LosingPowers = [new(new(Loc.Get("No Opposing Power"), -1))];
+                PowerPlayConflictData.ConflictState = Loc.Get("Expansion");
                 return;
             }
 
             PowerPlayConflictData.LosingPowers = [.. ordered.Select(x => new PowerPlayConflictVM(x))];
-            PowerPlayConflictData.ConflictState = "Contested";
+            PowerPlayConflictData.ConflictState = Loc.Get("Contested");
         }
     }
 }

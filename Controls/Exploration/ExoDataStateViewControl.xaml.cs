@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.ViewModels;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.ViewModels;
 using ODEliteTracker.ViewModels.ModelViews.Galaxy;
 using ODMVVM.Commands;
 using ODMVVM.Services.MessageBox;
@@ -273,15 +274,15 @@ namespace ODEliteTracker.Controls.Exploration
                 ODMVVM.Helpers.OperatingSystem.SetStringToClipboard(sb.ToString());
                 if (DataContext is ExplorationViewModel vm)
                 {
-                    var text = SystemsList.Items.Count == 1 ? "Name" : "Names";
-                    vm.ShowClipboardNotificaitonWithoutCopy($"{SystemsList.Items.Count:N0} System {text}");
+                    var text = SystemsList.Items.Count == 1 ? Loc.Get("Name") : Loc.Get("Names");
+                    vm.ShowClipboardNotificaitonWithoutCopy(Loc.Format($"{SystemsList.Items.Count:N0} System {text}"));
                 }
                 return;
             }
 
             Microsoft.Win32.SaveFileDialog sfd = new()
             {
-                Filter = "Text | *.txt",
+                Filter = $"{Loc.Get("Text files")}|*.txt",
                 AddExtension = true,
                 DefaultExt = ".txt",
                 CheckPathExists = true
@@ -296,7 +297,7 @@ namespace ODEliteTracker.Controls.Exploration
                 }
                 catch (Exception ex)
                 {
-                    ODDialogService.ShowWithOwner(Window.GetWindow(this), "Error writing file", ex.Message);
+                    ODDialogService.ShowWithOwner(Window.GetWindow(this), Loc.Get("Error writing file"), ex.Message);
                 }
             }
         }
@@ -305,7 +306,7 @@ namespace ODEliteTracker.Controls.Exploration
         {
             if (DataContext is ExplorationViewModel vm)
             {
-                var mb = ODDialogService.ShowWithOwner(Window.GetWindow(this), "Reset Exo Value?", "Reset : Resets Exo Value to 0\nRestore : Restores Exo Value", MessageBoxButton.YesNoCancel, "Reset", "Restore");
+                var mb = ODDialogService.ShowWithOwner(Window.GetWindow(this), Loc.Get("Reset Exo Value?"), Loc.Get("Reset : Resets Exo Value to 0\nRestore : Restores Exo Value"), MessageBoxButton.YesNoCancel, Loc.Get("Reset"), Loc.Get("Restore"));
 
                 switch (mb)
                 {

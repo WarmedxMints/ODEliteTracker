@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
                     xmlns:System="clr-namespace:System;assembly=netstandard"
                     xmlns:models="clr-namespace:ODEliteTracker.Models"
                     xmlns:themes="clr-namespace:ODEliteTracker.Themes"
@@ -18,10 +19,10 @@
                     x:Key="TrayIcon" />
 
     <ContextMenu x:Key="TrayContextMenu">
-        <MenuItem Header="Show"
+        <MenuItem Header="{loc:Text 'Show'}"
                   Style="{DynamicResource EliteContextMenuItemStyle}"
                   Command="{Binding ShowWindowCommand}" />
-        <MenuItem Header="Minimize to Tray"
+        <MenuItem Header="{loc:Text 'Minimise To Tray'}"
                   IsCheckable="True"
                   Style="{DynamicResource EliteContextMenuItemStyleCheckBox}"
                   IsChecked="{Binding MinimizeToTray, Mode=TwoWay}" />
@@ -31,25 +32,29 @@
                   IsEnabled="{Binding CanToggleWebServer}"
                   Style="{DynamicResource EliteContextMenuItemStyleCheckBox}"
                   IsChecked="{Binding WebServerEnabled, Mode=TwoWay}" />
-        <MenuItem Header="Allow Network Access"
+        <MenuItem Header="{loc:Text 'Allow Network Access'}"
                   IsCheckable="True"
                   Style="{DynamicResource EliteContextMenuItemStyleCheckBox}"
                   IsChecked="{Binding WebServerAllowLan, Mode=TwoWay}" />
-        <MenuItem Header="Copy Web Address"
+        <MenuItem Header="{loc:Text 'Copy Web Address'}"
                   Style="{DynamicResource EliteContextMenuItemStyle}"
                   Command="{Binding CopyWebAddressCommand}" />
-        <MenuItem Header="Open Web Page"
+        <MenuItem Header="{loc:Text 'Open Web Page'}"
                   Style="{DynamicResource EliteContextMenuItemStyle}"
                   Command="{Binding OpenWebAddressCommand}" />
         <Separator Style="{DynamicResource EliteSeparatorStyle}" />
-        <MenuItem Header="Reset Window Position"
+        <MenuItem Header="{loc:Text 'Reset Window Position'}"
                   Style="{DynamicResource EliteContextMenuItemStyle}"
                   Command="{Binding ResetWindowPositionCommand}" />
         <Separator Style="{DynamicResource EliteSeparatorStyle}" />
-        <MenuItem Header="Exit"
+        <MenuItem Header="{loc:Text 'Exit'}"
                   Style="{DynamicResource EliteContextMenuItemStyle}"
                   Command="{Binding ExitAppCommand}" />
     </ContextMenu>
+
+    <DataTemplate x:Key="EnumTextTemplate">
+        <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}" />
+    </DataTemplate>
 
     <ObjectDataProvider x:Key="CommodityEnum"
                         MethodName="GetValues"

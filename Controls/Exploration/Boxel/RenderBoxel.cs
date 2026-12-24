@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Services;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Services;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
@@ -22,7 +23,7 @@ namespace ODEliteTracker.Controls.Exploration.Boxel
                 Stroke = new SolidColorBrush(Color.FromRgb(255, 113, 0)), // ED Orange
                 StrokeThickness = 1.2,
                 Fill = new SolidColorBrush(Color.FromArgb(30, 0, 216, 255)),
-                ToolTip = $"{boxel.DisplayName} ({boxel.MassCode}) — {boxel.VisitedStars.Count}/{boxel.EstimatedTotalSystems} systems ({boxel.FootprintAreaSqLy:N0} ly²)"
+                ToolTip = Loc.Format($"{boxel.DisplayName} ({boxel.MassCode}) — {boxel.VisitedStars.Count}/{boxel.EstimatedTotalSystems} systems ({boxel.FootprintAreaSqLy:N0} ly²)")
             };
 
             Canvas.SetLeft(rect, left);

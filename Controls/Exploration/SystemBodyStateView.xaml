@@ -2,6 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:appcontrols="clr-namespace:ODEliteTracker.Controls"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
@@ -35,7 +36,7 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <TextBlock Text="Systems"
+                    <TextBlock Text="{loc:Text 'Systems'}"
                                Margin="0 5"
                                Foreground="{DynamicResource Header}"
                                FontSize="{DynamicResource AppFontLarge}" />
@@ -52,16 +53,16 @@
                               RowStyle="{DynamicResource CommanderRowStyle}"
                               CellStyle="{DynamicResource CmdrSelectionCellLeftVertCenter}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Name"
+                            <DataGridTextColumn Header="{loc:Text 'Name'}"
                                                 HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                 Width="*"
                                                 Binding="{Binding Name}" />
-                            <DataGridTextColumn Header="Count"
+                            <DataGridTextColumn Header="{loc:Text 'Count'}"
                                                 Width="50"
                                                 x:Name="CountColumn"
                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                 CellStyle="{DynamicResource CmdrSelectionCellRightVertCenter}" />
-                            <DataGridTextColumn Header="Value"
+                            <DataGridTextColumn Header="{loc:Text 'Value'}"
                                                 Width="120"
                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                 CellStyle="{DynamicResource CmdrSelectionCellRightVertCenter}"
@@ -70,7 +71,7 @@
                     </DataGrid>
 
                     <TextBlock Grid.Row="2"
-                               Text="{Binding ElementName=SystemsList, Path=Items.Count, StringFormat={}{0:N0} Systems}" />
+                               Text="{Binding ElementName=SystemsList, Path=Items.Count, Converter={loc:Format '{}{0:N0} Systems'}}" />
                 </Grid>
             </Border>
 
@@ -89,7 +90,7 @@
                         <ColumnDefinition />
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Text="Search"
+                    <TextBlock Text="{loc:Text 'Search'}"
                                Margin="0 5"
                                Grid.ColumnSpan="2"
                                Foreground="{DynamicResource Header}"
@@ -137,7 +138,7 @@
                             <ColumnDefinition />
                         </Grid.ColumnDefinitions>
 
-                        <TextBlock Text="Bodies"
+                        <TextBlock Text="{loc:Text 'Bodies'}"
                                    Margin="0 5"
                                    Foreground="{DynamicResource Header}"
                                    FontSize="{DynamicResource AppFontLarge}" />
@@ -145,7 +146,7 @@
                                     Grid.Column="1"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center">
-                            <TextBlock Text="Legend"
+                            <TextBlock Text="{loc:Text 'Legend'}"
                                        Margin="5 0"
                                        VerticalAlignment="Center"
                                        Foreground="{DynamicResource Header}" />
@@ -153,7 +154,7 @@
                                     Height="22"
                                     Margin="10 0">
                                 <TextBlock Foreground="{DynamicResource UnSoldFssFg}"
-                                           Text="Unsold FSS Scan"
+                                           Text="{loc:Text 'Unsold FSS Scan'}"
                                            Margin="10 0"
                                            VerticalAlignment="Center"
                                            TextAlignment="Center" />
@@ -162,7 +163,7 @@
                                     Height="22"
                                     Margin="10 0">
                                 <TextBlock Foreground="{DynamicResource UnSoldDssFg}"
-                                           Text="Unsold DSS Scan"
+                                           Text="{loc:Text 'Unsold DSS Scan'}"
                                            Margin="10 0"
                                            VerticalAlignment="Center"
                                            TextAlignment="Center" />
@@ -171,7 +172,7 @@
                                     Height="22"
                                     Margin="10 0">
                                 <TextBlock Foreground="{DynamicResource SoldFssFg}"
-                                           Text="Sold FSS Scan"
+                                           Text="{loc:Text 'Sold FSS Scan'}"
                                            Margin="10 0"
                                            VerticalAlignment="Center"
                                            TextAlignment="Center" />
@@ -180,7 +181,7 @@
                                     Height="22"
                                     Margin="10 0">
                                 <TextBlock Foreground="{DynamicResource SoldDssFg}"
-                                           Text="Sold DSS Scan"
+                                           Text="{loc:Text 'Sold DSS Scan'}"
                                            Margin="10 0"
                                            VerticalAlignment="Center"
                                            TextAlignment="Center" />
@@ -189,7 +190,7 @@
                                     Height="22"
                                     Margin="10 0">
                                 <TextBlock Foreground="{DynamicResource LostFg}"
-                                           Text="Lost Scan"
+                                           Text="{loc:Text 'Lost Scan'}"
                                            Margin="10 0"
                                            VerticalAlignment="Center"
                                            TextAlignment="Center" />
@@ -225,7 +226,7 @@
                             <RowDefinition />
                         </Grid.RowDefinitions>
 
-                        <TextBlock Text="Selected System"
+                        <TextBlock Text="{loc:Text 'Selected System'}"
                                    Margin="0 5"
                                    Foreground="{DynamicResource Header}"
                                    FontSize="{DynamicResource AppFontLarge}" />
@@ -237,20 +238,20 @@
                                     Width="150"
                                     Height="30"
                                     Margin="5"
-                                    Content="Open on Spansh" />
+                                    Content="{loc:Text 'Open On Spansh'}" />
                             <Button Style="{DynamicResource EliteStyleButton}"
                                     Command="{Binding ElementName=BodyStateView, Path=CopyToClipboardCommand}"
                                     CommandParameter="{Binding ElementName=BodyStateView, Path=SelectedSystem.Name}"
                                     Width="200"
                                     Height="30"
                                     Margin="5"
-                                    Content="Copy Name to Clipboard" />                      
+                                    Content="{loc:Text 'Copy Name To Clipboard'}" />                      
                             <Button Command="{Binding AddIgnoredSystemCommand}"
                                     CommandParameter="{Binding ElementName=BodyStateView, Path=SelectedSystem}"
                                     Width="150"
                                     Height="30"
                                     Margin="5"
-                                    Content="Add To Ignore List">
+                                    Content="{loc:Text 'Add To Ignore List'}">
                                 <Button.Style>
                                     <Style TargetType="Button"
                                            BasedOn="{StaticResource EliteStyleButton}">
@@ -282,7 +283,7 @@
                             <RowDefinition />
                         </Grid.RowDefinitions>
 
-                        <TextBlock Text="Export"
+                        <TextBlock Text="{loc:Text 'Export'}"
                                    Margin="0 5"
                                    Foreground="{DynamicResource Header}"
                                    FontSize="{DynamicResource AppFontLarge}" />
@@ -293,7 +294,7 @@
                                     Width="190"
                                     Height="30"
                                     Margin="5"
-                                    Content="System List To Clipboard">
+                                    Content="{loc:Text 'System List To Clipboard'}">
                                 <Button.CommandParameter>
                                     <sys:Boolean>true</sys:Boolean>
                                 </Button.CommandParameter>
@@ -304,7 +305,7 @@
                                     Height="30"
                                     Margin="5"
                                     Grid.Row="1"
-                                    Content="System List To File">
+                                    Content="{loc:Text 'System List To File'}">
                                 <Button.CommandParameter>
                                     <sys:Boolean>false</sys:Boolean>
                                 </Button.CommandParameter>
@@ -323,7 +324,7 @@
                             <RowDefinition />
                         </Grid.RowDefinitions>
 
-                        <TextBlock Text="Database"
+                        <TextBlock Text="{loc:Text 'Database'}"
                                    Margin="0 5"
                                    Foreground="{DynamicResource Header}"
                                    FontSize="{DynamicResource AppFontLarge}" />
@@ -335,7 +336,7 @@
                                     Width="150"
                                     Height="30"
                                     Margin="5"
-                                    Content="Reset Carto Value" />                            
+                                    Content="{loc:Text 'Reset Carto Value'}" />                            
                         </StackPanel>
                     </Grid>
                 </Border>

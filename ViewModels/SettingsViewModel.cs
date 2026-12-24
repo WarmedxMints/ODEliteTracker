@@ -1,6 +1,7 @@
 ﻿using ODCapi.Services;
 using ODEliteTracker.EDSM;
 using ODEliteTracker.Inara;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Models.Engineering;
@@ -15,11 +16,13 @@ using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Commands;
 using ODMVVM.Extensions;
+using ODMVVM.Helpers;
 using ODMVVM.Services.MessageBox;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace ODEliteTracker.ViewModels
 {
@@ -27,7 +30,7 @@ namespace ODEliteTracker.ViewModels
     {
         public override string ToString()
         {
-            return "Settings View";
+            return Loc.Get("Settings View");
         }
 
         public SettingsViewModel(ThemeManager themeManager,
@@ -73,6 +76,17 @@ namespace ODEliteTracker.ViewModels
 
             EditThemesCommand = new ODRelayCommand((_) => navigationService.NavigateTo<ThemesViewModel>());
             themeManager.ThemesChanged += OnThemesChanged;
+
+            FontChoices = [.. FontChoice.AllBuiltIn.Append(settings.GetCurrentFont()).Distinct()];
+            TextSizes =
+            [
+                new(Loc.GetLive("Small"), () => CurrentSizes.Small, x => SetFontSizes(CurrentSizes with { Small = x })),
+                new(Loc.GetLive("Normal"), () => CurrentSizes.Regular, x => SetFontSizes(CurrentSizes with { Regular = x })),
+                new(Loc.GetLive("Large"), () => CurrentSizes.Large, x => SetFontSizes(CurrentSizes with { Large = x })),
+                new(Loc.GetLive("Extra Large"), () => CurrentSizes.ExtraLarge, x => SetFontSizes(CurrentSizes with { ExtraLarge = x })),
+            ];
+            ResetFontSizesCommand = new ODRelayCommand(_ => SetFontSizes(null), _ => CurrentSizes != FontSizes.GetDefault(themeManager.FontInUse));
+            _ = FindInstalledFonts();
 
             CopyWebAddressCommand = new ODRelayCommand(OnCopyWebAddress, (_) => webServer.IsRunning);
             OpenWebAddressCommand = new ODRelayCommand(OnOpenWebAddress, (_) => webServer.IsRunning);
@@ -138,25 +152,27 @@ namespace ODEliteTracker.ViewModels
         private State CAPISate => capiService.CurrentState;
         public string CAPIStatus => capiService.CurrentState switch
         {
-            State.AwaitingCallback => "Awaiting CallBack",
-            State.Authorised => $"CMDR {capiService.CommanderName}\nLogged In",
-            State.NotAuthorised => "Authorisation Failed",
-            State.Cooldown => "Service Unreachable",
-            _ => "Logged Out",
+            State.AwaitingCallback => Loc.Get("Awaiting Callback"),
+            State.Authorised => Loc.Format($"CMDR {capiService.CommanderName}\nLogged In"),
+            State.NotAuthorised => Loc.Get("Authorisation Failed"),
+            State.Cooldown => Loc.Get("Service Unreachable"),
+            _ => Loc.Get("Logged Out"),
         };
 
         public string CAPIButtonText => capiService.CurrentState switch
         {
-            State.Authorised => "Log Out",
-            State.Cooldown => "Cooldown",
-            _ => "Log In",
+            State.Authorised => Loc.Get("Log Out"),
+            State.Cooldown => Loc.Get("Cooldown"),
+            _ => Loc.Get("Log In"),
         };
 
         public IReadOnlyList<ThemeChoice> Themes => settings.GetThemes();
 
+        private bool isRenamingThemes;
+
         public ThemeChoice? CurrentTheme
         {
-            get => settings.GetCurrentTheme();
+            get => isRenamingThemes ? null : settings.GetCurrentTheme();
             set
             {
                 // The list has nothing picked for a moment while it is changing
@@ -173,17 +189,84 @@ namespace ODEliteTracker.ViewModels
             OnPropertyChanged(nameof(CurrentTheme));
         }
 
-        public AppFont CurrentFont
+        /// <summary>The app's own, then those installed on the PC once they have been found.</summary>
+        public IReadOnlyList<FontChoice> FontChoices { get; private set; }
+
+        public FontChoice? CurrentFont
         {
-            get => settings.CurrentFont;
+            get => settings.GetCurrentFont();
             set
             {
-                settings.CurrentFont = value;
-                themeManager.ApplyFont(value);
-                notificationService.UpdateFontSize();
+                // The list has nothing picked for a moment while it is changing
+                if (value is null || value == settings.GetCurrentFont())
+                    return;
+
+                settings.UseFont(value);
+                OnFontChanged();
                 OnPropertyChanged(nameof(CurrentFont));
             }
         }
+
+        private async Task FindInstalledFonts()
+        {
+            var installed = await Task.Run(FontChoice.FindInstalled);
+            FontChoices = [.. FontChoices.Union(installed)];
+            OnPropertyChanged(nameof(FontChoices));
+            OnPropertyChanged(nameof(CurrentFont));
+        }
+
+        public IReadOnlyList<FontSizeVM> TextSizes { get; }
+        public ICommand ResetFontSizesCommand { get; }
+
+        private FontSizes CurrentSizes => settings.FontSettings.GetSizes(themeManager.FontInUse);
+
+        private void SetFontSizes(FontSizes? sizes)
+        {
+            settings.UseFontSizes(sizes);
+            OnFontChanged();
+        }
+
+        public IReadOnlyList<Language> Languages => Loc.Languages;
+
+        public Language CurrentLanguage
+        {
+            get => Loc.Current;
+            set
+            {
+                if (value is null || value == Loc.Current)
+                    return;
+
+                settings.CurrentLanguage = value.Code;
+                Loc.SetLanguage(value.Code);
+                // It can need letters that the font doesn't have
+                settings.ApplyFont();
+                OnFontChanged();
+                OnPropertyChanged(nameof(CurrentLanguage));
+                // The chosen theme is the same one with another name, which isn't shown unless it is picked again
+                isRenamingThemes = true;
+                OnPropertyChanged(nameof(CurrentTheme));
+                isRenamingThemes = false;
+                OnThemesChanged(this, EventArgs.Empty);
+                ScreenText.Refresh();
+                // Once the list of languages has closed
+                Application.Current.Dispatcher.BeginInvoke(mainViewModel.ReloadViews, DispatcherPriority.Background);
+            }
+        }
+
+        /// <summary>Says when the chosen font can't be used, or nothing.</summary>
+        public string FontNote => themeManager.FontInUse == CurrentFont ? string.Empty
+            : Loc.Format($"{CurrentFont} doesn't have every letter of {CurrentLanguage}, so {themeManager.FontInUse} is used");
+
+        private void OnFontChanged()
+        {
+            foreach (var size in TextSizes)
+                size.Update();
+            // Their buttons, which otherwise wait for the next click
+            CommandManager.InvalidateRequerySuggested();
+            notificationService.UpdateFontSize();
+            OnPropertyChanged(nameof(FontNote));
+        }
+
         public JournalLogAge LogAge
         {
             get
@@ -241,7 +324,7 @@ namespace ODEliteTracker.ViewModels
             set
             {
                 if (!LinkRegistration.Set(settings, value))
-                    ODDialogService.ShowWithOwner(Application.Current.MainWindow, "Links", "Windows didn't allow that, so nothing has changed.");
+                    ODDialogService.ShowWithOwner(Application.Current.MainWindow, Loc.Get("Links"), Loc.Get("Windows didn't allow that, so nothing has changed."));
 
                 OnPropertyChanged(nameof(OpenBuildLinks));
             }
@@ -326,7 +409,7 @@ namespace ODEliteTracker.ViewModels
 
             var cmdr = SelectedCommander;
             cmdr.IsVerifyingInara = true;
-            cmdr.InaraVerificationMessage = "Verifying Inara credentials...";
+            cmdr.InaraVerificationMessage = Loc.Get("Verifying Inara credentials...");
 
             try
             {
@@ -430,7 +513,7 @@ namespace ODEliteTracker.ViewModels
             if (SelectedCommander is null)
                 return;
 
-            var result = ODDialogService.ShowWithOwner(window, "Delete CMDR?", $"Delete CMDR {SelectedCommander.Name}?", MessageBoxButton.OKCancel);
+            var result = ODDialogService.ShowWithOwner(window, Loc.Get("Delete CMDR?"), Loc.Format($"Delete CMDR {SelectedCommander.Name}?"), MessageBoxButton.OKCancel);
 
             if (result == MessageBoxResult.OK)
             {
@@ -465,7 +548,7 @@ namespace ODEliteTracker.ViewModels
                 if (commander.UseEDSM && string.IsNullOrWhiteSpace(commander.EdsmApiKey))
                 {
                     commander.UseEDSM = false;
-                    commander.EdsmVerificationMessage = "Enter and verify an EDSM API Key first.";
+                    commander.EdsmVerificationMessage = Loc.Get("Enter and verify an EDSM API Key first.");
                 }
 
                 var previousDetails = savedCommanders.FirstOrDefault(cmdr => cmdr.Id == commander.Id);
@@ -520,7 +603,7 @@ namespace ODEliteTracker.ViewModels
 
         private async Task OnResetDataBase(Window? window)
         {
-            var dialog = ODDialogService.ShowWithOwner(window, "Reset Database?", "This will delete all commanders and their records.\nAre you sure?", MessageBoxButton.YesNo);
+            var dialog = ODDialogService.ShowWithOwner(window, Loc.Get("Reset Database?"), Loc.Get("This will delete all commanders and their records.\nAre you sure?"), MessageBoxButton.YesNo);
 
             if (dialog == MessageBoxResult.No)
                 return;
@@ -533,7 +616,7 @@ namespace ODEliteTracker.ViewModels
             navigationService.ShowLoadingScreen();
             if (navigationService.CurrentView is LoadingViewModel viewModel)
             {
-                viewModel.StatusText = "Resetting Database...";
+                viewModel.StatusText = Loc.Get("Resetting Database...");
                 await journalManager.ResetDatabase();
             }
         }
@@ -544,7 +627,7 @@ namespace ODEliteTracker.ViewModels
 
             var selectedId = SelectedCommander.Id;
             SelectedCommander.IsVerifyingEdsm = true;
-            SelectedCommander.EdsmVerificationMessage = "Verifying credentials with EDSM...";
+            SelectedCommander.EdsmVerificationMessage = Loc.Get("Verifying credentials with EDSM...");
 
             try
             {

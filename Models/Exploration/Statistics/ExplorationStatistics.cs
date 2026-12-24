@@ -1,4 +1,6 @@
-﻿namespace ODEliteTracker.Models.Exploration.Statistics
+﻿using ODEliteTracker.Localisation;
+
+namespace ODEliteTracker.Models.Exploration.Statistics
 {
     /// <summary>Everything the statistics tab shows for one range of dates.</summary>
     public sealed class ExplorationStatistics
@@ -56,7 +58,7 @@
         public bool HasBody => BodyName.Length > 0;
         public string Name => BodyName.Length > 0 ? BodyName : SystemName;
         public string DisplayTime => Time.ToLocalTime().ToString("g");
-        public string GameTime => $"{Time.AddYears(1286):dd MMM yyyy HH:mm} game time";
+        public string GameTime => Loc.Format($"{Time.AddYears(1286):dd MMM yyyy HH:mm} game time");
 
         /// <summary>The same place, described as something else.</summary>
         public StatisticLocation With(string detail) => new()

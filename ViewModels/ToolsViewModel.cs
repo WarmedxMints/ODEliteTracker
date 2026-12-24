@@ -1,4 +1,5 @@
 ﻿using Microsoft.Win32;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
@@ -260,7 +261,7 @@ namespace ODEliteTracker.ViewModels
             set { settingsStore.ScreenshotSettings.DeleteOriginalBmpOnBatch = value; OnPropertyChanged(nameof(IsBatchConverting)); }
         }
 
-        private string _batchStatusText = "Ready to scan";
+        private string _batchStatusText = Loc.Get("Ready to scan");
         public string BatchStatusText
         {
             get => _batchStatusText;
@@ -295,7 +296,7 @@ namespace ODEliteTracker.ViewModels
             string currentPath = isSource ? SourceFolder : OutputFolder;
             var dialog = new OpenFolderDialog
             {
-                Title = isSource ? "Select Elite Dangerous Screenshot Folder" : "Select Converted Output Folder",
+                Title = isSource ? Loc.Get("Select Elite Dangerous Screenshot Folder") : Loc.Get("Select Converted Output Folder"),
                 InitialDirectory = Directory.Exists(currentPath)
                     ? currentPath
                     : Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)
@@ -322,8 +323,8 @@ namespace ODEliteTracker.ViewModels
         {
             var latestCustom = bindingsManager.GetLatestCustomBindsFile();
             ActiveCustomBindsInfo = latestCustom is not null
-                ? $"Active custom file: {latestCustom.Name} (updated {latestCustom.LastWriteTime:g})"
-                : "No Custom.*.binds file found";
+                ? Loc.Format($"Active custom file: {latestCustom.Name} (updated {latestCustom.LastWriteTime:g})")
+                : Loc.Get("No Custom.*.binds file found");
 
             AvailableBackups.Clear();
             foreach (var backup in bindingsManager.GetAvailableBackups())
@@ -375,8 +376,8 @@ namespace ODEliteTracker.ViewModels
         {
             int count = screenshotConverter.GetUnconvertedBmps(settingsStore.ScreenshotSettings).Count;
             BatchStatusText = count == 0
-                ? "No unconverted .bmp files found"
-                : $"Found {count} unconverted .bmp file{(count == 1 ? "" : "s")}";
+                ? Loc.Get("No unconverted .bmp files found")
+                : Loc.Count(count, $"Found {count} unconverted .bmp file", $"Found {count} unconverted .bmp files");
         }
 
         private async Task RunBatchConvertAsync()
@@ -390,7 +391,7 @@ namespace ODEliteTracker.ViewModels
 
             var progress = new Progress<(int Current, int Total, string FileName)>(p =>
             {
-                BatchStatusText = $"Converting {p.Current} / {p.Total}: {p.FileName}";
+                BatchStatusText = Loc.Format($"Converting {p.Current} / {p.Total}: {p.FileName}");
             });
 
             try
@@ -399,12 +400,12 @@ namespace ODEliteTracker.ViewModels
                     () => screenshotConverter.BatchConvertExistingAsync(settings, progress, _batchCts.Token));
 
                 BatchStatusText = failed > 0
-                    ? $"Done: {converted} converted, {failed} failed"
-                    : $"Done: {converted} screenshot{(converted == 1 ? "" : "s")} converted";
+                    ? Loc.Format($"Done: {converted} converted, {failed} failed")
+                    : Loc.Count(converted, $"Done: {converted} screenshot converted", $"Done: {converted} screenshots converted");
             }
             catch (OperationCanceledException)
             {
-                BatchStatusText = "Batch conversion cancelled";
+                BatchStatusText = Loc.Get("Batch conversion cancelled");
             }
             finally
             {
@@ -434,7 +435,7 @@ namespace ODEliteTracker.ViewModels
 
         public override string ToString()
         {
-            return "Tools View";
+            return Loc.Get("Tools View");
         }
     }
 }

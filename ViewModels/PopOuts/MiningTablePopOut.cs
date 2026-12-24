@@ -1,5 +1,6 @@
 ﻿using ODEliteTracker.Controls;
 using System.Windows.Media;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Ship;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews;
@@ -38,7 +39,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             sessionLease.Dispose();
         }
 
-        public override string Name => "Mining Table";
+        public override string Name => Loc.Get("Mining Table");
 
         public override bool IsLive => miningData.IsLive;
 
@@ -65,7 +66,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
                 var count = limpets == null ? 0 : limpets.Count;
 
-                return $"Limpets Left : {count:N0}";
+                return Loc.Format($"Limpets Left : {count:N0}");
             }
         }
 

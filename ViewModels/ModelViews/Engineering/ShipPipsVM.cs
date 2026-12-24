@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Engineering;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Engineering;
 using ODMVVM.Commands;
 using ODMVVM.ViewModels;
 using System.Windows.Input;
@@ -48,10 +49,10 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
 
             var canAdd = spareCrew > 0 && Room >= 2;
             CrewText = canAdd || Crew == 0 ? "+" : "\u2212";
-            CrewTip = canAdd ? $"Adds a crew pip to {Name}. There {(spareCrew == 1 ? "is 1" : $"are {spareCrew}")} left"
-                    : Crew > 0 ? $"Takes the crew pips back from {Name}"
-                    : spareCrew == 0 ? "The crew pips are all in use"
-                    : $"{Name} has no room for a crew pip";
+            CrewTip = canAdd ? Loc.Count(spareCrew, $"Adds a crew pip to {Name}. There is {spareCrew} left", $"Adds a crew pip to {Name}. There are {spareCrew} left")
+                    : Crew > 0 ? Loc.Format($"Takes the crew pips back from {Name}")
+                    : spareCrew == 0 ? Loc.Get("The crew pips are all in use")
+                    : Loc.Format($"{Name} has no room for a crew pip");
 
             OnPropertyChanged(nameof(Pips));
             OnPropertyChanged(nameof(CrewText));
@@ -74,9 +75,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
 
             Systems =
             [
-                new("SYS", "Click to move a pip to systems. They make the shields stop more damage and come back faster", Add, ChangeCrew),
-                new("ENG", "Click to move a pip to engines. They make the ship faster and able to boost more often", Add, ChangeCrew),
-                new("WEP", "Click to move a pip to weapons. They let the weapons fire for longer", Add, ChangeCrew)
+                new(Loc.Get("SYS"), Loc.Get("Click to move a pip to systems. They make the shields stop more damage and come back faster"), Add, ChangeCrew),
+                new(Loc.Get("ENG"), Loc.Get("Click to move a pip to engines. They make the ship faster and able to boost more often"), Add, ChangeCrew),
+                new(Loc.Get("WEP"), Loc.Get("Click to move a pip to weapons. They let the weapons fire for longer"), Add, ChangeCrew)
             ];
             ResetCommand = new ODRelayCommand(_ => ResetPips());
             Update();

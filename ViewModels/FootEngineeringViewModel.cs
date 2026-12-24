@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Engineering;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Engineering;
 using ODEliteTracker.Models.FleetCarrier;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Settings;
@@ -203,7 +204,7 @@ namespace ODEliteTracker.ViewModels
                 item.IsShown = !HideDone || !item.IsDone;
 
             var hidden = Items.Count(x => !x.IsShown);
-            HiddenItems = hidden == 0 ? null : $"{hidden} hidden";
+            HiddenItems = hidden == 0 ? null : Loc.Format($"{hidden} hidden");
             OnPropertyChanged(nameof(HiddenItems));
         }
 
@@ -222,7 +223,7 @@ namespace ODEliteTracker.ViewModels
 
         private void AskDeleteList()
         {
-            if (HasItems && ODDialogService.ShowWithOwner(Application.Current.MainWindow, "Delete Wishlist?", $"Delete {SelectedList.Name}?", MessageBoxButton.YesNo) != MessageBoxResult.Yes)
+            if (HasItems && ODDialogService.ShowWithOwner(Application.Current.MainWindow, Loc.Get("Delete Wishlist?"), Loc.Format($"Delete {SelectedList.Name}?"), MessageBoxButton.YesNo) != MessageBoxResult.Yes)
                 return;
 
             DeleteList();
@@ -303,10 +304,10 @@ namespace ODEliteTracker.ViewModels
         #endregion
 
         #region Loadouts
-        private static readonly FootCompareChoice[] fixedCompares = [new(null, "Nothing"), new(FootWishlist.AllGear, "All my suits and weapons")];
+        private static FootCompareChoice[] FixedCompares => [new(null, Loc.Get("Nothing")), new(FootWishlist.AllGear, Loc.Get("All my suits and weapons"))];
 
         /// <summary>What the list can be compared with.</summary>
-        public IReadOnlyList<FootCompareChoice> Compares { get; private set; } = fixedCompares;
+        public IReadOnlyList<FootCompareChoice> Compares { get; private set; } = FixedCompares;
 
         public FootCompareChoice? SelectedCompare
         {
@@ -326,8 +327,8 @@ namespace ODEliteTracker.ViewModels
         private void UpdateCompares()
         {
             var gear = footStore.Gear.ToDictionary(x => x.Id);
-            List<FootCompareChoice> compares = [.. fixedCompares,
-                .. footStore.Loadouts.Select(x => new FootCompareChoice(x.Id, $"{x.Name} ({FootEngineering.GetGear(gear.GetValueOrDefault(x.SuitId)?.Gear)?.Name ?? "Suit"})"))
+            List<FootCompareChoice> compares = [.. FixedCompares,
+                .. footStore.Loadouts.Select(x => new FootCompareChoice(x.Id, $"{x.Name} ({FootEngineering.GetGear(gear.GetValueOrDefault(x.SuitId)?.Gear)?.Name ?? Loc.Get("Suit")})"))
                                      .OrderBy(x => x.Name, StringComparer.CurrentCulture)];
 
             if (!compares.SequenceEqual(Compares))
@@ -422,27 +423,27 @@ namespace ODEliteTracker.ViewModels
             && Regex.IsMatch(step, $@"(\d|or|,) {Regex.Escape(item)}s?($|,| or | to )", RegexOptions.IgnoreCase);
 
         private IReadOnlyList<string> GetUnlocks(string item) =>
-            [.. unlockSteps.Where(x => Mentions(x.Step, item)).Select(x => $"{x.Engineer}: {x.Step}")];
+            [.. unlockSteps.Where(x => Mentions(x.Step, item)).Select(x => $"{x.Engineer}: {Loc.Get(x.Step)}")];
 
         private static string GetSummary(IReadOnlyList<FootMaterialVM> materials)
         {
             if (materials.Count == 0)
-                return "Nothing needed yet";
+                return Loc.Get("Nothing needed yet");
 
             var find = materials.Count(x => x.State == FootMaterialState.Short);
             var carrier = materials.Count(x => x.State == FootMaterialState.Carrier);
 
             if (find == 0 && carrier == 0)
-                return "You have everything";
+                return Loc.Get("You have everything");
 
             var parts = new List<string>();
 
             if (find > 0)
-                parts.Add($"{find} to find");
+                parts.Add(Loc.Format($"{find} to find"));
             if (carrier > 0)
-                parts.Add($"{carrier} on your carrier");
+                parts.Add(Loc.Format($"{carrier} on your carrier"));
 
-            parts.Add($"{materials.Count - find - carrier} ready");
+            parts.Add(Loc.Format($"{materials.Count - find - carrier} ready"));
             return string.Join(", ", parts);
         }
         #endregion
@@ -465,7 +466,7 @@ namespace ODEliteTracker.ViewModels
         {
             var left = progress.Where(x => !x.IsDone).Select(x => (Gear: FootEngineering.GetGear(x.Item.Gear)!, Progress: x)).ToList();
             var upgrades = left.Where(x => x.Progress.Grades.Any())
-                               .Select(x => $"{(x.Progress.Owned == null ? "New " : string.Empty)}{x.Gear.Name}, upgrade to grade {x.Progress.Item.Grade}")
+                               .Select(x => x.Progress.Owned == null ? Loc.Format($"New {x.Gear.Name}, upgrade to grade {x.Progress.Item.Grade}") : Loc.Format($"{x.Gear.Name}, upgrade to grade {x.Progress.Item.Grade}"))
                                .GroupBy(x => x)
                                .Select(x => x.Count() > 1 ? $"{x.Key} x{x.Count()}" : x.Key)
                                .ToList();
@@ -494,12 +495,12 @@ namespace ODEliteTracker.ViewModels
                     stops.Add(WishlistStopVM.Create(stops.Count + 1, i == 0, stop, Describe(stop.Items.Select(x => x.Work)), hasRange, notification.SetClipboard));
 
                 Unavailable = [.. route.Unavailable.Select(x => x.Work).Distinct()
-                                       .Select(x => $"{x.Gear.Name}, {x.ModificationName}: unlock {string.Join(" or ", FootEngineering.EngineersFor(x.Modification).Select(y => y.Name))}")];
+                                       .Select(x => Loc.Format($"{x.Gear.Name}, {x.ModificationName}: unlock {string.Join(Loc.Get(" or "), FootEngineering.EngineersFor(x.Modification).Select(y => y.Name))}"))];
 
                 if (route.Stops.Count > 0)
-                    RouteSummary = $"{route.Stops.Count} {(route.Stops.Count == 1 ? "engineer" : "engineers")}, {WishlistStopVM.GetTravel(route.TotalDistance, hasRange ? route.TotalJumps : null)}";
+                    RouteSummary = Loc.Count(route.Stops.Count, $"{route.Stops.Count} engineer", $"{route.Stops.Count} engineers") + $", {WishlistStopVM.GetTravel(route.TotalDistance, hasRange ? route.TotalJumps : null)}";
 
-                RouteDetails = hasRange ? $"Jumps are for {ship!.Name} with a full tank and no cargo" : "Jumps aren't shown as the ship's jump range isn't known";
+                RouteDetails = hasRange ? Loc.Format($"Jumps are for {ship!.Name} with a full tank and no cargo") : Loc.Get("Jumps aren't shown as the ship's jump range isn't known");
             }
 
             Stops = stops;
@@ -527,7 +528,7 @@ namespace ODEliteTracker.ViewModels
             foreach (var engineer in Engineers)
                 engineer.Update(engineeringStore.GetEngineer(engineer.Name), position);
 
-            EngineerSummary = $"{Engineers.Count(x => x.IsUnlocked)} of {Engineers.Count} on foot engineers unlocked";
+            EngineerSummary = Loc.Format($"{Engineers.Count(x => x.IsUnlocked)} of {Engineers.Count} on foot engineers unlocked");
             OnPropertyChanged(nameof(EngineerSummary));
         }
         #endregion

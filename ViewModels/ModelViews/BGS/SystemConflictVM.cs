@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models;
 using ODEliteTracker.Models.BGS;
 
 namespace ODEliteTracker.ViewModels.ModelViews.BGS
@@ -11,9 +12,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
             {
                 return data.Conflict.WarType switch
                 {
-                    "civilwar" => "Civil War",
-                    "election" => "Election",
-                    "war" => "War",
+                    "civilwar" => Loc.Get("Civil War"),
+                    "election" => Loc.Get("Election"),
+                    "war" => Loc.Get("War"),
                     _ => string.Empty,
                 };
             }
@@ -34,7 +35,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
 
         public FactionConflict Faction1 => new(data.Conflict.Faction1, FactionWarStatus(data.Conflict.Faction1.WonDays, data.Conflict.Faction2.WonDays));
 
-        public string Score { get; } = $"{data.Conflict.Faction1.WonDays} vs {data.Conflict.Faction2.WonDays}";
+        public string Score { get; } = Loc.Format($"{data.Conflict.Faction1.WonDays} vs {data.Conflict.Faction2.WonDays}");
 
         public FactionConflict Faction2 => new(data.Conflict.Faction2, FactionWarStatus(data.Conflict.Faction2.WonDays, data.Conflict.Faction1.WonDays));
 

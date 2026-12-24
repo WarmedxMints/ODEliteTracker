@@ -1,6 +1,7 @@
 ﻿using NLog;
 using ODEliteTracker.Database;
 using ODEliteTracker.Database.DTOs;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
@@ -242,7 +243,7 @@ namespace ODEliteTracker.ViewModels
             var route = sharedData.GetNavRoute()?.Route;
             if (route is null || route.Count < 2)
             {
-                Status = "There is no route plotted in the galaxy map";
+                Status = Loc.Get("There is no route plotted in the galaxy map");
                 return;
             }
 
@@ -266,8 +267,8 @@ namespace ODEliteTracker.ViewModels
             var added = Add(near);
             plots++;
             Status = near.Count == 0
-                ? "That plot was nowhere near the line, so nothing was added"
-                : $"Plot {plots}: {added} new of {route.Count} systems";
+                ? Loc.Get("That plot was nowhere near the line, so nothing was added")
+                : Loc.Format($"Plot {plots}: {added} new of {route.Count} systems");
             Save();
             QueueFind();
         }
@@ -338,7 +339,7 @@ namespace ODEliteTracker.ViewModels
             if (newTarget is not null)
                 SetEnd(newTarget, RouteBucketRole.Target, false);
             OnEndsChanged();
-            Status = next ? "Ready for the next bridge. Plot to its target, or type it in" : "Emptied";
+            Status = next ? Loc.Get("Ready for the next bridge. Plot to its target, or type it in") : Loc.Get("Emptied");
             Save();
             QueueFind();
         }
@@ -354,7 +355,7 @@ namespace ODEliteTracker.ViewModels
             catch (Exception ex)
             {
                 logger.Error(ex, "Failed to save the route bucket");
-                Status = "The systems could not be saved";
+                Status = Loc.Get("The systems could not be saved");
             }
         }
 
@@ -426,7 +427,7 @@ namespace ODEliteTracker.ViewModels
             }
 
             var id = commanderId;
-            Status = $"Looking for {name} on Spansh and EDSM";
+            Status = Loc.Format($"Looking for {name} on Spansh and EDSM");
             SpanshSystemSearchResult? found = null;
             try
             {
@@ -456,7 +457,7 @@ namespace ODEliteTracker.ViewModels
                     SetEnd(ToSystem(other), role);
                     return;
                 }
-                Status = $"{name} isn't known yet. Plot a route to it and it will be";
+                Status = Loc.Format($"{name} isn't known yet. Plot a route to it and it will be");
                 return;
             }
             SetEnd(ToSystem(found), role);
@@ -534,7 +535,7 @@ namespace ODEliteTracker.ViewModels
                 var steps = Math.Max(1, (int)Math.Ceiling(a.DistanceTo(b) / CorridorStep));
                 for (var i = 0; i < steps; i++)
                 {
-                    Status = $"Asking Spansh and EDSM for systems along the line, {i + 1} of {steps}";
+                    Status = Loc.Format($"Asking Spansh and EDSM for systems along the line, {i + 1} of {steps}");
                     var (from, to) = (GetPoint(a, b, (double)i / steps), GetPoint(a, b, (i + 1d) / steps));
                     Position min = new(Math.Min(from.X, to.X) - CorridorRadius, Math.Min(from.Y, to.Y) - CorridorRadius, Math.Min(from.Z, to.Z) - CorridorRadius);
                     Position max = new(Math.Max(from.X, to.X) + CorridorRadius, Math.Max(from.Y, to.Y) + CorridorRadius, Math.Max(from.Z, to.Z) + CorridorRadius);
@@ -551,16 +552,16 @@ namespace ODEliteTracker.ViewModels
                 foreach (var system in bucket.Values)
                     UpdateColony(system);
                 var colonies = bucket.Values.Count(x => x.Colony == RouteBucketColony.Colonised);
-                Status = $"{added} new {(added == 1 ? "system" : "systems")} from your journals, Spansh and EDSM, {colonies} colonised in all";
+                Status = Loc.Count(added, $"{added} new system from your journals, Spansh and EDSM, {colonies} colonised in all", $"{added} new systems from your journals, Spansh and EDSM, {colonies} colonised in all");
                 if (edsmFailed)
-                    Status += ". EDSM didn't answer";
+                    Status += Loc.Get(". EDSM didn't answer");
                 Save();
                 QueueFind();
             }
             catch (Exception ex)
             {
                 logger.Warn(ex, "Corridor search failed");
-                Status = "The corridor could not be searched";
+                Status = Loc.Get("The corridor could not be searched");
             }
             finally
             {
@@ -619,7 +620,7 @@ namespace ODEliteTracker.ViewModels
                 Routes = [];
                 Gaps = [];
                 SelectedRoute = null;
-                Summary = start is null ? "Plot a route in the galaxy map to begin, or type in a start and a target" : "Plot to the target, or type it in";
+                Summary = start is null ? Loc.Get("Plot a route in the galaxy map to begin, or type in a start and a target") : Loc.Get("Plot to the target, or type it in");
                 return;
             }
 
@@ -637,7 +638,7 @@ namespace ODEliteTracker.ViewModels
             catch (Exception ex)
             {
                 logger.Error(ex, "Failed to find a colony route");
-                Status = "Something went wrong while looking for a route";
+                Status = Loc.Get("Something went wrong while looking for a route");
             }
             finally
             {
@@ -690,23 +691,23 @@ namespace ODEliteTracker.ViewModels
 
         private void Show(ColonyRouteResult result, ColonyRouteStar a, ColonyRouteStar b)
         {
-            Routes = [.. result.Routes.Select((x, i) => new FoundRouteVM(x, $"Route {i + 1}", CreateHops(x)))];
+            Routes = [.. result.Routes.Select((x, i) => new FoundRouteVM(x, Loc.Format($"Route {i + 1}"), CreateHops(x)))];
             SelectedRoute = Routes.FirstOrDefault();
             Gaps = [.. result.Gaps.Select(x => new RouteGapVM(x))];
 
             var fewest = ColonyRouteFinder.GetFewestHops(a, b);
-            var text = $"{a.DistanceTo(b):N2} ly in a straight line, so {fewest} hops at the very least. ";
+            var text = Loc.Format($"{a.DistanceTo(b):N2} ly in a straight line, so {fewest} hops at the very least. ");
             if (result.Routes.Count > 0)
                 text += result.Routes[0].Stars[0].Address == a.Address
-                    ? $"The best so far is {result.Routes[0].Hops}."
-                    : $"From {result.Routes[0].Stars[0].Name}, which is colonised, it only takes {result.Routes[0].Hops}.";
+                    ? Loc.Format($"The best so far is {result.Routes[0].Hops}.")
+                    : Loc.Format($"From {result.Routes[0].Stars[0].Name}, which is colonised, it only takes {result.Routes[0].Hops}.");
             else if (result.Break is { } gap)
-                text += $"No route yet: nothing closes the {gap.Distance:N2} ly from {gap.From.Name} to {gap.To.Name}.";
+                text += Loc.Format($"No route yet: nothing closes the {gap.Distance:N2} ly from {gap.From.Name} to {gap.To.Name}.");
             var unfinished = bucket.Values.Count(x => x.IsLeftOut && x.Colony == RouteBucketColony.Unfinished);
             if (unfinished > 0)
-                text += $" {unfinished} unfinished {(unfinished == 1 ? "colony is" : "colonies are")} left out.";
+                text += " " + Loc.Count(unfinished, $"{unfinished} unfinished colony is left out.", $"{unfinished} unfinished colonies are left out.");
             if (target is { Colony: RouteBucketColony.None, ClosedText.Length: > 0 })
-                text = $"{target.Name} can't be colonised: {target.ClosedText.ToLowerInvariant()}. {text}";
+                text = Loc.Format($"{target.Name} can't be colonised: {target.ClosedText.ToLowerInvariant()}. {text}");
             Summary = text;
         }
 

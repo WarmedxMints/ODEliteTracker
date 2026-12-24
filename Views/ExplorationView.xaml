@@ -1,7 +1,8 @@
-﻿<UserControl x:Class="ODEliteTracker.Views.ExplorationView"
+<UserControl x:Class="ODEliteTracker.Views.ExplorationView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:appcontrols="clr-namespace:ODEliteTracker.Controls"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
@@ -72,37 +73,37 @@
         <!--#region Example collections-->
         <galaxyModels:BodyVmExampleCollection x:Key="CurrentSystemBodyExamples">
             <galaxyModels:SystemBodyVmExample PlanetClass="{x:Static ejr:PlanetClass.EarthlikeBody}"
-                                              BodyName="Discovered Body"
+                                              BodyName="{loc:Text 'Discovered Body'}"
                                               Distance="481 ls"
                                               Value="1,422,566"
                                               Status="{x:Static models:DiscoveryStatus.Discovered}" />
             <galaxyModels:SystemBodyVmExample PlanetClass="{x:Static ejr:PlanetClass.RockyIceBody}"
-                                              BodyName="Undiscovered Body"
+                                              BodyName="{loc:Text 'Undiscovered Body'}"
                                               Distance="831 ls"
                                               Value="82,120"
                                               ID="2"
                                               Status="{x:Static models:DiscoveryStatus.UnDiscovered}" />
             <galaxyModels:SystemBodyVmExample PlanetClass="{x:Static ejr:PlanetClass.HighMetalContentBody}"
-                                              BodyName="Worth Mapping Body"
+                                              BodyName="{loc:Text 'Worth Mapping Body'}"
                                               Distance="1200 ls"
                                               Value="2,540,120"
                                               ID="3"
                                               Status="{x:Static models:DiscoveryStatus.WorthMapping}" />
             <galaxyModels:SystemBodyVmExample PlanetClass="{x:Static ejr:PlanetClass.WaterWorld}"
-                                              BodyName="Mapped and Unsold Body"
+                                              BodyName="{loc:Text 'Mapped and Unsold Body'}"
                                               Distance="4820 ls"
                                               Value="3,860,400"
                                               ID="4"
                                               Status="{x:Static models:DiscoveryStatus.MappedByUser}" />
             <galaxyModels:SystemBodyVmExample PlanetClass="{x:Static ejr:PlanetClass.RockyBody}"
-                                              BodyName="Mapped and Sold Body"
+                                              BodyName="{loc:Text 'Mapped and Sold Body'}"
                                               Distance="12,000 ls"
                                               Value="71,680"
                                               ID="5"
                                               Status="{x:Static models:DiscoveryStatus.MappedAndSold}" />
             <galaxyModels:SystemBodyVmExample PlanetClass="{x:Static ejr:PlanetClass.WaterGiantWithLife}"
                                               ScanState="{x:Static galaxyModels:ScanState.SpanshSystemApi}"
-                                              BodyName="Body Reported By Spansh"
+                                              BodyName="{loc:Text 'Body Reported By Spansh'}"
                                               Distance="41,000 ls"
                                               Value="120,680"
                                               ID="6"
@@ -132,32 +133,32 @@
         </galaxyModels:BodyVmExampleCollection>
         <galaxyModels:SystemVmExampleCollection x:Key="RouteExamples">
             <galaxyModels:SystemVmExample StarType="M"
-                                          Name="System With Scoopable Star"
+                                          Name="{loc:Text 'System With Scoopable Star'}"
                                           KnownToApi="True"
                                           Value="84,240" />
             <galaxyModels:SystemVmExample StarType="T"
-                                          Name="System With Non-Scoopable Star"
+                                          Name="{loc:Text 'System With Non-Scoopable Star'}"
                                           Value="1,200"
                                           KnownToApi="True" />
             <galaxyModels:SystemVmExample StarType="N"
-                                          Name="System With Primary Neutron Star"
+                                          Name="{loc:Text 'System With Primary Neutron Star'}"
                                           Value="1,200"
                                           KnownToApi="True" />
             <galaxyModels:SystemVmExample StarType="A"
-                                          Name="System Known To Spansh"
+                                          Name="{loc:Text 'System Known To Spansh'}"
                                           Value="1,364,580"
                                           KnownToApi="True" />
             <galaxyModels:SystemVmExample StarType="G"
-                                          Name="System Known To Spansh With Valuable Bodies"
+                                          Name="{loc:Text 'System Known To Spansh With Valuable Bodies'}"
                                           Value="3,628,540"
                                           KnownToApi="True"
                                           Bodies="{StaticResource ValuableBodyExamples}" />
             <galaxyModels:SystemVmExample StarType="DA"
-                                          Name="System Details Not Known To Spansh"
+                                          Name="{loc:Text 'System Details Not Known To Spansh'}"
                                           Value="?"
                                           KnownToApi="False" />
             <galaxyModels:SystemVmExample StarType="K"
-                                          Name="System Previously Visited"
+                                          Name="{loc:Text 'System Previously Visited'}"
                                           Value="5,485,735"
                                           KnownToApi="True"
                                           VisitedByCommander="True" />
@@ -168,7 +169,7 @@
     <Grid>
         <TabControl SelectedValue="{Binding SelectedTab}"
                     SelectedValuePath="Tag">
-            <TabItem Header="Exploration"
+            <TabItem Header="{loc:Text 'Exploration'}"
                      Style="{DynamicResource HeaderStyleTabItem}"
                      Tag="{x:Static models:ExplorationSelectedTab.Exploration}">
                 <Grid>
@@ -424,16 +425,16 @@
                                 <ColumnDefinition />
                             </Grid.ColumnDefinitions>
 
-                            <TextBlock Text="{Binding Route.Count, StringFormat={}Systems In Route : {0:N0}}"
+                            <TextBlock Text="{Binding Route.Count, Converter={loc:Format 'Systems In Route : {0:N0}'}}"
                                        HorizontalAlignment="Left"
                                        VerticalAlignment="Center" />
 
-                            <TextBlock Text="{Binding CartoValue, StringFormat={}Estimated Carto Value : {0:N0}}"
+                            <TextBlock Text="{Binding CartoValue, Converter={loc:Format 'Estimated Carto Value : {0:N0}'}}"
                                        HorizontalAlignment="Left"
                                        VerticalAlignment="Center"
                                        Grid.Column="1" />
 
-                            <TextBlock Text="{Binding ExoValue, StringFormat={}Estimated Exo Value : {0:N0}}"
+                            <TextBlock Text="{Binding ExoValue, Converter={loc:Format 'Estimated Exo Value : {0:N0}'}}"
                                        HorizontalAlignment="Left"
                                        VerticalAlignment="Center"
                                        Grid.Column="2" />
@@ -442,11 +443,11 @@
                     </Border>
                 </Grid>
             </TabItem>
-            <TabItem Header="Carto Data"
+            <TabItem Header="{loc:Text 'Carto Data'}"
                      Style="{DynamicResource HeaderStyleTabItem}"
                      Tag="{x:Static models:ExplorationSelectedTab.CartoData}">
                 <TabControl SelectedIndex="{Binding CartoDataSelectedTab}">
-                    <TabItem Header="Unsold">
+                    <TabItem Header="{loc:Text 'Unsold'}">
                         <exploration:SystemBodyStateView StarSystems="{Binding UnsoldCarto}"
                                                          LeftColumnLength="{Binding ViewSettings.CartoDataGridSize[0], Mode=TwoWay}"
                                                          RightColumnLength="{Binding ViewSettings.CartoDataGridSize[1], Mode=TwoWay}"
@@ -455,7 +456,7 @@
                                                          SelectedSystem="{Binding SelectedUnsoldSystem, UpdateSourceTrigger=PropertyChanged}"
                                                          Margin="5" />
                     </TabItem>
-                    <TabItem Header="Sold">
+                    <TabItem Header="{loc:Text 'Sold'}">
                         <exploration:SystemBodyStateView StarSystems="{Binding SoldCarto}"
                                                          LeftColumnLength="{Binding CartoDataGridSize[2], Mode=TwoWay}"
                                                          RightColumnLength="{Binding CartoDataGridSize[3], Mode=TwoWay}"
@@ -466,7 +467,7 @@
                                                          BodyCountBinding="Sold"
                                                          Margin="5" />
                     </TabItem>
-                    <TabItem Header="Lost">
+                    <TabItem Header="{loc:Text 'Lost'}">
                         <exploration:SystemBodyStateView StarSystems="{Binding LostCarto}"
                                                          LeftColumnLength="{Binding CartoDataGridSize[4], Mode=TwoWay}"
                                                          RightColumnLength="{Binding CartoDataGridSize[5], Mode=TwoWay}"
@@ -477,13 +478,13 @@
                                                          BodyCountBinding="Lost"
                                                          Margin="5" />
                     </TabItem>
-                    <TabItem Header="Ignored">
+                    <TabItem Header="{loc:Text 'Ignored'}">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition />
                             </Grid.RowDefinitions>
-                            <TextBlock Text="Systems listed here will be ignored from carto value calculations and not shown in the unsold list"
+                            <TextBlock Text="{loc:Text 'Systems listed here will be ignored from carto value calculations and not shown in the unsold list'}"
                                        Foreground="{DynamicResource Header}"
                                        FontSize="{DynamicResource AppFontSmall}"
                                        Margin="5" />
@@ -501,11 +502,11 @@
                                                             Data="{Binding }" />
                                 </DataGrid.Resources>
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Address"
+                                    <DataGridTextColumn Header="{loc:Text 'Address'}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                         Binding="{Binding Address}"
                                                         CellStyle="{DynamicResource NoSelectCell}" />
-                                    <DataGridTextColumn Header="Name"
+                                    <DataGridTextColumn Header="{loc:Text 'Name'}"
                                                         Width="*"
                                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                         Binding="{Binding Name}"
@@ -514,7 +515,7 @@
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Button Style="{DynamicResource EliteStyleButton}"
-                                                        Content="Restore"
+                                                        Content="{loc:Text 'Restore'}"
                                                         Height="28"
                                                         Width="80"
                                                         Command="{Binding Source={StaticResource proxy}, Path=Data.RestoreIgnoredSystemCommand}"
@@ -528,11 +529,11 @@
                     </TabItem>
                 </TabControl>
             </TabItem>
-            <TabItem Header="Exo Data"
+            <TabItem Header="{loc:Text 'Exo Data'}"
                      Tag="{x:Static models:ExplorationSelectedTab.ExoData}"
                      Style="{DynamicResource HeaderStyleTabItem}">
                 <TabControl SelectedIndex="{Binding ExoDataSelectedTab}">
-                    <TabItem Header="Unsold">
+                    <TabItem Header="{loc:Text 'Unsold'}">
                         <exploration:ExoDataStateViewControl StarSystems="{Binding ExoSystems}"
                                                              SystemFilter="{Binding UnsoldExoFilter}"
                                                              LeftColumnLength="{Binding ExoDataGridSize[0], Mode=TwoWay}"
@@ -540,7 +541,7 @@
                                                              OpenSpanshCommand="{Binding ExplorationViewContainer.OpenSpanshCommand}"
                                                              CopyToClipboardCommand="{Binding ExplorationViewContainer.CopyToClipboardCommand}" />
                     </TabItem>
-                    <TabItem Header="Sold">
+                    <TabItem Header="{loc:Text 'Sold'}">
                         <exploration:ExoDataStateViewControl StarSystems="{Binding ExoSystems}"
                                                              SystemFilter="{Binding SoldExoFilter}"
                                                              BodiesFilter="{Binding SoldExoBodiesFilter}"
@@ -550,7 +551,7 @@
                                                              OpenSpanshCommand="{Binding ExplorationViewContainer.OpenSpanshCommand}"
                                                              CopyToClipboardCommand="{Binding ExplorationViewContainer.CopyToClipboardCommand}" />
                     </TabItem>
-                    <TabItem Header="Lost">
+                    <TabItem Header="{loc:Text 'Lost'}">
                         <exploration:ExoDataStateViewControl StarSystems="{Binding ExoSystems}"
                                                              SystemFilter="{Binding LostExoFilter}"
                                                              BodiesFilter="{Binding LostExoBodiesFilter}"
@@ -560,12 +561,12 @@
                                                              OpenSpanshCommand="{Binding ExplorationViewContainer.OpenSpanshCommand}"
                                                              CopyToClipboardCommand="{Binding ExplorationViewContainer.CopyToClipboardCommand}" />
                     </TabItem>
-                    <TabItem Header="Checklist">
+                    <TabItem Header="{loc:Text 'Checklist'}">
                         <exploration:OrganicCheckListControl DataContext="{Binding ExoBioCheckListContainer}" />
                     </TabItem>
                 </TabControl>
             </TabItem>
-            <TabItem Header="Carto Options"
+            <TabItem Header="{loc:Text 'Carto Options'}"
                      Tag="{x:Static models:ExplorationSelectedTab.CartoSettings}"
                      Style="{DynamicResource HeaderStyleTabItem}">
                 <ScrollViewer HorizontalScrollBarVisibility="Auto"
@@ -596,7 +597,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition />
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="Exploration Layout"
+                                <TextBlock Text="{loc:Text 'Exploration Layout'}"
                                            HorizontalAlignment="Left"
                                            FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
@@ -609,7 +610,7 @@
                                              Columns="2"
                                              Rows="3">
 
-                                    <controls:ImageButtonWithText Text="Single Control"
+                                    <controls:ImageButtonWithText Text="{loc:Text 'Single Control'}"
                                                                   Height="30"
                                                                   Margin="2"
                                                                   Command="{Binding ChangeViewLayoutCommand}"
@@ -618,7 +619,7 @@
                                                                   ImageHeight="24"
                                                                   ImageWidth="24" />
 
-                                    <controls:ImageButtonWithText Text="Horizontal Split"
+                                    <controls:ImageButtonWithText Text="{loc:Text 'Horizontal Split'}"
                                                                   Height="30"
                                                                   Margin="2"
                                                                   Command="{Binding ChangeViewLayoutCommand}"
@@ -627,7 +628,7 @@
                                                                   ImageHeight="24"
                                                                   ImageWidth="24" />
 
-                                    <controls:ImageButtonWithText Text="Vertical Split"
+                                    <controls:ImageButtonWithText Text="{loc:Text 'Vertical Split'}"
                                                                   Height="30"
                                                                   Margin="2"
                                                                   Command="{Binding ChangeViewLayoutCommand}"
@@ -636,7 +637,7 @@
                                                                   ImageHeight="24"
                                                                   ImageWidth="24" />
 
-                                    <controls:ImageButtonWithText Text="Three Way Split Left"
+                                    <controls:ImageButtonWithText Text="{loc:Text 'Three Way Split Left'}"
                                                                   Height="30"
                                                                   Margin="2"
                                                                   Command="{Binding ChangeViewLayoutCommand}"
@@ -645,7 +646,7 @@
                                                                   ImageHeight="24"
                                                                   ImageWidth="24" />
 
-                                    <controls:ImageButtonWithText Text="Three Way Split Right"
+                                    <controls:ImageButtonWithText Text="{loc:Text 'Three Way Split Right'}"
                                                                   Height="30"
                                                                   Margin="2"
                                                                   Command="{Binding ChangeViewLayoutCommand}"
@@ -654,7 +655,7 @@
                                                                   ImageHeight="24"
                                                                   ImageWidth="24" />
 
-                                    <controls:ImageButtonWithText Text="Four Way Split Right"
+                                    <controls:ImageButtonWithText Text="{loc:Text 'Four Way Split Right'}"
                                                                   Height="30"
                                                                   Margin="2"
                                                                   Command="{Binding ChangeViewLayoutCommand}"
@@ -679,7 +680,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition />
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="Body Sorting"
+                                <TextBlock Text="{loc:Text 'Body Sorting'}"
                                            HorizontalAlignment="Left"
                                            FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
@@ -702,8 +703,8 @@
 
                                     <TextBlock Grid.Row="0"
                                                Grid.Column="0"
-                                               Text="Body Sorting Category"
-                                              
+                                               Text="{loc:Text 'Body Sorting Category'}"
+                                               TextTrimming="CharacterEllipsis"
                                                Foreground="{DynamicResource PrimaryForeground}"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center" />
@@ -725,7 +726,7 @@
 
                                     <TextBlock Grid.Row="0"
                                                Grid.Column="2"
-                                               Text="Sorting Direction"
+                                               Text="{loc:Text 'Sorting Direction'}"
                                               
                                                HorizontalAlignment="Center"
                                                Foreground="{DynamicResource PrimaryForeground}" />
@@ -757,7 +758,7 @@
                                                     Grid.Column="2"
                                                     Foreground="{DynamicResource PrimaryForeground}"
                                                     VerticalAlignment="Center"
-                                                    Text="Exclude Stars"
+                                                    Text="{loc:Text 'Exclude Stars'}"
                                                     TextWrapping="WrapWithOverflow" />
                                     </CheckBox>
 
@@ -766,7 +767,7 @@
                                                 Foreground="{DynamicResource PrimaryForeground}"
                                                 FontSize="{DynamicResource AppFontSmall}"
                                                 VerticalAlignment="Center"
-                                                Text="When enabled stars will be sorted to the bottom of the list"
+                                                Text="{loc:Text 'When enabled stars will be sorted to the bottom of the list'}"
                                                 TextWrapping="WrapWithOverflow" />
 
                                     <CheckBox Grid.Row="5"
@@ -781,7 +782,7 @@
                                                     Grid.Column="2"
                                                     Foreground="{DynamicResource PrimaryForeground}"
                                                     VerticalAlignment="Center"
-                                                    Text="Exclude Non-bodies"
+                                                    Text="{loc:Text 'Exclude Non-bodies'}"
                                                     TextWrapping="WrapWithOverflow" />
                                     </CheckBox>
 
@@ -790,7 +791,7 @@
                                                 Foreground="{DynamicResource PrimaryForeground}"
                                                FontSize="{DynamicResource AppFontSmall}"
                                                 VerticalAlignment="Center"
-                                                Text="When enabled Non-bodies will be sorted to the bottom of the list"
+                                                Text="{loc:Text 'When enabled Non-bodies will be sorted to the bottom of the list'}"
                                                 TextWrapping="WrapWithOverflow" />
                                 </Grid>
                             </Grid>
@@ -810,7 +811,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition />
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="Body Grid Columns"
+                                <TextBlock Text="{loc:Text 'Body Grid Columns'}"
                                            HorizontalAlignment="Left"
                                            FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
@@ -831,7 +832,7 @@
                                                    TextAlignment="Center"
                                                    Foreground="{DynamicResource DataGridRowUnknownBodyForeGround}"
                                                    Background="{DynamicResource DataGridRowUnknownBodyBackground}" />
-                                        <CheckBox Content="Body ID"
+                                        <CheckBox Content="{loc:Text 'Body ID'}"
                                                   HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
                                                   Style="{DynamicResource CheckBoxStyle}"
@@ -853,7 +854,7 @@
                                                                    Height="18"
                                                                    Width="18" />
                                         </Border>
-                                        <CheckBox Content="Body Icon"
+                                        <CheckBox Content="{loc:Text 'Body Icon'}"
                                                   HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
                                                   Style="{DynamicResource CheckBoxStyle}"
@@ -865,14 +866,14 @@
                                     <StackPanel Orientation="Vertical"
                                                 Margin="{StaticResource CheckBoxMargin}"
                                                 Width="{StaticResource BodyIconPanelWidth}">
-                                        <TextBlock Text="Earthlike Body"
+                                        <TextBlock Text="{loc:Text 'Earthlike Body'}"
                                                    FontSize="{DynamicResource AppFontSmall}"
                                                    HorizontalAlignment="Center"
-                                                   Width="100"
+                                                   MinWidth="100"
                                                    TextAlignment="Center"
                                                    Foreground="{DynamicResource DataGridRowUnknownBodyForeGround}"
                                                    Background="{DynamicResource DataGridRowUnknownBodyBackground}" />
-                                        <CheckBox Content="Body Type"
+                                        <CheckBox Content="{loc:Text 'Body Type'}"
                                                   HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
                                                   Style="{DynamicResource CheckBoxStyle}"
@@ -891,7 +892,7 @@
                                                    TextAlignment="Center"
                                                    Foreground="{DynamicResource DataGridRowUnknownBodyForeGround}"
                                                    Background="{DynamicResource DataGridRowUnknownBodyBackground}" />
-                                        <CheckBox Content="Atmosphere Type"
+                                        <CheckBox Content="{loc:Text 'Atmosphere Type'}"
                                                   HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
                                                   Style="{DynamicResource CheckBoxStyle}"
@@ -912,7 +913,7 @@
                                                    Background="{DynamicResource DataGridRowUnknownBodyBackground}" />
                                         <CheckBox  HorizontalAlignment="Left"
                                                    VerticalAlignment="Center"
-                                                   Content="Surface Temperature"
+                                                   Content="{loc:Text 'Surface Temperature'}"
                                                    Style="{DynamicResource CheckBoxStyle}"
                                                    IsChecked="{Binding BodyDisplayOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyInfoDisplay.SurfaceTemp}, Mode=OneWay}"
                                                    Command="{Binding SetBodyInfoDisplayCommand}"
@@ -931,7 +932,7 @@
                                                    Background="{DynamicResource DataGridRowUnknownBodyBackground}" />
                                         <CheckBox HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
-                                                  Content="Surface Pressure"
+                                                  Content="{loc:Text 'Surface Pressure'}"
                                                   Style="{DynamicResource CheckBoxStyle}"
                                                   IsChecked="{Binding BodyDisplayOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyInfoDisplay.SurfacePressure}, Mode=OneWay}"
                                                   Command="{Binding SetBodyInfoDisplayCommand}"
@@ -952,7 +953,7 @@
                                         </Border>
                                         <CheckBox HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
-                                                  Content="First Discovery"
+                                                  Content="{loc:Text 'First Discovery'}"
                                                   Style="{DynamicResource CheckBoxStyle}"
                                                   IsChecked="{Binding BodyDisplayOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyInfoDisplay.WasDiscovered}, Mode=OneWay}"
                                                   Command="{Binding SetBodyInfoDisplayCommand}"
@@ -973,7 +974,7 @@
                                         </Border>
                                         <CheckBox HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
-                                                  Content="First to Map"
+                                                  Content="{loc:Text 'First to Map'}"
                                                   Style="{DynamicResource CheckBoxStyle}"
                                                   IsChecked="{Binding BodyDisplayOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyInfoDisplay.Unmapped}, Mode=OneWay}"
                                                   Command="{Binding SetBodyInfoDisplayCommand}"
@@ -994,7 +995,7 @@
                                         </Border>
                                         <CheckBox HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
-                                                  Content="First Footfall"
+                                                  Content="{loc:Text 'First Footfall'}"
                                                   Style="{DynamicResource CheckBoxStyle}"
                                                   IsChecked="{Binding BodyDisplayOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyInfoDisplay.Footfall}, Mode=OneWay}"
                                                   Command="{Binding SetBodyInfoDisplayCommand}"
@@ -1015,7 +1016,7 @@
                                         </Border>
                                         <CheckBox HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
-                                                  Content="Terraformable"
+                                                  Content="{loc:Text 'Terraformable'}"
                                                   Style="{DynamicResource CheckBoxStyle}"
                                                   IsChecked="{Binding BodyDisplayOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyInfoDisplay.Terraformable}, Mode=OneWay}"
                                                   Command="{Binding SetBodyInfoDisplayCommand}"
@@ -1036,7 +1037,7 @@
                                         </Border>
                                         <CheckBox HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
-                                                  Content="Has Rings"
+                                                  Content="{loc:Text 'Has Rings'}"
                                                   Style="{DynamicResource CheckBoxStyle}"
                                                   IsChecked="{Binding BodyDisplayOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyInfoDisplay.HasRings}, Mode=OneWay}"
                                                   Command="{Binding SetBodyInfoDisplayCommand}"
@@ -1064,7 +1065,7 @@
                                         </StackPanel>
                                         <CheckBox HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
-                                                  Content="Geological Signals"
+                                                  Content="{loc:Text 'Geological Signals'}"
                                                   Style="{DynamicResource CheckBoxStyle}"
                                                   IsChecked="{Binding BodyDisplayOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyInfoDisplay.GeoSignals}, Mode=OneWay}"
                                                   Command="{Binding SetBodyInfoDisplayCommand}"
@@ -1092,7 +1093,7 @@
                                         </StackPanel>
                                         <CheckBox HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
-                                                  Content="Biological Signals"
+                                                  Content="{loc:Text 'Biological Signals'}"
                                                   Style="{DynamicResource CheckBoxStyle}"
                                                   IsChecked="{Binding BodyDisplayOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyInfoDisplay.BioSignals}, Mode=OneWay}"
                                                   Command="{Binding SetBodyInfoDisplayCommand}"
@@ -1120,7 +1121,7 @@
                                         </StackPanel>
                                         <CheckBox HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
-                                                  Content="Mining Signals"
+                                                  Content="{loc:Text 'Mining Signals'}"
                                                   Style="{DynamicResource CheckBoxStyle}"
                                                   IsChecked="{Binding BodyDisplayOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyInfoDisplay.MiningLocations}, Mode=OneWay}"
                                                   Command="{Binding SetBodyInfoDisplayCommand}"
@@ -1138,7 +1139,7 @@
                                                    TextAlignment="Center"
                                                    Foreground="{DynamicResource LowGravity}"
                                                    Background="Black" />
-                                        <CheckBox Content="Surface Gravity"
+                                        <CheckBox Content="{loc:Text 'Surface Gravity'}"
                                                   HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
                                                   Style="{DynamicResource CheckBoxStyle}"
@@ -1157,7 +1158,7 @@
                                                    TextAlignment="Center"
                                                    Foreground="{DynamicResource DataGridRowUnknownBodyForeGround}"
                                                    Background="{DynamicResource DataGridRowUnknownBodyBackground}" />
-                                        <CheckBox Content="Distance from Arrival"
+                                        <CheckBox Content="{loc:Text 'Distance From Arrival'}"
                                                   HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
                                                   Style="{DynamicResource CheckBoxStyle}"
@@ -1176,7 +1177,7 @@
                                                    TextAlignment="Center"
                                                    Foreground="{DynamicResource DataGridRowUnknownBodyForeGround}"
                                                    Background="{DynamicResource DataGridRowUnknownBodyBackground}" />
-                                        <CheckBox Content="Estimated Value"
+                                        <CheckBox Content="{loc:Text 'Estimated Value'}"
                                                   HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
                                                   Style="{DynamicResource CheckBoxStyle}"
@@ -1190,14 +1191,14 @@
                                                 Width="{StaticResource BodyIconPanelWidth}">
                                         <Border BorderThickness="0 0 0 2"
                                                 BorderBrush="{DynamicResource ScrollBarLine}">
-                                            <TextBlock Text="Name        Type           Info"
+                                            <TextBlock Text="{loc:Text 'Name        Type           Info'}"
                                                        FontSize="{DynamicResource AppFontSmall}"
                                                        HorizontalAlignment="Left"
                                                        TextAlignment="Center"
                                                        Foreground="{DynamicResource PrimaryForeground}"
                                                        Background="Transparent" />
                                         </Border>
-                                        <CheckBox Content="Show Column Headers"
+                                        <CheckBox Content="{loc:Text 'Show Column Headers'}"
                                                   HorizontalAlignment="Left"
                                                   VerticalAlignment="Center"
                                                   Style="{DynamicResource CheckBoxStyle}"
@@ -1219,7 +1220,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition />
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="Unit Settings"
+                                <TextBlock Text="{loc:Text 'Unit Settings'}"
                                            HorizontalAlignment="Left"
                                            FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
@@ -1240,7 +1241,7 @@
 
                                     <TextBlock Grid.Row="0"
                                                Grid.Column="0"
-                                               Text="Temperature"
+                                               Text="{loc:Text 'Temperature'}"
                                                Foreground="{DynamicResource PrimaryForeground}"
                                                HorizontalAlignment="Left"
                                                VerticalAlignment="Center" />
@@ -1262,7 +1263,7 @@
 
                                     <TextBlock Grid.Row="1"
                                                Grid.Column="0"
-                                               Text="Pressure"
+                                               Text="{loc:Text 'Pressure'}"
                                                Foreground="{DynamicResource PrimaryForeground}"
                                                HorizontalAlignment="Left"
                                                VerticalAlignment="Center" />
@@ -1284,7 +1285,7 @@
 
                                     <TextBlock Grid.Row="2"
                                                Grid.Column="0"
-                                               Text="Distance"
+                                               Text="{loc:Text 'Distance'}"
                                                Foreground="{DynamicResource PrimaryForeground}"
                                                HorizontalAlignment="Left"
                                                VerticalAlignment="Center" />
@@ -1322,13 +1323,13 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition />
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="Body Filters"
+                                <TextBlock Text="{loc:Text 'Body Filters'}"
                                            HorizontalAlignment="Left"
                                            FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
                                            Background="Transparent" />
 
-                                <TextBlock Text="Body types enabled here will be filtered out of the current system control bodies list&#x0a;&#x0a;Note - Sorting and Filters have no effect in the tree view control"
+                                <TextBlock Text="{loc:Text 'Body types enabled here will be filtered out of the current system control bodies list&#10;&#10;Note - Sorting and Filters have no effect in the tree view control'}"
                                            HorizontalAlignment="Left"
                                            TextWrapping="WrapWithOverflow"
                                            Margin="10"
@@ -1340,7 +1341,7 @@
                                              Columns="3"
                                              HorizontalAlignment="Center"
                                              VerticalAlignment="Center">
-                                    <CheckBox Content="Non Bodies"
+                                    <CheckBox Content="{loc:Text 'Non Bodies'}"
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
@@ -1349,7 +1350,7 @@
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.NonBodies}"
                                               IsChecked="{Binding BodyFilters, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyFilterOptions.NonBodies}, Mode=OneWay}" />
-                                    <CheckBox Content="Api Bodies"
+                                    <CheckBox Content="{loc:Text 'API Bodies'}"
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
@@ -1358,7 +1359,7 @@
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.ApiBodies}"
                                               IsChecked="{Binding BodyFilters, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyFilterOptions.ApiBodies}, Mode=OneWay}" />
-                                    <CheckBox Content="Stars"
+                                    <CheckBox Content="{loc:Text 'Stars'}"
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
@@ -1367,7 +1368,7 @@
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.Stars}"
                                               IsChecked="{Binding BodyFilters, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyFilterOptions.Stars}, Mode=OneWay}" />
-                                    <CheckBox Content="Metal Rich"
+                                    <CheckBox Content="{loc:Text 'Metal Rich'}"
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
@@ -1376,7 +1377,7 @@
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.MetalRichBody}"
                                               IsChecked="{Binding BodyFilters, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyFilterOptions.MetalRichBody}, Mode=OneWay}" />
-                                    <CheckBox Content="High Metal Content"
+                                    <CheckBox Content="{loc:Text 'High Metal Content'}"
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
@@ -1385,7 +1386,7 @@
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.HighMetalContentBody}"
                                               IsChecked="{Binding BodyFilters, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyFilterOptions.HighMetalContentBody}, Mode=OneWay}" />
-                                    <CheckBox Content="Rocky Body"
+                                    <CheckBox Content="{loc:Text 'Rocky Body'}"
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
@@ -1394,7 +1395,7 @@
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.RockyBody}"
                                               IsChecked="{Binding BodyFilters, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyFilterOptions.RockyBody}, Mode=OneWay}" />
-                                    <CheckBox Content="Icy Body"
+                                    <CheckBox Content="{loc:Text 'Icy Body'}"
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
@@ -1403,7 +1404,7 @@
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.IcyBody}"
                                               IsChecked="{Binding BodyFilters, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyFilterOptions.IcyBody}, Mode=OneWay}" />
-                                    <CheckBox Content="Rocky Icy Body"
+                                    <CheckBox Content="{loc:Text 'Rocky Icy Body'}"
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
@@ -1412,7 +1413,7 @@
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.RockyIceBody}"
                                               IsChecked="{Binding BodyFilters, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyFilterOptions.RockyIceBody}, Mode=OneWay}" />
-                                    <CheckBox Content="Earth Like World"
+                                    <CheckBox Content="{loc:Text 'Earth-Like World'}"
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
@@ -1421,7 +1422,7 @@
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.EarthlikeBody}"
                                               IsChecked="{Binding BodyFilters, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyFilterOptions.EarthlikeBody}, Mode=OneWay}" />
-                                    <CheckBox Content="Water World"
+                                    <CheckBox Content="{loc:Text 'Water World'}"
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
@@ -1430,7 +1431,7 @@
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.WaterWorld}"
                                               IsChecked="{Binding BodyFilters, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyFilterOptions.WaterWorld}, Mode=OneWay}" />
-                                    <CheckBox Content="Water Giant"
+                                    <CheckBox Content="{loc:Text 'Water Giant'}"
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
@@ -1439,7 +1440,7 @@
                                               Command="{Binding SetBodyFilterOptionsCommand}"
                                               CommandParameter="{x:Static models:BodyFilterOptions.WaterGiant}"
                                               IsChecked="{Binding BodyFilters, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyFilterOptions.WaterGiant}, Mode=OneWay}" />
-                                    <CheckBox Content="Gas Giant"
+                                    <CheckBox Content="{loc:Text 'Gas Giant'}"
                                               HorizontalAlignment="Left"
                                               VerticalAlignment="Center"
                                               Margin="5 10"
@@ -1468,12 +1469,12 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="System Display Guides"
+                                <TextBlock Text="{loc:Text 'System Display Guides'}"
                                            HorizontalAlignment="Left"
                                            FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
                                            Background="Transparent" />
-                                <TextBlock Text="Current System Bodies List Guide"
+                                <TextBlock Text="{loc:Text 'Current System Bodies List Guide'}"
                                            HorizontalAlignment="Left"
                                            Grid.Row="1"
                                            Margin="5 5 0 5"
@@ -1499,7 +1500,7 @@
                                                   Unloaded="DataGrid_Unloaded"
                                                   ItemsSource="{DynamicResource CurrentSystemBodyExamples}">
                                             <DataGrid.Columns>
-                                                <DataGridTextColumn Header="ID"
+                                                <DataGridTextColumn Header="{loc:Text 'ID'}"
                                                                     Width="50"
                                                                     CellStyle="{StaticResource ExplorationCellLeftContentRightBorder}"
                                                                     Binding="{Binding ID}" />
@@ -1536,7 +1537,7 @@
                                     </Grid>
                                 </Border>
 
-                                <TextBlock Text="Current Route Guide"
+                                <TextBlock Text="{loc:Text 'Current Route Guide'}"
                                            HorizontalAlignment="Left"
                                            Grid.Row="3"
                                            Margin="5 5 0 5"
@@ -1585,7 +1586,7 @@
                                                     </DataGridTemplateColumn.CellTemplate>
                                                 </DataGridTemplateColumn>
                                                 <!--1-->
-                                                <DataGridTemplateColumn Header="NAME"
+                                                <DataGridTemplateColumn Header="{loc:Text 'NAME'}"
                                                                         Width="*">
                                                     <DataGridTemplateColumn.CellTemplate>
                                                         <DataTemplate>
@@ -1614,7 +1615,7 @@
                                                     </DataGridTemplateColumn.CellTemplate>
                                                 </DataGridTemplateColumn>
 
-                                                <DataGridTextColumn Header="VALUE"
+                                                <DataGridTextColumn Header="{loc:Text 'VALUE'}"
                                                                     Width="110"
                                                                     Binding="{Binding Value}"
                                                                     HeaderStyle="{StaticResource ExplorationDataGridHeaderCenter}"
@@ -1689,7 +1690,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition />
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="Worth Mapping Values"
+                                <TextBlock Text="{loc:Text 'Worth Mapping Values'}"
                                            HorizontalAlignment="Left"
                                            FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
@@ -1702,7 +1703,7 @@
                                         <RowDefinition />
                                     </Grid.RowDefinitions>
 
-                                    <TextBlock Text="Bodies with a mapping value equal to or greater than this and within the specified distance from arrival will be highlighted in the current bodies list"
+                                    <TextBlock Text="{loc:Text 'Bodies with a mapping value equal to or greater than this and within the specified distance from arrival will be highlighted in the current bodies list'}"
                                                FontSize="{DynamicResource AppFontSmall}"
                                                Margin="5"
                                                TextWrapping="Wrap"
@@ -1722,7 +1723,7 @@
                                                                    Margin="0 10"
                                                                    TextMargin="10 0 0 0"
                                                                    AllowDecimals="False"
-                                                                   HeaderText="Minimum Value (cr)"
+                                                                   HeaderText="{loc:Text 'Minimum Value (cr)'}"
                                                                    HeaderFontColour="{DynamicResource PrimaryForeground}"
                                                                    Value="{Binding WorthMappingValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                         <sliders:SliderWithTextBox Minimum="0"
@@ -1735,7 +1736,7 @@
                                                                    TextMargin="10 0 0 0"
                                                                    ZeroDisplayText="∞"
                                                                    AllowDecimals="False"
-                                                                   HeaderText="Maximum Distance (ls)"
+                                                                   HeaderText="{loc:Text 'Maximum Distance (ls)'}"
                                                                    HeaderFontColour="{DynamicResource PrimaryForeground}"
                                                                    Value="{Binding ViewSettings.WorthMappingDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
@@ -1755,7 +1756,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition />
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="Notification Options"
+                                <TextBlock Text="{loc:Text 'Notification Options'}"
                                            HorizontalAlignment="Left"
                                            FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
@@ -1774,7 +1775,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.WorthMapping}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.WorthMapping}, Mode=OneWay}"
-                                              Content="Worth Mapping" />
+                                              Content="{loc:Text 'Worth Mapping'}" />
 
                                     <CheckBox Style="{DynamicResource CheckBoxStyle}"
                                               IsThreeState="False"
@@ -1784,7 +1785,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.LandableTerraformable}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.LandableTerraformable}, Mode=OneWay}"
-                                              Content="Landable Terraformable Planet" />
+                                              Content="{loc:Text 'Landable Terraformable Planet'}" />
 
                                     <CheckBox Style="{DynamicResource CheckBoxStyle}"
                                               IsThreeState="False"
@@ -1794,7 +1795,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.LandableWithRings}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.LandableWithRings}, Mode=OneWay}"
-                                              Content="Landable With Rings" />
+                                              Content="{loc:Text 'Landable With Rings'}" />
 
                                     <CheckBox Style="{DynamicResource CheckBoxStyle}"
                                               IsThreeState="False"
@@ -1804,7 +1805,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.LandableHighGravity}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.LandableHighGravity}, Mode=OneWay}"
-                                              Content="Landable High Gravity" />
+                                              Content="{loc:Text 'Landable High Gravity'}" />
                                     <sliders:SliderWithTextBox Grid.Row="1"
                                                                Value="{Binding ViewSettings.BodyNotificationOptions.HighSurfaceGravity}"
                                                                Minimum="1"
@@ -1815,7 +1816,7 @@
                                                                SmallChange="0.1"
                                                                TextBoxDecimalPlaces="One"
                                                                AllowDecimals="True"
-                                                               HeaderText="Min Gravity (g)"
+                                                               HeaderText="{loc:Text 'Min Gravity (g)'}"
                                                                HeaderFontColour="{DynamicResource PrimaryForeground}"
                                                                TextMargin="20 0 0 0"
                                                                TextBoxWidth="80" />
@@ -1828,7 +1829,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.LandableLargeRadius}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.LandableLargeRadius}, Mode=OneWay}"
-                                              Content="Landable Large Radius" />
+                                              Content="{loc:Text 'Landable Large Radius'}" />
                                     <sliders:SliderWithTextBox Grid.Row="1"
                                                                Value="{Binding ViewSettings.BodyNotificationOptions.LargeRadius}"
                                                                Minimum="12000"
@@ -1839,7 +1840,7 @@
                                                                SmallChange="0.1"
                                                                TextBoxDecimalPlaces="One"
                                                                AllowDecimals="False"
-                                                               HeaderText="Min Radius (km)"
+                                                               HeaderText="{loc:Text 'Min Radius (km)'}"
                                                                HeaderFontColour="{DynamicResource PrimaryForeground}"
                                                                TextMargin="20 0 0 0"
                                                                TextBoxWidth="80" />
@@ -1852,7 +1853,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.SmallPlanet}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.SmallPlanet}, Mode=OneWay}"
-                                              Content="Small Radius Body" />
+                                              Content="{loc:Text 'Small Radius Body'}" />
                                     <sliders:SliderWithTextBox Grid.Row="1"
                                                                Value="{Binding ViewSettings.BodyNotificationOptions.SmallRadius}"
                                                                Minimum="100"
@@ -1863,7 +1864,7 @@
                                                                SmallChange="0.1"
                                                                TextBoxDecimalPlaces="One"
                                                                AllowDecimals="False"
-                                                               HeaderText="Maximum Radius (km)"
+                                                               HeaderText="{loc:Text 'Maximum Radius (km)'}"
                                                                HeaderFontColour="{DynamicResource PrimaryForeground}"
                                                                TextMargin="20 0 0 0"
                                                                TextBoxWidth="80" />
@@ -1876,7 +1877,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.HighEccentricity}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.HighEccentricity}, Mode=OneWay}"
-                                              Content="High Eccentricity" />
+                                              Content="{loc:Text 'High Eccentricity'}" />
                                     <sliders:SliderWithTextBox Grid.Row="1"
                                                                Value="{Binding ViewSettings.BodyNotificationOptions.EccentricityMin}"
                                                                Minimum="0"
@@ -1887,7 +1888,7 @@
                                                                SmallChange="0.1"
                                                                TextBoxDecimalPlaces="Two"
                                                                AllowDecimals="True"
-                                                               HeaderText="Eccentricity"
+                                                               HeaderText="{loc:Text 'Eccentricity'}"
                                                                HeaderFontColour="{DynamicResource PrimaryForeground}"
                                                                TextMargin="20 0 0 0"
                                                                TextBoxWidth="80" />
@@ -1900,7 +1901,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.FastRotation}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.FastRotation}, Mode=OneWay}"
-                                              Content="Fast Rotation" />
+                                              Content="{loc:Text 'Fast Rotation'}" />
                                     <sliders:SliderWithTextBox Grid.Row="1"
                                                                Value="{Binding ViewSettings.BodyNotificationOptions.FastRotationMin}"
                                                                Minimum="1"
@@ -1911,7 +1912,7 @@
                                                                SmallChange="0.1"
                                                                TextBoxDecimalPlaces="One"
                                                                AllowDecimals="True"
-                                                               HeaderText="Max Rotation Period (hours)"
+                                                               HeaderText="{loc:Text 'Max Rotation Period (hours)'}"
                                                                HeaderFontColour="{DynamicResource PrimaryForeground}"
                                                                TextMargin="20 0 0 0"
                                                                TextBoxWidth="80" />
@@ -1924,7 +1925,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.FastOrbit}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.FastOrbit}, Mode=OneWay}"
-                                              Content="Fast Orbit" />
+                                              Content="{loc:Text 'Fast Orbit'}" />
                                     <sliders:SliderWithTextBox Grid.Row="1"
                                                                Value="{Binding ViewSettings.BodyNotificationOptions.FastOrbit}"
                                                                Minimum="1"
@@ -1935,7 +1936,7 @@
                                                                SmallChange="0.1"
                                                                TextBoxDecimalPlaces="One"
                                                                AllowDecimals="True"
-                                                               HeaderText="Max Orbit Period (hours)"
+                                                               HeaderText="{loc:Text 'Max Orbit Period (hours)'}"
                                                                HeaderFontColour="{DynamicResource PrimaryForeground}"
                                                                TextMargin="20 0 0 0"
                                                                TextBoxWidth="80" />
@@ -1948,7 +1949,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.WideRings}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.WideRings}, Mode=OneWay}"
-                                              Content="Wide Rings" />
+                                              Content="{loc:Text 'Wide Rings'}" />
                                     <sliders:SliderWithTextBox Grid.Row="1"
                                                                Value="{Binding ViewSettings.BodyNotificationOptions.RingWidthRadiusMultiplier}"
                                                                Minimum="1"
@@ -1959,7 +1960,7 @@
                                                                SmallChange="0.1"
                                                                TextBoxDecimalPlaces="One"
                                                                AllowDecimals="True"
-                                                               HeaderText="Body Radius to Ring Multiplier"
+                                                               HeaderText="{loc:Text 'Body Radius to Ring Multiplier'}"
                                                                HeaderFontColour="{DynamicResource PrimaryForeground}"
                                                                TextMargin="20 0 0 0"
                                                                TextBoxWidth="80" />
@@ -1972,7 +1973,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.LargeRocky}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.LargeRocky}, Mode=OneWay}"
-                                              Content="Large Radius Landable Rocky Body" />
+                                              Content="{loc:Text 'Large Radius Landable Rocky Body'}" />
                                     <sliders:SliderWithTextBox Grid.Row="1"
                                                                Value="{Binding ViewSettings.BodyNotificationOptions.LargeRadiusRocky}"
                                                                Minimum="1000"
@@ -1982,7 +1983,7 @@
                                                                LargeChange="1"
                                                                SmallChange="0.1"
                                                                AllowDecimals="False"
-                                                               HeaderText="Minimum Radius (km)"
+                                                               HeaderText="{loc:Text 'Minimum Radius (km)'}"
                                                                HeaderFontColour="{DynamicResource PrimaryForeground}"
                                                                TextMargin="20 0 0 0"
                                                                TextBoxWidth="80" />
@@ -1995,7 +1996,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.NestedMoon}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.NestedMoon}, Mode=OneWay}"
-                                              Content="Nested Moon" />
+                                              Content="{loc:Text 'Nested Moon'}" />
 
                                     <CheckBox Style="{DynamicResource CheckBoxStyle}"
                                               IsThreeState="False"
@@ -2005,7 +2006,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.ShepherdMoon}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.ShepherdMoon}, Mode=OneWay}"
-                                              Content="Shepherd Moon" />
+                                              Content="{loc:Text 'Shepherd Moon'}" />
 
                                     <CheckBox Style="{DynamicResource CheckBoxStyle}"
                                               IsThreeState="False"
@@ -2015,7 +2016,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.GeoSignals}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.GeoSignals}, Mode=OneWay}"
-                                              Content="Geological Signals" />
+                                              Content="{loc:Text 'Geological Signals'}" />
 
                                     <CheckBox Style="{DynamicResource CheckBoxStyle}"
                                               IsThreeState="False"
@@ -2025,7 +2026,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.BioSignals}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.BioSignals}, Mode=OneWay}"
-                                              Content="Biological Signals" />
+                                              Content="{loc:Text 'Biological Signals'}" />
 
                                     <CheckBox Style="{DynamicResource CheckBoxStyle}"
                                               IsThreeState="False"
@@ -2035,7 +2036,7 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.MiningSignals}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.MiningSignals}, Mode=OneWay}"
-                                              Content="Mining Signals" />
+                                              Content="{loc:Text 'Mining Signals'}" />
 
                                     <CheckBox Style="{DynamicResource CheckBoxStyle}"
                                               IsThreeState="False"
@@ -2045,14 +2046,14 @@
                                               Command="{Binding SetBodyNotificationsCommand}"
                                               CommandParameter="{x:Static models:BodyNotification.GreenGasGiant}"
                                               IsChecked="{Binding BodyNoticiations, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:BodyNotification.GreenGasGiant}, Mode=OneWay}"
-                                              Content="Potential Green Gas Giant" />
+                                              Content="{loc:Text 'Potential Green Gas Giant'}" />
                                 </StackPanel>
                             </Grid>
                         </Border>
                     </Grid>
                 </ScrollViewer>
             </TabItem>
-            <TabItem Header="Exo Options"
+            <TabItem Header="{loc:Text 'Exo Options'}"
                      Tag="{x:Static models:ExplorationSelectedTab.ExoOptions}"
                      Style="{DynamicResource HeaderStyleTabItem}">
                 <ScrollViewer HorizontalScrollBarVisibility="Auto"
@@ -2083,7 +2084,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition />
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="Filter Settings"
+                                <TextBlock Text="{loc:Text 'Filter Settings'}"
                                            HorizontalAlignment="Left"
                                            FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
@@ -2105,9 +2106,10 @@
                                               VerticalAlignment="Center"
                                               Margin="{StaticResource NotificationsMargin}"
                                               IsChecked="{Binding FilterUnconfirmedExo, Mode=TwoWay}"
-                                              Content="Hide Unconfirmed Predictions" />
+                                              Content="{loc:Text 'Hide Unconfirmed Predictions'}" />
 
-                                    <TextBlock Text="Bodies with a base value greater than this will be highlighted"
+                                    <TextBlock Text="{loc:Text 'Bodies with a base value greater than this will be highlighted'}"
+                                               TextWrapping="Wrap"
                                                FontSize="{DynamicResource AppFontSmall}"
                                                Margin="0 5 0 0"
                                                Grid.Row="1" />
@@ -2121,12 +2123,13 @@
                                                                TextBoxWidth="120"
                                                                TextMargin="10 0"
                                                                AllowDecimals="False"
-                                                               HeaderText="Valuable Body Value"
+                                                               HeaderText="{loc:Text 'Valuable Body Value'}"
                                                                HeaderFontColour="{DynamicResource PrimaryForeground}"
                                                                Value="{Binding ExoValuableBodyValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
 
-                                    <TextBlock Text="Bios with a base value lower than this will be hidden"
+                                    <TextBlock Text="{loc:Text 'Bios with a base value lower than this will be hidden'}"
+                                               TextWrapping="Wrap"
                                                FontSize="{DynamicResource AppFontSmall}"
                                                Margin="0 5 0 0"
                                                Grid.Row="3" />
@@ -2140,7 +2143,7 @@
                                                                TextBoxWidth="120"
                                                                TextMargin="10 0"
                                                                AllowDecimals="False"
-                                                               HeaderText="Minimum Bio Value"
+                                                               HeaderText="{loc:Text 'Minimum Bio Value'}"
                                                                HeaderFontColour="{DynamicResource PrimaryForeground}"
                                                                Value="{Binding MinExoBioValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                 </Grid>
@@ -2158,7 +2161,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition />
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="Notification Options"
+                                <TextBlock Text="{loc:Text 'Notification Options'}"
                                            HorizontalAlignment="Left"
                                            FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
@@ -2177,7 +2180,7 @@
                                               Command="{Binding SetExoNotificationsCommand}"
                                               CommandParameter="{x:Static models:ExoNotificationOptions.ValuableBioPlanet}"
                                               IsChecked="{Binding ExoNotificationOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:ExoNotificationOptions.ValuableBioPlanet}, Mode=OneWay}"
-                                              Content="Valuable Planet" />
+                                              Content="{loc:Text 'Valuable Planet'}" />
 
                                     <CheckBox Style="{DynamicResource CheckBoxStyle}"
                                               IsThreeState="False"
@@ -2187,7 +2190,7 @@
                                               Command="{Binding SetExoNotificationsCommand}"
                                               CommandParameter="{x:Static models:ExoNotificationOptions.NewBioCodexEntry}"
                                               IsChecked="{Binding ExoNotificationOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:ExoNotificationOptions.NewBioCodexEntry}, Mode=OneWay}"
-                                              Content="New Genus Codex Entry" />
+                                              Content="{loc:Text 'New Genus Codex Entry'}" />
 
                                     <CheckBox Style="{DynamicResource CheckBoxStyle}"
                                               IsThreeState="False"
@@ -2197,7 +2200,7 @@
                                               Command="{Binding SetExoNotificationsCommand}"
                                               CommandParameter="{x:Static models:ExoNotificationOptions.NewBioSpecies}"
                                               IsChecked="{Binding ExoNotificationOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:ExoNotificationOptions.NewBioSpecies}, Mode=OneWay}"
-                                              Content="New Species Codex Entry" />
+                                              Content="{loc:Text 'New Species Codex Entry'}" />
 
                                     <CheckBox Style="{DynamicResource CheckBoxStyle}"
                                               IsThreeState="False"
@@ -2207,7 +2210,7 @@
                                               Command="{Binding SetExoNotificationsCommand}"
                                               CommandParameter="{x:Static models:ExoNotificationOptions.Distance}"
                                               IsChecked="{Binding ExoNotificationOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:ExoNotificationOptions.Distance}, Mode=OneWay}"
-                                              Content="Distance From Scan" />
+                                              Content="{loc:Text 'Distance From Scan'}" />
 
                                     <CheckBox Style="{DynamicResource CheckBoxStyle}"
                                               IsThreeState="False"
@@ -2217,15 +2220,15 @@
                                               Command="{Binding SetExoNotificationsCommand}"
                                               CommandParameter="{x:Static models:ExoNotificationOptions.BioScanned}"
                                               IsChecked="{Binding ExoNotificationOptions, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static models:ExoNotificationOptions.BioScanned}, Mode=OneWay}"
-                                              Content="Biological Scanned" />
+                                              Content="{loc:Text 'Biological Scanned'}" />
 
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="New Codex Entries"
+                                        <TextBlock Text="{loc:Text 'New Codex Entries'}"
                                                    VerticalAlignment="Center"
                                                    Margin="0 0 5 0" />
-                                        <ComboBox ItemsSource="{Binding Source={StaticResource CodexRegionEnum}}"
+                                        <ComboBox ItemsSource="{Binding Source={StaticResource CodexRegionEnum}}" ItemTemplate="{StaticResource EnumTextTemplate}"
                                                   SelectedItem="{Binding ExplorationViewContainer.CodexRegion}"
-                                                  Width="110"
+                                                  MinWidth="110"
                                                   Margin="0 5" />
                                     </StackPanel>
 
@@ -2245,7 +2248,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition />
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="Unit Settings"
+                                <TextBlock Text="{loc:Text 'Unit Settings'}"
                                            HorizontalAlignment="Left"
                                            FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
@@ -2264,7 +2267,7 @@
 
                                     <TextBlock Grid.Row="2"
                                                Grid.Column="0"
-                                               Text="Distance"
+                                               Text="{loc:Text 'Distance'}"
                                                Foreground="{DynamicResource PrimaryForeground}"
                                                HorizontalAlignment="Left"
                                                VerticalAlignment="Center" />
@@ -2285,19 +2288,19 @@
                     </Grid>
                 </ScrollViewer>
             </TabItem>
-            <TabItem Header="Bookmarks"
+            <TabItem Header="{loc:Text 'Bookmarks'}"
                      Tag="{x:Static models:ExplorationSelectedTab.BookmarkManager}"
                      Style="{DynamicResource HeaderStyleTabItem}">
                 <bmContols:BookmarkControl DataContext="{Binding BookmarkManagerViewModel}" />
             </TabItem>
-            <TabItem Header="Boxel Map"
+            <TabItem Header="{loc:Text 'Boxel Map'}"
                      Tag="{x:Static models:ExplorationSelectedTab.BoxelMap2D}"
                      Style="{DynamicResource HeaderStyleTabItem}">
                 <!--Empty until the tab is opened-->
                 <ContentControl Content="{Binding BoxelMapContainer}"
                                 Focusable="False" />
             </TabItem>
-            <TabItem Header="Statistics"
+            <TabItem Header="{loc:Text 'Statistics'}"
                      Tag="{x:Static models:ExplorationSelectedTab.Statistics}"
                      Style="{DynamicResource HeaderStyleTabItem}">
                 <!--Empty until the tab is opened-->

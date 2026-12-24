@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Database.DTOs;
+using ODEliteTracker.Localisation;
 
 namespace ODEliteTracker.Models.BGS
 {
@@ -62,7 +63,7 @@ namespace ODEliteTracker.Models.BGS
         public TickData GetTickFromTo(string id)
         {
             var data = TickData.FirstOrDefault(x => string.Equals(id, x.Id))
-                ?? new BGSTickData("Not Found", DateTime.MinValue, DateTime.MinValue);
+                ?? new BGSTickData(Loc.Get("Not Found"), DateTime.MinValue, DateTime.MinValue);
 
             return GetTickFromTo(data);
         }
@@ -79,7 +80,7 @@ namespace ODEliteTracker.Models.BGS
                 return new(data.Id, from, to);
             }
 
-            return new("Not Found", DateTime.MinValue, DateTime.MinValue);
+            return new(Loc.Get("Not Found"), DateTime.MinValue, DateTime.MinValue);
         }
     }
 }

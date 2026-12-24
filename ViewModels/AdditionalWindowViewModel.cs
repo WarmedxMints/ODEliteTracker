@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Stores;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Stores;
 using ODMVVM.Commands;
 using ODMVVM.Events;
 using ODMVVM.SharedInstance;
@@ -13,6 +14,7 @@ namespace ODEliteTracker.ViewModels
         private readonly SettingsStore settings;
         private readonly LoadingViewModel loadingViewModel;
         private ISharedInstance? model;
+        private InstanceLease? lease;
 
         public AdditionalWindowViewModel(MainViewModel mainViewModel, SettingsStore settings, LoadingViewModel loadingViewModel)
         {
@@ -34,24 +36,65 @@ namespace ODEliteTracker.ViewModels
         public string Title { get; private set; } = string.Empty;
         public string? ModelName => model?.ToString();
         public double UiScale => mainViewModel.UiScale;
-        public ODWindowPosition WindowPosition => model == null ? new() : settings.GetAdditionWindowPostion(model?.ToString());
+        public ODWindowPosition WindowPosition => model == null ? new() : settings.GetAdditionWindowPostion(Loc.InEnglish(model.ToString));
 
         public ICommand ResetWindowPositionCommand { get; }
         public ICommand CloseWindowCommand { get; }
-        public void SetModel(ISharedInstance model)
+        public void SetModel(InstanceLease lease)
         {
+            this.lease = lease;
+            var model = (ISharedInstance)lease.Instance;
             this.model = model;
 
             if (WindowPosition.IsZero)
                 ResetWindowPos();
 
-            Title = $"Elite Tracker v{App.AppVersion} - {model}";
+            SetTitle();
             loadingViewModel.StartLoading(this);
 
             model.SharedInstanceLive.Subscribe(OnModelLive);
 
             if (model.SharedIsLive)
                 OnModelLive(this, true);
+        }
+
+        public void SetTitle()
+        {
+            Title = $"Elite Tracker v{App.AppVersion} - {model}";
+            OnPropertyChanged(nameof(Title));
+        }
+
+        /// <summary>Lets go of the view, so that it is made again by LoadModel. The window stays open.</summary>
+        public void UnloadModel()
+        {
+            StopListening();
+            Model = loadingViewModel;
+            OnPropertyChanged(nameof(Model));
+            lease?.Dispose();
+        }
+
+        /// <summary>Unlike SetModel this leaves the loading screen of the other windows alone.</summary>
+        public void LoadModel(InstanceLease lease)
+        {
+            this.lease = lease;
+            model = (ISharedInstance)lease.Instance;
+            SetTitle();
+            model.SharedInstanceLive.Subscribe(OnReloadedModelLive);
+
+            if (model.SharedIsLive)
+                OnReloadedModelLive(this, true);
+        }
+
+        private void StopListening()
+        {
+            model?.SharedInstanceLive.Unsubscribe(OnModelLive);
+            model?.SharedInstanceLive.Unsubscribe(OnReloadedModelLive);
+        }
+
+        private void OnReloadedModelLive(object? sender, bool e)
+        {
+            Model = model;
+            OnPropertyChanged(nameof(Model));
         }
 
         private void OnModelLive(object? sender, bool e)
@@ -87,7 +130,8 @@ namespace ODEliteTracker.ViewModels
 
         public void Dispose()
         {
-            model?.SharedInstanceLive.Unsubscribe(OnModelLive);
+            StopListening();
+            lease?.Dispose();
             Disposing.Invoke(this, this);
         }
     }

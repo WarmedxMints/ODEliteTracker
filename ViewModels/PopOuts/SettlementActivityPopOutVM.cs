@@ -1,5 +1,6 @@
 ﻿using ODEliteTracker.Controls;
 using System.Windows.Media;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.BGS;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.BGS;
@@ -22,7 +23,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         private readonly BGSDataStore dataStore;
 
-        public override string Name => "Settlement Activity";
+        public override string Name => Loc.Get("Settlement Activity");
 
         public override bool IsLive => dataStore.IsLive;
 

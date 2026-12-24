@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Engineering.FootWishlistControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -27,13 +28,13 @@
                 <DockPanel DockPanel.Dock="Top"
                            Margin="0,0,0,10">
                     <Button DockPanel.Dock="Right"
-                            Content="Delete"
+                            Content="{loc:Text 'Delete'}"
                             Padding="8,2"
                             Margin="5,0,0,0"
                             Command="{Binding DeleteListCommand}"
                             Style="{DynamicResource EliteStyleButton}" />
                     <Button DockPanel.Dock="Right"
-                            Content="New"
+                            Content="{loc:Text 'New'}"
                             Padding="8,2"
                             Margin="5,0,0,0"
                             Command="{Binding NewListCommand}"
@@ -46,13 +47,13 @@
                         <ComboBox ItemsSource="{Binding Lists}"
                                   DisplayMemberPath="Name"
                                   SelectedItem="{Binding SelectedChoice, Mode=TwoWay}"
-                                  ToolTip="Choose a wishlist"
+                                  ToolTip="{loc:Text 'Choose a wishlist'}"
                                   Margin="0,0,5,0" />
                         <TextBox Grid.Column="1"
                                  Text="{Binding ListName, UpdateSourceTrigger=LostFocus}"
                                  KeyDown="ListName_KeyDown"
                                  FontSize="{DynamicResource AppFontRegular}"
-                                 ToolTip="Rename this wishlist"
+                                 ToolTip="{loc:Text 'Rename this wishlist'}"
                                  Style="{DynamicResource EliteTextBox}" />
                     </Grid>
                 </DockPanel>
@@ -60,19 +61,19 @@
                 <DockPanel DockPanel.Dock="Top"
                            Margin="0,0,0,10">
                     <Button DockPanel.Dock="Right"
-                            Content="Current Loadout"
+                            Content="{loc:Text 'Current Loadout'}"
                             Padding="8,2"
                             Margin="5,0,0,0"
-                            ToolTip="Compare with the loadout you last wore"
+                            ToolTip="{loc:Text 'Compare with the loadout you last wore'}"
                             Command="{Binding CurrentLoadoutCommand}"
                             Style="{DynamicResource EliteStyleButton}" />
-                    <TextBlock Text="Compare with"
+                    <TextBlock Text="{loc:Text 'Compare with'}"
                                Margin="3,0,8,0"
                                VerticalAlignment="Center" />
                     <ComboBox ItemsSource="{Binding Compares}"
                               DisplayMemberPath="Name"
                               SelectedItem="{Binding SelectedCompare, Mode=TwoWay}"
-                              ToolTip="Takes off the upgrades and modifications you already have" />
+                              ToolTip="{loc:Text 'Takes off the upgrades and modifications you already have'}" />
                 </DockPanel>
 
                 <Grid DockPanel.Dock="Top">
@@ -89,7 +90,7 @@
                                         Command="{Binding ClearSearchCommand}" />
                         </TextBox.InputBindings>
                     </TextBox>
-                    <TextBlock Text="Add a suit, weapon or modification, such as &quot;dominator&quot; or &quot;aphelion range&quot;"
+                    <TextBlock Text="{loc:Text 'Add a suit, weapon or modification, such as &quot;dominator&quot; or &quot;aphelion range&quot;'}"
                                IsHitTestVisible="False"
                                Opacity="0.6"
                                Margin="8,0"
@@ -113,7 +114,7 @@
                             Margin="0,0,5,0"
                             FontSize="10"
                             Focusable="False"
-                            ToolTip="Clear the search"
+                            ToolTip="{loc:Text 'Clear the search'}"
                             Command="{Binding ClearSearchCommand}"
                             Visibility="{Binding IsSearching, Converter={StaticResource BoolToVis}}"
                             Style="{StaticResource SmallButton}">
@@ -128,7 +129,7 @@
                         Padding="4"
                         Visibility="{Binding IsSearching, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
-                        <TextBlock Text="Nothing found"
+                        <TextBlock Text="{loc:Text 'Nothing found'}"
                                    Margin="6,4"
                                    Visibility="{Binding NothingFound, Converter={StaticResource BoolToVis}}" />
                         <ScrollViewer MaxHeight="430"
@@ -143,11 +144,11 @@
                                                 <ItemsControl DockPanel.Dock="Right"
                                                               ItemsSource="{Binding Grades}"
                                                               ItemsPanel="{StaticResource Horizontal}"
-                                                              ToolTip="Add up to this grade"
+                                                              ToolTip="{loc:Text 'Add up to this grade'}"
                                                               VerticalAlignment="Center"
                                                               Focusable="False" />
                                                 <Button DockPanel.Dock="Right"
-                                                        Content="Add"
+                                                        Content="{loc:Text 'Add'}"
                                                         Padding="8,2"
                                                         Focusable="False"
                                                         Command="{Binding AddCommand}"
@@ -165,7 +166,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </ScrollViewer>
-                        <TextBlock Text="Enter adds the first one. Modifications go on a matching suit or weapon in the list if it has room"
+                        <TextBlock Text="{loc:Text 'Enter adds the first one. Modifications go on a matching suit or weapon in the list if it has room'}"
                                    FontSize="{DynamicResource AppFontSmall}"
                                    Opacity="0.7"
                                    Margin="6,4,6,2" />
@@ -179,10 +180,10 @@
                                Text="{Binding HiddenItems}"
                                Opacity="0.7"
                                VerticalAlignment="Center" />
-                    <CheckBox Content="Hide completed suits and weapons"
+                    <CheckBox Content="{loc:Text 'Hide completed suits and weapons'}"
                               HorizontalAlignment="Left"
                               Foreground="{DynamicResource PrimaryForeground}"
-                              ToolTip="Hides the suits and weapons that already have everything"
+                              ToolTip="{loc:Text 'Hides the suits and weapons that already have everything'}"
                               IsChecked="{Binding HideDone, Mode=TwoWay}"
                               Style="{DynamicResource CheckBoxStyle}" />
                 </DockPanel>
@@ -231,7 +232,7 @@
                                         <ItemsControl Grid.Column="1"
                                                       ItemsSource="{Binding Grades}"
                                                       ItemsPanel="{StaticResource Horizontal}"
-                                                      ToolTip="Upgrade to this grade. Each one adds a modification slot"
+                                                      ToolTip="{loc:Text 'Upgrade to this grade. Each one adds a modification slot'}"
                                                       VerticalAlignment="Center"
                                                       Margin="10,0"
                                                       Focusable="False" />
@@ -239,7 +240,7 @@
                                             <Button DockPanel.Dock="Right"
                                                     FontSize="10"
                                                     Margin="8,0,0,0"
-                                                    ToolTip="Remove"
+                                                    ToolTip="{loc:Text 'Remove'}"
                                                     Command="{Binding RemoveCommand}"
                                                     Style="{StaticResource SmallButton}">
                                                 <icons:ODIcon Kind="Clear" />
@@ -303,16 +304,16 @@
                         <TextBlock DockPanel.Dock="Right"
                                    VerticalAlignment="Bottom"
                                    Text="{Binding Summary}" />
-                        <TextBlock Text="Materials"
+                        <TextBlock Text="{loc:Text 'Materials'}"
                                    FontSize="{DynamicResource AppFontLarge}"
                                    Foreground="{DynamicResource Header}" />
                     </DockPanel>
                     <CheckBox DockPanel.Dock="Top"
-                              Content="Hide completed materials"
+                              Content="{loc:Text 'Hide completed materials'}"
                               Margin="3,0,0,8"
                               HorizontalAlignment="Left"
                               Foreground="{DynamicResource PrimaryForeground}"
-                              ToolTip="Hides the materials you have enough of"
+                              ToolTip="{loc:Text 'Hides the materials you have enough of'}"
                               IsChecked="{Binding HideReadyMaterials, Mode=TwoWay}"
                               Visibility="{Binding HasItems, Converter={StaticResource BoolToVis}}"
                               Style="{DynamicResource CheckBoxStyle}" />
@@ -321,7 +322,7 @@
                                Opacity="0.7"
                                TextWrapping="Wrap"
                                FontSize="{DynamicResource AppFontSmall}"
-                               Text="The locker count is from the last time the game listed it, and your carrier's from its last update. A modification comes off the list when the game next lists that loadout. Care packages can have on foot materials too."
+                               Text="{loc:Text 'The locker count is from the last time the game listed it, and your carrier\'s from its last update. A modification comes off the list when the game next lists that loadout. Care packages can have on foot materials too.'}"
                                Visibility="{Binding HasItems, Converter={StaticResource BoolToVis}}" />
                     <ScrollViewer VerticalScrollBarVisibility="Auto"
                                   Focusable="False">
@@ -340,7 +341,7 @@
                                                                Foreground="{DynamicResource Header}" />
                                                     <TextBlock Text="{Binding Type}" />
                                                     <TextBlock Text="{Binding Storage}" />
-                                                    <TextBlock Text="Needed"
+                                                    <TextBlock Text="{loc:Text 'Needed'}"
                                                                Style="{StaticResource TipHeader}" />
                                                     <ItemsControl ItemsSource="{Binding Uses}"
                                                                   Style="{StaticResource TipList}" />

@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Themes;
 using ODEliteTracker.ViewModels;
@@ -19,6 +20,8 @@ namespace ODEliteTracker.Stores
                 SelectedCommanderID = SettingsDTOHelpers.SettingsDtoToInt(settings.GetSettingDTO(nameof(SelectedCommanderID)));
                 CurrentTheme = SettingsDTOHelpers.SettingDtoToEnum(settings.GetSettingDTO(nameof(CurrentTheme)), Theme.OD);
                 CurrentFont = SettingsDTOHelpers.SettingDtoToEnum(settings.GetSettingDTO(nameof(CurrentFont)), AppFont.Exo2);
+                FontSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(FontSettings)), new FontSettings());
+                CurrentLanguage = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(CurrentLanguage)), Language.English.Code);
                 CustomThemes = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(CustomThemes)), new CustomThemeSettings());
                 UiScale = SettingsDTOHelpers.SettingsDtoToDouble(settings.GetSettingDTO(nameof(UiScale)), 1);
                 ColonisationSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ColonisationSettings)), ColonisationSettings);
@@ -55,7 +58,8 @@ namespace ODEliteTracker.Stores
 
             //Apply Themes
             themeManager.SetPalette(CurrentPalette);
-            themeManager.ApplyFont(CurrentFont);
+            Loc.SetLanguage(CurrentLanguage);
+            ApplyFont();
             notificationTheme.SetTheme(NotificationSettings.CurrentTheme);
             overlayThemeManager.SetTheme(OverlaySettings.CurrentTheme);
 
@@ -73,6 +77,8 @@ namespace ODEliteTracker.Stores
                 SettingsDTOHelpers.IntToSettingsDTO(nameof(SelectedCommanderID), SelectedCommanderID > 0 ? SelectedCommanderID : 0),
                 SettingsDTOHelpers.EnumToSettingsDto(nameof(CurrentTheme), CurrentTheme),
                 SettingsDTOHelpers.EnumToSettingsDto(nameof(CurrentFont), CurrentFont),
+                SettingsDTOHelpers.ObjectToJsonStringDto(nameof(FontSettings), FontSettings),
+                SettingsDTOHelpers.ObjectToJsonStringDto(nameof(CurrentLanguage), CurrentLanguage),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(CustomThemes), CustomThemes),
                 SettingsDTOHelpers.DoubleToSettingsDTO(nameof(UiScale), UiScale),
                 SettingsDTOHelpers.EnumToSettingsDto(nameof(JournalAge), JournalAge),

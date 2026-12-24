@@ -1,6 +1,7 @@
 <UserControl x:Class="ODEliteTracker.Views.HistoryView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:controls="clr-namespace:ODEliteTracker.Controls"
@@ -47,7 +48,7 @@
 
         <Border Style="{StaticResource Card}">
             <DockPanel>
-                <TextBlock Text="Journal Log"
+                <TextBlock Text="{loc:Text 'Journal Log'}"
                            Style="{StaticResource CardHeader}" />
                 <history:JournalHistoryControl />
             </DockPanel>
@@ -67,7 +68,7 @@
 
             <Border Style="{StaticResource Card}">
                 <DockPanel>
-                    <TextBlock Text="App Log"
+                    <TextBlock Text="{loc:Text 'App Log'}"
                                Style="{StaticResource CardHeader}" />
                     <controls:AppLogControl DataContext="{Binding AppLog}" />
                 </DockPanel>
@@ -79,7 +80,7 @@
             <Border Grid.Row="2"
                     Style="{StaticResource Card}">
                 <DockPanel>
-                    <TextBlock Text="Notifications"
+                    <TextBlock Text="{loc:Text 'Notifications'}"
                                Style="{StaticResource CardHeader}" />
                     <history:NotificationHistoryControl DataContext="{Binding Notifications}" />
                 </DockPanel>

@@ -1,4 +1,5 @@
 ﻿using EliteJournalReader;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.BGS;
 using ODMVVM.Helpers;
 using ODMVVM.ViewModels;
@@ -16,7 +17,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
                 {
                     return faction.ActiveStates[0].State.SplitCamelCase();
                 }
-                return "None";
+                return Loc.Get("None");
             }
         }
         public string Government { get; } = string.IsNullOrEmpty(faction.Government_Localised) ? faction.Government : faction.Government_Localised;

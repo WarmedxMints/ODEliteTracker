@@ -17,6 +17,31 @@ namespace ODEliteTracker.Stores
 
         private static ThemeChoice GetChoice(CustomTheme theme) => new(theme.Name, Theme.OD, theme);
 
+        /// <summary>The last of our own that was picked, if the installed one has gone. It is still remembered in case it comes back.</summary>
+        public FontChoice GetCurrentFont() =>
+            FontSettings.Installed is { } name && FontChoice.IsInstalled(name) ? new(name, null) : FontChoice.Get(CurrentFont);
+
+        public void UseFont(FontChoice font)
+        {
+            FontSettings.Installed = font.BuiltIn is null ? font.Name : null;
+            if (font.BuiltIn is { } builtIn)
+                CurrentFont = builtIn;
+            ApplyFont();
+        }
+
+        /// <summary>Changes the sizes of the font in use, or puts them back when null.</summary>
+        public void UseFontSizes(FontSizes? sizes)
+        {
+            var font = themeManager.FontInUse;
+            if (sizes is null || sizes == FontSizes.GetDefault(font))
+                FontSettings.Sizes.Remove(font.Name);
+            else
+                FontSettings.Sizes[font.Name] = sizes;
+            ApplyFont();
+        }
+
+        public void ApplyFont() => themeManager.ApplyFont(GetCurrentFont(), FontSettings);
+
         public void UseTheme(ThemeChoice theme)
         {
             CustomThemes.Current = theme.Custom?.Id;

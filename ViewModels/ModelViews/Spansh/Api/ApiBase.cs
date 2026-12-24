@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Models.Spansh;
 using ODMVVM.Extensions;
@@ -56,7 +57,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
         internal virtual bool WarnAboutScoop => false;
         internal virtual bool WarnAboutAFMU => false;
         internal virtual bool WarnAboutDSS => false;
-        public virtual string ButtonText => "Apply Ship Stats";
+        public virtual string ButtonText => Loc.Get("Apply Ship Stats");
         internal virtual SpanshRouteTypeComboBox RouteTypeBox()
         {
             return RouteType switch

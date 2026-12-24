@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.FleetCarrier;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.FleetCarrier;
 using ODEliteTracker.Models.Missions;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Models.Ship;
@@ -16,7 +17,7 @@ namespace ODEliteTracker.ViewModels
     {
         public override string ToString()
         {
-            return "Trade Mission Tracker";
+            return Loc.Get("Trade Mission Tracker");
         }
 
         public TradeMissionViewModel(TradeMissionStore missionStore, SharedDataStore sharedDatastore, SettingsStore settings, FleetCarrierDataStore fcDataStore, ISharedInstancePool pool)

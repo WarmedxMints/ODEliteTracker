@@ -1,4 +1,5 @@
-﻿using ODMVVM.Helpers.ShipModules;
+﻿using ODEliteTracker.Localisation;
+using ODMVVM.Helpers.ShipModules;
 
 namespace ODEliteTracker.Models.Engineering
 {
@@ -129,13 +130,13 @@ namespace ODEliteTracker.Models.Engineering
             var fitted = modules.Select(x => ShipModuleCatalog.Get(x.Item)).OfType<ShipModuleInfo>().ToList();
 
             if (hull == null)
-                yield return "There is no data for this ship yet, so its empty slots and stats can't be shown.";
+                yield return Loc.Get("There is no data for this ship yet, so its empty slots and stats can't be shown.");
 
             foreach (var slot in modules.Where(x => x.IsEmpty && hull?.Slots.Any(y => y.IsCore && y.Name == x.Slot) == true))
-                yield return $"It needs something in the {ShipSlot.Parse(slot.Slot)!.Name.ToLowerInvariant()} slot.";
+                yield return Loc.Format($"It needs something in the {ShipSlot.Parse(slot.Slot)!.Name.ToLower()} slot.");
 
             foreach (var unknown in modules.Where(x => !x.IsEmpty && ShipModuleCatalog.Get(x.Item) == null).Select(x => x.Item).Distinct())
-                yield return $"There is no data for {unknown} yet, so it isn't in the stats.";
+                yield return Loc.Format($"There is no data for {unknown} yet, so it isn't in the stats.");
 
             foreach (var problem in hull == null ? [] : GetMassProblems(hull, modules))
                 yield return problem;
@@ -147,11 +148,11 @@ namespace ODEliteTracker.Models.Engineering
                     var allowed = MaxExperimentalWeapons + fitted.Sum(x => x.ExtraWeapons);
 
                     if (group.Count() > allowed)
-                        yield return $"Only {allowed} experimental weapons can be fitted, and it has {group.Count()}.";
+                        yield return Loc.Format($"Only {allowed} experimental weapons can be fitted, and it has {group.Count()}.");
                 }
                 else if (group.Count() > 1)
                 {
-                    yield return $"Only one {group.Key} can be fitted, and it has {group.Count()}.";
+                    yield return Loc.Format($"Only one {group.Key} can be fitted, and it has {group.Count()}.");
                 }
             }
         }
@@ -163,13 +164,15 @@ namespace ODEliteTracker.Models.Engineering
             var laden = mass + modules.Sum(x => x.GetStat(ShipModuleStat.Cargo));
 
             if (fitted.Find(x => x.Info.Type == ShipModuleType.Thrusters) is { Module: not null } thrusters && ShipDefence.GetMaxMass(thrusters) is var most && laden > most)
-                yield return $"It is too heavy for its thrusters{(mass > most ? string.Empty : " with full cargo")}. They can move {most:N0} t, and it is {(mass > most ? mass : laden):N0} t.";
+                yield return mass > most
+                    ? Loc.Format($"It is too heavy for its thrusters. They can move {most:N0} t, and it is {mass:N0} t.")
+                    : Loc.Format($"It is too heavy for its thrusters with full cargo. They can move {most:N0} t, and it is {laden:N0} t.");
 
             if (ShipDefence.GetGenerator(fitted) is { Module: not null } shields && ShipDefence.GetMaxMass(shields) is var largest && hull.Mass > largest)
-                yield return $"Its shield generator is too small. It works with hulls up to {largest:N0} t, and this one is {hull.Mass:N0} t.";
+                yield return Loc.Format($"Its shield generator is too small. It works with hulls up to {largest:N0} t, and this one is {hull.Mass:N0} t.");
 
             if (fitted.Find(x => x.Info.Type == ShipModuleType.PowerDistributor).Module is { } distributor && distributor.GetStat(ShipModuleStat.EnginesCapacity) < hull.BoostEnergy)
-                yield return "Its power distributor is too small to boost.";
+                yield return Loc.Get("Its power distributor is too small to boost.");
         }
 
         //Uses no power until the hardpoints are deployed

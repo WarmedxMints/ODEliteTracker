@@ -1,4 +1,5 @@
 ﻿using EliteJournalReader;
+using ODEliteTracker.Localisation;
 
 namespace ODEliteTracker.Helpers
 {
@@ -8,14 +9,14 @@ namespace ODEliteTracker.Helpers
         {
             if (landingPads.Large > 0)
             {
-                return "Pad Size : Large";
+                return Loc.Get("Pad Size : Large");
             }
             if (landingPads.Medium > 0)
             {
-                return "Pad Size : Medium";
+                return Loc.Get("Pad Size : Medium");
             }
 
-            return "Pad Size : Small";
+            return Loc.Get("Pad Size : Small");
         }
 
         /// <summary>Docking aboard someone else's ship can be logged with a blank station name and no other details.</summary>
@@ -25,18 +26,18 @@ namespace ODEliteTracker.Helpers
         {
             return stationType switch
             {
-                "AsteroidBase" => "Asteroid Base",
+                "AsteroidBase" => Loc.Later("Asteroid Base"),
                 "Coriolis" or "Orbis" or "Outpost" or "Ocellus" => stationType,
-                "OutpostScientific" => "Scientific Outpost",
-                "SurfaceStation" => "Surface Port",
-                "FleetCarrier" => "Fleet Carrier",
-                "OnFootSettlement" => "Odyssey Settlement",
-                "MegaShip" => "Mega Ship",
-                "MegaShipCivilian" => "Civilian Mega Ship",
-                "CraterOutpost" => "Crater Port",
-                "CraterPort" => "Crater Port",
-                "PlanetaryConstructionDepot" => "Surface Construction Depot",
-                "SpaceConstructionDepot" => "Orbital Construction Depot",
+                "OutpostScientific" => Loc.Later("Scientific Outpost"),
+                "SurfaceStation" => Loc.Later("Surface Port"),
+                "FleetCarrier" => Loc.Later("Fleet Carrier"),
+                "OnFootSettlement" => Loc.Later("Odyssey Settlement"),
+                "MegaShip" => Loc.Later("Mega Ship"),
+                "MegaShipCivilian" => Loc.Later("Civilian Mega Ship"),
+                "CraterOutpost" => Loc.Later("Crater Port"),
+                "CraterPort" => Loc.Later("Crater Port"),
+                "PlanetaryConstructionDepot" => Loc.Later("Surface Construction Depot"),
+                "SpaceConstructionDepot" => Loc.Later("Orbital Construction Depot"),
                 _ => stationType,
             };
         }
@@ -45,12 +46,12 @@ namespace ODEliteTracker.Helpers
         {
             return stationType switch
             {
-                "StationAsteroid" => "Asteroid Base",
+                "StationAsteroid" => Loc.Later("Asteroid Base"),
                 "StationBernalSphere" or
                 "StationONeilCylinder" => "Ocellus",
                 "StationCoriolis" => "Coriolis",
                 "StationDodec" => "Dodec",
-                "StationMegaShip" => "Mega Ship",
+                "StationMegaShip" => Loc.Later("Mega Ship"),
                 "StationONeilOrbis" => "Orbis",
                 _ => stationType,
             };
@@ -69,17 +70,17 @@ namespace ODEliteTracker.Helpers
         {
             return reason switch
             {
-                DockingDeniedReason.NoSpace => "No Free Landing Pads",
-                DockingDeniedReason.TooLarge => "Ship Too Large",
-                DockingDeniedReason.Hostile => "Hostile Faction",
-                DockingDeniedReason.Offences => "Wanted By Faction",
-                DockingDeniedReason.Distance => "Too Far From Station",
-                DockingDeniedReason.ActiveFighter => "Ship Launcher Fighter Deployed",
-                DockingDeniedReason.NoReason => "No Reason Given",
-                DockingDeniedReason.RestrictedAccess => "Insufficient Docking Access",
-                DockingDeniedReason.JumpImminent => "Jump Imminent",
-                DockingDeniedReason.DockingUnavliable => "Docking Unavliable",
-                _ => "Unknown",
+                DockingDeniedReason.NoSpace => Loc.Get("No Free Landing Pads"),
+                DockingDeniedReason.TooLarge => Loc.Get("Ship Too Large"),
+                DockingDeniedReason.Hostile => Loc.Get("Hostile Faction"),
+                DockingDeniedReason.Offences => Loc.Get("Wanted By Faction"),
+                DockingDeniedReason.Distance => Loc.Get("Too Far From Station"),
+                DockingDeniedReason.ActiveFighter => Loc.Get("Ship Launched Fighter Deployed"),
+                DockingDeniedReason.NoReason => Loc.Get("No Reason Given"),
+                DockingDeniedReason.RestrictedAccess => Loc.Get("Insufficient Docking Access"),
+                DockingDeniedReason.JumpImminent => Loc.Get("Jump Imminent"),
+                DockingDeniedReason.DockingUnavliable => Loc.Get("Docking Unavailable"),
+                _ => Loc.Get("Unknown"),
             };
         }
     }

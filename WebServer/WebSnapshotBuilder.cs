@@ -15,6 +15,7 @@ using ODExobiology;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Helpers;
 using System.ComponentModel;
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace ODEliteTracker.WebServer
@@ -440,6 +441,9 @@ namespace ODEliteTracker.WebServer
         private static bool BodyWasMapped(SystemBody b) =>
             b.IsStar || b.NonBody || b.ScanState < ScanState.Fss || b.WasMapped;
 
+        // The page is in English
+        private static readonly CultureInfo webCulture = CultureInfo.GetCultureInfo("en-GB");
+
         // Same figures as SystemBodyVM.OrganicValues
         private static string BioValueRange(SystemBody b)
         {
@@ -447,9 +451,9 @@ namespace ODEliteTracker.WebServer
                 return string.Empty;
             var max = b.WasFootfalled ? b.MaxExoValue : b.MaxExoValue * 5;
             if (b.MinExoValue == b.MaxExoValue)
-                return EliteHelpers.FormatNumber(max);
+                return EliteHelpers.FormatNumber(max, webCulture);
             var min = b.WasFootfalled ? b.MinExoValue : b.MinExoValue * 5;
-            return $"{EliteHelpers.FormatNumber(min)} - {EliteHelpers.FormatNumber(max)}";
+            return $"{EliteHelpers.FormatNumber(min, webCulture)} - {EliteHelpers.FormatNumber(max, webCulture)}";
         }
 
         // Same order as the app's current system grid: see ExplorationCurrentSystemControl.SortCurrentSystemBodiesGrid

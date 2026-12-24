@@ -1,10 +1,13 @@
-﻿namespace ODEliteTracker.Models.FleetCarrier
+﻿using ODEliteTracker.Localisation;
+
+namespace ODEliteTracker.Models.FleetCarrier
 {
     public sealed class FleetCarrierDestination
     {
+        private string? systemName;
+
         public FleetCarrierDestination()
         {
-            SystemName = "No Jump Set";
             BodyName = string.Empty;
         }
 
@@ -16,7 +19,11 @@
             DepartureTime = departureTime;
         }
 
-        public string SystemName { get; set; }
+        public string SystemName
+        {
+            get => systemName ?? Loc.Get("No Jump Set");
+            set => systemName = value;
+        }
         public string BodyName { get; set; }
         public ulong SystemAddress { get; set; }
         public DateTime DepartureTime { get; set; } = DateTime.MinValue;
@@ -24,7 +31,7 @@
 
         public void Reset()
         {
-            SystemName = "No Jump Set";
+            systemName = null;
             BodyName = string.Empty;
         }
     }

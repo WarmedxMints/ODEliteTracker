@@ -1,13 +1,11 @@
-﻿using ODMVVM.ViewModels;
+﻿using ODEliteTracker.Localisation;
+using ODMVVM.ViewModels;
 using System.Windows;
-using System.Windows.Media;
 
 namespace ODEliteTracker.Themes
 {
     public sealed class ThemeManager : ODObservableObject
     {
-        private readonly Uri FontBaseUri = new("pack://application:,,,/Assets/Fonts/");
-
         /// <summary>What the app is using now.</summary>
         public ThemePalette Palette { get; private set; } = ThemePalette.OD;
 
@@ -28,57 +26,20 @@ namespace ODEliteTracker.Themes
 
         public void OnThemesChanged() => ThemesChanged?.Invoke(this, EventArgs.Empty);
 
-        public void ApplyFont(AppFont font)
-        {
-            var resources = Application.Current.Resources;
+        /// <summary>Not the user's choice if that can't write their language.</summary>
+        public FontChoice FontInUse { get; private set; } = FontChoice.Get(AppFont.Exo2);
 
-            switch (font)
-            {
-                case AppFont.Exo2:
-                    resources["AppFont"] = new FontFamily(FontBaseUri, "./#Exo 2");
-                    resources["AppFontExLarge"] = 22d;
-                    resources["AppFontLarge"] = 20d;
-                    resources["AppFontRegular"] = 16d;
-                    resources["AppFontSmall"] = 12d;
-                    break;
-                case AppFont.Dosis:
-                    resources["AppFont"] = new FontFamily(FontBaseUri, "./#Dosis");
-                    resources["AppFontExLarge"] = 20d;
-                    resources["AppFontLarge"] = 18d;
-                    resources["AppFontRegular"] = 16d;
-                    resources["AppFontSmall"] = 14d;
-                    break;
-                case AppFont.Jura:
-                    resources["AppFont"] = new FontFamily(FontBaseUri, "./#Jura");
-                    resources["AppFontExLarge"] = 22d;
-                    resources["AppFontLarge"] = 20d;
-                    resources["AppFontRegular"] = 16d;
-                    resources["AppFontSmall"] = 12d;
-                    break;
-                case AppFont.EuroStile:
-                    resources["AppFont"] = new FontFamily(FontBaseUri, "./#Eurostile");
-                    resources["AppFontExLarge"] = 24d;
-                    resources["AppFontLarge"] = 22d;
-                    resources["AppFontRegular"] = 18d;
-                    resources["AppFontSmall"] = 14d;
-                    break;
-                case AppFont.System:
-                    // The one Windows uses for its own windows, which is what a browser calls system-ui
-                    resources["AppFont"] = SystemFonts.MessageFontFamily;
-                    resources["AppFontExLarge"] = 20d;
-                    resources["AppFontLarge"] = 18d;
-                    resources["AppFontRegular"] = 16d;
-                    resources["AppFontSmall"] = 12d;
-                    break;
-                default:
-                case AppFont.Sintony:
-                    resources["AppFont"] = new FontFamily(FontBaseUri, "./#Sintony");
-                    resources["AppFontExLarge"] = 20d;
-                    resources["AppFontLarge"] = 18d;
-                    resources["AppFontRegular"] = 16d;
-                    resources["AppFontSmall"] = 12d;
-                    break;
-            }
+        public void ApplyFont(FontChoice font, FontSettings settings)
+        {
+            FontInUse = FontLetters.FindFor(Loc.Current, font);
+            var sizes = settings.GetSizes(FontInUse);
+
+            var resources = Application.Current.Resources;
+            resources["AppFont"] = FontInUse.Family;
+            resources["AppFontExLarge"] = sizes.ExtraLarge;
+            resources["AppFontLarge"] = sizes.Large;
+            resources["AppFontRegular"] = sizes.Regular;
+            resources["AppFontSmall"] = sizes.Small;
         }
     }
 }

@@ -1,11 +1,12 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:converters="clr-namespace:ODMVVM.WpfConverters;assembly=ODMVVM"
+                    xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
                     xmlns:wpfconverters="clr-namespace:ODEliteTracker.WPFConverters">
     <BooleanToVisibilityConverter x:Key="BoolToVis" />
     <converters:InvertibleBooleanToVisibilityConverter x:Key="InvertibleBoolToVis" />
     <wpfconverters:BoolToScrollBarVisConverter x:Key="ScollBarBoolToVis" />
-    <converters:EnumDescriptionConverter x:Key="EnumDescriptionConverter" />
+    <loc:LocalisedEnumConverter x:Key="EnumDescriptionConverter" />
     <wpfconverters:NullToVisibilityConverter x:Key="NullToVis" />
     <converters:FlagsEnumValueConverter x:Key="EnumFlagConverter" />
     <wpfconverters:CentreToolTipConverter x:Key="CentreToolTipConverter" />

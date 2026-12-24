@@ -34,6 +34,7 @@ namespace ODEliteTracker.Models
 
     public enum CommoditySorting
     {
+        [Description("Show All")]
         ShowAll,
         Name,
         Category,

@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.BGSDataView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
@@ -63,7 +64,7 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="Tick"
+                    <TextBlock Text="{loc:Text 'Tick'}"
                                FontSize="{DynamicResource AppFontLarge}"
                                Margin="0,0,0,10"
                                Foreground="{DynamicResource Header}" />
@@ -91,21 +92,21 @@
                                Grid.Row="2"
                                Margin="12,5,0,0" />
 
-                    <Button Content="Add"
+                    <Button Content="{loc:Text 'Add'}"
                             Style="{DynamicResource EliteStyleButton}"
                             Command="{Binding AddNewTickCommand}"
                             CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Window}}"
                             Margin="10,0"
-                            Width="35"
+                            MinWidth="35"
                             Height="30"
                             Grid.Column="1"
                             Grid.Row="1" />
 
 
-                    <Button Content="Del"
+                    <Button Content="{loc:Text 'Del'}"
                             Style="{DynamicResource EliteStyleButton}"
                             Command="{Binding DeletedTickCommand}"
-                            Width="35"
+                            MinWidth="35"
                             Margin="10,0"
                             Grid.Row="1"
                             Grid.Column="2" />
@@ -169,7 +170,7 @@
                                               Grid.RowSpan="3"
                                               VerticalAlignment="Center"
                                               HorizontalAlignment="Center"
-                                              ToolTip="Include In Post" />
+                                              ToolTip="{loc:Text 'Include In Post'}" />
                                     <Border Style="{StaticResource AllegianceBorder}"
                                             Tag="{Binding SystemAllegiance}"
                                             Grid.Column="2"
@@ -196,7 +197,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <CheckBox Grid.Column="0"
-                              Content="Hide Systems Without Data"
+                              Content="{loc:Text 'Hide Systems Without Data'}"
                               HorizontalAlignment="Left"
                               Margin="5"
                               Style="{StaticResource EliteStyleCheckBox}"
@@ -206,7 +207,7 @@
                             Height="30"
                             Margin="5 0"
                             Grid.Column="1"
-                            Width="110"
+                            MinWidth="110"
                             FontSize="{DynamicResource AppFontSmall}"
                             Command="{Binding CreateDiscordPostCommand}"
                             HorizontalAlignment="Left"
@@ -260,7 +261,7 @@
                         Margin="5"
                         SelectedIndex="{Binding SelectedTab}"
                         Background="{DynamicResource CardBackground}">
-                <TabItem Header="System Information"
+                <TabItem Header="{loc:Text 'System Information'}"
                          Style="{DynamicResource HeaderStyleTabItem}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -315,7 +316,7 @@
                                 </Button.Template>
                             </Button>
                         </StackPanel>
-                        <TextBlock Text="Controlling Faction"
+                        <TextBlock Text="{loc:Text 'Controlling Faction'}"
                                    Grid.Row="1"
                                    Grid.Column="0"
                                    FontSize="{DynamicResource AppFontLarge}"
@@ -326,7 +327,7 @@
                                    Grid.Column="1"
                                    Margin="3" />
 
-                        <TextBlock Text="Faction State"
+                        <TextBlock Text="{loc:Text 'Faction State'}"
                                    Grid.Row="2"
                                    FontSize="{DynamicResource AppFontLarge}"
                                    Grid.Column="0"
@@ -337,7 +338,7 @@
                                    Grid.Column="1"
                                    Margin="3" />
 
-                        <TextBlock Text="Population"
+                        <TextBlock Text="{loc:Text 'Population'}"
                                    Grid.Row="3"
                                    FontSize="{DynamicResource AppFontLarge}"
                                    Grid.Column="0"
@@ -348,7 +349,7 @@
                                    Grid.Column="1"
                                    Margin="3" />
 
-                        <TextBlock Text="System Allegiance"
+                        <TextBlock Text="{loc:Text 'System Allegiance'}"
                                    Grid.Row="4"
                                    FontSize="{DynamicResource AppFontLarge}"
                                    Grid.Column="0"
@@ -359,7 +360,7 @@
                                    Grid.Column="1"
                                    Margin="3" />
 
-                        <TextBlock Text="System Security"
+                        <TextBlock Text="{loc:Text 'System Security'}"
                                    Grid.Row="5"
                                    FontSize="{DynamicResource AppFontLarge}"
                                    Grid.Column="0"
@@ -382,7 +383,7 @@
                         </Border>
 
                         <TextBlock Grid.Row="6"
-                                   Text="Conflicts"
+                                   Text="{loc:Text 'Conflicts'}"
                                    Margin="3"
                                    FontSize="{DynamicResource AppFontLarge}"
                                    Visibility="{Binding SelectedSystem.HasConflict, Converter={StaticResource BoolToVis}}"
@@ -423,7 +424,7 @@
                                                            Margin="5,0"
                                                            Foreground="{DynamicResource PrimaryForeground}" />
 
-                                                <TextBlock Text="Stake"
+                                                <TextBlock Text="{loc:Text 'Stake'}"
                                                            Margin="5,0"
                                                            Grid.Row="1"
                                                            FontSize="{DynamicResource AppFontSmall}"
@@ -490,7 +491,7 @@
                                                            HorizontalAlignment="Right"
                                                            Foreground="{DynamicResource PrimaryForeground}" />
 
-                                                <TextBlock Text="Stake"
+                                                <TextBlock Text="{loc:Text 'Stake'}"
                                                            Margin="5,0"
                                                            Grid.Row="1"
                                                            FontSize="{DynamicResource AppFontSmall}"
@@ -510,7 +511,7 @@
                         </ListBox>
                     </Grid>
                 </TabItem>
-                <TabItem Header="Missions"
+                <TabItem Header="{loc:Text 'Missions'}"
                          Style="{DynamicResource HeaderStyleTabItem}">
                     <DataGrid ItemsSource="{Binding Missions}"
                               HeadersVisibility="Column"
@@ -522,35 +523,35 @@
                               RowStyle="{DynamicResource NoSelectRowStyle}"
                               CellStyle="{DynamicResource NoSelectCellNoMargin}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Origin"
+                            <DataGridTextColumn Header="{loc:Text 'Origin'}"
                                                 MinWidth="95"
                                                 Width="Auto"
                                                 HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                 ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                 Binding="{Binding Origin}" />
-                            <DataGridTextColumn Header="Destination"
+                            <DataGridTextColumn Header="{loc:Text 'Destination'}"
                                                 MinWidth="95"
                                                 Width="Auto"
                                                 HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                 ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                 Binding="{Binding Destination}" />
-                            <DataGridTextColumn Header="Issuing Faction"
+                            <DataGridTextColumn Header="{loc:Text 'Issuing Faction'}"
                                                 MinWidth="125"
                                                 Width="Auto"
                                                 HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                 ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                 Binding="{Binding IssuingFaction}" />
-                            <DataGridTextColumn Header="Target Faction"
+                            <DataGridTextColumn Header="{loc:Text 'Target Faction'}"
                                                 HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                 ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                 Binding="{Binding TargetFaction}" />
-                            <DataGridTextColumn Header="Description"
+                            <DataGridTextColumn Header="{loc:Text 'Description'}"
                                                 MinWidth="130"
                                                 Width="*"
                                                 HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                 ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                 Binding="{Binding LocalisedName}" />
-                            <DataGridTextColumn Header="Expiry"
+                            <DataGridTextColumn Header="{loc:Text 'Expiry'}"
                                                 MinWidth="100"
                                                 Width="Auto"
                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
@@ -559,7 +560,7 @@
                         </DataGrid.Columns>
                     </DataGrid>
                 </TabItem>
-                <TabItem Header="Megaship Scans"
+                <TabItem Header="{loc:Text 'Megaship Scans'}"
                          Style="{DynamicResource HeaderStyleTabItem}">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -567,7 +568,7 @@
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
 
-                        <Label Content="A List of megaships scanned since last powerplay tick"
+                        <Label Content="{loc:Text 'A list of megaships scanned since the last powerplay tick'}"
                                Foreground="{DynamicResource Header}"
                                Grid.Row="0" />
                         <DataGrid ItemsSource="{Binding MegaShipScans}"
@@ -579,17 +580,17 @@
                                   RowStyle="{DynamicResource NoSelectRowStyle}"
                                   CellStyle="{DynamicResource NoSelectCellNoMargin}">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Scan Date"
+                                <DataGridTextColumn Header="{loc:Text 'Scan Date'}"
                                                     MinWidth="120"
                                                     HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                     ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                     Binding="{Binding ScanDate, StringFormat=\{0:ddd HH:mm\}}" />
-                                <DataGridTextColumn Header="System Name"
+                                <DataGridTextColumn Header="{loc:Text 'System Name'}"
                                                     MinWidth="120"
                                                     HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                     ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                     Binding="{Binding SystemName}" />
-                                <DataGridTextColumn Header="MegaShip Name"
+                                <DataGridTextColumn Header="{loc:Text 'MegaShip Name'}"
                                                     HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                     ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                     Binding="{Binding MegaShipName}" />
@@ -597,16 +598,16 @@
                         </DataGrid>
                     </Grid>
                 </TabItem>
-                <TabItem Header="Bounties"
+                <TabItem Header="{loc:Text 'Bounties'}"
                          Style="{DynamicResource HeaderStyleTabItem}"
                          DataContext="{Binding BountyManager}">
                     <bounties:BountyViewControl />
                 </TabItem>
-                <TabItem Header="Settlement Activity"
+                <TabItem Header="{loc:Text 'Settlement Activity'}"
                          Style="{DynamicResource HeaderStyleTabItem}">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="Auto" MinWidth="150" />
                             <ColumnDefinition />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
@@ -619,7 +620,7 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <TextBlock Text="Settlement Name"
+                        <TextBlock Text="{loc:Text 'Settlement Name'}"
                                    Margin="0,5"
                                    Grid.Column="0"
                                    Grid.Row="0" />
@@ -628,7 +629,7 @@
                                    Grid.Column="1"
                                    Grid.Row="0" />
 
-                        <TextBlock Text="Kills"
+                        <TextBlock Text="{loc:Text 'Kills'}"
                                    Margin="0,5"
                                    Grid.Column="0"
                                    Grid.Row="1" />
@@ -637,7 +638,7 @@
                                    Grid.Column="1"
                                    Grid.Row="1" />
 
-                        <TextBlock Text="Activity Type"
+                        <TextBlock Text="{loc:Text 'Activity Type'}"
                                    Margin="0,5"
                                    Grid.Column="0"
                                    Grid.Row="2" />
@@ -646,7 +647,7 @@
                                    Grid.Column="1"
                                    Grid.Row="2" />
 
-                        <TextBlock Text="Victim Faction"
+                        <TextBlock Text="{loc:Text 'Victim Faction'}"
                                    Margin="0,5"
                                    Grid.Column="0"
                                    Grid.Row="3" />
@@ -655,7 +656,7 @@
                                    Grid.Column="1"
                                    Grid.Row="3" />
 
-                        <TextBlock Text="Supprting Faction"
+                        <TextBlock Text="{loc:Text 'Supporting Faction'}"
                                    Margin="0,5"
                                    Visibility="{Binding SettlementActivityVM.DisplayBonds}"
                                    Grid.Column="0"
@@ -666,7 +667,7 @@
                                    Grid.Column="1"
                                    Grid.Row="4" />
 
-                        <TextBlock Text="Total Bonds"
+                        <TextBlock Text="{loc:Text 'Total Bonds'}"
                                    Margin="0,5"
                                    Visibility="{Binding SettlementActivityVM.DisplayBonds}"
                                    Grid.Column="0"
@@ -687,18 +688,18 @@
                                 Grid.RowSpan="5"
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Top"
-                                ToolTip="Open Overlay">
+                                ToolTip="{loc:Text 'Open Overlay'}">
                             <Path Data="{x:Static controls:AppIcons.PopOut}"
                                   Stretch="Uniform"
                                   Fill="White" />
                         </Button>
                     </Grid>
                 </TabItem>
-                <TabItem Header="Material Traders"
+                <TabItem Header="{loc:Text 'Material Traders'}"
                          Style="{DynamicResource HeaderStyleTabItem}">
                     <materialtraders:MaterialTradersControl DataContext="{Binding MaterialTraders}" />
                 </TabItem>
-                <TabItem Header="Conflict Zones"
+                <TabItem Header="{loc:Text 'Conflict Zones'}"
                          Style="{DynamicResource HeaderStyleTabItem}">
                     <DataGrid  Style="{DynamicResource BaseDataGridStyle}"
                                RowStyle="{DynamicResource NoSelectRowStyle}"
@@ -714,37 +715,37 @@
                                ItemsSource="{Binding ConflictCounts}"
                                RowDetailsVisibilityMode="Visible">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Faction"
+                            <DataGridTextColumn Header="{loc:Text 'Faction'}"
                                                 Binding="{Binding Name}"
                                                 HeaderStyle="{StaticResource DataGridHeaderLeft}"
                                                 ElementStyle="{StaticResource DataGridElementLeftMarginBody}"
                                                 Width="*" />
-                            <DataGridTextColumn Header="Low Space"
+                            <DataGridTextColumn Header="{loc:Text 'Low Space'}"
                                                 Width="100"
                                                 HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                                 ElementStyle="{StaticResource DataGridElementCenter}"
                                                 Binding="{Binding LSCZCount}" />
-                            <DataGridTextColumn Header="Med Space"
+                            <DataGridTextColumn Header="{loc:Text 'Med Space'}"
                                                 Width="100"
                                                 HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                                 ElementStyle="{StaticResource DataGridElementCenter}"
                                                 Binding="{Binding MSCZCount}" />
-                            <DataGridTextColumn Header="High Space"
+                            <DataGridTextColumn Header="{loc:Text 'High Space'}"
                                                 Width="100"
                                                 HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                                 ElementStyle="{StaticResource DataGridElementCenter}"
                                                 Binding="{Binding HSCZCount}" />
-                            <DataGridTextColumn Header="Low Ground"
+                            <DataGridTextColumn Header="{loc:Text 'Low Ground'}"
                                                 Width="100"
                                                 HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                                 ElementStyle="{StaticResource DataGridElementCenter}"
                                                 Binding="{Binding LGCZCount}" />
-                            <DataGridTextColumn Header="Med Ground"
+                            <DataGridTextColumn Header="{loc:Text 'Med Ground'}"
                                                 Width="100"
                                                 HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                                 ElementStyle="{StaticResource DataGridElementCenter}"
                                                 Binding="{Binding MGCZCount}" />
-                            <DataGridTextColumn Header="High Ground"
+                            <DataGridTextColumn Header="{loc:Text 'High Ground'}"
                                                 Width="100"
                                                 HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                                 ElementStyle="{StaticResource DataGridElementCenter}"
@@ -767,11 +768,11 @@
                                            ItemsSource="{Binding GroundCounflictCounts}"
                                            RowDetailsVisibilityMode="Visible">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Settlement"
+                                        <DataGridTextColumn Header="{loc:Text 'Settlement'}"
                                                             ElementStyle="{StaticResource DataGridElementLeftMarginBody}"
                                                             Binding="{Binding SettlementName}"
                                                             Width="350" />
-                                        <DataGridTextColumn Header="Wins"
+                                        <DataGridTextColumn Header="{loc:Text 'Wins'}"
                                                             ElementStyle="{StaticResource DataGridElementCenter}"
                                                             Binding="{Binding Wins}" />
                                     </DataGrid.Columns>
@@ -794,7 +795,7 @@
                         <RowDefinition />
                     </Grid.RowDefinitions>
 
-                    <TextBlock Text="Powerplay"
+                    <TextBlock Text="{loc:Text 'Powerplay'}"
                                FontSize="{DynamicResource AppFontLarge}"
                                Margin="5"
                                Foreground="{DynamicResource Header}" />
@@ -823,7 +824,7 @@
                            HeadersVisibility="Column"
                            HorizontalAlignment="Center">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Faction"
+                        <DataGridTextColumn Header="{loc:Text 'Faction'}"
                                             MinWidth="100"
                                             Width="*"
                                             HeaderStyle="{StaticResource DataGridHeaderLeft}"
@@ -843,25 +844,25 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="Rep"
+                        <DataGridTextColumn Header="{loc:Text 'Rep'}"
                                             MinWidth="80"
                                             Width="Auto"
                                             HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                             ElementStyle="{StaticResource DataGridElementLeftMarginBody}"
                                             Binding="{Binding MyReputation}" />
-                        <DataGridTextColumn Header="Inf"
+                        <DataGridTextColumn Header="{loc:Text 'Inf'}"
                                             MinWidth="80"
                                             Width="Auto"
                                             HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                             ElementStyle="{StaticResource DataGridElementRightMargin}"
                                             Binding="{Binding Influence}" />
-                        <DataGridTextColumn Header="State"
+                        <DataGridTextColumn Header="{loc:Text 'State'}"
                                             MinWidth="100"
                                             Width="Auto"
                                             Binding="{Binding FactionState}"
                                             HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                             ElementStyle="{StaticResource DataGridElementLeftMarginBody}" />
-                        <DataGridTextColumn Header="Inf +'s"
+                        <DataGridTextColumn Header="{loc:Text 'Inf +\'s'}"
                                             MinWidth="50"
                                             Width="Auto"
                                             HeaderStyle="{StaticResource DataGridHeaderCenter}"
@@ -877,37 +878,37 @@
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Header="Spend"
+                        <DataGridTextColumn Header="{loc:Text 'Spend'}"
                                             MinWidth="140"
                                             Width="SizeToCells"
                                             HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                             ElementStyle="{StaticResource DataGridElementCenter}"
                                             Binding="{Binding Purchases}" />
-                        <DataGridTextColumn Header="Sales"
+                        <DataGridTextColumn Header="{loc:Text 'Sales'}"
                                             MinWidth="140"
                                             Width="SizeToCells"
                                             HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                             ElementStyle="{StaticResource DataGridElementCenter}"
                                             Binding="{Binding Sales}" />
-                        <DataGridTextColumn Header="Bounties"
+                        <DataGridTextColumn Header="{loc:Text 'Bounties'}"
                                             MinWidth="75"
                                             Width="Auto"
                                             HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                             ElementStyle="{StaticResource DataGridElementCenter}"
                                             Binding="{Binding BountyVouchers}" />
-                        <DataGridTextColumn Header="Bonds"
+                        <DataGridTextColumn Header="{loc:Text 'Bonds'}"
                                             MinWidth="75"
                                             Width="Auto"
                                             HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                             ElementStyle="{StaticResource DataGridElementCenter}"
                                             Binding="{Binding BondVouchers}" />
-                        <DataGridTextColumn Header="Failed"
+                        <DataGridTextColumn Header="{loc:Text 'Failed'}"
                                             MinWidth="60"
                                             Width="Auto"
                                             HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                             ElementStyle="{StaticResource DataGridElementCenter}"
                                             Binding="{Binding MissionsFailed}" />
-                        <DataGridTextColumn Header="Carto"
+                        <DataGridTextColumn Header="{loc:Text 'Carto'}"
                                             MinWidth="55"
                                             Width="Auto"
                                             HeaderStyle="{StaticResource DataGridHeaderCenter}"
@@ -919,13 +920,13 @@
                                             HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                             ElementStyle="{StaticResource DataGridElementCenter}"
                                             Binding="{Binding SearchAndRescue.TotalCount}" />
-                        <DataGridTextColumn Header="Murdered"
+                        <DataGridTextColumn Header="{loc:Text 'Murdered'}"
                                             MinWidth="90"
                                             Width="Auto"
                                             HeaderStyle="{StaticResource DataGridHeaderCenter}"
                                             ElementStyle="{StaticResource DataGridElementCenter}"
                                             Binding="{Binding Murders}" />
-                        <DataGridTextColumn Header="Conflicts"
+                        <DataGridTextColumn Header="{loc:Text 'Conflicts'}"
                                             MinWidth="90"
                                             Width="Auto"
                                             HeaderStyle="{StaticResource DataGridHeaderCenter}"

@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.ViewModels.ModelViews;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.ViewModels.ModelViews;
 using ODJournalDatabase.Database.Interfaces;
 using ODMVVM.Commands;
 using ODMVVM.Events;
@@ -84,7 +85,7 @@ namespace ODEliteTracker.ViewModels.Dialogs
             }
         }
 
-        private string migrationMessage = "Migrate into";
+        private string migrationMessage = Loc.Get("Migrate into");
         public string MigrationMessage
         {
             get => migrationMessage;
@@ -97,12 +98,12 @@ namespace ODEliteTracker.ViewModels.Dialogs
 
         private async Task OnMigrateCommnader()
         {
-            MigrationMessage = "Migrating...";
+            MigrationMessage = Loc.Get("Migrating...");
             UiEnabled = false;
 
             if (selectedCommander == null)
             {
-                MigrationMessage = "Migration failed";
+                MigrationMessage = Loc.Get("Migration failed");
                 OnMigrationComplete?.Invoke(this, false);
                 return;
             }

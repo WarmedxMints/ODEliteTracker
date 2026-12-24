@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Spansh;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Spansh;
 using ODMVVM.Helpers;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Spansh
@@ -31,8 +32,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
     {
         public string SourceSystem => result.Source.System;
         public string DestinationSystem => result.Destination.System;
-        public string HeaderText => $"{result.Source.Station} (updated {EliteHelpers.EpochToString(result.Source.MarketUpdatedAt)}) in {SourceSystem}";
-        public string FooterText => $"Fly {result.Distance:N2} ly to {result.Destination.Station} in {DestinationSystem}";
+        public string HeaderText => Loc.Format($"{result.Source.Station} (updated {EliteHelpers.EpochToString(result.Source.MarketUpdatedAt)}) in {SourceSystem}");
+        public string FooterText => Loc.Format($"Fly {result.Distance:N2} ly to {result.Destination.Station} in {DestinationSystem}");
         public List<ApiTradeCommodity> Commodities => [.. result.Commodities.Select(x => new ApiTradeCommodity(x.Name,
                                                                                                                $"{x.Amount:N0}",
                                                                                                                $"{x.SourceCommodity.BuyPrice:N0}",

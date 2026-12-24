@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Colonisation.Planner;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Colonisation.Planner;
 using ODEliteTracker.ViewModels;
 using ODEliteTracker.ViewModels.ModelViews.SystemMap;
 using ODMVVM.Colonisation;
@@ -16,23 +17,23 @@ namespace ODEliteTracker.Controls.SystemMap
             if (slot.Build is { } used && planner.FindBuild(used.Id) is { } build)
             {
                 AddTitle(menu, used.Name);
-                var change = AddItem(menu, "Change to");
+                var change = AddItem(menu, Loc.Get("Change to"));
                 AddAssets(change, planner.GetAssets(slot.Body, slot.Type), info => planner.ChangeType(build, info));
 
-                var status = AddItem(menu, "Status");
+                var status = AddItem(menu, Loc.Get("Status"));
                 foreach (var choice in ColonyBuildVM.StatusChoices)
                     AddItem(status, choice.Name, () => build.Status = choice);
 
-                AddItem(menu, "Remove", () => planner.Remove(build));
+                AddItem(menu, Loc.Get("Remove"), () => planner.Remove(build));
                 return menu;
             }
 
-            var name = slot.Body.Name.Length > 0 ? slot.Body.Name : "Star";
+            var name = slot.Body.Name.Length > 0 ? slot.Body.Name : Loc.Get("Star");
             AddTitle(menu, slot.Type switch
             {
-                MapSlotType.Orbital => $"Add in orbit of {name}",
-                MapSlotType.Surface => $"Add on the surface of {name}",
-                _ => $"Add at {name}",
+                MapSlotType.Orbital => Loc.Format($"Add in orbit of {name}"),
+                MapSlotType.Surface => Loc.Format($"Add on the surface of {name}"),
+                _ => Loc.Format($"Add at {name}"),
             });
             AddAssets(menu, planner.GetAssets(slot.Body, slot.Type), info => planner.AddBuild(info, slot.Body.Id));
             return menu;
@@ -41,10 +42,10 @@ namespace ODEliteTracker.Controls.SystemMap
         public static ContextMenu CreateShare(ColonyPlannerViewModel planner)
         {
             var menu = new ContextMenu();
-            AddItem(menu, "Copy Share Code", () => planner.CopyCodeCommand.Execute(null));
-            AddItem(menu, "Copy Link", () => planner.CopyLinkCommand.Execute(null));
-            AddItem(menu, "Open Link", () => planner.OpenLinkCommand.Execute(null));
-            AddItem(menu, "Export to File", () => planner.ExportCommand.Execute(null));
+            AddItem(menu, Loc.Get("Copy Share Code"), () => planner.CopyCodeCommand.Execute(null));
+            AddItem(menu, Loc.Get("Copy Link"), () => planner.CopyLinkCommand.Execute(null));
+            AddItem(menu, Loc.Get("Open Link"), () => planner.OpenLinkCommand.Execute(null));
+            AddItem(menu, Loc.Get("Export to File"), () => planner.ExportCommand.Execute(null));
             return menu;
         }
 
@@ -58,7 +59,7 @@ namespace ODEliteTracker.Controls.SystemMap
                     // The sizes of a settlement can be of different tiers
                     if (kind.Key == ColonyAssetKind.Settlement)
                         break;
-                    AddTitle(item, $"Tier {tier.Key}");
+                    AddTitle(item, Loc.Format($"Tier {tier.Key}"));
                     foreach (var info in tier)
                         AddItem(item, info.Name, () => pick(info));
                 }
@@ -71,7 +72,7 @@ namespace ODEliteTracker.Controls.SystemMap
                     var sizes = AddItem(item, group.Key);
                     foreach (var tier in group.GroupBy(x => x.Asset.Tier).OrderBy(x => x.Key))
                     {
-                        AddTitle(sizes, $"Tier {tier.Key}");
+                        AddTitle(sizes, Loc.Format($"Tier {tier.Key}"));
                         foreach (var info in tier)
                             AddItem(sizes, info.Name[group.Key.Length..].Trim(' ', '[', ']'), () => pick(info));
                     }

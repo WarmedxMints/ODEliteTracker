@@ -1,4 +1,5 @@
-﻿using ODMVVM.Colonisation;
+﻿using ODEliteTracker.Localisation;
+using ODMVVM.Colonisation;
 using ODMVVM.SystemMap;
 
 namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
@@ -11,16 +12,16 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
             Name = name;
             Type = type;
             CanBuildOnSurface = body.Landable || body.SurfaceSlots > 0;
-            Orbital = body.OrbitalSlots is { } slots ? $"{used.Orbital} of {slots} used" : $"{used.Orbital} used";
-            OrbitalNote = body.OrbitalSlots is null ? "How many there are can't be worked out. Count the circles in the game's colonisation map." : string.Empty;
-            Surface = $"{used.Surface} of {body.SurfaceSlots} used";
-            SurfaceNote = body.KnownSurfaceSlots is null ? "Estimated" : $"Set by you, estimated {ConstructionSlots.GetSurfaceSlots(body)}";
+            Orbital = body.OrbitalSlots is { } slots ? Loc.Format($"{used.Orbital} of {slots} used") : Loc.Format($"{used.Orbital} used");
+            OrbitalNote = body.OrbitalSlots is null ? Loc.Get("How many there are can't be worked out. Count the circles in the game's colonisation map.") : string.Empty;
+            Surface = Loc.Format($"{used.Surface} of {body.SurfaceSlots} used");
+            SurfaceNote = body.KnownSurfaceSlots is null ? Loc.Get("Estimated") : Loc.Format($"Set by you, estimated {ConstructionSlots.GetSurfaceSlots(body)}");
             if (isClosed)
-                (Orbital, OrbitalNote, Surface, SurfaceNote) = ("None", string.Empty, "None", string.Empty);
+                (Orbital, OrbitalNote, Surface, SurfaceNote) = (Loc.Get("None"), string.Empty, Loc.Get("None"), string.Empty);
             Economies = [.. system.GetBodyEconomies(body.Id).Select(x =>
             {
                 var modifiers = system.GetModifiers(body.Id, x);
-                return new MapDetail(ColonyEconomyVM.GetName(x), modifiers.Count == 0 ? "No change" : string.Join("\n", modifiers.Select(y => $"{y.Value * 100:+0;-0}% {y.Reason}")));
+                return new MapDetail(ColonyEconomyVM.GetName(x), modifiers.Count == 0 ? Loc.Get("No change") : string.Join("\n", modifiers.Select(y => $"{y.Value * 100:+0;-0}% {y.Reason}")));
             })];
         }
 

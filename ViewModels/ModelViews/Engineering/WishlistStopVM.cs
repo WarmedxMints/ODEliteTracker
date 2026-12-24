@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Engineering;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Engineering;
 using ODMVVM.Commands;
 using ODMVVM.Helpers.Engineering;
 using System.Windows.Input;
@@ -25,13 +26,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
             return new(number, stop.Engineer.Name, $"{stop.Engineer.System.Name} / {stop.Engineer.Base}", work)
             {
                 IsHere = isHere,
-                Travel = isHere ? "You are here" : GetTravel(stop.Distance, showJumps ? stop.Jumps : null),
+                Travel = isHere ? Loc.Get("You are here") : GetTravel(stop.Distance, showJumps ? stop.Jumps : null),
                 CopyCommand = new ODRelayCommand(_ => copy(stop.Engineer.System.Name))
             };
         }
 
         /// <summary>For upgrades, which most large stations can do.</summary>
-        public static WishlistStopVM CreateShop(int number, IReadOnlyList<string> work) => new(number, "Pioneer Supplies", "at a station on the way", work);
+        public static WishlistStopVM CreateShop(int number, IReadOnlyList<string> work) => new(number, Loc.Get("Pioneer Supplies"), Loc.Get("at a station on the way"), work);
 
         public int Number { get; }
         public string Name { get; }
@@ -45,6 +46,6 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
 
         /// <param name="jumps">Null if not known.</param>
         public static string GetTravel(double distance, int? jumps) =>
-            jumps == null ? $"{distance:N1} ly" : $"{distance:N1} ly, {jumps} {(jumps == 1 ? "jump" : "jumps")}";
+            jumps == null ? $"{distance:N1} ly" : $"{distance:N1} ly, {Loc.Count(jumps.Value, $"{jumps} jump", $"{jumps} jumps")}";
     }
 }

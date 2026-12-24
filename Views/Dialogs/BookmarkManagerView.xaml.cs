@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.ViewModels;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.ViewModels;
 using ODMVVM.Services.MessageBox;
 using ODMVVM.Views;
 using System.Windows;
@@ -39,7 +40,7 @@ namespace ODEliteTracker.Views.Dialogs
             if (sender is not BookmarkManagerViewModel vm)
                 return;
 
-            var result = ODDialogService.ShowWithOwner(null, "Unsaved Bookmarks", $"You have unsaved bookmarks changes\nWould you like to save?", MessageBoxButton.YesNo);
+            var result = ODDialogService.ShowWithOwner(null, Loc.Get("Unsaved Bookmarks"), Loc.Get("You have unsaved bookmark changes\nWould you like to save?"), MessageBoxButton.YesNo);
 
             if (result == MessageBoxResult.Yes)
             {

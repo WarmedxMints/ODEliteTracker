@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Ship;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Ship;
 using ODMVVM.Extensions;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
@@ -27,12 +28,12 @@ namespace ODEliteTracker.ViewModels.ModelViews
         }
         public bool HasScoopBool => info.HasScoop;
         public bool NeedsLargePad => info.Size == ODMVVM.Helpers.ShipSize.L;
-        public string HasScoop => info.HasScoop ? string.Empty : $"No Fuel Scoop!";
-        public string HasScoopYesNo => info.HasScoop ? "Yes" : "No";
+        public string HasScoop => info.HasScoop ? string.Empty : Loc.Get("No Fuel Scoop!");
+        public string HasScoopYesNo => info.HasScoop ? Loc.Get("Yes") : Loc.Get("No");
         public bool HasAFMUBool => info.Modules.FirstOrDefault(x => x.Item.StartsWith("Int_Repairer", StringComparison.OrdinalIgnoreCase)) != null;
-        public string HasAFMU => HasAFMUBool ? "Yes" : "No";
+        public string HasAFMU => HasAFMUBool ? Loc.Get("Yes") : Loc.Get("No");
         public bool HasDSSBool => info.Modules.FirstOrDefault(x => x.Item.StartsWith("Int_DetailedSurfaceScanner", StringComparison.OrdinalIgnoreCase)) != null;
-        public string HasDSS => HasDSSBool ? "Yes" : "No";
+        public string HasDSS => HasDSSBool ? Loc.Get("Yes") : Loc.Get("No");
         public int CargoCapacity => info.CargoCapacity;
         public double CurrentCargo => info.CurrentCargoCount;
         public double TotalRange => info.CalcTotalRange();
@@ -49,21 +50,21 @@ namespace ODEliteTracker.ViewModels.ModelViews
         {
             get
             {
-                return $"Cargo {CargoCount} / {CargoCapacity}";
+                return Loc.Format($"Cargo {CargoCount} / {CargoCapacity}");
             }
         }
         public string CargoRemaining
         {
             get
             {
-                return $"{CargoCapacity - CargoCount} Unused";
+                return Loc.Format($"{CargoCapacity - CargoCount} Unused");
             }
         }
         public string CargoRemainingValue
         {
             get
             {
-                return $"Cargo Space {CargoCapacity - CargoCount}";
+                return Loc.Format($"Cargo Space {CargoCapacity - CargoCount}");
             }
         }
         public ObservableCollection<ShipCargoVM> ShipCargo { get; set; } = [];

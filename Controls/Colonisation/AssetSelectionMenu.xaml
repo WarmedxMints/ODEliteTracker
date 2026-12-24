@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Colonisation.AssetSelectionMenu"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Colonisation"
@@ -14,7 +15,7 @@
                       HorizontalAlignment="Center"
                       VerticalAlignment="Center"
                       x:Name="BuildBtn"
-                      ToolTip="Select Build"
+                      ToolTip="{loc:Text 'Select Build'}"
                       Margin="10,10"
                       Width="35"
                       Height="35">
@@ -39,267 +40,267 @@
                         <StackPanel Orientation="Vertical" />
                     </ItemsPanelTemplate>
                 </Menu.ItemsPanel>
-                <MenuItem Header="Starport"
+                <MenuItem Header="{loc:Text 'Starport'}"
                           Style="{DynamicResource EliteMenuStyle}">
                     <Separator Style="{DynamicResource AssestMenuSeparatorStyle}"
                                Tag="Tier 1" />
-                    <MenuItem Header="Outpost [Primary Port]"
+                    <MenuItem Header="{loc:Text 'Outpost [Primary Port]'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.OutpostP}" />
-                    <MenuItem Header="Outpost"
+                    <MenuItem Header="{loc:Text 'Outpost'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.Outpost}" />
                     <Separator Style="{DynamicResource AssestMenuSeparatorStyle}"
                                Tag="Tier 2" />
-                    <MenuItem Header="Coriolis / Asteroid Base [Primary Port]"
+                    <MenuItem Header="{loc:Text 'Coriolis / Asteroid Base [Primary Port]'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.Starport_T2P}" />
-                    <MenuItem Header="Coriolis / Asteroid Base"
+                    <MenuItem Header="{loc:Text 'Coriolis / Asteroid Base'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.Starport_T2}" />
                     <Separator Style="{DynamicResource AssestMenuSeparatorStyle}"
                                Tag="Tier 3" />
-                    <MenuItem Header="Ocellus / Orbis [Primary Port]"
+                    <MenuItem Header="{loc:Text 'Ocellus / Orbis [Primary Port]'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.Starport_T3P}" />
-                    <MenuItem Header="Ocellus / Orbis"
+                    <MenuItem Header="{loc:Text 'Ocellus / Orbis'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.Starport_T3}" />
-                    <MenuItem Header="Dodec [Primary Port]"
+                    <MenuItem Header="{loc:Text 'Dodec [Primary Port]'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.DodecP}" />
-                    <MenuItem Header="Dodec"
+                    <MenuItem Header="{loc:Text 'Dodec'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.Dodec}" />
                 </MenuItem>
-                <MenuItem Header="Installation"
+                <MenuItem Header="{loc:Text 'Installation'}"
                           Style="{DynamicResource EliteMenuStyle}">
                     <Separator Style="{DynamicResource AssestMenuSeparatorStyle}"
                                Tag="Tier 1" />
-                    <MenuItem Header="Satellite / Communication Station"
+                    <MenuItem Header="{loc:Text 'Satellite / Communication Station'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.Satellite_Comms}" />
-                    <MenuItem Header="Space Farm"
+                    <MenuItem Header="{loc:Text 'Space Farm'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.SpaceFarm}" />
-                    <MenuItem Header="Pirate Base"
+                    <MenuItem Header="{loc:Text 'Pirate Base'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.PirateInstallation}" />
-                    <MenuItem Header="Mining Outpost"
+                    <MenuItem Header="{loc:Text 'Mining Outpost'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.MiningOutpost}" />
-                    <MenuItem Header="Relay Station"
+                    <MenuItem Header="{loc:Text 'Relay Station'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.RelayStation}" />
                     <Separator Style="{DynamicResource AssestMenuSeparatorStyle}"
                                Tag="Tier 2" />
-                    <MenuItem Header="Military"
+                    <MenuItem Header="{loc:Text 'Military'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.MilitaryInstallation}" />
-                    <MenuItem Header="Security Station"
+                    <MenuItem Header="{loc:Text 'Security Station'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.SecurityStation}" />
-                    <MenuItem Header="Government"
+                    <MenuItem Header="{loc:Text 'Government'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.GovernmentInstallation}" />
-                    <MenuItem Header="Medical"
+                    <MenuItem Header="{loc:Text 'Medical'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.MedicalInstallation}" />
-                    <MenuItem Header="Research Station"
+                    <MenuItem Header="{loc:Text 'Research Station'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.ResearchStation}" />
-                    <MenuItem Header="Tourist"
+                    <MenuItem Header="{loc:Text 'Tourist'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.TouristInstallation}" />
-                    <MenuItem Header="Bar"
+                    <MenuItem Header="{loc:Text 'Bar'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.BarInstallation}" />
                 </MenuItem>
-                <MenuItem Header="Surface Outpost"
+                <MenuItem Header="{loc:Text 'Surface Outpost'}"
                           Style="{DynamicResource EliteMenuStyle}">
                     <Separator Style="{DynamicResource AssestMenuSeparatorStyle}"
                                Tag="Tier 1" />
-                    <MenuItem Header="Outpost"
+                    <MenuItem Header="{loc:Text 'Outpost'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.SurfaceOutpostT1}" />
                     <Separator Style="{DynamicResource AssestMenuSeparatorStyle}"
                                Tag="Tier 3" />
-                    <MenuItem Header="Outpost"
+                    <MenuItem Header="{loc:Text 'Outpost'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.SurfaceOutpostT3}" />
                 </MenuItem>
-                <MenuItem Header="Settlement"
+                <MenuItem Header="{loc:Text 'Settlement'}"
                           Style="{DynamicResource EliteMenuStyle}">
                     <Separator Style="{DynamicResource AssestMenuSeparatorStyle}"
                                Tag="Tier 1" />
-                    <MenuItem Header="Agriculture"
+                    <MenuItem Header="{loc:Text 'Agriculture'}"
                               Style="{DynamicResource EliteMenuStyle}">
                         <Separator Style="{DynamicResource AssestMenuSeparatorStyle}"
                                    Tag="Tier 1" />
-                        <MenuItem Header="Small"
+                        <MenuItem Header="{loc:Text 'Small'}"
                                   Style="{DynamicResource EliteMenuStyle}"
                                   Command="{Binding ElementName=Root, Path=Command}"
                                   CommandParameter="{x:Static colonisationVM:ColonisationBuild.SettlementAgriSmall}" />
-                        <MenuItem Header="Medium"
+                        <MenuItem Header="{loc:Text 'Medium'}"
                                   Style="{DynamicResource EliteMenuStyle}"
                                   Command="{Binding ElementName=Root, Path=Command}"
                                   CommandParameter="{x:Static colonisationVM:ColonisationBuild.SettlementAgriMedium}" />
                         <Separator Style="{DynamicResource AssestMenuSeparatorStyle}"
                                    Tag="Tier 2" />
-                        <MenuItem Header="Large"
+                        <MenuItem Header="{loc:Text 'Large'}"
                                   Style="{DynamicResource EliteMenuStyle}"
                                   Command="{Binding ElementName=Root, Path=Command}"
                                   CommandParameter="{x:Static colonisationVM:ColonisationBuild.SettlementAgriLarge}" />
                     </MenuItem>
-                    <MenuItem Header="Extraction"
+                    <MenuItem Header="{loc:Text 'Extraction'}"
                               Style="{DynamicResource EliteMenuStyle}">
                         <Separator Style="{DynamicResource AssestMenuSeparatorStyle}"
                                    Tag="Tier 1" />
-                        <MenuItem Header="Small"
+                        <MenuItem Header="{loc:Text 'Small'}"
                                   Style="{DynamicResource EliteMenuStyle}"
                                   Command="{Binding ElementName=Root, Path=Command}"
                                   CommandParameter="{x:Static colonisationVM:ColonisationBuild.SettlementExtractionSmall}" />
-                        <MenuItem Header="Medium"
+                        <MenuItem Header="{loc:Text 'Medium'}"
                                   Style="{DynamicResource EliteMenuStyle}"
                                   Command="{Binding ElementName=Root, Path=Command}"
                                   CommandParameter="{x:Static colonisationVM:ColonisationBuild.SettlementExtractionMedium}" />
                         <Separator Style="{DynamicResource AssestMenuSeparatorStyle}"
                                    Tag="Tier 2" />
-                        <MenuItem Header="Large"
+                        <MenuItem Header="{loc:Text 'Large'}"
                                   Style="{DynamicResource EliteMenuStyle}"
                                   Command="{Binding ElementName=Root, Path=Command}"
                                   CommandParameter="{x:Static colonisationVM:ColonisationBuild.SettlementExtractionLarge}" />
                     </MenuItem>
-                    <MenuItem Header="Industrial"
+                    <MenuItem Header="{loc:Text 'Industrial'}"
                               Style="{DynamicResource EliteMenuStyle}">
                         <Separator Style="{DynamicResource AssestMenuSeparatorStyle}"
                                    Tag="Tier 1" />
-                        <MenuItem Header="Small"
+                        <MenuItem Header="{loc:Text 'Small'}"
                                   Style="{DynamicResource EliteMenuStyle}"
                                   Command="{Binding ElementName=Root, Path=Command}"
                                   CommandParameter="{x:Static colonisationVM:ColonisationBuild.SettlementIndustrialSmall}" />
-                        <MenuItem Header="Medium"
+                        <MenuItem Header="{loc:Text 'Medium'}"
                                   Style="{DynamicResource EliteMenuStyle}"
                                   Command="{Binding ElementName=Root, Path=Command}"
                                   CommandParameter="{x:Static colonisationVM:ColonisationBuild.SettlementIndustrialMedium}" />
                         <Separator Style="{DynamicResource AssestMenuSeparatorStyle}"
                                    Tag="Tier 2" />
-                        <MenuItem Header="Large"
+                        <MenuItem Header="{loc:Text 'Large'}"
                                   Style="{DynamicResource EliteMenuStyle}"
                                   Command="{Binding ElementName=Root, Path=Command}"
                                   CommandParameter="{x:Static colonisationVM:ColonisationBuild.SettlementIndustrialLarge}" />
                     </MenuItem>
-                    <MenuItem Header="Military"
+                    <MenuItem Header="{loc:Text 'Military'}"
                               Style="{DynamicResource EliteMenuStyle}">
                         <Separator Style="{DynamicResource AssestMenuSeparatorStyle}"
                                    Tag="Tier 1" />
-                        <MenuItem Header="Small"
+                        <MenuItem Header="{loc:Text 'Small'}"
                                   Style="{DynamicResource EliteMenuStyle}"
                                   Command="{Binding ElementName=Root, Path=Command}"
                                   CommandParameter="{x:Static colonisationVM:ColonisationBuild.SettlementMiltarySmall}" />
-                        <MenuItem Header="Medium"
+                        <MenuItem Header="{loc:Text 'Medium'}"
                                   Style="{DynamicResource EliteMenuStyle}"
                                   Command="{Binding ElementName=Root, Path=Command}"
                                   CommandParameter="{x:Static colonisationVM:ColonisationBuild.SettlementMiltaryMedium}" />
                         <Separator Style="{DynamicResource AssestMenuSeparatorStyle}"
                                    Tag="Tier 2" />
-                        <MenuItem Header="Large"
+                        <MenuItem Header="{loc:Text 'Large'}"
                                   Style="{DynamicResource EliteMenuStyle}"
                                   Command="{Binding ElementName=Root, Path=Command}"
                                   CommandParameter="{x:Static colonisationVM:ColonisationBuild.SettlementMiltaryLarge}" />
                     </MenuItem>
                     <Separator Style="{DynamicResource AssestMenuSeparatorStyle}"
                                Tag="Tier 2" />
-                    <MenuItem Header="Research Bio"
+                    <MenuItem Header="{loc:Text 'Research Bio'}"
                               Style="{DynamicResource EliteMenuStyle}">
-                        <MenuItem Header="Small"
+                        <MenuItem Header="{loc:Text 'Small'}"
                                   Style="{DynamicResource EliteMenuStyle}"
                                   Command="{Binding ElementName=Root, Path=Command}"
                                   CommandParameter="{x:Static colonisationVM:ColonisationBuild.SettlementResearchBioSmall}" />
-                        <MenuItem Header="Medium"
+                        <MenuItem Header="{loc:Text 'Medium'}"
                                   Style="{DynamicResource EliteMenuStyle}"
                                   Command="{Binding ElementName=Root, Path=Command}"
                                   CommandParameter="{x:Static colonisationVM:ColonisationBuild.SettlementResearchBioMedium}" />
-                        <MenuItem Header="Large"
+                        <MenuItem Header="{loc:Text 'Large'}"
                                   Style="{DynamicResource EliteMenuStyle}"
                                   Command="{Binding ElementName=Root, Path=Command}"
                                   CommandParameter="{x:Static colonisationVM:ColonisationBuild.SettlementResearchBioLarge}" />
                     </MenuItem>
-                    <MenuItem Header="Tourism"
+                    <MenuItem Header="{loc:Text 'Tourism'}"
                               Style="{DynamicResource EliteMenuStyle}">
-                        <MenuItem Header="Small"
+                        <MenuItem Header="{loc:Text 'Small'}"
                                   Style="{DynamicResource EliteMenuStyle}"
                                   Command="{Binding ElementName=Root, Path=Command}"
                                   CommandParameter="{x:Static colonisationVM:ColonisationBuild.SettlementTourismSmall}" />
-                        <MenuItem Header="Medium"
+                        <MenuItem Header="{loc:Text 'Medium'}"
                                   Style="{DynamicResource EliteMenuStyle}"
                                   Command="{Binding ElementName=Root, Path=Command}"
                                   CommandParameter="{x:Static colonisationVM:ColonisationBuild.SettlementTourismMedium}" />
-                        <MenuItem Header="Large"
+                        <MenuItem Header="{loc:Text 'Large'}"
                                   Style="{DynamicResource EliteMenuStyle}"
                                   Command="{Binding ElementName=Root, Path=Command}"
                                   CommandParameter="{x:Static colonisationVM:ColonisationBuild.SettlementTourismLarge}" />
                     </MenuItem>
                 </MenuItem>
-                <MenuItem Header="Hub"
+                <MenuItem Header="{loc:Text 'Hub'}"
                           Style="{DynamicResource EliteMenuStyle}">
                     <Separator Style="{DynamicResource AssestMenuSeparatorStyle}"
                                Tag="Tier 2" />
-                    <MenuItem Header="Extraction"
+                    <MenuItem Header="{loc:Text 'Extraction'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.HubExtraction}" />
-                    <MenuItem Header="Civilian"
+                    <MenuItem Header="{loc:Text 'Civilian'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.HubCivilian}" />
-                    <MenuItem Header="Exploration"
+                    <MenuItem Header="{loc:Text 'Exploration'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.HubExploration}" />
-                    <MenuItem Header="Outpost"
+                    <MenuItem Header="{loc:Text 'Outpost'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.HubOutpost}" />
-                    <MenuItem Header="Scientific"
+                    <MenuItem Header="{loc:Text 'Scientific'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.HubScientific}" />
-                    <MenuItem Header="Military"
+                    <MenuItem Header="{loc:Text 'Military'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.HubMilitary}" />
-                    <MenuItem Header="Refinery"
+                    <MenuItem Header="{loc:Text 'Refinery'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.HubRefinery}" />
-                    <MenuItem Header="High Tech"
+                    <MenuItem Header="{loc:Text 'High Tech'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.HubHighTech}" />
-                    <MenuItem Header="Industrial"
+                    <MenuItem Header="{loc:Text 'Industrial'}"
                               Style="{DynamicResource EliteMenuStyle}"
                               Command="{Binding ElementName=Root, Path=Command}"
                               CommandParameter="{x:Static colonisationVM:ColonisationBuild.HubIndustrial}" />

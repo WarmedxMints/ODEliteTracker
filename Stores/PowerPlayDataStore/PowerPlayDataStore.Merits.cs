@@ -1,4 +1,5 @@
 ﻿using EliteJournalReader.Events;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.PowerPlay;
 
 namespace ODEliteTracker.Stores
@@ -91,7 +92,7 @@ namespace ODEliteTracker.Stores
                 AddMerits(ppData, value);
                 if (storedMerits > 0)
                 {
-                    ppData.MeritList.Add(new("Unknown", storedMerits));
+                    ppData.MeritList.Add(new(Loc.Later("Unknown"), storedMerits));
                     storedMerits = 0;
                 }
                 UpdateSystemIfLive(CurrentSystem);

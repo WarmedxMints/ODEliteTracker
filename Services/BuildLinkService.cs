@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Colonisation.Planner;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Colonisation.Planner;
 using ODEliteTracker.Models.Engineering;
 using ODEliteTracker.ViewModels;
 using ODEliteTracker.Views.Dialogs;
@@ -13,8 +14,8 @@ namespace ODEliteTracker.Services
     /// <summary>Adds builds from links on websites to the ship editor, a wishlist or both, and colony plans to the planner. Any website can have one, so it always asks first.</summary>
     public sealed class BuildLinkService(MainViewModel main, NavigationService navigation, ISharedInstancePool pool)
     {
-        private const string Title = "Import Build";
-        private const string PlanTitle = "Import Colony Plan";
+        private static string Title => Loc.Get("Import Build");
+        private static string PlanTitle => Loc.Get("Import Colony Plan");
         private const int MaxNameLength = 60;
 
         private string? link;
@@ -77,7 +78,7 @@ namespace ODEliteTracker.Services
 
                 if (!main.IsJournalLive)
                 {
-                    Show("Elite Tracker needs to read your journals before it can import a build.");
+                    Show(Loc.Get("Elite Tracker needs to read your journals before it can import a build."));
                     return;
                 }
 
@@ -99,7 +100,7 @@ namespace ODEliteTracker.Services
         {
             if (!main.IsJournalLive)
             {
-                Show("Elite Tracker needs to read your journals before it can import a plan.", PlanTitle);
+                Show(Loc.Get("Elite Tracker needs to read your journals before it can import a plan."), PlanTitle);
                 return;
             }
 
@@ -161,7 +162,7 @@ namespace ODEliteTracker.Services
             }
         }
 
-        private static void Show(string message, string title = Title) => ODDialogService.ShowWithOwner(Application.Current.MainWindow, title, message);
+        private static void Show(string message, string? title = null) => ODDialogService.ShowWithOwner(Application.Current.MainWindow, title ?? Title, message);
 
         /// <summary>The name is someone else's, so keep it to one short line.</summary>
         private static string GetName(string name)

@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Notifications;
 
 namespace ODEliteTracker.Stores
@@ -43,7 +44,7 @@ namespace ODEliteTracker.Stores
 
         private void FleetCarrierTimer_CountDownFinishedEvent(object? sender, EventArgs e)
         {
-            var args = new NotificationArgs("Fleet Carrier", ["Carrier Cooldown Complete"], Models.Settings.NotificationOptions.FleetCarrierReady);
+            var args = new NotificationArgs(Loc.Get("Fleet Carrier"), [Loc.Get("Carrier Cooldown Complete")], Models.Settings.NotificationOptions.FleetCarrierReady);
 
             notificationService.ShowBasicNotification(args);
 
@@ -55,7 +56,7 @@ namespace ODEliteTracker.Stores
 
         private void SquadFleetCarrierTimer_CountDownFinishedEvent(object? sender, EventArgs e)
         {
-            var args = new NotificationArgs("Sqaudron Fleet Carrier", ["Carrier Cooldown Complete"], Models.Settings.NotificationOptions.SqaudCarrierReady);
+            var args = new NotificationArgs(Loc.Get("Squadron Fleet Carrier"), [Loc.Get("Carrier Cooldown Complete")], Models.Settings.NotificationOptions.SqaudCarrierReady);
 
             notificationService.ShowBasicNotification(args);
 

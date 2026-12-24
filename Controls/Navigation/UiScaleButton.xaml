@@ -1,6 +1,7 @@
 ﻿<controls:UtilNavigationButton  x:Class="ODEliteTracker.Controls.Navigation.UiScaleButton"
                                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                                xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
                                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                                 xmlns:local="clr-namespace:ODEliteTracker.Controls.Navigation"
@@ -41,7 +42,7 @@
                 <ToolTip Placement="Right"
                          VerticalOffset="3"
                          HorizontalOffset="5"
-                         Content="UI Scale Settings">
+                         Content="{loc:Text 'UI Scale Settings'}">
                 </ToolTip>
             </ToggleButton.ToolTip>
         </ToggleButton>
@@ -68,7 +69,7 @@
                         <ColumnDefinition />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="UI Scale"
+                    <TextBlock Text="{loc:Text 'UI Scale'}"
                                Grid.ColumnSpan="2"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center" />
@@ -89,7 +90,7 @@
                                VerticalAlignment="Center" />
 
                     <Button Style="{DynamicResource EliteStyleButton}"
-                            Content="Reset"
+                            Content="{loc:Text 'Reset'}"
                             Grid.Row="2"
                             Grid.Column="1"
                             Click="Button_Click"

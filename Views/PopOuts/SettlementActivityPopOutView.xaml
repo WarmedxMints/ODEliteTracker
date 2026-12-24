@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.PopOuts.SettlementActivityPopOutView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views.PopOuts"
@@ -12,7 +13,7 @@
     <spinner:EDLoaderControl IsBusy="{Binding IsBusy}"
                              OverlayBackground="{DynamicResource Overlay_CardBackground}"
                              AccentBrush="{DynamicResource Overlay_ForegroundBrush}"
-                             StatusText="Parsing BGS Logs"
+                             StatusText="{loc:Text 'Parsing BGS Logs'}"
                              StatusFontSize="{DynamicResource AppFontExLarge}"
                              Grid.RowSpan="2"
                              Grid.Row="1">
@@ -37,7 +38,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <TextBlock Text="Settlement Name"
+                <TextBlock Text="{loc:Text 'Settlement Name'}"
                            Margin="0,5"
                            Grid.Column="0"
                            Grid.Row="0" />
@@ -46,7 +47,7 @@
                            Grid.Column="1"
                            Grid.Row="0" />
 
-                <TextBlock Text="Kills"
+                <TextBlock Text="{loc:Text 'Kills'}"
                            Margin="0,5"
                            Grid.Column="0"
                            Grid.Row="1" />
@@ -55,7 +56,7 @@
                            Grid.Column="1"
                            Grid.Row="1" />
 
-                <TextBlock Text="Activity Type"
+                <TextBlock Text="{loc:Text 'Activity Type'}"
                            Margin="0,5"
                            Grid.Column="0"
                            Grid.Row="2" />
@@ -64,7 +65,7 @@
                            Grid.Column="1"
                            Grid.Row="2" />
 
-                <TextBlock Text="Victim Faction"
+                <TextBlock Text="{loc:Text 'Victim Faction'}"
                            Margin="0,5"
                            Grid.Column="0"
                            Grid.Row="3" />
@@ -73,7 +74,7 @@
                            Grid.Column="1"
                            Grid.Row="3" />
 
-                <TextBlock Text="Supprting Faction"
+                <TextBlock Text="{loc:Text 'Supporting Faction'}"
                            Margin="0,5"
                            Visibility="{Binding SettlementActivityVM.DisplayBonds}"
                            Grid.Column="0"
@@ -84,7 +85,7 @@
                            Grid.Column="1"
                            Grid.Row="4" />
 
-                <TextBlock Text="Total Bonds"
+                <TextBlock Text="{loc:Text 'Total Bonds'}"
                            Margin="0,5"
                            Visibility="{Binding SettlementActivityVM.DisplayBonds}"
                            Grid.Column="0"

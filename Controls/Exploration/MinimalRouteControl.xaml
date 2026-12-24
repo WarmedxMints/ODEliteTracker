@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Exploration.MinimalRouteControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
@@ -32,15 +33,15 @@
                 <Setter Property="ContextMenu">
                     <Setter.Value>
                         <ContextMenu Placement="Top">
-                            <MenuItem Header="Open On Spansh"
+                            <MenuItem Header="{loc:Text 'Open On Spansh'}"
                                       Command="{Binding Data.OpenSpanshCommand, Source={StaticResource proxy}}"
                                       CommandParameter="{Binding }"
                                       Style="{StaticResource EliteContextMenuItemStyle}" />
-                            <MenuItem Header="Copy Name To Clipboard"
+                            <MenuItem Header="{loc:Text 'Copy Name To Clipboard'}"
                                       Command="{Binding Data.CopyToClipboardCommand, Source={StaticResource proxy}}"
                                       CommandParameter="{Binding Name}"
                                       Style="{StaticResource EliteContextMenuItemStyle}" />
-                            <MenuItem Header="Copy Address To Clipboard"
+                            <MenuItem Header="{loc:Text 'Copy Address To Clipboard'}"
                                       Command="{Binding Data.CopyToClipboardCommand, Source={StaticResource proxy}}"
                                       CommandParameter="{Binding Address}"
                                       Style="{StaticResource EliteContextMenuItemStyle}" />
@@ -67,7 +68,7 @@
                 </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
             <!--1-->
-            <DataGridTemplateColumn Header="NAME"
+            <DataGridTemplateColumn Header="{loc:Text 'NAME'}"
                                     Width="*">
                 <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate>
@@ -96,7 +97,7 @@
                 </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTextColumn Header="VALUE"
+            <DataGridTextColumn Header="{loc:Text 'VALUE'}"
                                 Width="100"
                                 Binding="{Binding EsimatedValueString}"
                                 HeaderStyle="{StaticResource ExplorationDataGridHeaderCenter}"

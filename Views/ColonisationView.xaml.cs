@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.ViewModels;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.ViewModels;
 using ODEliteTracker.ViewModels.ModelViews.Colonisation;
 using ODMVVM.Services.MessageBox;
 using System.Windows;
@@ -39,7 +40,7 @@ namespace ODEliteTracker.Views
         {
             if (DataContext is ColonisationViewModel vm)
             {
-                var mb = ODDialogService.ShowWithOwner(Window.GetWindow(this), "Save Colonisation Route Changes?", "Warning : You have unsaved changes that will be lost!\nWould you like to save?", MessageBoxButton.YesNo);
+                var mb = ODDialogService.ShowWithOwner(Window.GetWindow(this), Loc.Get("Save Colonisation Route Changes?"), Loc.Get("Warning : You have unsaved changes that will be lost!\nWould you like to save?"), MessageBoxButton.YesNo);
 
                 if (mb == MessageBoxResult.Yes)
                 {

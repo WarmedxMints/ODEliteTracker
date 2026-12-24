@@ -1,4 +1,5 @@
-﻿using EliteJournalReader;
+﻿using ODEliteTracker.Localisation;
+using EliteJournalReader;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Exploration;
 using ODMVVM.Helpers;
@@ -28,7 +29,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 }
             }
         }
-        public string StateString => State.GetEnumDescription();
+        public string StateString => State.GetText();
         private bool isAvailableInRegion = true;
         public bool IsAvailableInRegion
         {

@@ -1,6 +1,7 @@
 ﻿using ODEliteTracker.Controls;
 using System.Windows.Media;
 using Newtonsoft.Json.Linq;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Stores;
@@ -42,7 +43,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
         private readonly SettingsStore settings;
         private readonly InstanceLease<ColonisationDepotsContainer> depotsLease;
         private readonly ColonisationDepotsContainer depotsContainer;
-        public override string Name => "Shopping List";
+        public override string Name => Loc.Get("Shopping List");
 
         public override bool IsLive => colonisationStore.IsLive;
 

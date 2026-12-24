@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:ODEliteTracker.Controls"
                     xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
                     xmlns:buttons="clr-namespace:ODEliteTracker.Controls.Buttons">
     <Style TargetType="CheckBox"
@@ -41,11 +42,11 @@
                                         Background="{DynamicResource PrimaryForeground}" />
                             </Border>
                         </BulletDecorator.Bullet>
-                        <ContentPresenter Margin="5,0,0,0"
-                                          x:Name="ContentPresenter"
-                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                          RecognizesAccessKey="True" />
+                        <controls:FittingContent Margin="5,0,0,0"
+                                                 x:Name="ContentPresenter"
+                                                 HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                 VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                 RecognizesAccessKey="True" />
                     </BulletDecorator>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked"
@@ -115,11 +116,11 @@
                                               Kind="Remove" />
                             </Border>
                         </BulletDecorator.Bullet>
-                        <ContentPresenter Margin="5,0,0,0"
-                                          x:Name="ContentPresenter"
-                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                          RecognizesAccessKey="True" />
+                        <controls:FittingContent Margin="5,0,0,0"
+                                                 x:Name="ContentPresenter"
+                                                 HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                 VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                 RecognizesAccessKey="True" />
                     </BulletDecorator>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked"
@@ -187,11 +188,11 @@
                                         Background="{DynamicResource PrimaryForeground}" />
                             </Border>
                         </BulletDecorator.Bullet>
-                        <ContentPresenter Margin="5,0,0,0"
-                                          x:Name="ContentPresenter"
-                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                          RecognizesAccessKey="True" />
+                        <controls:FittingContent Margin="5,0,0,0"
+                                                 x:Name="ContentPresenter"
+                                                 HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                 VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                 RecognizesAccessKey="True" />
                     </BulletDecorator>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked"
@@ -262,11 +263,11 @@
                                 </Rectangle.OpacityMask>
                             </Rectangle>
                         </BulletDecorator.Bullet>
-                        <ContentPresenter Margin="0,0,0,0"
-                                          x:Name="ContentPresenter"
-                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                          RecognizesAccessKey="True" />
+                        <controls:FittingContent Margin="0,0,0,0"
+                                                 x:Name="ContentPresenter"
+                                                 HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                 VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                 RecognizesAccessKey="True" />
                     </BulletDecorator>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked"

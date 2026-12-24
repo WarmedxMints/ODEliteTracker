@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Controls.Navigation;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODMVVM.Commands;
@@ -11,7 +12,7 @@ namespace ODEliteTracker.ViewModels
     {
         public override string ToString()
         {
-            return "View Adder";
+            return Loc.Get("View Adder");
         }
 
         public ButtonAdderViewModel(NavigationService navigationService, SettingsStore settingsStore, AdditionalWindowService additionalWindowService)

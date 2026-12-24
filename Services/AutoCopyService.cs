@@ -2,6 +2,7 @@
 using EliteJournalReader.Events;
 using ODEliteTracker.Database;
 using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Settings;
@@ -211,7 +212,7 @@ namespace ODEliteTracker.Services
             try
             {
                 //Tried again next time if another program had the clipboard open
-                if (copyToClipboard(name, $"Copied From {source.GetEnumDescription()}"))
+                if (copyToClipboard(name, Loc.Format($"Copied From {source.GetText()}")))
                     lastCopied = name;
             }
             finally

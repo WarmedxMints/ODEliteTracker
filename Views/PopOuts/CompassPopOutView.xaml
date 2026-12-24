@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.PopOuts.CompassPopOutView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -31,7 +32,7 @@
                                   VerticalAlignment="Center"
                                   Grid.Row="0"
                                   Margin="10"
-                                  FontFamily="{StaticResource AppFont}"
+                                  FontFamily="{DynamicResource AppFont}"
                                   Height="200"
                                   FontSize="{DynamicResource AppFontLarge}"
                                   Visibility="{Binding CompassSettings.CompassVis, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
@@ -56,14 +57,14 @@
                     <ColumnDefinition />
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Text="Target"
+                <TextBlock Text="{loc:Text 'Target'}"
                            Grid.Column="0"
                            Grid.Row="1"
                            Visibility="{Binding TargetInfoVis}"
                            VerticalAlignment="Center"
                            Margin="5,0" />
 
-                <TextBlock Text="Latitude"
+                <TextBlock Text="{loc:Text 'Latitude'}"
                            FontSize="{DynamicResource AppFontSmall}"
                            Visibility="{Binding TargetInfoVis}"
                            HorizontalAlignment="Center"
@@ -81,7 +82,7 @@
                                          VerticalContentAlignment="Center"
                                          TextBlock.TextAlignment="Right" />
 
-                <TextBlock Text="Longitude"
+                <TextBlock Text="{loc:Text 'Longitude'}"
                            FontSize="{DynamicResource AppFontSmall}"
                            Visibility="{Binding TargetInfoVis}"
                            HorizontalAlignment="Center"
@@ -111,8 +112,8 @@
                         Visibility="{Binding TitleBarVisibility}"
                         VerticalAlignment="Center">
                     <Button.ToolTip>
-                        <TextBlock Text="Clear Target"
-                                   FontFamily="{StaticResource AppFont}" />
+                        <TextBlock Text="{loc:Text 'Clear Target'}"
+                                   FontFamily="{DynamicResource AppFont}" />
                     </Button.ToolTip>
                     <icons:ODIcon Kind="Clear" />
                 </Button>
@@ -125,7 +126,7 @@
                         Margin="5"
                         Height="30"
                         Width="30"
-                        ToolTip="Bookmarks"
+                        ToolTip="{loc:Text 'Bookmarks'}"
                         Visibility="{Binding TitleBarVisibility}"
                         VerticalAlignment="Center">
                     <Path Data="{x:Static appcontrols:AppIcons.Bookmark}"
@@ -140,7 +141,7 @@
                               Margin="5"
                               Height="30"
                               Width="30"
-                              ToolTip="Settings"
+                              ToolTip="{loc:Text 'Settings'}"
                               Visibility="{Binding TitleBarVisibility}"
                               VerticalAlignment="Center">
                     <Path Data="{x:Static appcontrols:AppIcons.Settings}"
@@ -167,7 +168,7 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <TextBlock Text="Settings"
+                            <TextBlock Text="{loc:Text 'Settings'}"
                                       
                                        Foreground="{DynamicResource Overlay_HeaderBrush}"
                                        HorizontalAlignment="Left"
@@ -176,29 +177,29 @@
                             <WrapPanel Grid.Row="1"
                                        HorizontalAlignment="Center"
                                        TextBlock.FontSize="{DynamicResource AppFontSmall}">
-                                <CheckBox Content="Hide When No Lat/long"
+                                <CheckBox Content="{loc:Text 'Hide When No Lat/Long'}"
                                           Margin="5"
                                           Width="170"
                                           IsChecked="{Binding CompassSettings.HideWhenNoLatLon, Mode=TwoWay}"
                                           Style="{DynamicResource EliteStyleCheckBox}" />
-                                <CheckBox Content="Hide Target Info"
+                                <CheckBox Content="{loc:Text 'Hide Target Info'}"
                                           Margin="5"
                                           Width="170"
                                           IsChecked="{Binding CompassSettings.HideTargetInfo, Mode=TwoWay}"
                                           Style="{DynamicResource EliteStyleCheckBox}" />
-                                <CheckBox Content="Hide When On Foot"
+                                <CheckBox Content="{loc:Text 'Hide When On Foot'}"
                                           Margin="5"
                                           Width="170"
                                           IsChecked="{Binding CompassSettings.HideOnFoot, Mode=TwoWay}"
                                           Style="{DynamicResource EliteStyleCheckBox}" />
-                                <CheckBox Content="Hide When In SRV"
+                                <CheckBox Content="{loc:Text 'Hide When In SRV'}"
                                           Margin="5"
                                           Width="170"
                                           IsChecked="{Binding CompassSettings.HideInSrv, Mode=TwoWay}"
                                           Style="{DynamicResource EliteStyleCheckBox}" />
                                 <StackPanel Width="340"
                                             HorizontalAlignment="Center">
-                                    <TextBlock Text="Compass Speed In Ship"
+                                    <TextBlock Text="{loc:Text 'Compass Speed In Ship'}"
                                                Margin="5"
                                                FontSize="{DynamicResource AppFontSmall}"
                                                Foreground="{DynamicResource Overlay_HeaderBrush}" />
@@ -208,7 +209,7 @@
                                             LargeChange="0.01"
                                             Margin="5"
                                             Value="{Binding CompassSettings.SpeedInShip}" />
-                                    <TextBlock Text="Compass Speed On Foot/SRV"
+                                    <TextBlock Text="{loc:Text 'Compass Speed On Foot/SRV'}"
                                                Margin="5"
                                                FontSize="{DynamicResource AppFontSmall}"
                                                Foreground="{DynamicResource Overlay_HeaderBrush}" />

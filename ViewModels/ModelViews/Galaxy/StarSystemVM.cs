@@ -1,4 +1,5 @@
-﻿using EliteJournalReader;
+﻿using ODEliteTracker.Localisation;
+using EliteJournalReader;
 using EliteJournalReader.Events;
 using ODEliteTracker.Extensions;
 using ODEliteTracker.Models;
@@ -40,7 +41,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
         public SystemPositionVM Position => new(StarSystem.Position);
         public string Region => StarSystem.Region.Name;
         public string? ControllingPower => StarSystem.ControllingPower;
-        public string PowerState => StarSystem.PowerState.GetEnumDescription();
+        public string PowerState => StarSystem.PowerState.GetText();
         public string? ControllingFaction => StarSystem.ControllingPower;
         public string? SystemAllegiance => StarSystem.SystemAllegiance;
         public string? Security => StarSystem.Security;
@@ -255,10 +256,10 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
             {
                 return GreenSystem switch
                 {
-                    Jumponium.Basic => "Jumponium - This system contains the materials required for a basic synth",
-                    Jumponium.Standard => "Jumponium - This system contains the materials required for a standard synth",
-                    Jumponium.Premium => "Jumponium - This system contains the materials required for a premium synth",
-                    _ => "Jumponium - This system does not contain the materials required for a synth"
+                    Jumponium.Basic => Loc.Get("Jumponium - This system contains the materials required for a basic synth"),
+                    Jumponium.Standard => Loc.Get("Jumponium - This system contains the materials required for a standard synth"),
+                    Jumponium.Premium => Loc.Get("Jumponium - This system contains the materials required for a premium synth"),
+                    _ => Loc.Get("Jumponium - This system does not contain the materials required for a synth")
                 };
             }
         }

@@ -3,6 +3,7 @@ using EliteJournalReader.Events;
 using ODEliteTracker.Database;
 using ODEliteTracker.Extensions;
 using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Managers;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.BGS;
@@ -135,7 +136,7 @@ namespace ODEliteTracker.Stores
                 && CurrentBioItem.NotificationState == ScanNotificationState.TooClose)
             {
                 CurrentBioItem.NotificationState = ScanNotificationState.FarEnough;
-                notificationService.ShowExoBioNotification(CurrentBioItem, "Minimum Distance Travelled");
+                notificationService.ShowExoBioNotification(CurrentBioItem, Loc.Get("Minimum Distance Travelled"));
                 return;
             }
 
@@ -143,7 +144,7 @@ namespace ODEliteTracker.Stores
                 && CurrentBioItem.NotificationState == ScanNotificationState.FarEnough)
             {
                 CurrentBioItem.NotificationState = ScanNotificationState.TooClose;
-                notificationService.ShowExoBioNotification(CurrentBioItem, "Moved Too Close To Scans");
+                notificationService.ShowExoBioNotification(CurrentBioItem, Loc.Get("Moved Too Close To Scans"));
             }
         }
 

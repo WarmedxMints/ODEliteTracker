@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.ButtonAdderView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -43,7 +44,7 @@
                     <RowDefinition />
                 </Grid.RowDefinitions>
 
-                <TextBlock Text="Add View"
+                <TextBlock Text="{loc:Text 'Add View'}"
                            Foreground="{DynamicResource Header}"
                            FontSize="{DynamicResource AppFontLarge}" />
 
@@ -56,72 +57,72 @@
                                Orientation="Horizontal"
                                Margin="5">
 
-                        <btns:ViewAdderButton Text="Massacre Mission&#x0a;Tracker"
+                        <btns:ViewAdderButton Text="{loc:Text 'Massacre Mission&#10;Tracker'}"
                                               ButtonIconGeometry="{x:Static controls:AppIcons.Massacre}"
                                               CommandParameter="{x:Type viewmodels:MassacreMissionsViewModel}"
                                               Margin="5" />
 
-                        <btns:ViewAdderButton Text="Trade Mission&#x0a;Tracker"
+                        <btns:ViewAdderButton Text="{loc:Text 'Trade Mission&#10;Tracker'}"
                                               ButtonIconGeometry="{x:Static controls:AppIcons.Trade}"
                                               CommandParameter="{x:Type viewmodels:TradeMissionViewModel}"
                                               Margin="5" />
 
-                        <btns:ViewAdderButton Text="Colonisation&#x0a;Tracker"
+                        <btns:ViewAdderButton Text="{loc:Text 'Colonisation&#10;Tracker'}"
                                               ButtonIconGeometry="{x:Static controls:AppIcons.Colonisation}"
                                               CommandParameter="{x:Type viewmodels:ColonisationViewModel}"
                                               Margin="5" />
 
-                        <btns:ViewAdderButton Text="BGS&#x0a;Tracker"
+                        <btns:ViewAdderButton Text="{loc:Text 'BGS&#10;Tracker'}"
                                               ButtonIconGeometry="{x:Static controls:AppIcons.Bgs}"
                                               CommandParameter="{x:Type viewmodels:BGSViewModel}"
                                               Margin="5" />
 
-                        <btns:ViewAdderButton Text="Exploration&#x0a;Tracker"
+                        <btns:ViewAdderButton Text="{loc:Text 'Exploration&#10;Tracker'}"
                                               ButtonIconGeometry="{x:Static controls:AppIcons.Exploration}"
                                               CommandParameter="{x:Type viewmodels:ExplorationViewModel}"
                                               Margin="5" />
 
-                        <btns:ViewAdderButton Text="Powerplay&#x0a;Tracker"
+                        <btns:ViewAdderButton Text="{loc:Text 'Powerplay&#10;Tracker'}"
                                               ButtonIconGeometry="{x:Static controls:AppIcons.Powerplay}"
                                               CommandParameter="{x:Type viewmodels:PowerPlayViewModel}"
                                               Margin="5" />
 
-                        <btns:ViewAdderButton Text="Mining&#x0a;Tracker"
+                        <btns:ViewAdderButton Text="{loc:Text 'Mining&#10;Tracker'}"
                                               ButtonIconGeometry="{x:Static controls:AppIcons.Mining}"
                                               CommandParameter="{x:Type viewmodels:MiningViewModel}"
                                               Margin="5" />
 
-                        <btns:ViewAdderButton Text="Fleet Carrier&#x0a;Tracker"
+                        <btns:ViewAdderButton Text="{loc:Text 'Fleet Carrier&#10;Tracker'}"
                                               ButtonIconGeometry="{x:Static controls:AppIcons.FleetCarrier}"
                                               CommandParameter="{x:Type viewmodels:FleetCarrierViewModel}"
                                               Margin="5" />
 
-                        <btns:ViewAdderButton Text="Spansh Route&#x0a;Parser"
+                        <btns:ViewAdderButton Text="{loc:Text 'Spansh Route&#10;Parser'}"
                                               ButtonIconGeometry="{x:Static controls:AppIcons.Spansh}"
                                               CommandParameter="{x:Type viewmodels:SpanshViewModel}"
                                               Margin="5" />
 
-                        <btns:ViewAdderButton Text="Tools&#x0a;View"
+                        <btns:ViewAdderButton Text="{loc:Text 'Tools&#10;View'}"
                                               ButtonIconGeometry="{x:Static controls:AppIcons.Tools}"
                                               CommandParameter="{x:Type viewmodels:ToolsViewModel}"
                                               Margin="5" />
 
-                        <btns:ViewAdderButton Text="History"
+                        <btns:ViewAdderButton Text="{loc:Text 'History'}"
                                               ButtonIconGeometry="{x:Static controls:AppIcons.History}"
                                               CommandParameter="{x:Type viewmodels:HistoryViewModel}"
                                               Margin="5" />
 
-                        <btns:ViewAdderButton Text="Engineering&#x0a;Wishlist"
+                        <btns:ViewAdderButton Text="{loc:Text 'Engineering&#10;Wishlist'}"
                                               ButtonIconGeometry="{x:Static controls:AppIcons.Engineering}"
                                               CommandParameter="{x:Type viewmodels:EngineeringViewModel}"
                                               Margin="5" />
 
-                        <btns:ViewAdderButton Text="System&#x0a;Map"
+                        <btns:ViewAdderButton Text="{loc:Text 'System&#10;Map'}"
                                               ButtonIconGeometry="{x:Static controls:AppIcons.SystemMap}"
                                               CommandParameter="{x:Type viewmodels:SystemMapViewModel}"
                                               Margin="5" />
 
-                        <btns:ViewAdderButton Text="Colony&#x0a;Planner"
+                        <btns:ViewAdderButton Text="{loc:Text 'Colony&#10;Planner'}"
                                               ButtonIconGeometry="{x:Static controls:AppIcons.ColonyPlanner}"
                                               CommandParameter="{x:Type viewmodels:ColonyPlannerViewModel}"
                                               Margin="5" />
@@ -144,7 +145,7 @@
                     <RowDefinition />
                 </Grid.RowDefinitions>
 
-                <TextBlock Text="Open Window"
+                <TextBlock Text="{loc:Text 'Open Window'}"
                            Foreground="{DynamicResource Header}"
                            FontSize="{DynamicResource AppFontLarge}" />
 
@@ -156,25 +157,25 @@
                            ScrollViewer.HorizontalScrollBarVisibility="Auto"
                            ScrollViewer.VerticalScrollBarVisibility="Auto">
 
-                    <btns:ViewAdderButton Text="Colonisation&#x0a;Route Planner"
+                    <btns:ViewAdderButton Text="{loc:Text 'Colonisation&#10;Route Planner'}"
                                           ButtonIconGeometry="{x:Static controls:AppIcons.Colonisation}"
                                           SideBarButtnVisibilty="Hidden"
                                           CommandParameter="{x:Type viewmodels:ColonisationRoutePlannerViewModel}"
                                           Margin="5" />
                     
-                    <btns:ViewAdderButton Text="Exobiology&#x0a;Checklist"
+                    <btns:ViewAdderButton Text="{loc:Text 'Exobiology&#10;Checklist'}"
                                           ButtonIconGeometry="{x:Static controls:AppIcons.Exploration}"
                                           SideBarButtnVisibilty="Hidden"
                                           CommandParameter="{x:Type exploration:ExoBioCheckListContainer}"
                                           Margin="5" />
                     
-                    <btns:ViewAdderButton Text="Bookmark&#x0a;Manager"
+                    <btns:ViewAdderButton Text="{loc:Text 'Bookmark&#10;Manager'}"
                                           ButtonIconGeometry="{x:Static controls:AppIcons.Bookmark}"
                                           SideBarButtnVisibilty="Hidden"
                                           CommandParameter="{x:Type viewmodels:BookmarkManagerViewModel}"
                                           Margin="5" />
                     
-                    <btns:ViewAdderButton Text="Boxel Map&#x0a;"
+                    <btns:ViewAdderButton Text="{loc:Text 'Boxel Map&#10;'}"
                                           ButtonIconGeometry="{x:Static controls:AppIcons.BoxelMap}"
                                           SideBarButtnVisibilty="Hidden"
                                           CommandParameter="{x:Type exploration:BoxelMapContainer}"
@@ -198,7 +199,7 @@
                 </Grid.RowDefinitions>
 
 
-                <TextBlock Text="Buttons"
+                <TextBlock Text="{loc:Text 'Buttons'}"
                            FontSize="{DynamicResource AppFontLarge}"
                            Margin="5"
                            Foreground="{DynamicResource Header}" />
@@ -216,8 +217,8 @@
                             TextOptions.TextFormattingMode="Display"
                             Width="35">
                         <Button.ToolTip>
-                            <TextBlock Text="Move Button Up"
-                                       FontFamily="{StaticResource AppFont}" />
+                            <TextBlock Text="{loc:Text 'Move Button Up'}"
+                                       FontFamily="{DynamicResource AppFont}" />
                         </Button.ToolTip>
                         <icons:ODIcon Kind="Up" />
                     </Button>
@@ -233,8 +234,8 @@
                             TextOptions.TextFormattingMode="Display"
                             Width="35">
                         <Button.ToolTip>
-                            <TextBlock Text="Move Button Down"
-                                       FontFamily="{StaticResource AppFont}" />
+                            <TextBlock Text="{loc:Text 'Move Button Down'}"
+                                       FontFamily="{DynamicResource AppFont}" />
                         </Button.ToolTip>
                         <icons:ODIcon Kind="Down" />
                     </Button>
@@ -273,8 +274,8 @@
                                         TextOptions.TextFormattingMode="Display"
                                         Width="35">
                                     <Button.ToolTip>
-                                        <TextBlock Text="Remove Button"
-                                                   FontFamily="{StaticResource AppFont}" />
+                                        <TextBlock Text="{loc:Text 'Remove Button'}"
+                                                   FontFamily="{DynamicResource AppFont}" />
                                     </Button.ToolTip>
                                     <icons:ODIcon Kind="Close" />
                                 </Button>
@@ -340,7 +341,7 @@
                     </Grid.RowDefinitions>
 
 
-                    <TextBlock Text="Windows"
+                    <TextBlock Text="{loc:Text 'Windows'}"
                                FontSize="{DynamicResource AppFontLarge}"
                                Margin="5"
                                Foreground="{DynamicResource Header}" />
@@ -371,7 +372,7 @@
 
                                     <Button Style="{DynamicResource EliteStyleImageButton}"
                                             Grid.Column="1"
-                                            ToolTip="Reset Window Position"
+                                            ToolTip="{loc:Text 'Reset Window Position'}"
                                             Margin="5 0"
                                             Command="{Binding ResetWindowPositionCommand}"
                                             Width="35">
@@ -388,8 +389,8 @@
                                             TextOptions.TextFormattingMode="Display"
                                             Width="35">
                                         <Button.ToolTip>
-                                            <TextBlock Text="Remove Button"
-                                                       FontFamily="{StaticResource AppFont}" />
+                                            <TextBlock Text="{loc:Text 'Remove Button'}"
+                                                       FontFamily="{DynamicResource AppFont}" />
                                         </Button.ToolTip>
                                         <icons:ODIcon Kind="Close" />
                                     </Button>

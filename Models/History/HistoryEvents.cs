@@ -1,4 +1,5 @@
 using EliteJournalReader;
+using ODEliteTracker.Localisation;
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 
@@ -25,7 +26,7 @@ namespace ODEliteTracker.Models.History
 
         private static readonly List<HistoryEventGroup> mainGroups =
         [
-            new("Travel",
+            new(Loc.Later("Travel"),
             [
                 JournalTypeEnum.ApproachBody, JournalTypeEnum.ApproachSettlement, JournalTypeEnum.BookDropship,
                 JournalTypeEnum.BookTaxi, JournalTypeEnum.CancelDropship, JournalTypeEnum.CancelTaxi, JournalTypeEnum.CarrierJump,
@@ -37,7 +38,7 @@ namespace ODEliteTracker.Models.History
                 JournalTypeEnum.SupercruiseEntry, JournalTypeEnum.SupercruiseExit, JournalTypeEnum.Touchdown, JournalTypeEnum.Undocked,
                 JournalTypeEnum.USSDrop
             ]),
-            new("Exploration",
+            new(Loc.Later("Exploration"),
             [
                 JournalTypeEnum.BuyExplorationData, JournalTypeEnum.CodexEntry, JournalTypeEnum.DataScanned,
                 JournalTypeEnum.DatalinkScan, JournalTypeEnum.DiscoveryScan, JournalTypeEnum.FSSAllBodiesFound,
@@ -46,14 +47,14 @@ namespace ODEliteTracker.Models.History
                 JournalTypeEnum.SAASignalsFound, JournalTypeEnum.Scan, JournalTypeEnum.ScanBaryCentre, JournalTypeEnum.ScanOrganic,
                 JournalTypeEnum.Screenshot, JournalTypeEnum.SellExplorationData, JournalTypeEnum.SellOrganicData
             ]),
-            new("Missions",
+            new(Loc.Later("Missions"),
             [
                 JournalTypeEnum.CargoDepot, JournalTypeEnum.CommunityGoal, JournalTypeEnum.CommunityGoalDiscard,
                 JournalTypeEnum.CommunityGoalJoin, JournalTypeEnum.CommunityGoalReward, JournalTypeEnum.MissionAbandoned,
                 JournalTypeEnum.MissionAccepted, JournalTypeEnum.MissionCompleted, JournalTypeEnum.MissionFailed,
                 JournalTypeEnum.MissionRedirected, JournalTypeEnum.Missions, JournalTypeEnum.Passengers
             ]),
-            new("Combat",
+            new(Loc.Later("Combat"),
             [
                 JournalTypeEnum.Bounty, JournalTypeEnum.CapShipBond, JournalTypeEnum.CockpitBreached, JournalTypeEnum.CommitCrime,
                 JournalTypeEnum.CrimeBountyPayoff, JournalTypeEnum.CrimeConfirm, JournalTypeEnum.CrimeVictim,
@@ -65,13 +66,13 @@ namespace ODEliteTracker.Models.History
                 JournalTypeEnum.ShipTargeted, JournalTypeEnum.SRVDestroyed, JournalTypeEnum.Surrender, JournalTypeEnum.SystemsShutdown,
                 JournalTypeEnum.UnderAttack
             ]),
-            new("Trade",
+            new(Loc.Later("Trade"),
             [
                 JournalTypeEnum.BuyTradeData, JournalTypeEnum.Cargo, JournalTypeEnum.CargoTransfer, JournalTypeEnum.CollectCargo,
                 JournalTypeEnum.EjectCargo, JournalTypeEnum.Market, JournalTypeEnum.MarketBuy, JournalTypeEnum.MarketSell,
                 JournalTypeEnum.SearchAndRescue
             ]),
-            new("Materials",
+            new(Loc.Later("Materials"),
             [
                 JournalTypeEnum.EngineerApply, JournalTypeEnum.EngineerContribution, JournalTypeEnum.EngineerCraft,
                 JournalTypeEnum.EngineerLegacyConvert, JournalTypeEnum.EngineerProgress, JournalTypeEnum.MaterialCollected,
@@ -79,12 +80,12 @@ namespace ODEliteTracker.Models.History
                 JournalTypeEnum.Materials, JournalTypeEnum.ScientificResearch, JournalTypeEnum.Synthesis,
                 JournalTypeEnum.TechnologyBroker
             ]),
-            new("Mining",
+            new(Loc.Later("Mining"),
             [
                 JournalTypeEnum.AsteroidCracked, JournalTypeEnum.BuyDrones, JournalTypeEnum.LaunchDrone, JournalTypeEnum.MiningRefined,
                 JournalTypeEnum.ProspectedAsteroid, JournalTypeEnum.SellDrones
             ]),
-            new("Ship",
+            new(Loc.Later("Ship"),
             [
                 JournalTypeEnum.AfmuRepairs, JournalTypeEnum.BuyAmmo, JournalTypeEnum.ClearImpound, JournalTypeEnum.DockFighter,
                 JournalTypeEnum.DockSRV, JournalTypeEnum.FetchRemoteModule, JournalTypeEnum.FighterRebuilt, JournalTypeEnum.FuelScoop,
@@ -100,7 +101,7 @@ namespace ODEliteTracker.Models.History
                 JournalTypeEnum.ShipyardTransfer, JournalTypeEnum.StoredModules, JournalTypeEnum.StoredShips,
                 JournalTypeEnum.VehicleSwitch
             ]),
-            new("On Foot",
+            new(Loc.Later("On Foot"),
             [
                 JournalTypeEnum.Backpack, JournalTypeEnum.BackPack, JournalTypeEnum.BackpackChange, JournalTypeEnum.BackPackMaterials,
                 JournalTypeEnum.BuyMicroResources, JournalTypeEnum.BuySuit, JournalTypeEnum.BuyWeapon, JournalTypeEnum.CollectItems,
@@ -113,7 +114,7 @@ namespace ODEliteTracker.Models.History
                 JournalTypeEnum.TransferMicroResources, JournalTypeEnum.UpgradeSuit, JournalTypeEnum.UpgradeWeapon,
                 JournalTypeEnum.UseConsumable
             ]),
-            new("Carrier",
+            new(Loc.Later("Carrier"),
             [
                 JournalTypeEnum.CarrierBankTransfer, JournalTypeEnum.CarrierBuy, JournalTypeEnum.CarrierCancelDecommission,
                 JournalTypeEnum.CarrierCrewServices, JournalTypeEnum.CarrierDecommission, JournalTypeEnum.CarrierDepositFuel,
@@ -122,13 +123,13 @@ namespace ODEliteTracker.Models.History
                 JournalTypeEnum.CarrierModulePack, JournalTypeEnum.CarrierNameChange, JournalTypeEnum.CarrierShipPack,
                 JournalTypeEnum.CarrierStats, JournalTypeEnum.CarrierTradeOrder, JournalTypeEnum.FCMaterials
             ]),
-            new("Colonisation",
+            new(Loc.Later("Colonisation"),
             [
                 JournalTypeEnum.ColonisationBeaconDeployed, JournalTypeEnum.ColonisationConstructionDepot,
                 JournalTypeEnum.ColonisationContribution, JournalTypeEnum.ColonisationSystemClaim,
                 JournalTypeEnum.ColonisationSystemClaimRelease
             ]),
-            new("Powerplay",
+            new(Loc.Later("Powerplay"),
             [
                 JournalTypeEnum.DeliverPowerMicroResources, JournalTypeEnum.Powerplay, JournalTypeEnum.PowerplayCollect,
                 JournalTypeEnum.PowerplayDefect, JournalTypeEnum.PowerplayDeliver, JournalTypeEnum.PowerplayFastTrack,
@@ -136,7 +137,7 @@ namespace ODEliteTracker.Models.History
                 JournalTypeEnum.PowerplayRank, JournalTypeEnum.PowerplaySalary, JournalTypeEnum.PowerplayVote,
                 JournalTypeEnum.PowerplayVoucher, JournalTypeEnum.RequestPowerMicroResources
             ]),
-            new("Social",
+            new(Loc.Later("Social"),
             [
                 JournalTypeEnum.AppliedToSquadron, JournalTypeEnum.CancelledSquadronApplication, JournalTypeEnum.ChangeCrewRole, JournalTypeEnum.CrewAssign,
                 JournalTypeEnum.CrewFire, JournalTypeEnum.CrewHire, JournalTypeEnum.CrewLaunchFighter, JournalTypeEnum.CrewMemberJoins,
@@ -161,8 +162,8 @@ namespace ODEliteTracker.Models.History
                     .OrderBy(GetName, StringComparer.CurrentCultureIgnoreCase)];
 
         /// <summary>An event can be in more than one group. Those in none go in Other.</summary>
-        public static IReadOnlyList<HistoryEventGroup> Groups { get; } =
-            [.. mainGroups, new("Other", [.. All.Except(mainGroups.SelectMany(x => x.Types))])];
+        public static IReadOnlyList<HistoryEventGroup> Groups =>
+            [.. mainGroups.Select(x => x with { Name = Loc.Get(x.Name) }), new(Loc.Get("Other"), [.. All.Except(mainGroups.SelectMany(x => x.Types))])];
 
         public static string GetName(JournalTypeEnum type)
             => names.GetOrAdd(type, static x => wordBreak.Replace(x.ToString(), " "));

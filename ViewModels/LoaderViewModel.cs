@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using NLog;
 using ODEliteTracker.Database;
+using ODEliteTracker.Localisation;
 using ODMVVM.Events;
 using ODMVVM.Helpers.IO;
 using ODMVVM.Models;
@@ -23,7 +24,7 @@ namespace ODEliteTracker.ViewModels
         }
 
         private readonly ODEliteTrackerDbContextFactory contextFactory;
-        private string statusText = "Loading";
+        private string statusText = Loc.Get("Loading");
         public string StatusText
         {
             get => statusText;
@@ -39,7 +40,7 @@ namespace ODEliteTracker.ViewModels
         public async Task Initialise()
         {
             await Task.Delay(3000);
-            StatusText = "Checking For App Updates";
+            StatusText = Loc.Get("Checking For App Updates");
             await Task.Delay(1000);
 
             try
@@ -56,7 +57,7 @@ namespace ODEliteTracker.ViewModels
 
                     if (update == MessageBoxResult.Yes || update == MessageBoxResult.OK)
                     {
-                        StatusText = "Closing";
+                        StatusText = Loc.Get("Closing");
                         await Task.Delay(1000);
                         if (update == MessageBoxResult.Yes)
                             Process.Start(filePath);
@@ -68,13 +69,13 @@ namespace ODEliteTracker.ViewModels
 
                 if (updateInfo.Version == App.AppVersion)
                 {
-                    StatusText = "Already on latest version";
+                    StatusText = Loc.Get("Already on latest version");
                     await Task.Delay(1000);
                 }
             }
             catch (Exception ex)
             {
-                StatusText = "Error Getting Update";
+                StatusText = Loc.Get("Error Getting Update");
                 Logger.Error(ex.Message);
                 if (ex?.StackTrace != null)
                 {
@@ -83,7 +84,7 @@ namespace ODEliteTracker.ViewModels
                 await Task.Delay(1000);
             }
 
-            StatusText = "Migrating Database";
+            StatusText = Loc.Get("Migrating Database");
             await Task.Delay(500);
             try
             {
@@ -104,7 +105,7 @@ namespace ODEliteTracker.ViewModels
                         return;
 
                     IProgress<string> reporter = progress;
-                    reporter.Report($"Migrating Database (0 of {pendingMigrations.Count})...");
+                    reporter.Report(Loc.Format($"Migrating Database (0 of {pendingMigrations.Count})..."));
                     await Task.Delay(500);
                     //Get EF Core's internal IMigrator service so we can apply them one at a time
                     var migrator = dbContext.GetService<Microsoft.EntityFrameworkCore.Migrations.IMigrator>();
@@ -118,7 +119,7 @@ namespace ODEliteTracker.ViewModels
                             ? migrationName[(migrationName.IndexOf('_') + 1)..]
                             : migrationName;
 
-                        reporter.Report($"Migrating Database ({i + 1} of {pendingMigrations.Count}): {friendlyName}...");
+                        reporter.Report(Loc.Format($"Migrating Database ({i + 1} of {pendingMigrations.Count}): {friendlyName}..."));
                         //Yield briefly so WPF actually renders the progress
                         await Task.Yield();
                         //Apply up to this specific migration
@@ -128,8 +129,8 @@ namespace ODEliteTracker.ViewModels
             }
             catch (Microsoft.Data.Sqlite.SqliteException ex)
             {
-                ODDialogService.ShowNoOwner("Error Accessing Database", $"Error message : {ex.Message}");
-                StatusText = "Error Accessing Database\nApplication will now close";
+                ODDialogService.ShowNoOwner(Loc.Get("Error Accessing Database"), Loc.Format($"Error message : {ex.Message}"));
+                StatusText = Loc.Get("Error Accessing Database\nApplication will now close");
                 Logger.Error(ex.Message);
                 if (ex?.StackTrace != null)
                 {
@@ -141,8 +142,8 @@ namespace ODEliteTracker.ViewModels
             }
             catch (Exception ex)
             {
-                ODDialogService.ShowNoOwner("Error Loading", $"Error message : {ex.Message}");
-                StatusText = "Error Loading\nApplication will now close";
+                ODDialogService.ShowNoOwner(Loc.Get("Error Loading"), Loc.Format($"Error message : {ex.Message}"));
+                StatusText = Loc.Get("Error Loading\nApplication will now close");
                 Logger.Error(ex.Message);
                 if (ex?.StackTrace != null)
                 {

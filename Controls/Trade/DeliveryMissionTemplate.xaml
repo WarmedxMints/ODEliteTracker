@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="clr-namespace:ODEliteTracker.Localisation">
 
     <ControlTemplate x:Key="DeliveryMissionCommodities"
                      TargetType="{x:Type DataGridCell}">
@@ -17,7 +18,7 @@
                     <RowDefinition />
                     <RowDefinition />
                 </Grid.RowDefinitions>
-                <TextBlock Text="{Binding Commodity_Localised, StringFormat={}{0} Collected}"
+                <TextBlock Text="{Binding Commodity_Localised, Converter={loc:Format '{}{0} Collected'}}"
                            IsHitTestVisible="False" />
                 <TextBlock Grid.Column="1"
                            IsHitTestVisible="False" >
@@ -49,7 +50,7 @@
                     <RowDefinition />
                     <RowDefinition />
                 </Grid.RowDefinitions>
-                <TextBlock Text="{Binding Commodity_Localised, StringFormat={}{0} Delivered}" />
+                <TextBlock Text="{Binding Commodity_Localised, Converter={loc:Format '{}{0} Delivered'}}" />
                 <TextBlock Grid.Column="1">
                     <TextBlock.Text>
                         <MultiBinding StringFormat="{}{0} / {1} [ R: {2} ]">
@@ -82,7 +83,7 @@
                 <RowDefinition />
                 <RowDefinition />
             </Grid.RowDefinitions>
-            <TextBlock Text="{Binding Commodity_Localised, StringFormat={}{0} Delivered}"
+            <TextBlock Text="{Binding Commodity_Localised, Converter={loc:Format '{}{0} Delivered'}}"
                        IsHitTestVisible="False" />
             <TextBlock Grid.Column="1"
                        IsHitTestVisible="False">

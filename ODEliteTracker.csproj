@@ -227,6 +227,7 @@
 		<Resource Include="Assets\Images\OD.png" />
 		<EmbeddedResource Include="Assets\Json\MaterialTraders.jsonl" />
 		<EmbeddedResource Include="WebServer\wwwroot\index.html" />
+		<EmbeddedResource Include="Assets\Languages\*.json" LogicalName="Languages.%(Filename)%(Extension)" />
 		<!-- Fonts for the web page, served at /fonts/<file name> -->
 		<EmbeddedResource Include="Assets\Fonts\*.ttf" LogicalName="WebFonts.%(Filename)%(Extension)" />
 		<!-- Hinted Exo 2 for the web page only, built by Assets\Fonts\Web\make_hinted_exo2.py -->

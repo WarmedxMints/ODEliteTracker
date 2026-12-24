@@ -1,5 +1,6 @@
 ﻿using EliteJournalReader;
 using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Colonisation;
 using ODEliteTracker.Models.Galaxy;
@@ -34,13 +35,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
 
             var groups = new List<MapDetailGroup>
             {
-                new("Body", [.. body.IsStar ? GetStar(body) : GetPlanet(body)]),
+                new(Loc.Get("Body"), [.. body.IsStar ? GetStar(body) : GetPlanet(body)]),
             };
 
             if (body.IsPlanet)
-                groups.Add(new("Surface", [.. GetSurface(body, mapBody)]));
+                groups.Add(new(Loc.Get("Surface"), [.. GetSurface(body, mapBody)]));
 
-            groups.Add(new("Orbit", [.. GetOrbit(body)]));
+            groups.Add(new(Loc.Get("Orbit"), [.. GetOrbit(body)]));
 
             foreach (var ring in body.Rings ?? [])
             {
@@ -48,13 +49,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
                     groups.Add(new(ShortenName(ring.Name, body.BodyName), [.. GetRing(ring)]));
             }
 
-            AddList(groups, "Atmosphere", body.AtmosphereComposition?.Select(x => new MapDetail(GetGasName(x.Name), $"{x.Percent:N2} %")));
+            AddList(groups, Loc.Get("Atmosphere"), body.AtmosphereComposition?.Select(x => new MapDetail(GetGasName(x.Name), $"{x.Percent:N2} %")));
             if (body.Composition.HasValue)
             {
-                AddList(groups, "Composition", new (string Name, double Amount)[] { ("Ice", body.Composition.Ice), ("Rock", body.Composition.Rock), ("Metal", body.Composition.Metal) }
+                AddList(groups, Loc.Get("Composition"), new (string Name, double Amount)[] { (Loc.Get("Ice"), body.Composition.Ice), (Loc.Get("Rock"), body.Composition.Rock), (Loc.Get("Metal"), body.Composition.Metal) }
                     .Where(x => x.Amount > 0).Select(x => new MapDetail(x.Name, $"{x.Amount * 100:N1} %")));
             }
-            AddList(groups, "Materials", body.Materials?.OrderByDescending(x => x.Percent).Select(x => new MapDetail(x.Name.GetEnumDescription(), $"{x.Percent:N2} %")));
+            AddList(groups, Loc.Get("Materials"), body.Materials?.OrderByDescending(x => x.Percent).Select(x => new MapDetail(x.Name.GetText(), $"{x.Percent:N2} %")));
 
             Groups = [.. groups.Where(x => x.Details.Count > 0)];
         }
@@ -64,9 +65,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
             this.units = units;
             var belt = star.Rings![beltIndex];
             Name = belt.Name;
-            Type = "Asteroid Belt";
+            Type = Loc.Get("Asteroid Belt");
             Source = GetSource(star);
-            Groups = [new("Belt", [.. GetRing(belt)])];
+            Groups = [new(Loc.Get("Belt"), [.. GetRing(belt)])];
         }
 
         public string Name { get; }
@@ -76,93 +77,93 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
 
         private static string GetSource(SystemBody body)
         {
-            return body.ScanState != ScanState.SpanshDumpApi ? "From your scan" : body.IsFromEdsm ? "From EDSM" : "From Spansh";
+            return body.ScanState != ScanState.SpanshDumpApi ? Loc.Get("From your scan") : body.IsFromEdsm ? Loc.Get("From EDSM") : Loc.Get("From Spansh");
         }
 
         private static string GetType(SystemBody body)
         {
             if (body.IsStar)
-                return body.StarType.GetEnumDescription();
-            return body.PlanetClass == PlanetClass.EarthlikeBody ? "Earth-Like World" : body.PlanetClass.GetEnumDescription();
+                return body.StarType.GetText();
+            return body.PlanetClass == PlanetClass.EarthlikeBody ? Loc.Get("Earth-Like World") : body.PlanetClass.GetText();
         }
 
         private IEnumerable<MapDetail> GetStar(SystemBody body)
         {
-            yield return new("Distance", $"{body.DistanceFromArrivalLs:N0} ls");
+            yield return new(Loc.Get("Distance"), $"{body.DistanceFromArrivalLs:N0} ls");
             if (body.StarLuminosity != StarLuminosity.None)
-                yield return new("Luminosity", body.StarLuminosity.GetEnumDescription());
-            yield return new("Mass", $"{body.StellarMass:N3} solar masses");
-            yield return new("Radius", GetDistance(body.Radius));
+                yield return new(Loc.Get("Luminosity"), body.StarLuminosity.GetText());
+            yield return new(Loc.Get("Mass"), Loc.Format($"{body.StellarMass:N3} solar masses"));
+            yield return new(Loc.Get("Radius"), GetDistance(body.Radius));
             // Neutron stars and the like are far too small for this to mean anything
             if (body.Radius >= SolarRadiusKm / 100)
-                yield return new("", $"{body.Radius / SolarRadiusKm:N3} solar radii");
-            yield return new("Temperature", GetTemperature(body.SurfaceTemp));
-            yield return new("Age", $"{body.Age_MY:N0} million years");
+                yield return new("", Loc.Format($"{body.Radius / SolarRadiusKm:N3} solar radii"));
+            yield return new(Loc.Get("Temperature"), GetTemperature(body.SurfaceTemp));
+            yield return new(Loc.Get("Age"), Loc.Format($"{body.Age_MY:N0} million years"));
         }
 
         private IEnumerable<MapDetail> GetPlanet(SystemBody body)
         {
-            yield return new("Distance", $"{body.DistanceFromArrivalLs:N0} ls");
-            yield return new("Mass", $"{body.MassEM:N4} Earth masses");
-            yield return new("Radius", GetDistance(body.Radius));
-            yield return new("Gravity", $"{body.SurfaceGravity:N2} g");
-            yield return new("Temperature", GetTemperature(body.SurfaceTemp));
+            yield return new(Loc.Get("Distance"), $"{body.DistanceFromArrivalLs:N0} ls");
+            yield return new(Loc.Get("Mass"), Loc.Format($"{body.MassEM:N4} Earth masses"));
+            yield return new(Loc.Get("Radius"), GetDistance(body.Radius));
+            yield return new(Loc.Get("Gravity"), $"{body.SurfaceGravity:N2} g");
+            yield return new(Loc.Get("Temperature"), GetTemperature(body.SurfaceTemp));
             if (body.Terraformable)
-                yield return new("Terraforming", body.TerraformState.ToString());
+                yield return new(Loc.Get("Terraforming"), body.TerraformState.ToString());
         }
 
         private IEnumerable<MapDetail> GetSurface(SystemBody body, MapBody mapBody)
         {
-            yield return new("Landable", body.Landable ? "Yes" : "No");
+            yield return new(Loc.Get("Landable"), body.Landable ? Loc.Get("Yes") : Loc.Get("No"));
             if (mapBody.HasAtmosphere)
             {
-                yield return new("Atmosphere", body.AtmosphereType == AtmosphereClass.EarthLike || mapBody.Type == MapBodyType.EarthLike ? "Earth-Like" : body.AtmosphereType.GetEnumDescription());
-                yield return new("Pressure", GetPressure(body.SurfacePressure));
+                yield return new(Loc.Get("Atmosphere"), body.AtmosphereType == AtmosphereClass.EarthLike || mapBody.Type == MapBodyType.EarthLike ? Loc.Get("Earth-Like") : body.AtmosphereType.GetText());
+                yield return new(Loc.Get("Pressure"), GetPressure(body.SurfacePressure));
             }
             if (body.Volcanism != Volcanism.None)
-                yield return new("Volcanism", body.Volcanism.GetEnumDescription().Replace(" Volcanism", string.Empty));
+                yield return new(Loc.Get("Volcanism"), body.Volcanism.GetText().Replace(" Volcanism", string.Empty));
             if (body.GeoSignalCount > 0)
-                yield return new("Geological signals", $"{body.GeoSignalCount}");
+                yield return new(Loc.Get("Geological signals"), $"{body.GeoSignalCount}");
             if (body.BioSignalCount > 0)
-                yield return new("Biological signals", $"{body.BioSignalCount}");
+                yield return new(Loc.Get("Biological signals"), $"{body.BioSignalCount}");
             if (body.PlanetaryMiningSignalCount > 0)
-                yield return new("Mining locations", $"{body.PlanetaryMiningSignalCount}");
+                yield return new(Loc.Get("Mining locations"), $"{body.PlanetaryMiningSignalCount}");
             if (body.Landable && !ClosedSystems.Contains(body.Owner.Address))
-                yield return new("Surface slots", $"{mapBody.SurfaceSlots} (estimated)");
+                yield return new(Loc.Get("Surface slots"), Loc.Format($"{mapBody.SurfaceSlots} (estimated)"));
         }
 
         private static IEnumerable<MapDetail> GetOrbit(SystemBody body)
         {
             if (body.OrbitalPeriod != 0)
             {
-                yield return new("Period", GetPeriod(body.OrbitalPeriod));
-                yield return new("Semi-major axis", GetOrbitDistance(body.SemiMajorAxis));
-                yield return new("Eccentricity", $"{body.Eccentricity:N4}");
-                yield return new("Inclination", $"{body.OrbitalInclination:N2}°");
+                yield return new(Loc.Get("Period"), GetPeriod(body.OrbitalPeriod));
+                yield return new(Loc.Get("Semi-major axis"), GetOrbitDistance(body.SemiMajorAxis));
+                yield return new(Loc.Get("Eccentricity"), $"{body.Eccentricity:N4}");
+                yield return new(Loc.Get("Inclination"), $"{body.OrbitalInclination:N2}°");
             }
             if (body.RotationPeriod != 0)
             {
-                yield return new("Rotation", $"{GetPeriod(body.RotationPeriod)}{(body.RotationPeriod < 0 ? " (retrograde)" : string.Empty)}");
+                yield return new(Loc.Get("Rotation"), $"{GetPeriod(body.RotationPeriod)}{(body.RotationPeriod < 0 ? Loc.Get(" (retrograde)") : string.Empty)}");
                 // The journal has this in radians
-                yield return new("Axial tilt", $"{body.AxialTilt * 180 / Math.PI:N2}°");
+                yield return new(Loc.Get("Axial tilt"), $"{body.AxialTilt * 180 / Math.PI:N2}°");
             }
             if (body.TidalLock)
-                yield return new("Tidally locked", "Yes");
+                yield return new(Loc.Get("Tidally locked"), Loc.Get("Yes"));
         }
 
         private static IEnumerable<MapDetail> GetRing(EliteJournalReader.Events.PlanetRing ring)
         {
-            yield return new("Type", ring.RingClass switch
+            yield return new(Loc.Get("Type"), ring.RingClass switch
             {
-                "eRingClass_Icy" => "Icy",
-                "eRingClass_Metalic" => "Metallic",
-                "eRingClass_MetalRich" => "Metal Rich",
-                "eRingClass_Rocky" => "Rocky",
-                _ => "Unknown",
+                "eRingClass_Icy" => Loc.Get("Icy"),
+                "eRingClass_Metalic" => Loc.Get("Metallic"),
+                "eRingClass_MetalRich" => Loc.Get("Metal Rich"),
+                "eRingClass_Rocky" => Loc.Get("Rocky"),
+                _ => Loc.Get("Unknown"),
             });
-            yield return new("Mass", $"{ring.MassMT:N0} Mt");
-            yield return new("Inner radius", SystemBodyHelpers.FormatMeters(ring.InnerRad));
-            yield return new("Outer radius", SystemBodyHelpers.FormatMeters(ring.OuterRad));
+            yield return new(Loc.Get("Mass"), $"{ring.MassMT:N0} Mt");
+            yield return new(Loc.Get("Inner radius"), SystemBodyHelpers.FormatMeters(ring.InnerRad));
+            yield return new(Loc.Get("Outer radius"), SystemBodyHelpers.FormatMeters(ring.OuterRad));
         }
 
         private static void AddList(List<MapDetailGroup> groups, string title, IEnumerable<MapDetail>? details)
@@ -182,11 +183,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
             days = Math.Abs(days);
             return days switch
             {
-                >= 1000 => $"{days / 365.25:N1} years",
-                >= 1 => $"{days:N1} days",
-                >= 1d / 24 => $"{days * 24:N1} hours",
-                >= 1d / 1440 => $"{days * 1440:N1} minutes",
-                _ => $"{days * 86_400:N2} seconds",
+                >= 1000 => Loc.Format($"{days / 365.25:N1} years"),
+                >= 1 => Loc.Format($"{days:N1} days"),
+                >= 1d / 24 => Loc.Format($"{days * 24:N1} hours"),
+                >= 1d / 1440 => Loc.Format($"{days * 1440:N1} minutes"),
+                _ => Loc.Format($"{days * 86_400:N2} seconds"),
             };
         }
 

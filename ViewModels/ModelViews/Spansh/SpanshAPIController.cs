@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Settings;
@@ -91,7 +92,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
             }
         }
 
-        private string busyText = "Generating Route";
+        private string busyText = Loc.Get("Generating Route");
         public string BusyText
         {
             get => busyText;
@@ -435,7 +436,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
             if (CurrentApiArgs is not TradePlannerApiVM vm)
                 return;
             IsGenerating = true;
-            UpdateBusyText("Checking Source System");
+            UpdateBusyText(Loc.Get("Checking Source System"));
             await Task.Delay(1000);
 
 
@@ -446,20 +447,20 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
 
             if (vm.SourceSystem.Id64 == 0)
             {
-                UpdateBusyText("Couldn't get system Id64");
+                UpdateBusyText(Loc.Get("Couldn't get system Id64"));
                 await Task.Delay(1000);
                 IsGenerating = false;
                 return;
             }
 
-            UpdateBusyText("Getting Stations from Spansh");
+            UpdateBusyText(Loc.Get("Getting Stations from Spansh"));
             await Task.Delay(1000);
 
             var dump = await routeStore.GetSystemDump(vm.SourceSystem.Id64);
 
             if (dump == null || dump.System == null)
             {
-                UpdateBusyText("No stations Found");
+                UpdateBusyText(Loc.Get("No Stations Found"));
                 await Task.Delay(2000);
                 IsGenerating = false;
                 return;
@@ -486,7 +487,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
             vm.Stations.ClearCollection();
             vm.Stations.AddRange(stations.Select(station => new ApiTradePlannerStationVM(dump.System, station)));
             vm.UpdateFiltered();
-            UpdateBusyText($"Found {stations.Count} stations");
+            UpdateBusyText(Loc.Count(stations.Count, $"Found {stations.Count} station", $"Found {stations.Count} stations"));
             await Task.Delay(1000);
             IsGenerating = false;
         }
@@ -586,7 +587,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
         private void ResetBusyText()
         {
             IsGenerating = false;
-            UpdateBusyText("Generating Route");
+            UpdateBusyText(Loc.Get("Generating Route"));
         }
 
         private async Task ErrorBusyTextMessage(string text)
@@ -613,13 +614,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
                 {
                     IsGenerating = true;
 
-                    UpdateBusyText("Checking System Names");
+                    UpdateBusyText(Loc.Get("Checking System Names"));
                     await Task.Delay(500);
                     var results = await routeStore.CheckSystemNamesWithSpansh(CurrentApiArgs.GetSystemNamesToCheck());
 
                     if (results.Count > 0)
                     {
-                        UpdateBusyText($"System Name check failed. Those in red were not found");
+                        UpdateBusyText(Loc.Get("System Name check failed. Those in red were not found"));
                         await Task.Delay(4000);
                         ResetBusyText();
                         return;
@@ -628,13 +629,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
                     var parameters = CurrentApiArgs.GetRouteParameters(selectedShip);
                     if (parameters == null)
                     {
-                        UpdateBusyText("Unable To Get Route Parameters");
+                        UpdateBusyText(Loc.Get("Unable To Get Route Parameters"));
                         await Task.Delay(4000);
                         ResetBusyText();
                         return;
                     }
 
-                    UpdateBusyText("Generating Route");
+                    UpdateBusyText(Loc.Get("Generating Route"));
                     var route = await routeStore.GenerateRoute(parameters, UpdateBusyText);
                     if (route.Item1 == false)
                     {
@@ -642,7 +643,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
                         {
                             //Just incase we had an id that is no longer valid
                             CurrentApiArgs.ApiParameters.JobId = null;
-                            await ErrorBusyTextMessage("Failed to get route");
+                            await ErrorBusyTextMessage(Loc.Get("Failed to get route"));
                             ResetBusyText();
                             return;
                         }
@@ -650,38 +651,38 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
                         {
                             //Just incase we had an id that is no longer valid
                             CurrentApiArgs.ApiParameters.JobId = null;
-                            await ErrorBusyTextMessage("Failed to get route");
+                            await ErrorBusyTextMessage(Loc.Get("Failed to get route"));
                             await Task.Delay(4000);
                             ResetBusyText();
                             return;
                         }
                         CurrentApiArgs.ApiParameters.JobId = route.Item2.Job;
-                        await ErrorBusyTextMessage($"Failed to get route but we have a job number.\nWait a couple of minutes and click\ngerenate route again to check again.\n\nStatus : {route.Item2.Status}\nState : {route.Item2.State}");
+                        await ErrorBusyTextMessage(Loc.Format($"Failed to get route but we have a job number.\nWait a couple of minutes and click\ngenerate route again to check again.\n\nStatus : {route.Item2.Status}\nState : {route.Item2.State}"));
                         await Task.Delay(10000);
                     }
                     if (route.Item2 != null)
                         CurrentApiArgs.ApiParameters.JobId = route.Item2.Job;
                     if (route.Item2 is ApiGalaxyPlotterRoute galaxy && !string.IsNullOrEmpty(galaxy.Result.Reason))
                     {
-                        UpdateBusyText($"Response from Spansh\n{galaxy.Result.Reason}");
+                        UpdateBusyText(Loc.Format($"Response from Spansh\n{galaxy.Result.Reason}"));
                         await Task.Delay(10000);
                         ResetBusyText();
                         return;
                     }
                     if (route.Item2 is ApiTradePlannerRoute trade && trade.Result.Count == 0)
                     {
-                        UpdateBusyText("Spansh returned an empty route\n\nTry increasing the hop distance");
+                        UpdateBusyText(Loc.Get("Spansh returned an empty route\n\nTry increasing the hop distance"));
                         await Task.Delay(10000);
                         ResetBusyText();
                         return;
 
                     }
-                    UpdateBusyText("Route Generated");
+                    UpdateBusyText(Loc.Get("Route Generated"));
                     await Task.Delay(1000);
                 }
                 catch (Exception ex)
                 {
-                    UpdateBusyText($"Error : {ex.Message}");
+                    UpdateBusyText(Loc.Format($"Error: {ex.Message}"));
                     await Task.Delay(10000);
                 }
                 finally
@@ -702,7 +703,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
                 switch (routeType)
                 {
                     case SpanshRouteType.None:
-                        return (false, "Route type cannot be none.");
+                        return (false, Loc.Get("Route type cannot be none."));
                     case SpanshRouteType.RoadToRiches:
                         responseBase = JsonConvert.DeserializeObject<ApiRoadToRichesRoute>(json);
                         break;
@@ -737,15 +738,15 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
                 if (responseBase != null && SpanshRouteStore.CheckSpanshResponse(responseBase))
                 {
                     if (routeStore.GenerateRoute(responseBase))
-                        return (true, "Route Processed");
-                    return (false, "Route has zero target systems");
+                        return (true, Loc.Get("Route Processed"));
+                    return (false, Loc.Get("Route has zero target systems"));
                 }
 
-                return (false, "Error processing json.  Base is null");
+                return (false, Loc.Get("Error processing JSON. Base is null"));
             }
             catch (JsonSerializationException)
             {
-                return (false, $"Unable to deserialise json.{Environment.NewLine}{Path.GetFileName(filename)}{Environment.NewLine}does not appear to contain valid {routeType.GetEnumDescription()} data.");
+                return (false, Loc.Format($"Unable to read the JSON file.\n{Path.GetFileName(filename)}\ndoes not appear to contain valid {routeType.GetText()} data."));
             }
             catch (Exception ex)
             {

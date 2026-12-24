@@ -1,4 +1,5 @@
-﻿using EliteJournalReader.Events;
+﻿using ODEliteTracker.Localisation;
+using EliteJournalReader.Events;
 using ODEliteTracker.Helpers;
 using ODMVVM.ViewModels;
 
@@ -16,15 +17,15 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
             switch (ringClass)
             {
                 case "eRingClass_Icy":
-                    return "Icy";
+                    return Loc.Get("Icy");
                 case "eRingClass_Metalic":
-                    return "Metallic";
+                    return Loc.Get("Metallic");
                 case "eRingClass_MetalRich":
-                    return "Metal Rich";
+                    return Loc.Get("Metal Rich");
                 case "eRingClass_Rocky":
-                    return "Rock";
+                    return Loc.Get("Rock");
             }
-            return "Unknown";
+            return Loc.Get("Unknown");
         }
     }
 }

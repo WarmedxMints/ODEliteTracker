@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
                     xmlns:ejr="clr-namespace:EliteJournalReader;assembly=EliteJournalReader">
 
     <ControlTemplate x:Key="PPConflict"
@@ -98,7 +99,7 @@
                     </Grid.RowDefinitions>
 
                     <StackPanel Orientation="Vertical">
-                        <TextBlock Text="Undermining"
+                        <TextBlock Text="{loc:Text 'Undermining'}"
                                   
                                    Foreground="#FFEC4126"
                                    FontWeight="Bold"
@@ -169,7 +170,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Text="Reinforcement"
+                    <TextBlock Text="{loc:Text 'Reinforcement'}"
                               
                                Foreground="#FF66ADEE"
                                FontWeight="Bold"

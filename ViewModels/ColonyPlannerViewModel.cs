@@ -1,6 +1,7 @@
 ﻿using NLog;
 using ODEliteTracker.Database;
 using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Colonisation;
 using ODEliteTracker.Models.Colonisation.Builds;
 using ODEliteTracker.Models.Colonisation.Planner;
@@ -41,14 +42,14 @@ namespace ODEliteTracker.ViewModels
         private const int MaxOpenLink = 2000;
 
         private static readonly Logger logger = LogManager.GetCurrentClassLogger();
-        private static readonly IReadOnlyList<ColonyKindChoice> kinds =
+        private static IReadOnlyList<ColonyKindChoice> Kinds =>
         [
-            new(ColonyAssetKind.Outpost, "Outpost"),
-            new(ColonyAssetKind.Starport, "Starport"),
-            new(ColonyAssetKind.Installation, "Installation"),
-            new(ColonyAssetKind.SurfacePort, "Surface port"),
-            new(ColonyAssetKind.Settlement, "Settlement"),
-            new(ColonyAssetKind.Hub, "Hub"),
+            new(ColonyAssetKind.Outpost, Loc.Get("Outpost")),
+            new(ColonyAssetKind.Starport, Loc.Get("Starport")),
+            new(ColonyAssetKind.Installation, Loc.Get("Installation")),
+            new(ColonyAssetKind.SurfacePort, Loc.Get("Surface port")),
+            new(ColonyAssetKind.Settlement, Loc.Get("Settlement")),
+            new(ColonyAssetKind.Hub, Loc.Get("Hub")),
         ];
 
         private readonly SettingsStore settingsStore;
@@ -243,11 +244,11 @@ namespace ODEliteTracker.ViewModels
         #endregion
 
         #region Adding
-        private IReadOnlyList<ColonyKindChoice> addKinds = kinds;
+        private IReadOnlyList<ColonyKindChoice> addKinds = Kinds;
         /// <summary>Only what can be built at the selected body.</summary>
         public IReadOnlyList<ColonyKindChoice> AddKinds { get => addKinds; private set => SetProperty(ref addKinds, value); }
 
-        private ColonyKindChoice addKind = kinds[0];
+        private ColonyKindChoice addKind = Kinds[0];
         public ColonyKindChoice AddKind
         {
             get => addKind;
@@ -263,7 +264,7 @@ namespace ODEliteTracker.ViewModels
 
         public IReadOnlyList<ColonyAssetInfo> AddAssets => [.. ColonyAssetCatalogue.All.Where(x => x.Asset.Kind == AddKind.Kind)];
 
-        private ColonyAssetInfo? addAsset = ColonyAssetCatalogue.All.First(x => x.Asset.Kind == kinds[0].Kind);
+        private ColonyAssetInfo? addAsset = ColonyAssetCatalogue.All.First(x => x.Asset.Kind == ColonyAssetKind.Outpost);
         public ColonyAssetInfo? AddAsset
         {
             get => addAsset;
@@ -293,16 +294,16 @@ namespace ODEliteTracker.ViewModels
 
             var details = new List<MapDetail>
             {
-                new("Layouts", string.Join(", ", info.Stats.SubTypes.Select(x => x.Name))),
-                GetPoints("Cost", step.Cost, info.Asset.CostType),
-                GetPoints("Gives", info.Asset.Gain, info.Asset.GainType),
-                new("Economy", info.Asset.UsesBodyEconomies ? "From its body" : info.Asset.Economy is { } economy ? ColonyEconomyVM.GetName(economy) : "None"),
+                new(Loc.Get("Layouts"), string.Join(", ", info.Stats.SubTypes.Select(x => x.Name))),
+                GetPoints(Loc.Get("Cost"), step.Cost, info.Asset.CostType),
+                GetPoints(Loc.Get("Gives"), info.Asset.Gain, info.Asset.GainType),
+                new(Loc.Get("Economy"), info.Asset.UsesBodyEconomies ? Loc.Get("From its body") : info.Asset.Economy is { } economy ? ColonyEconomyVM.GetName(economy) : Loc.Get("None")),
             };
             if (info.Asset.Requires is { } required)
-                details.Add(new("Needs", required));
+                details.Add(new(Loc.Get("Needs"), required));
             details.AddRange(GetStats(info.Asset.Stats).Where(x => x.Value != "0"));
             if (buildStats.TryGetBuild(info.GetMaterialsBuild(step.IsPrimary), out var materials))
-                details.Add(new("Materials", $"{materials.Stats.Values.Sum():N0} t"));
+                details.Add(new(Loc.Get("Materials"), $"{materials.Stats.Values.Sum():N0} t"));
 
             AddDetails = details;
             AddIssues = string.Join("\n", step.Issues.Select(x => x.Text));
@@ -310,19 +311,19 @@ namespace ODEliteTracker.ViewModels
 
         private static MapDetail GetPoints(string label, int points, ColonyPointType type)
         {
-            return points == 0 ? new(label, "Nothing") : new(label, $"{points}x", type);
+            return points == 0 ? new(label, Loc.Get("Nothing")) : new(label, $"{points}x", type);
         }
 
         private static List<MapDetail> GetStats(ColonyStats stats)
         {
             return
             [
-                Create("Security", stats.Security),
-                Create("Wealth", stats.Wealth),
-                Create("Technology", stats.TechLevel),
-                Create("Standard of living", stats.StandardOfLiving),
-                Create("Development", stats.Development),
-                Create("Score", stats.Score),
+                Create(Loc.Get("Security"), stats.Security),
+                Create(Loc.Get("Wealth"), stats.Wealth),
+                Create(Loc.Get("Technology"), stats.TechLevel),
+                Create(Loc.Get("Standard of living"), stats.StandardOfLiving),
+                Create(Loc.Get("Development"), stats.Development),
+                Create(Loc.Get("Score"), stats.Score),
             ];
 
             static MapDetail Create(string label, int value) => new(label, value.ToString("+0;-0;0"), Change: value == 0 ? null : value);
@@ -339,7 +340,7 @@ namespace ODEliteTracker.ViewModels
         #endregion
 
         #region From the map
-        public static string GetKindName(ColonyAssetKind kind) => kinds.First(x => x.Kind == kind).Name;
+        public static string GetKindName(ColonyAssetKind kind) => Kinds.First(x => x.Kind == kind).Name;
 
         /// <summary>What there is room for in that kind of slot, whether or not it could be built yet.</summary>
         public IReadOnlyList<ColonyAssetInfo> GetAssets(MapBody mapBody, MapSlotType slot)
@@ -429,7 +430,7 @@ namespace ODEliteTracker.ViewModels
 
         private void Clear()
         {
-            var result = ODDialogService.ShowWithOwner(null, "Clear Plan", $"Remove all {Builds.Count} builds from the plan for {SystemName}? The numbers of slots are kept.", MessageBoxButton.YesNo);
+            var result = ODDialogService.ShowWithOwner(null, Loc.Get("Clear Plan"), Loc.Format($"Remove all {Builds.Count} builds from the plan for {SystemName}? The numbers of slots are kept."), MessageBoxButton.YesNo);
             if (result != MessageBoxResult.Yes)
                 return;
 
@@ -479,7 +480,7 @@ namespace ODEliteTracker.ViewModels
             var target = plan;
             var bodies = MapBodies;
             IsImporting = true;
-            ImportStatus = "Reading your journals";
+            ImportStatus = Loc.Get("Reading your journals");
             try
             {
                 var (found, leftOut, notListed) = await Task.Run(async () =>
@@ -494,7 +495,7 @@ namespace ODEliteTracker.ViewModels
 
                 if (found.Count == 0 && leftOut.Count == 0)
                 {
-                    ImportStatus = "Your journals have nothing built here";
+                    ImportStatus = Loc.Get("Your journals have nothing built here");
                     return;
                 }
 
@@ -503,17 +504,17 @@ namespace ODEliteTracker.ViewModels
                 var guesses = plan.Builds.Count(x => x.IsGuess);
                 var unknown = leftOut.Where(x => !plan.Builds.Any(y => string.Equals(x, y.Name, StringComparison.OrdinalIgnoreCase))).ToList();
                 var unplaced = plan.Builds.Count(x => x.BodyId is null);
-                ImportStatus = $"{added} added, {updated} updated"
-                               + (guesses == 0 ? string.Empty : $". {guesses} {(guesses == 1 ? "type is a guess" : "types are guesses")}, marked with a ?")
-                               + (unplaced == 0 ? string.Empty : $". {unplaced} {(unplaced == 1 ? "has" : "have")} an unknown location, select {(unplaced == 1 ? "it" : "each one")} to place it")
-                               + (notListed.Count == 0 ? string.Empty : $". No longer among the signals, so may have been renamed or demolished: {string.Join(", ", notListed)}")
-                               + (unknown.Count == 0 ? "." : $". Left out, as the journals don't say what they are: {string.Join(", ", unknown)}.");
+                ImportStatus = Loc.Format($"{added} added, {updated} updated")
+                               + (guesses == 0 ? string.Empty : Loc.Count(guesses, $". {guesses} type is a guess, marked with a ?", $". {guesses} types are guesses, marked with a ?"))
+                               + (unplaced == 0 ? string.Empty : Loc.Count(unplaced, $". {unplaced} has an unknown location, select it to place it", $". {unplaced} have an unknown location, select each one to place it"))
+                               + (notListed.Count == 0 ? string.Empty : Loc.Format($". No longer among the signals, so may have been renamed or demolished: {string.Join(", ", notListed)}"))
+                               + (unknown.Count == 0 ? "." : Loc.Format($". Left out, as the journals don't say what they are: {string.Join(", ", unknown)}."));
             }
             catch (Exception ex)
             {
                 logger.Error(ex, "Failed to read a colony from the journals");
                 if (!IsDisposed && target == plan)
-                    ImportStatus = "Your journals could not be read";
+                    ImportStatus = Loc.Get("Your journals could not be read");
             }
             finally
             {
@@ -529,13 +530,13 @@ namespace ODEliteTracker.ViewModels
         private void CopyCode()
         {
             var code = ColonyShare.GetCode(plan, MapBodies, GetReserves());
-            Copy(code, "Share code", code.Length > MaxMessage ? ". It is long, so some chats will turn it into a file" : string.Empty);
+            Copy(code, Loc.Get("Share code"), code.Length > MaxMessage ? Loc.Get(". It is long, so some chats will turn it into a file") : string.Empty);
         }
 
         private void CopyLink()
         {
             var link = ColonyShare.GetLink(plan, MapBodies, GetReserves(), out var hasBodies);
-            Copy(link, "Link", hasBodies ? string.Empty : ". The system's bodies didn't fit, so use a share code or file if nobody has sent them to Spansh or EDSM");
+            Copy(link, Loc.Get("Link"), hasBodies ? string.Empty : Loc.Get(". The system's bodies didn't fit, so use a share code or file if nobody has sent them to Spansh or EDSM"));
         }
 
         /// <summary>Shows the plan's web page, as others will see it.</summary>
@@ -544,19 +545,19 @@ namespace ODEliteTracker.ViewModels
             var link = ColonyShare.GetLink(plan, MapBodies, GetReserves(), out _);
             if (link.Length > MaxOpenLink)
             {
-                ImportStatus = "The link is too long for Windows to open. Use Copy Link, then paste it in your browser";
+                ImportStatus = Loc.Get("The link is too long for Windows to open. Use Copy Link, then paste it in your browser.");
                 return;
             }
 
             try
             {
                 ODMVVM.Helpers.OperatingSystem.OpenUrl(link);
-                ImportStatus = "Link opened in your browser";
+                ImportStatus = Loc.Get("Link opened in your browser");
             }
             catch (Exception ex)
             {
                 logger.Warn(ex, "Failed to open a colony plan link");
-                ImportStatus = "The link could not be opened. Use Copy Link, then paste it in your browser";
+                ImportStatus = Loc.Get("The link could not be opened. Use Copy Link, then paste it in your browser.");
             }
         }
 
@@ -564,25 +565,25 @@ namespace ODEliteTracker.ViewModels
         {
             // Not with the notification service, as it would show all of it
             ImportStatus = ODMVVM.Helpers.OperatingSystem.SetStringToClipboard(text)
-                ? $"{what} copied, ready to paste in a message{note}"
-                : "Another program is using the clipboard. Please try again";
+                ? Loc.Format($"{what} copied, ready to paste in a message{note}")
+                : Loc.Get("Another program is using the clipboard. Please try again.");
         }
 
         private void Export()
         {
             var name = string.Concat(SystemName.Select(x => Path.GetInvalidFileNameChars().Contains(x) ? '_' : x));
-            if (ODDialogService.SaveFileDialog("Export Colony Plan", "Json File|*.json", $"{name} plan.json") is not { Length: > 0 } filename)
+            if (ODDialogService.SaveFileDialog(Loc.Get("Export Colony Plan"), $"{Loc.Get("JSON files")}|*.json", $"{name} plan.json") is not { Length: > 0 } filename)
                 return;
 
             try
             {
                 File.WriteAllText(filename, ColonyShare.GetJson(plan, MapBodies, GetReserves()));
-                ImportStatus = $"Saved to {Path.GetFileName(filename)}";
+                ImportStatus = Loc.Format($"Saved to {Path.GetFileName(filename)}");
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 logger.Warn(ex, "Failed to export a colony plan");
-                ImportStatus = "The file could not be saved";
+                ImportStatus = Loc.Get("The file could not be saved");
             }
         }
 
@@ -608,7 +609,7 @@ namespace ODEliteTracker.ViewModels
         private bool SetOpensLinks(bool open)
         {
             if (!LinkRegistration.Set(settingsStore, open))
-                ODDialogService.ShowWithOwner(Application.Current.MainWindow, "Links", "Windows didn't allow that, so nothing has changed.");
+                ODDialogService.ShowWithOwner(Application.Current.MainWindow, Loc.Get("Links"), Loc.Get("Windows didn't allow that, so nothing has changed."));
 
             return settingsStore.EngineeringViewSettings.OpenBuildLinks == true;
         }
@@ -639,7 +640,7 @@ namespace ODEliteTracker.ViewModels
             catch (Exception ex)
             {
                 logger.Error(ex, "Failed to save a shared colony plan");
-                ImportStatus = "The plan could not be saved";
+                ImportStatus = Loc.Get("The plan could not be saved");
                 return;
             }
 
@@ -650,7 +651,8 @@ namespace ODEliteTracker.ViewModels
             ShowSearchedSystem(new(shared.SystemAddress, shared.SystemName));
             StopFollowing();
             var same = shared.Builds.Count - added;
-            ImportStatus = $"{added} {(added == 1 ? "build" : "builds")} imported{(same == 0 ? string.Empty : $", {same} {(same == 1 ? "was" : "were")} here already")}";
+            ImportStatus = Loc.Count(added, $"{added} build imported", $"{added} builds imported")
+                         + (same == 0 ? string.Empty : Loc.Count(same, $", {same} was here already", $", {same} were here already"));
         }
 
         /// <summary>Nobody may have sent Spansh the system yet.</summary>
@@ -683,7 +685,7 @@ namespace ODEliteTracker.ViewModels
             catch (Exception ex)
             {
                 logger.Error(ex, "Failed to save a colony plan");
-                ImportStatus = "The plan could not be saved";
+                ImportStatus = Loc.Get("The plan could not be saved");
             }
 
             if (!IsDisposed && plan.IsEmpty == Colonies.All.Any(x => x.Address == plan.SystemAddress))
@@ -834,8 +836,8 @@ namespace ODEliteTracker.ViewModels
             OnPropertyChanged(nameof(CanShare));
             HasProblems = report.ProblemCount > 0;
             OrderStatus = !Builds.Any(x => x.IsPlanned) && !HasProblems ? string.Empty
-                : report.ProblemCount == 0 ? "The order works"
-                : $"{report.ProblemCount} {(report.ProblemCount == 1 ? "build has a problem" : "builds have problems")}";
+                : report.ProblemCount == 0 ? Loc.Get("The order works")
+                : Loc.Count(report.ProblemCount, $"{report.ProblemCount} build has a problem", $"{report.ProblemCount} builds have problems");
         }
 
         private List<ColonyBuild> GetBuilds() => [.. plan.Builds.Select(ColonyImport.ToBuild)];
@@ -844,7 +846,7 @@ namespace ODEliteTracker.ViewModels
         private static string GetTypeName(MapBody mapBody)
         {
             if (mapBody.Type == MapBodyType.Belt)
-                return "Asteroid belt";
+                return Loc.Get("Asteroid belt");
 
             var name = string.Concat(mapBody.Type.ToString().Select((x, i) => i > 0 && (char.IsUpper(x) || char.IsDigit(x)) ? $" {char.ToLowerInvariant(x)}" : $"{x}"));
             return mapBody.Type == MapBodyType.Star ? $"{name}, {mapBody.StarClass}" : name;
@@ -855,7 +857,7 @@ namespace ODEliteTracker.ViewModels
         private List<MapBodyChoice> GetBodyChoices()
         {
             return [new(null, ColonyBuildVM.UnknownLocation), .. MapBodies.Where(x => x.Type != MapBodyType.Barycentre)
-                                                         .Select(x => new MapBodyChoice(x.Id, x.Name.Length > 0 ? x.Name : "Star"))];
+                                                         .Select(x => new MapBodyChoice(x.Id, x.Name.Length > 0 ? x.Name : Loc.Get("Star")))];
         }
 
         /// <summary>Keeps the rows there are, so the selected one stays selected.</summary>
@@ -885,45 +887,48 @@ namespace ODEliteTracker.ViewModels
             var surface = MapBodies.Sum(x => x.SurfaceSlots);
             var orbital = MapBodies.Sum(x => x.OrbitalSlots ?? 0);
             var usedOrbital = report.SlotUse.Values.Sum(x => x.Orbital);
+            var usedSurface = report.SlotUse.Values.Sum(x => x.Surface);
             var details = new List<MapDetail>
             {
-                new("Builds", $"{Builds.Count}, {plan.Builds.Count(x => x.Status == ColonyBuildStatus.Built)} built"),
-                new("Orbital slots", orbital == 0 ? $"{usedOrbital} used" : $"{usedOrbital} of {orbital}{(MapBodies.Any(x => x.OrbitalSlots is null && x.OrbitalBuilds.Count > 0) ? " or more" : string.Empty)} used"),
-                new("Surface slots", $"{report.SlotUse.Values.Sum(x => x.Surface)}{(MapBodies.Count == 0 || IsClosed ? string.Empty : $" of {surface}")} used"),
+                new(Loc.Get("Builds"), Loc.Format($"{Builds.Count}, {plan.Builds.Count(x => x.Status == ColonyBuildStatus.Built)} built")),
+                new(Loc.Get("Orbital slots"), orbital == 0 ? Loc.Format($"{usedOrbital} used")
+                    : MapBodies.Any(x => x.OrbitalSlots is null && x.OrbitalBuilds.Count > 0) ? Loc.Format($"{usedOrbital} of {orbital} or more used")
+                    : Loc.Format($"{usedOrbital} of {orbital} used")),
+                new(Loc.Get("Surface slots"), MapBodies.Count == 0 || IsClosed ? Loc.Format($"{usedSurface} used") : Loc.Format($"{usedSurface} of {surface} used")),
             };
-            details.Add(new("Reserves", reserves switch
+            details.Add(new(Loc.Get("Reserves"), reserves switch
             {
-                ColonyReserves.High => "Pristine or major",
-                ColonyReserves.Common => "Common",
-                ColonyReserves.Low => "Low or depleted",
-                _ => "Not known, taken as pristine",
+                ColonyReserves.High => Loc.Get("Pristine or major"),
+                ColonyReserves.Common => Loc.Get("Common"),
+                ColonyReserves.Low => Loc.Get("Low or depleted"),
+                _ => Loc.Get("Not known, taken as pristine"),
             }));
 
-            var groups = new List<MapDetailGroup> { new("System", details) };
+            var groups = new List<MapDetailGroup> { new(Loc.Get("System"), details) };
             if (report.Population > 0)
             {
                 // 14 days at a steady rate to a fifth of the total, then 1.6 to 2.3% a day, slowing as it gets nearer.
                 // That takes as long whatever the total is
-                groups.Add(new("Estimated population",
+                groups.Add(new(Loc.Get("Estimated population"),
                 [
-                    new("Final", $"About {report.Population / 1e9:0.#} billion"),
-                    new("Half of it", "About 3 months"),
-                    new("95% of it", "7 to 9 months"),
+                    new(Loc.Get("Final"), Loc.Format($"About {report.Population / 1e9:0.#} billion")),
+                    new(Loc.Get("Half of it"), Loc.Get("About 3 months")),
+                    new(Loc.Get("95% of it"), Loc.Get("7 to 9 months")),
                 ],
-                "Counted from when the last of the stations at its Earth-likes and water worlds opens. Lots of other builds can add up to a billion or so more."));
+                Loc.Get("Counted from when the last of the stations at its Earth-likes and water worlds opens. Lots of other builds can add up to a billion or so more.")));
             }
 
             return
             [
                 .. groups,
-                new("Construction points",
+                new(Loc.Get("Construction points"),
                 [
-                    new("Tier 2 now", $"{report.Tier2Now}", ColonyPointType.Tier2),
-                    new("Tier 3 now", $"{report.Tier3Now}", ColonyPointType.Tier3),
-                    new("Tier 2 at the end", $"{report.Tier2}", ColonyPointType.Tier2),
-                    new("Tier 3 at the end", $"{report.Tier3}", ColonyPointType.Tier3),
+                    new(Loc.Get("Tier 2 now"), $"{report.Tier2Now}", ColonyPointType.Tier2),
+                    new(Loc.Get("Tier 3 now"), $"{report.Tier3Now}", ColonyPointType.Tier3),
+                    new(Loc.Get("Tier 2 at the end"), $"{report.Tier2}", ColonyPointType.Tier2),
+                    new(Loc.Get("Tier 3 at the end"), $"{report.Tier3}", ColonyPointType.Tier3),
                 ]),
-                new("Stats at the end", GetStats(report.Stats)),
+                new(Loc.Get("Stats at the end"), GetStats(report.Stats)),
             ];
         }
 
@@ -953,7 +958,7 @@ namespace ODEliteTracker.ViewModels
             }
 
             Materials = [.. amounts.Where(x => x.Value > 0).Select(x => new ColonyMaterial(EliteCommodityHelpers.GetCommodityDetails(x.Key).EnglishName, x.Value)).OrderBy(x => x.Name)];
-            MaterialsTotal = Materials.Count == 0 ? "Nothing left to deliver" : $"{Materials.Sum(x => x.Amount):N0} t for everything not finished";
+            MaterialsTotal = Materials.Count == 0 ? Loc.Get("Nothing left to deliver") : Loc.Format($"{Materials.Sum(x => x.Amount):N0} t for everything not finished");
 
             void Add(string name, int amount) => amounts[name] = amounts.GetValueOrDefault(name) + amount;
         }
@@ -971,7 +976,7 @@ namespace ODEliteTracker.ViewModels
                                                 IsClosed);
 
             var surface = Body?.CanBuildOnSurface != false;
-            AddKinds = surface ? kinds : [.. kinds.Where(x => x.Kind < ColonyAssetKind.SurfacePort)];
+            AddKinds = surface ? Kinds : [.. Kinds.Where(x => x.Kind < ColonyAssetKind.SurfacePort)];
             if (!AddKinds.Contains(AddKind))
                 AddKind = AddKinds[0];
             OnPropertyChanged(nameof(AddKind));

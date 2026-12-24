@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.MiningView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
@@ -42,7 +43,7 @@
                         <RowDefinition />
                     </Grid.RowDefinitions>
 
-                    <TextBlock Text="Mining"
+                    <TextBlock Text="{loc:Text 'Mining'}"
                                Foreground="{DynamicResource Header}"
                                FontSize="{DynamicResource AppFontLarge}"
                                Margin="5" />
@@ -58,21 +59,21 @@
                         <StackPanel Orientation="Horizontal"
                                     VerticalAlignment="Center"
                                     Grid.Column="1">
-                            <TextBlock Text="Prospectors Fired"
-                                       Width="165"
+                            <TextBlock Text="{loc:Text 'Prospectors Fired'}"
+                                       MinWidth="165"
                                        Margin="5,0" />
                             <TextBlock Text="{Binding SelectedSession.ProspectorsFired}"
                                        Width="30"
                                        TextAlignment="Right"
                                        Margin="5,0" />
-                            <TextBlock Text="Collectors Deployed"
+                            <TextBlock Text="{loc:Text 'Collectors Deployed'}"
                                        Margin="5,0" />
                             <TextBlock Text="{Binding SelectedSession.CollectorsDeployed}"
                                        Margin="5,0"
                                        TextAlignment="Center"
                                        Width="30"
                                        Grid.Column="1" />
-                            <TextBlock Text="Cracked"
+                            <TextBlock Text="{loc:Text 'Cracked'}"
                                        Margin="5,0" />
                             <TextBlock Text="{Binding SelectedSession.AsteroidsCracked}"
                                        Margin="5,0"
@@ -92,8 +93,8 @@
                         <StackPanel Orientation="Horizontal"
                                     VerticalAlignment="Center"
                                     Grid.Column="1">
-                            <TextBlock Text="Asteroids Prospected"
-                                       Width="165"
+                            <TextBlock Text="{loc:Text 'Asteroids Prospected'}"
+                                       MinWidth="165"
                                        Margin="5,0" />
                             <TextBlock Text="{Binding SelectedSession.AsteroidsProspected}"
                                        Width="30"
@@ -114,41 +115,41 @@
                               Style="{DynamicResource BaseDataGridStyle}"
                               RowStyle="{DynamicResource NoSelectRowStyle}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Name"
+                            <DataGridTextColumn Header="{loc:Text 'Name'}"
                                                 Width="200"
                                                 HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                 Binding="{Binding Name}" />
-                            <DataGridTextColumn Header="Ref"
+                            <DataGridTextColumn Header="{loc:Text 'Ref'}"
                                                 Width="60"
                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                 Binding="{Binding RefinedCount}" />
-                            <DataGridTextColumn Header="Coll"
+                            <DataGridTextColumn Header="{loc:Text 'Coll'}"
                                                 Width="60"
                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                 Binding="{Binding CollectedCount}" />
-                            <DataGridTextColumn Header="Ratio"
+                            <DataGridTextColumn Header="{loc:Text 'Ratio'}"
                                                 Width="80"
                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                 Binding="{Binding Ratio}" />
-                            <DataGridTextColumn Header="Min"
+                            <DataGridTextColumn Header="{loc:Text 'Min'}"
                                                 Width="80"
                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                 Binding="{Binding MinPercentage}" />
-                            <DataGridTextColumn Header="Max"
+                            <DataGridTextColumn Header="{loc:Text 'Max'}"
                                                 Width="80"
                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                 Binding="{Binding MaxPercentage}" />
-                            <DataGridTextColumn Header="M Load"
+                            <DataGridTextColumn Header="{loc:Text 'M Load'}"
                                                 Width="60"
                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                 Binding="{Binding MotherLoad}" />
-                            <DataGridTextColumn Header="LMH Ct"
+                            <DataGridTextColumn Header="{loc:Text 'LMH Ct'}"
                                                 Width="100"
                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                 ElementStyle="{DynamicResource DataGridElementCenter}"
@@ -199,12 +200,12 @@
                               HeadersVisibility="Column"
                               AutoGenerateColumns="False">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Commodity"
+                            <DataGridTextColumn Header="{loc:Text 'Commodity'}"
                                                 Width="*"
                                                 HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                 ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                 Binding="{Binding Name}" />
-                            <DataGridTextColumn Header="Count"
+                            <DataGridTextColumn Header="{loc:Text 'Count'}"
                                                 MinWidth="100"
                                                 HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}"
@@ -234,7 +235,7 @@
                             <RowDefinition Height="30" />
                         </Grid.RowDefinitions>
 
-                        <TextBlock Text="Latest Prospector"
+                        <TextBlock Text="{loc:Text 'Latest Prospector'}"
                                    Foreground="{DynamicResource Header}"
                                    FontSize="{DynamicResource AppFontLarge}"
                                    Margin="5,5,5,10" />
@@ -270,7 +271,7 @@
                             <RowDefinition />
                         </Grid.RowDefinitions>
 
-                        <TextBlock Text="Prospector Feed"
+                        <TextBlock Text="{loc:Text 'Prospector Feed'}"
                                    Foreground="{DynamicResource Header}"
                                    FontSize="{DynamicResource AppFontLarge}"
                                    Margin="5,5,5,10" />
@@ -341,7 +342,7 @@
                             <RowDefinition />
                         </Grid.RowDefinitions>
 
-                        <TextBlock Text="Overlays"
+                        <TextBlock Text="{loc:Text 'Overlays'}"
                                    Foreground="{DynamicResource Header}"
                                    FontSize="{DynamicResource AppFontLarge}"
                                    Margin="5,5,5,10" />
@@ -380,7 +381,7 @@
                                             </VisualBrush>
                                         </Rectangle.OpacityMask>
                                     </Rectangle>
-                                    <TextBlock Text="Mining Table Overlay"
+                                    <TextBlock Text="{loc:Text 'Mining Table Overlay'}"
                                                TextWrapping="Wrap"
                                                Margin="5"
                                                TextAlignment="Center"
@@ -413,7 +414,7 @@
                                             </VisualBrush>
                                         </Rectangle.OpacityMask>
                                     </Rectangle>
-                                    <TextBlock Text="Prospector Overlay"
+                                    <TextBlock Text="{loc:Text 'Prospector Overlay'}"
                                                TextWrapping="Wrap"
                                                Margin="5"
                                                TextAlignment="Center"
@@ -444,7 +445,7 @@
                         <RowDefinition />
                     </Grid.RowDefinitions>
 
-                    <TextBlock Text="Current Session"
+                    <TextBlock Text="{loc:Text 'Current Session'}"
                                Foreground="{DynamicResource Header}"
                                FontSize="{DynamicResource AppFontLarge}"
                                Margin="5" />
@@ -506,7 +507,7 @@
                         <RowDefinition />
                     </Grid.RowDefinitions>
 
-                    <TextBlock Text="Previous Sessions"
+                    <TextBlock Text="{loc:Text 'Previous Sessions'}"
                                Foreground="{DynamicResource Header}"
                                FontSize="{DynamicResource AppFontLarge}"
                                Margin="5" />

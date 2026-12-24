@@ -1,6 +1,7 @@
 ﻿
 using EliteJournalReader;
 using EliteJournalReader.Events;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Galaxy;
 
 namespace ODEliteTracker.Models.BGS
@@ -14,7 +15,7 @@ namespace ODEliteTracker.Models.BGS
             Population = tickData.Population;
             Position = starSystem.Position;
             ControllingFaction = tickData.ControllingFaction;
-            Power = string.IsNullOrEmpty(starSystem.ControllingPower) ? "No Power" : starSystem.ControllingPower;
+            Power = string.IsNullOrEmpty(starSystem.ControllingPower) ? Loc.Get("No Power") : starSystem.ControllingPower;
             SystemAllegiance = tickData.SystemAllegiance;
             VoucherClaims = [.. claims];
             Factions = tickData.Factions;

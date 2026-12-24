@@ -1,5 +1,6 @@
 ﻿using ODEliteTracker.Controls;
 using System.Windows.Media;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Exploration;
 using ODEliteTracker.ViewModels.ModelViews.Galaxy;
@@ -32,7 +33,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             containerLeaser.Dispose();
         }
 
-        public override string Name => "Exobiology Overlay";
+        public override string Name => Loc.Get("Exobiology Overlay");
         public override bool IsLive => ViewContainer.IsLive;
         public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.Exobiology);
 

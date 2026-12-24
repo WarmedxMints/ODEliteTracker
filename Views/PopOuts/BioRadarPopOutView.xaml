@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.PopOuts.BioRadarPopOutView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views.PopOuts"
@@ -48,13 +49,13 @@
                     <ColumnDefinition />
                 </Grid.ColumnDefinitions>
                 <StackPanel>
-                    <CheckBox Content="Auto Zoom"
+                    <CheckBox Content="{loc:Text 'Auto Zoom'}"
                               Style="{DynamicResource EliteStyleCheckBox}"
                               IsChecked="{Binding AutoZoom, Mode=TwoWay}"
                               FontSize="{DynamicResource AppFontSmall}"
                               Margin="0 0 10 2"
                               VerticalAlignment="Center" />
-                    <CheckBox Content="Hide Analysed"
+                    <CheckBox Content="{loc:Text 'Hide Analysed'}"
                               FontSize="{DynamicResource AppFontSmall}"
                               Style="{DynamicResource EliteStyleCheckBox}"
                               IsChecked="{Binding HideCompleted, Mode=TwoWay}"
@@ -64,7 +65,7 @@
                 </StackPanel>
                 <StackPanel HorizontalAlignment="Stretch"
                             Grid.Column="1">
-                    <TextBlock Text="Radar BG Opacity"
+                    <TextBlock Text="{loc:Text 'Radar BG Opacity'}"
                                HorizontalAlignment="Center"
                                FontSize="{DynamicResource AppFontSmall}" />
                     <Slider Minimum="0"
@@ -72,7 +73,7 @@
                             SmallChange="0.05"
                             LargeChange="0.1"
                             TickFrequency="0.05"
-                            ToolTip="Radar Background Opacity"
+                            ToolTip="{loc:Text 'Radar Background Opacity'}"
                             Value="{Binding RadarBackgroundOpacity, Mode=TwoWay}" />
                 </StackPanel>
             </Grid>

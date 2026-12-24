@@ -1,4 +1,5 @@
-﻿using ODMVVM.SystemMap;
+﻿using ODEliteTracker.Localisation;
+using ODMVVM.SystemMap;
 using ODMVVM.ViewModels;
 
 namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
@@ -39,18 +40,18 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
         public void Update(DateTime time)
         {
             var now = BodyDistance.GetDistance(First, Second, time);
-            var ret = new List<MapDetail> { new("Now", Format(now)) };
+            var ret = new List<MapDetail> { new(Loc.Get("Now"), Format(now)) };
 
             if (distance is not null)
             {
-                ret.Add(new("Closest possible", Format(distance.Closest)));
-                ret.Add(new("Furthest possible", Format(distance.Furthest)));
-                AddNext("Next closest", distance.NextClosest);
-                AddNext("Next furthest", distance.NextFurthest);
+                ret.Add(new(Loc.Get("Closest possible"), Format(distance.Closest)));
+                ret.Add(new(Loc.Get("Furthest possible"), Format(distance.Furthest)));
+                AddNext(Loc.Get("Next closest"), distance.NextClosest);
+                AddNext(Loc.Get("Next furthest"), distance.NextFurthest);
             }
 
-            ret.Add(new($"{GetName(Second)} from {GetName(First)}", FormatSize(Second, now)));
-            ret.Add(new($"{GetName(First)} from {GetName(Second)}", FormatSize(First, now)));
+            ret.Add(new(Loc.Format($"{GetName(Second)} from {GetName(First)}"), FormatSize(Second, now)));
+            ret.Add(new(Loc.Format($"{GetName(First)} from {GetName(Second)}"), FormatSize(First, now)));
             Details = ret;
 
             void AddNext(string label, DistanceAtTime? next)
@@ -60,7 +61,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
             }
         }
 
-        private static string GetName(BodyOrbit orbit) => orbit.Body.Name.Length > 0 ? orbit.Body.Name : "Star";
+        private static string GetName(BodyOrbit orbit) => orbit.Body.Name.Length > 0 ? orbit.Body.Name : Loc.Get("Star");
 
         private static string Format(double metres)
         {
@@ -77,9 +78,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
         {
             return wait.TotalDays switch
             {
-                >= 730 => $"in {wait.TotalDays / 365.25:N0} years",
-                >= 2 => $"in {wait.TotalDays:N0} days",
-                _ => wait.TotalHours >= 2 ? $"in {wait.TotalHours:N0} hours" : $"in {wait.TotalMinutes:N0} minutes",
+                >= 730 => Loc.Format($"in {wait.TotalDays / 365.25:N0} years"),
+                >= 2 => Loc.Format($"in {wait.TotalDays:N0} days"),
+                _ => wait.TotalHours >= 2 ? Loc.Format($"in {wait.TotalHours:N0} hours") : Loc.Format($"in {wait.TotalMinutes:N0} minutes"),
             };
         }
 
@@ -88,7 +89,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
         {
             var radius = orbit.Body.RadiusKm * 1000;
             var size = metres <= radius ? 180 : 2 * Math.Asin(radius / metres) * 180 / Math.PI;
-            return size >= 0.01 ? $"{size:N2}° wide" : "A point of light";
+            return size >= 0.01 ? Loc.Format($"{size:N2}° wide") : Loc.Get("A point of light");
         }
     }
 }

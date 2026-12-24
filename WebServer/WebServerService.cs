@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using NAudio.CoreAudioApi;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
@@ -60,7 +61,9 @@ namespace ODEliteTracker.WebServer
 
         public bool IsRunning => app != null;
         public string? LastError { get; private set; }
-        public string Status { get; private set; } = "Not Running";
+        // Made each time, so it follows the language
+        private Func<string> getStatus = () => Loc.Get("Not Running");
+        public string Status => getStatus();
         public ODEventHandler StateChanged = new();
 
         private WebServerSettings Settings => settings.WebServerSettings;
@@ -178,11 +181,12 @@ namespace ODEliteTracker.WebServer
                 if (web is null)
                 {
                     var last = Math.Min(savedPort + PortFallbackAttempts, 65535);
-                    LastError = $"Ports {savedPort}-{last} are in use or blocked";
-                    Status = $"Failed to Start: {LastError}";
-                    log.Error("Web Server", $"Web server failed to start: {LastError}", bindError);
-                    notificationService.ShowBasicNotification(new Notifications.NotificationArgs("Web Server",
-                        ["Web Server failed to start", $"Ports {savedPort}-{last}", "are in use or blocked"], NotificationOptions.WebServer));
+                    string? GetProblem() => Loc.Format($"Ports {savedPort}-{last} are in use or blocked");
+                    LastError = GetProblem();
+                    getStatus = () => Loc.Format($"Failed to Start: {GetProblem()}");
+                    log.Error("Web Server", $"Web server failed to start: {Loc.InEnglish(GetProblem)}", bindError);
+                    notificationService.ShowBasicNotification(new Notifications.NotificationArgs(Loc.Get("Web Server"),
+                        [Loc.Get("Web Server failed to start"), LastError], NotificationOptions.WebServer));
                     return;
                 }
 
@@ -196,18 +200,19 @@ namespace ODEliteTracker.WebServer
 
                 app = web;
                 var url = GetShareUrl();
-                Status = $"Listening on {url}";
-                log.Activity("Web Server", $"Web server {Status} ({(lan ? "network" : "this computer only")})");
-                notificationService.ShowBasicNotification(new Notifications.NotificationArgs("Web Server", ["Web Server Started on", url, $"({(lan ? "network" : "this computer only")})"], NotificationOptions.WebServer));
+                getStatus = () => Loc.Format($"Listening on {url}");
+                log.Activity("Web Server", $"Web server {Loc.InEnglish(getStatus)} ({(lan ? "network" : "this computer only")})");
+                notificationService.ShowBasicNotification(new Notifications.NotificationArgs(Loc.Get("Web Server"), [Loc.Get("Web Server Started on"), url, lan ? Loc.Get("(network)") : Loc.Get("(this computer only)")], NotificationOptions.WebServer));
             }
             catch (Exception ex)
             {
                 LastError = ex.Message;
                 app = null;
                 log.Error("Web Server", $"Web server failed to start: {ex.Message}", ex);
-                Status = $"Failed to Start: {ex.Message}";
-                notificationService.ShowBasicNotification(new Notifications.NotificationArgs("Web Server",
-                    ["Web Server failed to start", ex.Message], NotificationOptions.WebServer));
+                var problem = ex.Message;
+                getStatus = () => Loc.Format($"Failed to Start: {problem}");
+                notificationService.ShowBasicNotification(new Notifications.NotificationArgs(Loc.Get("Web Server"),
+                    [Loc.Get("Web Server failed to start"), ex.Message], NotificationOptions.WebServer));
             }
         }
 
@@ -296,14 +301,14 @@ namespace ODEliteTracker.WebServer
             if (running is null)
                 return;
 
-            Status = "Stopping";
+            getStatus = () => Loc.Get("Stopping");
             try
             {
                 await running.StopAsync(TimeSpan.FromSeconds(2));
                 await running.DisposeAsync();
                 log.Activity("Web Server", "Web server stopped");
-                notificationService.ShowBasicNotification(new Notifications.NotificationArgs("Web Server", [$"Web Server stopped\nNo long listening on\n{GetShareUrl()}"], NotificationOptions.WebServer));
-                Status = "Not Running";
+                notificationService.ShowBasicNotification(new Notifications.NotificationArgs(Loc.Get("Web Server"), [Loc.Format($"Web Server stopped\nNo longer listening on\n{GetShareUrl()}")], NotificationOptions.WebServer));
+                getStatus = () => Loc.Get("Not Running");
             }
             catch (Exception ex)
             {

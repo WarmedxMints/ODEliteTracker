@@ -1,5 +1,6 @@
 using ODEliteTracker.Extensions;
 using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Models.Galaxy;
@@ -1220,7 +1221,7 @@ namespace ODEliteTracker.Controls.Exploration.Boxel
             if (_hoveredStar is not null || _hoveredSubOctant is not { } cell || HeatmapMode == BoxelHeatmapMode.None)
                 return;
 
-            string line1 = $"Sub-Octant [{cell.Ix}, {cell.Iz}]  |  Visited: {cell.VisitedCount}/{cell.KnownTotal} ({cell.CompletionPercent:F0}%)\nUnvisited: {cell.UnvisitedCount}";
+            string line1 = Loc.Format($"Sub-Octant [{cell.Ix}, {cell.Iz}]  |  Visited: {cell.VisitedCount}/{cell.KnownTotal} ({cell.CompletionPercent:F0}%)\nUnvisited: {cell.UnvisitedCount}");
             var text = MakeText(line1, 14, HudTextBrush);
 
             double boxW = text.Width + 20;
@@ -1490,16 +1491,16 @@ namespace ODEliteTracker.Controls.Exploration.Boxel
                 return;
 
             string status = star.IsCurrent
-                ? "CURRENT SYSTEM"
-                : _currentBoxel.VisitedStars.ContainsKey(star.SystemAddress) ? "VISITED" :
-                star.IsFromNavRoute ? "UNVISITED (NAV ROUTE)" : "UNVISITED (SPANSH)";
+                ? Loc.Get("CURRENT SYSTEM")
+                : _currentBoxel.VisitedStars.ContainsKey(star.SystemAddress) ? Loc.Get("VISITED") :
+                star.IsFromNavRoute ? Loc.Get("UNVISITED (NAV ROUTE)") : Loc.Get("UNVISITED (SPANSH)");
 
             BoxelStar? currentStar = GetCurrentStar(_currentBoxel);
             string distText = currentStar is not null && !star.IsCurrent
-                ? $"  |  DIST: {star.StarPos.DistanceFrom(currentStar.StarPos):F1} ly"
+                ? Loc.Format($"  |  DIST: {star.StarPos.DistanceFrom(currentStar.StarPos):F1} ly")
                 : string.Empty;
 
-            string line1 = $"{star.Name}  [#{star.SystemIndex}]\n{status}  |  Y: {star.StarPos.Y:F1} ly{distText}\nLeft-click: Ruler  |  Right-click: Copy name";
+            string line1 = Loc.Format($"{star.Name}  [#{star.SystemIndex}]\n{status}  |  Y: {star.StarPos.Y:F1} ly{distText}\nLeft-click: Ruler  |  Right-click: Copy name");
 
             var text1 = MakeText(line1, 15, HudTextBrush);
 

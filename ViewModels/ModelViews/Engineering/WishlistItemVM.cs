@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Engineering;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Engineering;
 using ODMVVM.Commands;
 using ODMVVM.Helpers.Engineering;
 using ODMVVM.ViewModels;
@@ -28,7 +29,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
         public string ModuleName => Result.Option.ModuleName;
         public bool IsEffectOnly => Result.Option.Blueprint == null;
         public string Name => Result.Option.Blueprint is { } blueprint ? WishlistItemVM.GetBlueprintName(blueprint) : Result.Effect?.Name ?? string.Empty;
-        public string? EffectName => IsEffectOnly ? "(experimental only)" : Result.Effect is { } effect ? $"+ {effect.Name}" : null;
+        public string? EffectName => IsEffectOnly ? Loc.Get("(experimental only)") : Result.Effect is { } effect ? $"+ {effect.Name}" : null;
         public IReadOnlyList<GradeOption> Grades { get; }
         public ICommand AddCommand { get; }
     }
@@ -53,8 +54,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
 
             //Nothing else can go on a merc coin module, and its upgrade can't go on anything else
             Blueprints = blueprint?.IsMercModule == true ? [new(blueprint.FDEVName, GetBlueprintName(blueprint))]
-                : [new(string.Empty, "No modification"), .. EngineeringRecipes.BlueprintsFor(item.Module).Where(x => !x.IsMercModule).OrderBy(x => x.Name).Select(x => new BlueprintOption(x.FDEVName, GetBlueprintName(x)))];
-            Effects = [new(null, "No experimental"), .. (blueprint == null ? EngineeringRecipes.EffectsFor(item.Module) : EngineeringRecipes.EffectsFor(item.Module, blueprint)).OrderBy(x => x.Name).Select(x => new EffectOption(x.FDEVName, x.Name))];
+                : [new(string.Empty, Loc.Get("No modification")), .. EngineeringRecipes.BlueprintsFor(item.Module).Where(x => !x.IsMercModule).OrderBy(x => x.Name).Select(x => new BlueprintOption(x.FDEVName, GetBlueprintName(x)))];
+            Effects = [new(null, Loc.Get("No experimental")), .. (blueprint == null ? EngineeringRecipes.EffectsFor(item.Module) : EngineeringRecipes.EffectsFor(item.Module, blueprint)).OrderBy(x => x.Name).Select(x => new EffectOption(x.FDEVName, x.Name))];
             RemoveCommand = new ODRelayCommand(_ => remove(this));
             MoreCommand = new ODRelayCommand(_ => Count++);
             FewerCommand = new ODRelayCommand(_ => Count--, _ => Count > 1);
@@ -181,18 +182,18 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
             EngineerNote = engineer switch
             {
                 _ when IsDone => null,
-                { Engineer: null } => blueprint == null ? "No engineer unlocked for this module" : "No engineer unlocked for this grade",
+                { Engineer: null } => blueprint == null ? Loc.Get("No engineer unlocked for this module") : Loc.Get("No engineer unlocked for this grade"),
                 //Effects cost the same from everyone
                 _ when blueprint == null => null,
                 { Rank: EngineeringRecipes.MaxEngineerRank } => null,
-                _ when engineer.Rank < Item.Grade => $"{engineer.Engineer.Name} is rank {engineer.Rank}, needs rank {Item.Grade}",
-                _ => $"Takes extra rolls, {engineer.Engineer.Name} is rank {engineer.Rank}"
+                _ when engineer.Rank < Item.Grade => Loc.Format($"{engineer.Engineer.Name} is rank {engineer.Rank}, needs rank {Item.Grade}"),
+                _ => Loc.Format($"Takes extra rolls, {engineer.Engineer.Name} is rank {engineer.Rank}")
             };
 
             var missing = WishlistRequirements.GetCost(Item, progress, engineer.Rank).Materials.Count(x => owned(x.Key) < x.Value);
 
             IsReady = missing == 0 && !IsUnchanged;
-            Status = IsUnchanged ? "No changes" : IsDone ? "Done" : missing == 0 ? "Have the materials" : missing == 1 ? "Short of 1 material" : $"Short of {missing} materials";
+            Status = IsUnchanged ? Loc.Get("No changes") : IsDone ? Loc.Get("Done") : missing == 0 ? Loc.Get("Have the materials") : missing == 1 ? Loc.Get("Short of 1 material") : Loc.Format($"Short of {missing} materials");
         }
 
         private bool IsFinished(ModuleProgress module, int engineerRank) =>
@@ -203,16 +204,16 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
             if (progress.Count > 1)
             {
                 var missing = progress.Count(x => !x.IsFitted);
-                return missing > 0 ? $"{done} of {progress.Count} done, {missing} not fitted" : $"{done} of {progress.Count} done";
+                return missing > 0 ? Loc.Format($"{done} of {progress.Count} done, {missing} not fitted") : Loc.Format($"{done} of {progress.Count} done");
             }
 
             return progress[0] switch
             {
-                { IsFitted: false } => "Not fitted",
-                { Grade: 0 } => blueprint == null ? "Needs a modification first" : null,
+                { IsFitted: false } => Loc.Get("Not fitted"),
+                { Grade: 0 } => blueprint == null ? Loc.Get("Needs a modification first") : null,
                 _ when blueprint == null => null,
-                { HasEffect: false } x when IsFinished(x with { HasEffect = true }, EngineeringRecipes.MaxEngineerRank) => "Needs its experimental effect",
-                var x => $"At grade {x.Grade}, {x.Quality:P0}"
+                { HasEffect: false } x when IsFinished(x with { HasEffect = true }, EngineeringRecipes.MaxEngineerRank) => Loc.Get("Needs its experimental effect"),
+                var x => Loc.Format($"At grade {x.Grade}, {x.Quality:P0}")
             };
         }
 
@@ -227,7 +228,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
         }
 
         public static string GetBlueprintName(EngineeringBlueprint blueprint) =>
-            blueprint.IsMercModule ? $"{blueprint.Name} (merc coins)" : blueprint.Name;
+            blueprint.IsMercModule ? Loc.Format($"{blueprint.Name} (merc coins)") : blueprint.Name;
 
         private static string GetModuleName(EngineeringWishlistItem item, EngineeringBlueprint? blueprint)
         {
@@ -243,7 +244,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
         {
             var blueprint = EngineeringRecipes.GetBlueprint(item.Blueprint);
             var count = item.Count > 1 ? $" x{item.Count}" : string.Empty;
-            return $"{GetModuleName(item, blueprint)}{count}, {(blueprint == null ? EngineeringRecipes.GetEffect(item.Effect)?.Name : $"{blueprint.Name} grade {item.Grade}")}";
+            return $"{GetModuleName(item, blueprint)}{count}, {(blueprint == null ? EngineeringRecipes.GetEffect(item.Effect)?.Name : Loc.Format($"{blueprint.Name} grade {item.Grade}"))}";
         }
 
         /// <summary>For the list of what to do at an engineer.</summary>
@@ -254,7 +255,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
             var effect = work.NeedsEffect ? EngineeringRecipes.GetEffect(work.Item.Effect)?.Name : null;
 
             return blueprint == null || !work.NeedsGrades ? $"{module}, {effect}"
-                : $"{module}, {blueprint.Name} grade {work.Item.Grade}{(effect == null ? string.Empty : $" + {effect}")}";
+                : $"{module}, {Loc.Format($"{blueprint.Name} grade {work.Item.Grade}")}{(effect == null ? string.Empty : $" + {effect}")}";
         }
     }
 }

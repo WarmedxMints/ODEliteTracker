@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Services;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels;
 using ODMVVM.Services.MessageBox;
@@ -60,7 +61,7 @@ namespace ODEliteTracker.Views
 
                 if (WindowState == WindowState.Minimized && settings.MinimizeToTray)
                 {
-                    taskbarNofitication.ShowNotification("Minimised To Tray", "OD Elite Tracker has been minised to the tray");
+                    taskbarNofitication.ShowNotification(Loc.Get("Minimised To Tray"), Loc.Get("OD Elite Tracker has been minimised to the tray"));
                 }
             }
 
@@ -71,7 +72,7 @@ namespace ODEliteTracker.Views
         {
             Application.Current.Dispatcher.BeginInvoke(() =>
             {
-                ODDialogService.ShowWithOwnerNonBlocking(this, "CAPI Error", e);
+                ODDialogService.ShowWithOwnerNonBlocking(this, Loc.Get("CAPI Error"), e);
             });
         }
 
@@ -121,7 +122,7 @@ namespace ODEliteTracker.Views
 
             if (WindowState == WindowState.Minimized && settings.MinimizeToTray)
             {
-                taskbarNofitication.ShowNotification("Minimised To Tray", "OD Elite Tracker has been minised to the tray");
+                taskbarNofitication.ShowNotification(Loc.Get("Minimised To Tray"), Loc.Get("OD Elite Tracker has been minimised to the tray"));
                 Hide();
             }
             base.StateChangeRaised(sender, e);

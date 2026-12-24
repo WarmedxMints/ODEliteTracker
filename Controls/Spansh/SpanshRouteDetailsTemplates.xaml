@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
                     xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM">
 
     <DataTemplate x:Key="RoadToRichesDetails">
@@ -8,19 +9,19 @@
                   DataContext="{Binding RelativeSource={RelativeSource AncestorType=ContentControl}, Path=DataContext}"
                   ItemsSource="{Binding CurrentTarget.BodiesInfo}">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Body"
+                <DataGridTextColumn Header="{loc:Text 'Body'}"
                                     MinWidth="100"
                                     Width="*"
                                     CellStyle="{DynamicResource CmdrSelectionCellLeftVertCenter}"
                                     Binding="{Binding Body}" />
                 <DataGridTextColumn MinWidth="100"
-                                    Header="Distance"
+                                    Header="{loc:Text 'Distance'}"
                                     CellStyle="{DynamicResource CmdrSelectionCellRightVertCenter}"
                                     Binding="{Binding Distance}" />
                 <DataGridTextColumn MinWidth="60"
                                     CellStyle="{DynamicResource CmdrSelectionCellRightVertCenter}"
                                     Binding="{Binding Property1}"
-                                    Header="Value" />
+                                    Header="{loc:Text 'Value'}" />
             </DataGrid.Columns>
         </DataGrid>
     </DataTemplate>
@@ -37,7 +38,7 @@
 
             <StackPanel Orientation="Horizontal"
                         Grid.Row="0">
-                <TextBlock Text="Jump Distance"
+                <TextBlock Text="{loc:Text 'Jump Distance'}"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />
@@ -47,7 +48,7 @@
 
             <StackPanel Orientation="Horizontal"
                         Grid.Row="1">
-                <TextBlock Text="Remaining Distance"
+                <TextBlock Text="{loc:Text 'Remaining Distance'}"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />
@@ -57,7 +58,7 @@
 
             <StackPanel Orientation="Horizontal"
                         Grid.Row="2">
-                <TextBlock Text="Jumps To System"
+                <TextBlock Text="{loc:Text 'Jumps To System'}"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />
@@ -67,7 +68,7 @@
 
             <StackPanel Orientation="Horizontal"
                         Grid.Row="3">
-                <TextBlock Text="Neutron Star"
+                <TextBlock Text="{loc:Text 'Neutron Star'}"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />
@@ -84,19 +85,19 @@
                   DataContext="{Binding RelativeSource={RelativeSource AncestorType=ContentControl}, Path=DataContext}"
                   ItemsSource="{Binding CurrentTarget.BodiesInfo}">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Body"
+                <DataGridTextColumn Header="{loc:Text 'Body'}"
                                     MinWidth="100"
                                     Width="*"
                                     CellStyle="{DynamicResource CmdrSelectionCellLeftVertCenter}"
                                     Binding="{Binding Path=Body}" />
                 <DataGridTextColumn MinWidth="100"
-                                    Header="Distance"
+                                    Header="{loc:Text 'Distance'}"
                                     CellStyle="{DynamicResource CmdrSelectionCellRightVertCenter}"
                                     Binding="{Binding Path=Distance, StringFormat={}{0} ls}" />
                 <DataGridTextColumn MinWidth="60"
                                     CellStyle="{DynamicResource CmdrSelectionCellRightVertCenter}"
                                     Binding="{Binding Path=Property1}"
-                                    Header="Jumps" />
+                                    Header="{loc:Text 'Jumps'}" />
             </DataGrid.Columns>
         </DataGrid>
     </DataTemplate>
@@ -111,7 +112,7 @@
                 <RowDefinition />
             </Grid.RowDefinitions>
             <StackPanel   Orientation="Horizontal">
-                <TextBlock Text="Jump To System"
+                <TextBlock Text="{loc:Text 'Jump To System'}"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />
@@ -134,7 +135,7 @@
             <StackPanel Orientation="Horizontal"
                         Grid.Column="1"
                         Grid.Row="0">
-                <TextBlock Text="Jump Distance"
+                <TextBlock Text="{loc:Text 'Jump Distance'}"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />
@@ -145,7 +146,7 @@
 
             <StackPanel Orientation="Horizontal"
                         Grid.Row="1">
-                <TextBlock Text="Remaining Distance"
+                <TextBlock Text="{loc:Text 'Remaining Distance'}"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />
@@ -155,7 +156,7 @@
 
             <StackPanel Orientation="Horizontal"
                         Grid.Row="2">
-                <TextBlock Text="Icy Ring"
+                <TextBlock Text="{loc:Text 'Icy Ring'}"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />
@@ -166,7 +167,7 @@
 
             <StackPanel Orientation="Horizontal"
                         Grid.Row="3">
-                <TextBlock Text="Est Time Remaining"
+                <TextBlock Text="{loc:Text 'Est Time Remaining'}"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />
@@ -188,7 +189,7 @@
             </Grid.RowDefinitions>
             <StackPanel Orientation="Horizontal"
                         Grid.Row="0">
-                <TextBlock Text="Jump Distance"
+                <TextBlock Text="{loc:Text 'Jump Distance'}"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />
@@ -198,7 +199,7 @@
 
             <StackPanel Orientation="Horizontal"
                         Grid.Row="1">
-                <TextBlock Text="Remaining Distance"
+                <TextBlock Text="{loc:Text 'Remaining Distance'}"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />
@@ -208,7 +209,7 @@
 
             <StackPanel Orientation="Horizontal"
                         Grid.Row="2">
-                <TextBlock Text="Refuel"
+                <TextBlock Text="{loc:Text 'Refuel'}"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />
@@ -218,7 +219,7 @@
 
             <StackPanel Orientation="Horizontal"
                         Grid.Row="3">
-                <TextBlock Text="Neutron Star"
+                <TextBlock Text="{loc:Text 'Neutron Star'}"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />
@@ -235,19 +236,19 @@
                   DataContext="{Binding RelativeSource={RelativeSource AncestorType=ContentControl}, Path=DataContext}"
                   ItemsSource="{Binding CurrentTarget.BodiesInfo}">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Body"
+                <DataGridTextColumn Header="{loc:Text 'Body'}"
                                     MinWidth="150"
                                     CellStyle="{DynamicResource CmdrSelectionCellLeftVertCenter}"
                                     Binding="{Binding Path=Body}" />
                 <DataGridTextColumn MinWidth="250"
                                     Width="*"
-                                    Header="Species"
+                                    Header="{loc:Text 'Species'}"
                                     CellStyle="{DynamicResource CmdrSelectionCellLeftVertCenter}"
                                     Binding="{Binding Path=Distance}" />
                 <DataGridTextColumn MinWidth="60"
                                     CellStyle="{DynamicResource CmdrSelectionCellRightVertCenter}"
                                     Binding="{Binding Path=Property1}"
-                                    Header="Value" />
+                                    Header="{loc:Text 'Value'}" />
             </DataGrid.Columns>
         </DataGrid>
     </DataTemplate>
@@ -263,7 +264,7 @@
             </Grid.RowDefinitions>
             <StackPanel Orientation="Horizontal"
                         Grid.Row="0">
-                <TextBlock Text="Distance"
+                <TextBlock Text="{loc:Text 'Distance'}"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />
@@ -273,7 +274,7 @@
 
             <StackPanel Orientation="Horizontal"
                         Grid.Row="1">
-                <TextBlock Text="Remaining Distance"
+                <TextBlock Text="{loc:Text 'Remaining Distance'}"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            Width="180" />
@@ -311,7 +312,7 @@
                            Text="{Binding CurrentTarget.TradeResult.HeaderText}" />
             </StackPanel>
 
-            <TextBlock Text="Sell The Contents of your hold and purchase"
+            <TextBlock Text="{loc:Text 'Sell The Contents of your hold and purchase'}"
                        Grid.Row="1"
                        HorizontalAlignment="Left"
                        Margin="10" />
@@ -323,40 +324,40 @@
                       DataContext="{Binding RelativeSource={RelativeSource AncestorType=ContentControl}, Path=DataContext}"
                       ItemsSource="{Binding CurrentTarget.TradeResult.Commodities}">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Commodity"
+                    <DataGridTextColumn Header="{loc:Text 'Commodity'}"
                                         MinWidth="100"
                                         Width="*"
                                         CellStyle="{DynamicResource CmdrSelectionCellLeftVertCenter}"
                                         Binding="{Binding Name}" />
-                    <DataGridTextColumn Header="Amount"
+                    <DataGridTextColumn Header="{loc:Text 'Amount'}"
                                         MinWidth="70"
                                         CellStyle="{DynamicResource CmdrSelectionCellRightVertCenter}"
                                         Binding="{Binding Amount}" />
                     <DataGridTextColumn MinWidth="80"
                                         CellStyle="{DynamicResource CmdrSelectionCellRightVertCenter}"
                                         Binding="{Binding BuyPrice}"
-                                        Header="Buy Price" />
+                                        Header="{loc:Text 'Buy Price'}" />
                     <DataGridTextColumn MinWidth="80"
                                         CellStyle="{DynamicResource CmdrSelectionCellRightVertCenter}"
                                         Binding="{Binding SellPrice}"
-                                        Header="Sell Price" />
+                                        Header="{loc:Text 'Sell Price'}" />
                     <DataGridTextColumn MinWidth="80"
                                         CellStyle="{DynamicResource CmdrSelectionCellRightVertCenter}"
                                         Binding="{Binding Profit}"
-                                        Header="Profit" />
+                                        Header="{loc:Text 'Profit'}" />
                     <DataGridTextColumn MinWidth="90"
                                         CellStyle="{DynamicResource CmdrSelectionCellRightVertCenter}"
                                         Binding="{Binding TotalProfit}"
-                                        Header="Total Profilt" />
+                                        Header="{loc:Text 'Total Profit'}" />
                 </DataGrid.Columns>
             </DataGrid>
 
-            <TextBlock Text="{Binding CurrentTarget.TradeResult.TotalProfit, StringFormat={}Total Profit {0}}" 
+            <TextBlock Text="{Binding CurrentTarget.TradeResult.TotalProfit, Converter={loc:Format 'Total Profit {0}'}}" 
                        Grid.Row="3"
                        HorizontalAlignment="Right"
                        Margin="12 0"/>
 
-            <TextBlock Text="{Binding CurrentTarget.TradeResult.CumulativeProfit, StringFormat={}Cumulative Profit {0}}"
+            <TextBlock Text="{Binding CurrentTarget.TradeResult.CumulativeProfit, Converter={loc:Format 'Cumulative Profit {0}'}}"
                        Grid.Row="4"
                        HorizontalAlignment="Right"
                        Margin="12 10" />

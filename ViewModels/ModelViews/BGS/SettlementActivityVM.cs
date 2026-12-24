@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.BGS;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.BGS;
 using ODMVVM.Helpers;
 using ODMVVM.ViewModels;
 using System.Windows;
@@ -9,7 +10,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.BGS
     {
         private readonly SettlementActivity activity = activity;
 
-        public string Activity => activity.Activity.GetEnumDescription();
+        public string Activity => activity.Activity.GetText();
         public string KillCount => $"{activity.KillCount:N0}";
         public string TotalBonds => $"{activity.TotalBonds:N0}";
         public string SupportingFaction => activity.SupportingFaction;

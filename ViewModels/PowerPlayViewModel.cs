@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.PowerPlay;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.PowerPlay;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.PowerPlay;
@@ -13,7 +14,7 @@ namespace ODEliteTracker.ViewModels
     {
         public override string ToString()
         {
-            return "Powerplay Tracker";
+            return Loc.Get("Powerplay Tracker");
         }
 
         public PowerPlayViewModel(PowerPlayDataStore dataStore, SettingsStore settings, NotificationService notification, SharedDataStore sharedData)
@@ -84,7 +85,7 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        private string discordButtonText = "Create Post";
+        private string discordButtonText = Loc.Get("Create Post");
         public string DiscordButtonText
         {
             get => discordButtonText;
@@ -143,7 +144,7 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        public string CurrentCycle => $"Cycle 2.{currentCycleNo - tabIndex}";
+        public string CurrentCycle => Loc.Format($"Cycle 2.{currentCycleNo - tabIndex}");
 
         public ICommand SetSelectedSystemCommand { get; }
         public ICommand CreateDiscordPostCommand { get; }
@@ -266,15 +267,15 @@ namespace ODEliteTracker.ViewModels
 
             if (data == null || !data.Any())
             {
-                DiscordButtonText = "No Data";
-                Task.Delay(4000).ContinueWith(e => { DiscordButtonText = "Create Post"; });
+                DiscordButtonText = Loc.Get("No Data");
+                Task.Delay(4000).ContinueWith(e => { DiscordButtonText = Loc.Get("Create Post"); });
                 return;
             }
             if (Helpers.DiscordPostCreator.CreatePowerPlayPost(data, CurrentCycle, cycleDate))
             {
-                DiscordButtonText = "Post Created";
-                notification.ShowBasicNotification(new("Clipboard", ["Powerplay Post", "Copied To Clipboard"], Models.Settings.NotificationOptions.CopyToClipboard));
-                Task.Delay(4000).ContinueWith(e => { DiscordButtonText = "Create Post"; });
+                DiscordButtonText = Loc.Get("Post Created");
+                notification.ShowBasicNotification(new(Loc.Get("Clipboard"), ["Powerplay Post", Loc.Get("Copied To Clipboard")], Models.Settings.NotificationOptions.CopyToClipboard));
+                Task.Delay(4000).ContinueWith(e => { DiscordButtonText = Loc.Get("Create Post"); });
             }
         }
 

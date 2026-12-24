@@ -1,6 +1,7 @@
 ﻿using EliteJournalReader;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Ship;
 using ODMVVM.Helpers.Engineering;
 using ODMVVM.Helpers.ShipModules;
@@ -382,7 +383,7 @@ namespace ODEliteTracker.Models.Engineering
 
             if (modules.Count == 0)
             {
-                error = "That build has no modules.";
+                error = Loc.Get("That build has no modules.");
                 return null;
             }
 

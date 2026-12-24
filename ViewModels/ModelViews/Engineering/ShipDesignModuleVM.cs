@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Controls.Engineering;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Engineering;
 using ODMVVM.Controls;
 using ODMVVM.Commands;
@@ -65,7 +66,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
             SlotName = slot.Name;
 
             var hullSlot = hull?.Slots.FirstOrDefault(x => x.Name.Equals(module.Slot, StringComparison.OrdinalIgnoreCase));
-            SlotNote = hullSlot == null || slot.Group == ShipSlotGroup.Utility ? null : $"Size {hullSlot.Size}";
+            SlotNote = hullSlot == null || slot.Group == ShipSlotGroup.Utility ? null : Loc.Format($"Size {hullSlot.Size}");
             choices = hullSlot == null ? [] : GetChoices(hull!, hullSlot);
 
             //Always includes what is here now, even if it can't be bought
@@ -185,7 +186,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
             var label = $"{shortLabel} {info.MountName}".TrimEnd();
 
             if (readyMade != null)
-                label += $", {(readyMade.IsMerc ? "merc coins" : "pre-engineered")}: {GetBlueprintName(readyMade.Blueprint)}{(readyMade.SecondBlueprint is { } second ? $" + {GetBlueprintName(second)}" : string.Empty)}";
+                label += $", {(readyMade.IsMerc ? Loc.Get("merc coins") : Loc.Get("pre-engineered"))}: {GetBlueprintName(readyMade.Blueprint)}{(readyMade.SecondBlueprint is { } second ? $" + {GetBlueprintName(second)}" : string.Empty)}";
 
             return new(item, info.Name, label, info, readyMade) { ShortLabel = shortLabel };
         }
@@ -264,7 +265,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
             //Nothing else can go on a merc coin module, and its upgrade can't go on anything else
             Blueprints = module.Lock != ModuleLock.None || module.IsEmpty ? []
                 : isMerc ? [new(CurrentBlueprint!.FDEVName, WishlistItemVM.GetBlueprintName(CurrentBlueprint))]
-                : [new(string.Empty, "No modification"), .. EngineeringRecipes.BlueprintsFor(type).Where(x => !x.IsMercModule).OrderBy(x => x.Name).Select(x => new BlueprintOption(x.FDEVName, WishlistItemVM.GetBlueprintName(x)))];
+                : [new(string.Empty, Loc.Get("No modification")), .. EngineeringRecipes.BlueprintsFor(type).Where(x => !x.IsMercModule).OrderBy(x => x.Name).Select(x => new BlueprintOption(x.FDEVName, WishlistItemVM.GetBlueprintName(x)))];
 
             Effects = [];
 
@@ -276,7 +277,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
                 if (module.Original.Effect is { } original)
                     effects = effects.Append(original).Distinct();
 
-                Effects = [new(null, "No experimental"), .. effects.Select(x => new EffectOption(x, GetEffectName(x)!)).OrderBy(x => x.Name)];
+                Effects = [new(null, Loc.Get("No experimental")), .. effects.Select(x => new EffectOption(x, GetEffectName(x)!)).OrderBy(x => x.Name)];
             }
         }
 
@@ -328,18 +329,18 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
         /// <summary>Null if its engineering can be changed.</summary>
         public string? LockNote => module.Lock switch
         {
-            ModuleLock.PreEngineered => $"Pre-engineered: {Describe(module.CanOnlyChangeEffect ? module.Original with { Effect = null } : module.Original, GetReadyMade(module.Item, module.Original, module.Lock))}",
-            ModuleLock.Unknown when module.Original.Blueprint.Length == 0 => "No recipe for its engineering",
-            ModuleLock.Unknown => $"No recipe for its engineering: {Describe(module.Original)}",
+            ModuleLock.PreEngineered => Loc.Format($"Pre-engineered: {Describe(module.CanOnlyChangeEffect ? module.Original with { Effect = null } : module.Original, GetReadyMade(module.Item, module.Original, module.Lock))}"),
+            ModuleLock.Unknown when module.Original.Blueprint.Length == 0 => Loc.Get("No recipe for its engineering"),
+            ModuleLock.Unknown => Loc.Format($"No recipe for its engineering: {Describe(module.Original)}"),
             _ => null
         };
 
         public bool IsChanged => module.IsChanged;
 
         public string? ChangeNote => !IsChanged ? null
-            : module.Replaced is not { } replaced ? $"Back to: {Describe(module.Original)}"
-            : replaced.Item.Length == 0 ? "Back to: empty"
-            : $"Back to: {ShipModuleCatalog.GetTitle(replaced.Item)}, {Describe(replaced.Original, GetReadyMade(replaced.Item, replaced.Original, replaced.Lock))}";
+            : module.Replaced is not { } replaced ? Loc.Format($"Back to: {Describe(module.Original)}")
+            : replaced.Item.Length == 0 ? Loc.Get("Back to: empty")
+            : Loc.Format($"Back to: {ShipModuleCatalog.GetTitle(replaced.Item)}, {Describe(replaced.Original, GetReadyMade(replaced.Item, replaced.Original, replaced.Lock))}");
 
         public ICommand UndoCommand { get; }
 
@@ -373,19 +374,19 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
         private static string GetBlueprintName(string blueprint) =>
             EngineeringRecipes.GetBlueprint(blueprint) is { } known ? WishlistItemVM.GetBlueprintName(known)
             //Engineers have nothing like it
-            : blueprint == "CargoRack_IncreasedCapacity" ? "Increased capacity"
+            : blueprint == "CargoRack_IncreasedCapacity" ? Loc.Get("Increased capacity")
             : blueprint;
 
         private static string Describe(ModuleEngineering engineering, ReadyMadeModule? readyMade = null)
         {
             if (engineering == ModuleEngineering.None)
-                return "not modified";
+                return Loc.Get("not modified");
 
             var name = GetBlueprintName(engineering.Blueprint);
-            var text = engineering.Grade > 0 ? $"{name} grade {engineering.Grade}" : name;
+            var text = engineering.Grade > 0 ? Loc.Format($"{name} grade {engineering.Grade}") : name;
 
             if (readyMade?.SecondBlueprint is { } second)
-                text += $" + {GetBlueprintName(second)} grade {readyMade.Grade}";
+                text += Loc.Format($" + {GetBlueprintName(second)} grade {readyMade.Grade}");
 
             return GetEffectName(engineering.Effect) is { } effect ? $"{text} + {effect}" : text;
         }

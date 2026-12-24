@@ -1,5 +1,6 @@
 ﻿using ODCompass;
 using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Stores;
 using System.Globalization;
 using System.Windows;
@@ -405,7 +406,7 @@ namespace ODEliteTracker.Controls.Exploration
                     var pt = new Point(cx + rPx * Math.Sin(relRad), cy - rPx * Math.Cos(relRad));
 
                     string tooltipLabel = blip.IsCodexScan
-                        ? $"{blip.Genus} {blip.SpeciesName} (Codex sighting)"
+                        ? Loc.Format($"{blip.Genus} {blip.SpeciesName} (Codex sighting)")
                         : $"{blip.Genus} {blip.SpeciesName}";
                     _renderedMarkers.Add(new RenderedMarker(pt, tooltipLabel, dist));
 

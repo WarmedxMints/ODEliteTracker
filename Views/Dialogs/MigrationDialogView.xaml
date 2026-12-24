@@ -2,6 +2,7 @@
                      x:Class="ODEliteTracker.Views.Dialogs.MigrationDialogView"
                      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                     xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
                      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                      xmlns:local="clr-namespace:ODEliteTracker.Views.Dialogs"
@@ -11,7 +12,7 @@
                      Foreground="{DynamicResource PrimaryForeground}"
                      d:DataContext="{d:DesignInstance dialogs:MigrationDialogViewModel}"
                      WindowStartupLocation="CenterOwner"
-                     Title="Migrate Commander"
+                     Title="{loc:Text 'Migrate Commander'}"
                      Width="550"
                      Height="300"
                      FontFamily="{DynamicResource AppFont}"
@@ -45,7 +46,7 @@
                     <RowDefinition />
                 </Grid.RowDefinitions>
 
-                <TextBlock Text="Select Commander to migrate"
+                <TextBlock Text="{loc:Text 'Select Commander to migrate'}"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"/>
 
@@ -71,7 +72,7 @@
                            VerticalAlignment="Center" />
 
                 <TextBlock Grid.Row="4"
-                           Text="WARNING : Undoing this action requires deleting the new commander"
+                           Text="{loc:Text 'WARNING : Undoing this action requires deleting the new commander'}"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center" />
 
@@ -80,14 +81,14 @@
                             VerticalAlignment="Center"
                             Grid.Row="5">
                     <Button Style="{DynamicResource EliteStyleButton}"
-                            Content="Migrate"
+                            Content="{loc:Text 'Migrate'}"
                             Margin="5,0"
                             Width="80"
                             IsEnabled="{Binding UiEnabled}"
                             Command="{Binding MigrateCommander}" />
 
                     <Button Style="{DynamicResource EliteStyleButton}"
-                            Content="Cancel"
+                            Content="{loc:Text 'Cancel'}"
                             Margin="5,0"
                             Width="80"
                             IsEnabled="{Binding UiEnabled}"

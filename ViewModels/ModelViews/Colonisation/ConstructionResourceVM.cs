@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Colonisation;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Colonisation;
 using ODEliteTracker.Models.FleetCarrier;
 using ODMVVM.Helpers;
 using ODMVVM.ViewModels;
@@ -57,7 +58,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
 
         internal void Update(ConstructionResource resource)
         {
-            LocalName = resource.LocalName ?? "Unknown";
+            LocalName = resource.LocalName ?? Loc.Get("Unknown");
             RequiredAmount = resource.RequiredAmount;
             ProvidedAmount = resource.ProvidedAmount;
             Payment = resource.Payment;

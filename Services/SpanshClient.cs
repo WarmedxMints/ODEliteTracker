@@ -1,6 +1,7 @@
 ﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Spansh;
 using ODMVVM.Events;
 using System.Diagnostics;
@@ -400,7 +401,7 @@ namespace ODEliteTracker.Services
                 using var body = new StringContent(request, Encoding.UTF8, "application/x-www-form-urlencoded");
                 await Task.Delay(500);
 
-                textUpdate?.Invoke("Contacting Spansh");
+                textUpdate?.Invoke(Loc.Get("Contacting Spansh"));
 
                 var ret = await spanshClient.PostAsync(html, body);
 
@@ -414,19 +415,19 @@ namespace ODEliteTracker.Services
                         case HttpStatusCode.BadRequest:
                             if (!string.IsNullOrEmpty(error))
                             {
-                                textUpdate?.Invoke($"Spansh Returned Bad Request{Environment.NewLine}Error : {error}");
-                                OnError?.Invoke(this, new HttpErrorRespone(HttpErrorResponeType.BadRequest, $"Bad Requset{Environment.NewLine}Statuscode : {ret.StatusCode}\n{ret.ReasonPhrase}"));
+                                textUpdate?.Invoke(Loc.Format($"Spansh Returned Bad Request\nError : {error}"));
+                                OnError?.Invoke(this, new HttpErrorRespone(HttpErrorResponeType.BadRequest, Loc.Format($"Bad Request\nStatus code : {ret.StatusCode}\n{ret.ReasonPhrase}")));
                                 await Task.Delay(3000);
                                 break;
                             }
-                            textUpdate?.Invoke($"Spansh Returned Bad Request\nStatuscode : {ret.StatusCode}\n{ret.ReasonPhrase}");
-                            OnError?.Invoke(this, new HttpErrorRespone(HttpErrorResponeType.BadRequest, $"Bad Requset\nStatuscode : {ret.StatusCode}\n{ret.ReasonPhrase}"));
+                            textUpdate?.Invoke(Loc.Format($"Spansh Returned Bad Request\nStatus code : {ret.StatusCode}\n{ret.ReasonPhrase}"));
+                            OnError?.Invoke(this, new HttpErrorRespone(HttpErrorResponeType.BadRequest, Loc.Format($"Bad Request\nStatus code : {ret.StatusCode}\n{ret.ReasonPhrase}")));
                             //Give the user a few seconds to read the message
                             await Task.Delay(3000);
                             break;
                         default:
-                            textUpdate?.Invoke($"Error Getting route\nStatuscode : {ret.StatusCode}\n{ret.ReasonPhrase}");
-                            OnError?.Invoke(this, new HttpErrorRespone(HttpErrorResponeType.Unknown, $"Error Getting route\nStatuscode : {ret.StatusCode}\n{ret.ReasonPhrase}"));
+                            textUpdate?.Invoke(Loc.Format($"Error Getting Route\nStatus code : {ret.StatusCode}\n{ret.ReasonPhrase}"));
+                            OnError?.Invoke(this, new HttpErrorRespone(HttpErrorResponeType.Unknown, Loc.Format($"Error Getting Route\nStatus code : {ret.StatusCode}\n{ret.ReasonPhrase}")));
 
                             break;
                     }
@@ -504,7 +505,7 @@ namespace ODEliteTracker.Services
         private async Task<T?> GetResultsActual<T>(string job, Action<string>? textUpdate, int maxTimeSeconds = 60) where T : SpanshResponseBase
         {
             await Task.Delay(1000);
-            textUpdate?.Invoke("Waiting for Results");
+            textUpdate?.Invoke(Loc.Get("Waiting for Results"));
             await Task.Delay(9000);
             T? response = null;
             string json = string.Empty;
@@ -527,12 +528,12 @@ namespace ODEliteTracker.Services
 
                     if (response != null && response.State == "completed" && response.Status == "ok")
                     {
-                        textUpdate?.Invoke($"State : {response.State}{Environment.NewLine}Status : {response.Status}");
+                        textUpdate?.Invoke(Loc.Format($"State : {response.State}\nStatus : {response.Status}"));
                         await Task.Delay(1000);
                         return response;
                     }
                     if (response != null)
-                        textUpdate?.Invoke($"State  : {response.State}{Environment.NewLine}Status : {response.Status}");
+                        textUpdate?.Invoke(Loc.Format($"State : {response.State}\nStatus : {response.Status}"));
                     await Task.Delay(pollIntervalMs);
                     elasped = DateTime.UtcNow - startTime;
 #if DEBUG
@@ -540,7 +541,7 @@ namespace ODEliteTracker.Services
 #endif
                 }
 
-                textUpdate?.Invoke("Timed Out Getting Respone");
+                textUpdate?.Invoke(Loc.Get("Timed Out Getting Response"));
                 await Task.Delay(5000);
                 return response;
             }
@@ -548,7 +549,7 @@ namespace ODEliteTracker.Services
             {
                 if (http.StatusCode == HttpStatusCode.InternalServerError && response != null)
                 {
-                    textUpdate?.Invoke($"Error getting route\nStatus : {response.State}{Environment.NewLine}Status : {response.Status}");
+                    textUpdate?.Invoke(Loc.Format($"Error Getting Route\nState : {response.State}\nStatus : {response.Status}"));
                     await Task.Delay(5000);
                 }
                 return response;

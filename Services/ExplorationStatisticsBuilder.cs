@@ -3,6 +3,7 @@ using EliteJournalReader.Events;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Exploration.Statistics;
 using ODEliteTracker.Services.GalacticRegion;
@@ -429,9 +430,9 @@ namespace ODEliteTracker.Services
             };
         }
 
-        private string GetSystemName(ulong address) => systems.TryGetValue(address, out var system) && system.Name.Length > 0 ? system.Name : "Unknown System";
+        private string GetSystemName(ulong address) => systems.TryGetValue(address, out var system) && system.Name.Length > 0 ? system.Name : Loc.Get("Unknown System");
 
-        private string GetBodyName(BodyRecord body) => body.Name.Length > 0 ? body.Name : $"{GetSystemName(body.Address)} (body {body.BodyId})";
+        private string GetBodyName(BodyRecord body) => body.Name.Length > 0 ? body.Name : Loc.Format($"{GetSystemName(body.Address)} (body {body.BodyId})");
 
         private static bool IsTerraformable(ScanEvent.ScanEventArgs scan)
             => scan.TerraformState is TerraformState.Terraformable or TerraformState.Terraforming or TerraformState.Terraformed;
@@ -475,15 +476,23 @@ namespace ODEliteTracker.Services
         }
 
         private static string GetStarDetail(ScanEvent.ScanEventArgs scan)
-            => scan.StarType is StarType.H or StarType.N or StarType.SupermassiveBlackHole
-                ? $"{scan.StellarMass:N2} solar masses"
-                : $"{scan.StarType.ToString().Split('_')[0]}{scan.Subclass} {scan.Luminosity}, {scan.StellarMass:N2} solar masses";
+        {
+            var mass = Loc.Format($"{scan.StellarMass:N2} solar masses");
+            return scan.StarType is StarType.H or StarType.N or StarType.SupermassiveBlackHole
+                ? mass
+                : $"{scan.StarType.ToString().Split('_')[0]}{scan.Subclass} {scan.Luminosity}, {mass}";
+        }
 
         private static StatisticLocation CreateLocation(SystemRecord system, bool isFirst) => new()
         {
             SystemAddress = system.Address,
             SystemName = system.Name,
-            Detail = system.BodyCount > 0 ? $"{system.Region}, {system.BodyCount:N0} {(system.BodyCount == 1 ? "body" : "bodies")}" : system.Region,
+            Detail = system.BodyCount switch
+            {
+                < 1 => system.Region,
+                1 => $"{system.Region}, {Loc.Get("1 body")}",
+                _ => $"{system.Region}, {Loc.Format($"{system.BodyCount:N0} bodies")}",
+            },
             Time = system.Visited!.Value,
             IsFirstDiscovered = isFirst,
             IsFullyScanned = system.FullyScanned is not null,
@@ -522,18 +531,18 @@ namespace ODEliteTracker.Services
 
             return
             [
-                new("Systems Visited", $"{visited.Count:N0}", $"{visited.Count(x => x.IsFirstDiscovered):N0} first discovered"),
-                new("Systems Fully Scanned", $"{full:N0}", $"{visited.Select(x => x.Detail.Split(',')[0]).Distinct().Count():N0} regions visited"),
-                new("Distance Jumped", $"{jumps.Sum(x => x.Distance):N0} ly", $"{jumps.Count:N0} jumps, {boosts:N0} jet cone boosts"),
-                new("Bodies Scanned", $"{scanned:N0}", $"{firsts:N0} first discovered"),
-                new("Bodies Mapped", $"{mapped:N0}", $"{planets.Count(x => x.Location.IsFirstMapped):N0} first mapped"),
-                new("Terraformable", $"{terraformable.Count:N0}", $"{terraformable.Count(x => x.Location.IsMapped):N0} mapped"),
-                new("Bodies Landed On", $"{landed:N0}", $"{bodies.Values.Count(IsFirstFootfall):N0} first footfalls"),
-                new("Biologicals Analysed", $"{life.Count:N0}", $"{life.Count(x => x.IsFirstLogged):N0} first logged"),
-                new("Species Found", $"{biology.Values.Select(x => x.SpeciesCodex).Distinct().Count():N0}", $"{biology.Values.Select(x => x.GenusCodex).Distinct().Count():N0} genera"),
-                new("Codex Entries", $"{codex.Count:N0}", $"{codex.Values.Count(x => x.IsNew):N0} new to you"),
-                new("Estimated Carto Value", $"{planets.Sum(x => x.Location.Value) + stars.Sum(x => x.Location.Value):N0} cr", $"{cartoSold:N0} cr sold"),
-                new("Estimated Exo Value", $"{life.Sum(x => x.Value):N0} cr", $"{biologySold:N0} cr sold"),
+                new(Loc.Get("Systems Visited"), $"{visited.Count:N0}", Loc.Format($"{visited.Count(x => x.IsFirstDiscovered):N0} first discovered")),
+                new(Loc.Get("Systems Fully Scanned"), $"{full:N0}", Loc.Format($"{systems.Values.Where(x => x.Visited is not null).Select(x => x.Region).Distinct().Count():N0} regions visited")),
+                new(Loc.Get("Distance Jumped"), $"{jumps.Sum(x => x.Distance):N0} ly", Loc.Format($"{jumps.Count:N0} jumps, {boosts:N0} jet cone boosts")),
+                new(Loc.Get("Bodies Scanned"), $"{scanned:N0}", Loc.Format($"{firsts:N0} first discovered")),
+                new(Loc.Get("Bodies Mapped"), $"{mapped:N0}", Loc.Format($"{planets.Count(x => x.Location.IsFirstMapped):N0} first mapped")),
+                new(Loc.Get("Terraformable"), $"{terraformable.Count:N0}", Loc.Format($"{terraformable.Count(x => x.Location.IsMapped):N0} mapped")),
+                new(Loc.Get("Bodies Landed On"), $"{landed:N0}", Loc.Format($"{bodies.Values.Count(IsFirstFootfall):N0} first footfalls")),
+                new(Loc.Get("Biologicals Analysed"), $"{life.Count:N0}", Loc.Format($"{life.Count(x => x.IsFirstLogged):N0} first logged")),
+                new(Loc.Get("Species Found"), $"{biology.Values.Select(x => x.SpeciesCodex).Distinct().Count():N0}", Loc.Format($"{biology.Values.Select(x => x.GenusCodex).Distinct().Count():N0} genera")),
+                new(Loc.Get("Codex Entries"), $"{codex.Count:N0}", Loc.Format($"{codex.Values.Count(x => x.IsNew):N0} new to you")),
+                new(Loc.Get("Estimated Carto Value"), $"{planets.Sum(x => x.Location.Value) + stars.Sum(x => x.Location.Value):N0} cr", Loc.Format($"{cartoSold:N0} cr sold")),
+                new(Loc.Get("Estimated Exo Value"), $"{life.Sum(x => x.Value):N0} cr", Loc.Format($"{biologySold:N0} cr sold")),
             ];
         }
 
@@ -546,7 +555,7 @@ namespace ODEliteTracker.Services
 
         private static List<StatisticRow> CreatePlanets(List<ScannedBody> planets)
         {
-            var rows = CreateAll("All Planets", planets.ConvertAll(x => x.Location));
+            var rows = CreateAll(Loc.Get("All Planets"), planets.ConvertAll(x => x.Location));
             rows.AddRange(planets.GroupBy(x => x.Scan.PlanetClass)
                                  .OrderBy(x => Array.IndexOf(planetOrder, x.Key) is >= 0 and var index ? index : int.MaxValue)
                                  .Select(x => new StatisticRow($"{x.Key}", GetPlanetName(x.Key), [.. x.Select(y => y.Location)])));
@@ -556,20 +565,20 @@ namespace ODEliteTracker.Services
         /// <summary>Short enough for the columns.</summary>
         private static string GetPlanetName(PlanetClass type) => type switch
         {
-            PlanetClass.HighMetalContentBody => "High Metal Content",
-            PlanetClass.GasGiantWithWaterBasedLife => "Gas Giant, Water Life",
-            PlanetClass.GasGiantWithAmmoniaBasedLife => "Gas Giant, Ammonia Life",
-            PlanetClass.SudarskyClassIGasGiant => "Class I Gas Giant",
-            PlanetClass.SudarskyClassIIGasGiant => "Class II Gas Giant",
-            PlanetClass.SudarskyClassIIIGasGiant => "Class III Gas Giant",
-            PlanetClass.SudarskyClassIVGasGiant => "Class IV Gas Giant",
-            PlanetClass.SudarskyClassVGasGiant => "Class V Gas Giant",
-            _ => type.GetEnumDescription(),
+            PlanetClass.HighMetalContentBody => Loc.Get("High Metal Content"),
+            PlanetClass.GasGiantWithWaterBasedLife => Loc.Get("Gas Giant, Water Life"),
+            PlanetClass.GasGiantWithAmmoniaBasedLife => Loc.Get("Gas Giant, Ammonia Life"),
+            PlanetClass.SudarskyClassIGasGiant => Loc.Get("Class I Gas Giant"),
+            PlanetClass.SudarskyClassIIGasGiant => Loc.Get("Class II Gas Giant"),
+            PlanetClass.SudarskyClassIIIGasGiant => Loc.Get("Class III Gas Giant"),
+            PlanetClass.SudarskyClassIVGasGiant => Loc.Get("Class IV Gas Giant"),
+            PlanetClass.SudarskyClassVGasGiant => Loc.Get("Class V Gas Giant"),
+            _ => type.GetText(),
         };
 
         private static List<StatisticRow> CreateStars(List<ScannedBody> stars)
         {
-            var rows = CreateAll("All Stars", stars.ConvertAll(x => x.Location));
+            var rows = CreateAll(Loc.Get("All Stars"), stars.ConvertAll(x => x.Location));
             rows.AddRange(stars.GroupBy(x => GetStarGroup(x.Scan.StarType))
                                .OrderBy(x => x.Min(y => y.Scan.StarType))
                                .Select(x => new StatisticRow(x.Key, x.Key, [.. x.Select(y => y.Location)])));
@@ -579,17 +588,17 @@ namespace ODEliteTracker.Services
         /// <summary>Kinds that explorers count as one. The list says exactly which each one is.</summary>
         private static string GetStarGroup(StarType type) => type switch
         {
-            StarType.TTS => "T Tauri Star",
-            StarType.AeBe => "Herbig Ae/Be Star",
-            >= StarType.W and <= StarType.WO => "Wolf-Rayet Star",
-            >= StarType.CS and <= StarType.S => "Carbon Star",
-            >= StarType.D and <= StarType.DX => "White Dwarf",
-            _ => type.GetEnumDescription(),
+            StarType.TTS => Loc.Get("T Tauri Star"),
+            StarType.AeBe => Loc.Get("Herbig Ae/Be Star"),
+            >= StarType.W and <= StarType.WO => Loc.Get("Wolf-Rayet Star"),
+            >= StarType.CS and <= StarType.S => Loc.Get("Carbon Star"),
+            >= StarType.D and <= StarType.DX => Loc.Get("White Dwarf"),
+            _ => type.GetText(),
         };
 
         private static List<StatisticRow> CreateBiology(List<(BiologyRecord Record, StatisticLocation Location)> life)
         {
-            var rows = CreateAll("All Biologicals", life.ConvertAll(x => x.Location));
+            var rows = CreateAll(Loc.Get("All Biologicals"), life.ConvertAll(x => x.Location));
             foreach (var genus in life.GroupBy(x => x.Record.GenusCodex).OrderBy(x => x.First().Record.Genus, StringComparer.CurrentCultureIgnoreCase))
             {
                 rows.Add(new(genus.Key, genus.First().Record.Genus, [.. genus.Select(x => x.Location)]));
@@ -605,7 +614,7 @@ namespace ODEliteTracker.Services
 
         private static List<StatisticRow> CreateSystems(List<(SystemRecord Record, StatisticLocation Location)> visited)
         {
-            var rows = CreateAll("All Systems", visited.ConvertAll(x => x.Location));
+            var rows = CreateAll(Loc.Get("All Systems"), visited.ConvertAll(x => x.Location));
             rows.AddRange(visited.GroupBy(x => x.Record.Region)
                                  .OrderByDescending(x => x.Count())
                                  .Select(x => new StatisticRow(x.Key, x.Key, [.. x.Select(y => y.Location)])));
@@ -616,26 +625,26 @@ namespace ODEliteTracker.Services
         {
             var rows = new List<StatisticRow>();
 
-            Add("Landable", x => x.Scan.Landable, null);
-            Add("Landable With Atmosphere", x => x.Scan.Landable && HasAtmosphere(x.Scan), x => x.Scan.AtmosphereType.GetEnumDescription());
-            Add("Landable With Rings", x => x.Scan.Landable && HasRings(x.Scan), GetRings);
-            Add("Landable High Gravity", x => x.Scan.Landable && x.Gravity >= HighGravity, x => $"{x.Gravity:N2} g");
-            Add("Volcanic", x => x.Scan.Volcanism != Volcanism.None, null);
-            Add("Biological Signals", x => x.Record.Biological > 0, x => $"{x.Record.Biological:N0} biological");
-            Add("Geological Signals", x => x.Record.Geological > 0, x => $"{x.Record.Geological:N0} geological");
-            Add("Ringed", x => HasRings(x.Scan), GetRings);
-            Add("Ringed Earthlike, Water or Ammonia", x => HasRings(x.Scan) && IsWorld(x.Scan.PlanetClass), null);
-            Add("Moon of a Moon", x => IsNestedMoon(x.Scan), null);
-            Add("Highly Eccentric Orbit", x => x.Scan.Eccentricity >= HighEccentricity, x => $"Eccentricity {x.Scan.Eccentricity:N4}");
-            AddBodies("Landed On", x => Earliest(x.Landed, x.Walked));
-            AddBodies("First Footfall", x => IsFirstFootfall(x) ? x.Walked : null);
+            Add(Loc.Later("Landable"), x => x.Scan.Landable, null);
+            Add(Loc.Later("Landable With Atmosphere"), x => x.Scan.Landable && HasAtmosphere(x.Scan), x => x.Scan.AtmosphereType.GetText());
+            Add(Loc.Later("Landable With Rings"), x => x.Scan.Landable && HasRings(x.Scan), GetRings);
+            Add(Loc.Later("Landable High Gravity"), x => x.Scan.Landable && x.Gravity >= HighGravity, x => $"{x.Gravity:N2} g");
+            Add(Loc.Later("Volcanic"), x => x.Scan.Volcanism != Volcanism.None, null);
+            Add(Loc.Later("Biological Signals"), x => x.Record.Biological > 0, x => Loc.Format($"{x.Record.Biological:N0} biological"));
+            Add(Loc.Later("Geological Signals"), x => x.Record.Geological > 0, x => Loc.Format($"{x.Record.Geological:N0} geological"));
+            Add(Loc.Later("Ringed"), x => HasRings(x.Scan), GetRings);
+            Add(Loc.Later("Ringed Earthlike, Water or Ammonia"), x => HasRings(x.Scan) && IsWorld(x.Scan.PlanetClass), null);
+            Add(Loc.Later("Moon of a Moon"), x => IsNestedMoon(x.Scan), null);
+            Add(Loc.Later("Highly Eccentric Orbit"), x => x.Scan.Eccentricity >= HighEccentricity, x => Loc.Format($"Eccentricity {x.Scan.Eccentricity:N4}"));
+            AddBodies(Loc.Later("Landed On"), x => Earliest(x.Landed, x.Walked));
+            AddBodies(Loc.Later("First Footfall"), x => IsFirstFootfall(x) ? x.Walked : null);
             return rows;
 
             void Add(string name, Func<ScannedBody, bool> isMatch, Func<ScannedBody, string>? getDetail)
             {
                 List<StatisticLocation> found = [.. planets.Where(isMatch).Select(x => getDetail is null ? x.Location : x.Location.With($"{x.Location.Detail}, {getDetail(x)}"))];
                 if (found.Count > 0)
-                    rows.Add(new(name, name, found));
+                    rows.Add(new(name, Loc.Get(name), found));
             }
 
             // These can be on bodies scanned before the start
@@ -653,7 +662,7 @@ namespace ODEliteTracker.Services
                                                                      Time = x.Time!.Value,
                                                                  })];
                 if (found.Count > 0)
-                    rows.Add(new(name, name, found));
+                    rows.Add(new(name, Loc.Get(name), found));
             }
 
             static DateTime? Earliest(DateTime? one, DateTime? other) => one is null ? other : other is null || one < other ? one : other;
@@ -666,7 +675,7 @@ namespace ODEliteTracker.Services
         private static string GetRings(ScannedBody body)
         {
             var count = body.Scan.Rings.Count(x => x.Name?.EndsWith(" Ring", StringComparison.Ordinal) == true);
-            return count == 1 ? "1 ring" : $"{count:N0} rings";
+            return count == 1 ? Loc.Get("1 ring") : Loc.Format($"{count:N0} rings");
         }
 
         private List<StatisticRow> CreateRecords(List<ScannedBody> planets, List<ScannedBody> stars, List<(SystemRecord Record, StatisticLocation Location)> visited, Temperature temperatureUnit)
@@ -674,31 +683,31 @@ namespace ODEliteTracker.Services
             var rows = new List<StatisticRow>();
             var landable = planets.Where(x => x.Scan.Landable).ToList();
 
-            Add("Longest Jump", jumps, x => x.Distance, true, x => $"{x.Distance:N2} ly", x => new()
+            Add(Loc.Later("Longest Jump"), jumps, x => x.Distance, true, x => $"{x.Distance:N2} ly", x => new()
             {
                 SystemAddress = x.Address,
                 SystemName = GetSystemName(x.Address),
                 Time = x.Time,
             });
-            Add("Furthest From Sol", visited, x => GetDistance(x.Record), true, x => $"{GetDistance(x.Record):N0} ly", x => x.Location);
-            Add("Most Bodies in a System", visited.Where(x => x.Record.BodyCount > 0), x => x.Record.BodyCount, true, x => $"{x.Record.BodyCount:N0}", x => x.Location);
-            AddBody("Most Valuable Body", planets, x => x.Location.Value, true, x => $"{x.Location.Value:N0} cr");
-            AddBody("Most Biological Signals", planets.Where(x => x.Record.Biological > 0), x => x.Record.Biological, true, x => $"{x.Record.Biological:N0}");
-            AddBody("Highest Gravity", planets, x => x.Gravity, true, x => $"{x.Gravity:N2} g");
-            AddBody("Highest Gravity Landable", landable, x => x.Gravity, true, x => $"{x.Gravity:N2} g");
-            AddBody("Lowest Gravity Landable", landable, x => x.Gravity, false, x => $"{x.Gravity:N3} g");
-            AddBody("Hottest Planet", planets.Where(HasTemperature), x => x.Scan.SurfaceTemperature!.Value, true, GetTemperature);
-            AddBody("Coldest Planet", planets.Where(HasTemperature), x => x.Scan.SurfaceTemperature!.Value, false, GetTemperature);
-            AddBody("Largest Planet", planets, x => x.Scan.Radius, true, GetRadius);
-            AddBody("Smallest Planet", planets.Where(x => x.Scan.Radius > 0), x => x.Scan.Radius, false, GetRadius);
-            AddBody("Shortest Year", planets.Where(x => x.Scan.OrbitalPeriod > 0), x => x.Scan.OrbitalPeriod, false, x => FormatPeriod(x.Scan.OrbitalPeriod));
-            AddBody("Longest Year", planets.Where(x => x.Scan.OrbitalPeriod > 0), x => x.Scan.OrbitalPeriod, true, x => FormatPeriod(x.Scan.OrbitalPeriod));
-            AddBody("Shortest Day", planets.Where(HasDay), x => Math.Abs(x.Scan.RotationPeriod!.Value), false, x => FormatPeriod(Math.Abs(x.Scan.RotationPeriod!.Value)));
-            AddBody("Furthest From Arrival", planets.Concat(stars), x => x.Scan.DistanceFromArrivalLs, true, x => $"{x.Scan.DistanceFromArrivalLs:N0} ls");
-            AddBody("Heaviest Star", stars, x => x.Scan.StellarMass ?? 0, true, x => $"{x.Scan.StellarMass:N2} solar masses");
-            AddBody("Largest Star", stars, x => x.Scan.Radius, true, x => $"{x.Scan.Radius / 695_500_000:N2} solar radii");
-            AddBody("Hottest Star", stars.Where(HasTemperature), x => x.Scan.SurfaceTemperature!.Value, true, GetTemperature);
-            AddBody("Coldest Star", stars.Where(HasTemperature), x => x.Scan.SurfaceTemperature!.Value, false, GetTemperature);
+            Add(Loc.Later("Furthest From Sol"), visited, x => GetDistance(x.Record), true, x => $"{GetDistance(x.Record):N0} ly", x => x.Location);
+            Add(Loc.Later("Most Bodies in a System"), visited.Where(x => x.Record.BodyCount > 0), x => x.Record.BodyCount, true, x => $"{x.Record.BodyCount:N0}", x => x.Location);
+            AddBody(Loc.Later("Most Valuable Body"), planets, x => x.Location.Value, true, x => $"{x.Location.Value:N0} cr");
+            AddBody(Loc.Later("Most Biological Signals"), planets.Where(x => x.Record.Biological > 0), x => x.Record.Biological, true, x => $"{x.Record.Biological:N0}");
+            AddBody(Loc.Later("Highest Gravity"), planets, x => x.Gravity, true, x => $"{x.Gravity:N2} g");
+            AddBody(Loc.Later("Highest Gravity Landable"), landable, x => x.Gravity, true, x => $"{x.Gravity:N2} g");
+            AddBody(Loc.Later("Lowest Gravity Landable"), landable, x => x.Gravity, false, x => $"{x.Gravity:N3} g");
+            AddBody(Loc.Later("Hottest Planet"), planets.Where(HasTemperature), x => x.Scan.SurfaceTemperature!.Value, true, GetTemperature);
+            AddBody(Loc.Later("Coldest Planet"), planets.Where(HasTemperature), x => x.Scan.SurfaceTemperature!.Value, false, GetTemperature);
+            AddBody(Loc.Later("Largest Planet"), planets, x => x.Scan.Radius, true, GetRadius);
+            AddBody(Loc.Later("Smallest Planet"), planets.Where(x => x.Scan.Radius > 0), x => x.Scan.Radius, false, GetRadius);
+            AddBody(Loc.Later("Shortest Year"), planets.Where(x => x.Scan.OrbitalPeriod > 0), x => x.Scan.OrbitalPeriod, false, x => FormatPeriod(x.Scan.OrbitalPeriod));
+            AddBody(Loc.Later("Longest Year"), planets.Where(x => x.Scan.OrbitalPeriod > 0), x => x.Scan.OrbitalPeriod, true, x => FormatPeriod(x.Scan.OrbitalPeriod));
+            AddBody(Loc.Later("Shortest Day"), planets.Where(HasDay), x => Math.Abs(x.Scan.RotationPeriod!.Value), false, x => FormatPeriod(Math.Abs(x.Scan.RotationPeriod!.Value)));
+            AddBody(Loc.Later("Furthest From Arrival"), planets.Concat(stars), x => x.Scan.DistanceFromArrivalLs, true, x => $"{x.Scan.DistanceFromArrivalLs:N0} ls");
+            AddBody(Loc.Later("Heaviest Star"), stars, x => x.Scan.StellarMass ?? 0, true, x => Loc.Format($"{x.Scan.StellarMass:N2} solar masses"));
+            AddBody(Loc.Later("Largest Star"), stars, x => x.Scan.Radius, true, x => Loc.Format($"{x.Scan.Radius / 695_500_000:N2} solar radii"));
+            AddBody(Loc.Later("Hottest Star"), stars.Where(HasTemperature), x => x.Scan.SurfaceTemperature!.Value, true, GetTemperature);
+            AddBody(Loc.Later("Coldest Star"), stars.Where(HasTemperature), x => x.Scan.SurfaceTemperature!.Value, false, GetTemperature);
             return rows;
 
             void AddBody(string name, IEnumerable<ScannedBody> from, Func<ScannedBody, double> getValue, bool highest, Func<ScannedBody, string> format)
@@ -709,13 +718,13 @@ namespace ODEliteTracker.Services
                 var sorted = highest ? from.OrderByDescending(getValue) : from.OrderBy(getValue);
                 var found = sorted.Take(RecordLength).ToList();
                 if (found.Count > 0)
-                    rows.Add(new(name, name, found.ConvertAll(x => getLocation(x).With(format(x)))) { Text = format(found[0]) });
+                    rows.Add(new(name, Loc.Get(name), found.ConvertAll(x => getLocation(x).With(format(x)))) { Text = format(found[0]) });
             }
 
             static double GetDistance(SystemRecord system) => system.Position is { } x ? Math.Sqrt((x.X * x.X) + (x.Y * x.Y) + (x.Z * x.Z)) : 0;
             static bool HasTemperature(ScannedBody x) => x.Scan.SurfaceTemperature > 0;
             static bool HasDay(ScannedBody x) => !x.Scan.TidalLock && x.Scan.RotationPeriod is { } period && period != 0;
-            static string GetRadius(ScannedBody x) => $"{x.Scan.Radius / 1000:N0} km radius";
+            static string GetRadius(ScannedBody x) => Loc.Format($"{x.Scan.Radius / 1000:N0} km radius");
             string GetTemperature(ScannedBody x) => temperatureUnit switch
             {
                 Temperature.Celsius => $"{x.Scan.SurfaceTemperature - 273.15:N0} °C",
@@ -726,10 +735,10 @@ namespace ODEliteTracker.Services
 
         private static string FormatPeriod(double seconds) => seconds switch
         {
-            < 3600 => $"{seconds / 60:N1} minutes",
-            < 86400 => $"{seconds / 3600:N1} hours",
-            < 86400 * 365.25 * 2 => $"{seconds / 86400:N1} days",
-            _ => $"{seconds / 86400 / 365.25:N0} years",
+            < 3600 => Loc.Format($"{seconds / 60:N1} minutes"),
+            < 86400 => Loc.Format($"{seconds / 3600:N1} hours"),
+            < 86400 * 365.25 * 2 => Loc.Format($"{seconds / 86400:N1} days"),
+            _ => Loc.Format($"{seconds / 86400 / 365.25:N0} years"),
         };
 
         private List<StatisticRow> CreateCodex()
@@ -742,10 +751,10 @@ namespace ODEliteTracker.Services
                 Time = x.Time,
             })).ToList();
 
-            var rows = CreateAll("All Entries", entries.ConvertAll(x => x.Location));
+            var rows = CreateAll(Loc.Get("All Entries"), entries.ConvertAll(x => x.Location));
             var added = entries.Where(x => x.Record.IsNew).Select(x => x.Location).ToList();
             if (added.Count > 0)
-                rows.Add(new("New", "New to You", added));
+                rows.Add(new("New", Loc.Get("New to You"), added));
             rows.AddRange(entries.GroupBy(x => x.Record.Category)
                                  .OrderBy(x => x.Key, StringComparer.CurrentCultureIgnoreCase)
                                  .Select(x => new StatisticRow($"c|{x.Key}", x.Key, [.. x.Select(y => y.Location)])));

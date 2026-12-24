@@ -1,4 +1,5 @@
-﻿using ODMVVM.Extensions;
+﻿using ODEliteTracker.Localisation;
+using ODMVVM.Extensions;
 using ODMVVM.Helpers;
 using ODMVVM.ViewModels;
 
@@ -39,11 +40,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.FleetCarrier
         {
             if (carrier.Crew.TryGetValue(role, out var value))
             {
-                var ret = value.GetEnumDescription();
+                var ret = value.GetText();
                 return ret;
             }
 
-            return "Inactive";
+            return Loc.Get("Inactive");
         }
 
         public void UpdateStock(Models.FleetCarrier.FleetCarrier carrier)

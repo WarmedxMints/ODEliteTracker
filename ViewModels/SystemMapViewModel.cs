@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Colonisation;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Services;
@@ -134,10 +135,10 @@ namespace ODEliteTracker.ViewModels
         {
             orbits = new(MapBodies);
             var lost = MapBodies.Count(x => (x.IsStar || x.IsPlanet) && orbits.Find(x.Id) is null);
-            OrreryNote = lost == 0 ? string.Empty : $"{lost} {(lost == 1 ? "body is" : "bodies are")} not shown, as {(lost == 1 ? "its orbit is" : "their orbits are")} not fully known";
+            OrreryNote = lost == 0 ? string.Empty : Loc.Count(lost, $"{lost} body is not shown, as its orbit is not fully known", $"{lost} bodies are not shown, as their orbits are not fully known");
             var slots = MapBodies.Sum(x => x.SurfaceSlots);
-            SurfaceSlots = ClosedSystems.Contains(SystemKey) ? $"{ClosedSystems.GetDescription(SystemKey)}, so nothing can be built here"
-                : MapBodies.Count == 0 ? string.Empty : $"Surface build slots: {slots} (estimated)";
+            SurfaceSlots = ClosedSystems.Contains(SystemKey) ? Loc.Format($"{ClosedSystems.GetDescription(SystemKey)}, so nothing can be built here")
+                : MapBodies.Count == 0 ? string.Empty : Loc.Format($"Surface build slots: {slots} (estimated)");
             UpdateDetails();
             UpdateCompare();
         }
@@ -158,7 +159,7 @@ namespace ODEliteTracker.ViewModels
 
             CompareChoices = first is null
                 ? []
-                : [new(null, "None"), .. MapBodies.Where(x => (x.IsStar || x.IsPlanet) && x.Id != first.Body.Id && orbits.Find(x.Id) is not null)
+                : [new(null, Loc.Get("None")), .. MapBodies.Where(x => (x.IsStar || x.IsPlanet) && x.Id != first.Body.Id && orbits.Find(x.Id) is not null)
                                                   .Select(x => new MapBodyChoice(x.Id, x.Name.Length > 0 ? x.Name : SystemName))];
             OnPropertyChanged(nameof(CompareBodyId));
             OnPropertyChanged(nameof(SelectedCompare));
@@ -233,6 +234,6 @@ namespace ODEliteTracker.ViewModels
             distanceTimer.Stop();
         }
 
-        public override string ToString() => "System Map";
+        public override string ToString() => Loc.Get("System Map");
     }
 }

@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Engineering;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Engineering;
 using ODMVVM.Controls;
 using ODMVVM.Helpers.Engineering;
 
@@ -31,12 +32,12 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
         public string Status => State switch
         {
             FootMaterialState.Ready => string.Empty,
-            FootMaterialState.Carrier => $"Take {Needed - Owned} from your carrier",
-            _ when material.OnCarrier > 0 => $"Find {Needed - Owned - material.OnCarrier}, {material.OnCarrier} on your carrier",
-            _ => $"Find {Needed - Owned}"
+            FootMaterialState.Carrier => Loc.Format($"Take {Needed - Owned} from your carrier"),
+            _ when material.OnCarrier > 0 => Loc.Format($"Find {Needed - Owned - material.OnCarrier}, {material.OnCarrier} on your carrier"),
+            _ => Loc.Format($"Find {Needed - Owned}")
         };
 
-        public string Storage => $"{Owned} in your ship locker, {material.OnCarrier} on your carrier";
-        public IReadOnlyList<string> Uses => [.. material.Uses.Select(x => $"{x.Count} for {FootWishlistItemVM.GetDescription(x.Item)}")];
+        public string Storage => Loc.Format($"{Owned} in your ship locker, {material.OnCarrier} on your carrier");
+        public IReadOnlyList<string> Uses => [.. material.Uses.Select(x => Loc.Format($"{x.Count} for {FootWishlistItemVM.GetDescription(x.Item)}"))];
     }
 }

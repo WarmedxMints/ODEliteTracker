@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Exploration.ExplorationContentControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
@@ -35,49 +36,49 @@
                      
                       Background="{DynamicResource ViewBackground}"
                       HorizontalAlignment="Left">
-                    <MenuItem Header="Current System"
+                    <MenuItem Header="{loc:Text 'Current System'}"
                               HorizontalAlignment="Stretch"
                               Margin="0,2"
                               HorizontalContentAlignment="Left"
                               Command="{Binding RelativeSource={RelativeSource AncestorType=local:ExplorationContentControl}, Path=ChangeControlCommand}"
                               CommandParameter="{x:Static models:ExplorationControl.CurrentSystem}"
                               Style="{DynamicResource EliteBtnMenuStyle}" />
-                    <MenuItem Header="Current System Tree View"
+                    <MenuItem Header="{loc:Text 'Current System Tree View'}"
                               HorizontalAlignment="Stretch"
                               Margin="0,2"
                               HorizontalContentAlignment="Left"
                               Command="{Binding RelativeSource={RelativeSource AncestorType=local:ExplorationContentControl}, Path=ChangeControlCommand}"
                               CommandParameter="{x:Static models:ExplorationControl.TreeView}"
                               Style="{DynamicResource EliteBtnMenuStyle}" />
-                    <MenuItem Header="Current Route"
+                    <MenuItem Header="{loc:Text 'Current Route'}"
                               HorizontalAlignment="Stretch"
                               Margin="0,2"
                               HorizontalContentAlignment="Left"
                               Command="{Binding RelativeSource={RelativeSource AncestorType=local:ExplorationContentControl}, Path=ChangeControlCommand}"
                               CommandParameter="{x:Static models:ExplorationControl.Route}"
                               Style="{DynamicResource EliteBtnMenuStyle}" />
-                    <MenuItem Header="Current Route - Basic"
+                    <MenuItem Header="{loc:Text 'Current Route - Basic'}"
                               HorizontalAlignment="Stretch"
                               Margin="0,2"
                               HorizontalContentAlignment="Left"
                               Command="{Binding RelativeSource={RelativeSource AncestorType=local:ExplorationContentControl}, Path=ChangeControlCommand}"
                               CommandParameter="{x:Static models:ExplorationControl.RouteMinimal}"
                               Style="{DynamicResource EliteBtnMenuStyle}" />
-                    <MenuItem Header="Detailed Body Info"
+                    <MenuItem Header="{loc:Text 'Detailed Body Info'}"
                               HorizontalAlignment="Stretch"
                               Margin="0,2"
                               HorizontalContentAlignment="Left"
                               Command="{Binding RelativeSource={RelativeSource AncestorType=local:ExplorationContentControl}, Path=ChangeControlCommand}"
                               CommandParameter="{x:Static models:ExplorationControl.BodyInfo}"
                               Style="{DynamicResource EliteBtnMenuStyle}" />
-                    <MenuItem Header="Body Info"
+                    <MenuItem Header="{loc:Text 'Body Info'}"
                               HorizontalAlignment="Stretch"
                               Margin="0,2"
                               HorizontalContentAlignment="Left"
                               Command="{Binding RelativeSource={RelativeSource AncestorType=local:ExplorationContentControl}, Path=ChangeControlCommand}"
                               CommandParameter="{x:Static models:ExplorationControl.MiniBodyInfo}"
                               Style="{DynamicResource EliteBtnMenuStyle}" />
-                    <MenuItem Header="Exobiology Info"
+                    <MenuItem Header="{loc:Text 'Exobiology Info'}"
                               HorizontalAlignment="Stretch"
                               Margin="0,2"
                               HorizontalContentAlignment="Left"
@@ -96,7 +97,7 @@
                     <Setter Property="ContentTemplate">
                         <Setter.Value>
                             <DataTemplate>
-                                <TextBlock Text="No View Selected"
+                                <TextBlock Text="{loc:Text 'No View Selected'}"
                                            FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}"
                                            HorizontalAlignment="Center"

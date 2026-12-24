@@ -1,4 +1,5 @@
-﻿using ODMVVM.Commands;
+﻿using ODEliteTracker.Localisation;
+using ODMVVM.Commands;
 using ODMVVM.ViewModels;
 using System.Globalization;
 using System.Windows.Input;
@@ -62,11 +63,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
             this.getTime = getTime;
             this.goTo = goTo;
 
-            Day = Create("Day", 44, (x, amount) => x.AddDays(amount));
-            Month = Create("Month", 60, (x, amount) => x.AddMonths(amount));
-            Year = Create("Year", 66, (x, amount) => x.AddYears(amount));
-            Hour = Create("Hour", 44, (x, amount) => x.AddHours(amount));
-            Minute = Create("Minute", 44, (x, amount) => x.AddMinutes(amount));
+            Day = Create(Loc.Get("Day"), 44, (x, amount) => x.AddDays(amount));
+            Month = Create(Loc.Get("Month"), 60, (x, amount) => x.AddMonths(amount));
+            Year = Create(Loc.Get("Year"), 66, (x, amount) => x.AddYears(amount));
+            Hour = Create(Loc.Get("Hour"), 44, (x, amount) => x.AddHours(amount));
+            Minute = Create(Loc.Get("Minute"), 44, (x, amount) => x.AddMinutes(amount));
 
             OpenCommand = new ODRelayCommand(_ => Open());
             GoCommand = new ODRelayCommand(_ => Go());
@@ -197,15 +198,15 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
             date = default;
 
             if (FindYear() is not { } year)
-                return $"The year has to be from {FirstYear + OrreryTimeVM.YearsAhead} to {LastYear + OrreryTimeVM.YearsAhead}";
+                return Loc.Format($"The year has to be from {FirstYear + OrreryTimeVM.YearsAhead} to {LastYear + OrreryTimeVM.YearsAhead}");
             if (FindMonth(Month.Text) is not { } month)
-                return "The month has to be a name or a number";
+                return Loc.Get("The month has to be a name or a number");
             // Its leap years are ours too
             var count = DateTime.DaysInMonth(year, month);
             if (!TryParse(Day.Text, 1, count, out var day))
-                return $"The day has to be from 1 to {count}";
+                return Loc.Format($"The day has to be from 1 to {count}");
             if (!TryParse(Hour.Text, 0, 23, out var hour) || !TryParse(Minute.Text, 0, 59, out var minute))
-                return "The time has to be from 00:00 to 23:59";
+                return Loc.Get("The time has to be from 00:00 to 23:59");
 
             date = new(year, month, day, hour, minute, 0, DateTimeKind.Utc);
             return string.Empty;

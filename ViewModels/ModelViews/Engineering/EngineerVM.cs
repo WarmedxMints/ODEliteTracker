@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Engineering;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Engineering;
 using ODEliteTracker.Models.Galaxy;
 using ODMVVM.Commands;
 using ODMVVM.Helpers.Engineering;
@@ -39,7 +40,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
             Sections = [.. FootEngineering.Modifications.Where(x => footEngineer.Modifications.Contains(x.FDEVName))
                                           .GroupBy(x => x.Type)
                                           .OrderBy(x => x.Key)
-                                          .Select(x => new EngineerSectionVM(x.Key == FootGearType.Suit ? "Suits" : "Weapons",
+                                          .Select(x => new EngineerSectionVM(x.Key == FootGearType.Suit ? Loc.Get("Suits") : Loc.Get("Weapons"),
                                               [.. x.Select(y => y.Name).Distinct().Order(StringComparer.CurrentCulture).Select(y => new EngineerModuleVM(null, y))]))];
             CopyCommand = new ODRelayCommand(_ => copy(engineer.System.Name));
         }
@@ -117,9 +118,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
 
             Status = standing switch
             {
-                null or { Progress: EngineerProgress.Unknown } => "Not found yet",
-                { IsUnlocked: true } when towardsNext > 0 => $"Rank {standing.Rank}, {towardsNext}%",
-                { IsUnlocked: true } => HasRanks ? $"Rank {standing.Rank}" : "Unlocked",
+                null or { Progress: EngineerProgress.Unknown } => Loc.Get("Not found yet"),
+                { IsUnlocked: true } when towardsNext > 0 => Loc.Format($"Rank {standing.Rank}, {towardsNext}%"),
+                { IsUnlocked: true } => HasRanks ? Loc.Format($"Rank {standing.Rank}") : Loc.Get("Unlocked"),
                 _ => standing.Progress.ToString()
             };
 
@@ -128,7 +129,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
 
             var away = position == null ? (double?)null : engineer.System.DistanceFrom(position.X, position.Y, position.Z);
             IsHere = away < 0.01;
-            Distance = IsHere ? "You are here" : away == null ? string.Empty : $"{away:N1} ly";
+            Distance = IsHere ? Loc.Get("You are here") : away == null ? string.Empty : $"{away:N1} ly";
         }
 
         private static List<string> GetSteps(FootEngineer engineer, EngineerProgress progress)
@@ -139,20 +140,20 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
             var steps = new List<string>();
 
             if (progress == EngineerProgress.Unknown && engineer.Learn != null)
-                steps.Add(engineer.Learn);
+                steps.Add(Loc.Get(engineer.Learn));
 
             if (progress is EngineerProgress.Unknown or EngineerProgress.Known or EngineerProgress.Barred)
-                steps.Add(engineer.Invitation);
+                steps.Add(Loc.Get(engineer.Invitation));
 
-            steps.Add(engineer.Unlock ?? "Visit them");
+            steps.Add(Loc.Get(engineer.Unlock ?? "Visit them"));
             return steps;
         }
 
         private static string GetSectionName(EngineeringCategory category) => category switch
         {
-            EngineeringCategory.UtilityMounts => "Utility Mounts",
-            EngineeringCategory.CoreInternals => "Core Internals",
-            EngineeringCategory.OptionalInternals => "Optional Internals",
+            EngineeringCategory.UtilityMounts => Loc.Get("Utility Mounts"),
+            EngineeringCategory.CoreInternals => Loc.Get("Core Internals"),
+            EngineeringCategory.OptionalInternals => Loc.Get("Optional Internals"),
             _ => category.ToString()
         };
     }

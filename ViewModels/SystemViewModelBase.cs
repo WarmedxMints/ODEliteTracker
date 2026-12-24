@@ -1,5 +1,6 @@
 ﻿using NLog;
 using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.EventArgs;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Spansh;
@@ -245,7 +246,7 @@ namespace ODEliteTracker.ViewModels
 
             ShowResults = Results.Count > 0;
             if (open && Results.Count == 0)
-                Status = $"No system found for \"{text}\"";
+                Status = Loc.Format($"No system found for \"{text}\"");
         }
 
         protected void ShowSearchedSystem(SystemMapSearchResult result)
@@ -272,7 +273,7 @@ namespace ODEliteTracker.ViewModels
             loadId++;
             SetSystem(null, null);
             Status = string.Empty;
-            Message = "Your current system is not known yet";
+            Message = Loc.Get("Your current system is not known yet");
         }
 
         private async Task LoadAsync(ulong address, string name)
@@ -286,7 +287,7 @@ namespace ODEliteTracker.ViewModels
 
             if ((spansh is null || failedSystems.Contains(address)) && !HasAllData())
             {
-                Status = $"Getting {name} from Spansh";
+                Status = Loc.Format($"Getting {name} from Spansh");
                 Message = MapBodies.Count == 0 ? Status : string.Empty;
 
                 spansh = await GetFromWebsitesAsync(address, known);
@@ -403,26 +404,26 @@ namespace ODEliteTracker.ViewModels
             var count = shown.Count + shared;
             var sources = new (int Count, string Name)[]
             {
-                (shown.Count(x => x.ScanState == ScanState.SpanshDumpApi && !x.IsFromEdsm), "Spansh"),
-                (shown.Count(x => x.ScanState == ScanState.SpanshDumpApi && x.IsFromEdsm), "EDSM"),
-                (shared, "the shared plan"),
+                (shown.Count(x => x.ScanState == ScanState.SpanshDumpApi && !x.IsFromEdsm), Loc.Get("Spansh")),
+                (shown.Count(x => x.ScanState == ScanState.SpanshDumpApi && x.IsFromEdsm), Loc.Get("EDSM")),
+                (shared, Loc.Get("the shared plan")),
             };
             var parts = new List<string>();
 
             if (count > 0)
             {
                 var total = Math.Max(system?.DiscoveredBodyCount ?? 0, spanshSystems.GetValueOrDefault(SystemKey)?.BodyCount ?? 0);
-                parts.Add(total > count ? $"{count} of {total} bodies" : $"{count} {(count == 1 ? "body" : "bodies")}");
-                parts.AddRange(sources.Where(x => x.Count > 0).Select(x => x.Count == count ? $"all from {x.Name}" : $"{x.Count} from {x.Name}"));
+                parts.Add(total > count ? Loc.Format($"{count} of {total} bodies") : Loc.Count(count, $"{count} body", $"{count} bodies"));
+                parts.AddRange(sources.Where(x => x.Count > 0).Select(x => x.Count == count ? Loc.Format($"all from {x.Name}") : Loc.Format($"{x.Count} from {x.Name}")));
             }
             var missingSpansh = failedSystems.Contains(SystemKey);
             if (missingSpansh && !HasAllBodies())
-                parts.Add("Spansh could not be reached");
+                parts.Add(Loc.Get("Spansh could not be reached"));
 
             Status = string.Join(", ", parts);
             Message = count > 0
                 ? string.Empty
-                : missingSpansh ? $"Spansh could not be reached for {name}" : $"No bodies are known for {name}";
+                : missingSpansh ? Loc.Format($"Spansh could not be reached for {name}") : Loc.Format($"No bodies are known for {name}");
         }
         #endregion
 

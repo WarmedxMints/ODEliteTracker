@@ -1,4 +1,6 @@
-﻿namespace ODEliteTracker.Models.Galaxy
+﻿using ODEliteTracker.Localisation;
+
+namespace ODEliteTracker.Models.Galaxy
 {
     public sealed record BoxelStarListItem(
         ulong SystemAddress,
@@ -12,11 +14,11 @@
         bool IsFromNavRoute = false)
     {
         public string IndexDisplay => $"#{SystemIndex}";
-        public string StatusDisplay => IsCurrent ? "CURRENT"
-                                     : IsVisited ? "VISITED"
-                                     : IsUndiscoveredGap ? "UNDISCOVERED"
-                                     : IsFromNavRoute ? "NAV ROUTE"
-                                     : "SPANSH";
+        public string StatusDisplay => IsCurrent ? Loc.Get("CURRENT")
+                                     : IsVisited ? Loc.Get("VISITED")
+                                     : IsUndiscoveredGap ? Loc.Get("UNDISCOVERED")
+                                     : IsFromNavRoute ? Loc.Get("NAV ROUTE")
+                                     : Loc.Get("SPANSH");
         public string DistanceDisplay => (IsCurrent || IsUndiscoveredGap) ? "—" : $"{DistanceFromCurrentLy:F1} ly";
     }
 }

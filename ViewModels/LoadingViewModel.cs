@@ -1,4 +1,6 @@
-﻿using ODJournalDatabase.JournalManagement;
+﻿using System.Text.RegularExpressions;
+using ODEliteTracker.Localisation;
+using ODJournalDatabase.JournalManagement;
 using ODMVVM.Commands;
 using ODMVVM.Events;
 using ODMVVM.ViewModels;
@@ -11,7 +13,7 @@ namespace ODEliteTracker.ViewModels
     {
         public override string ToString()
         {
-            return "Loading View";
+            return Loc.Get("Loading View");
         }
 
         public LoadingViewModel(JournalEventParser eventParser)
@@ -59,7 +61,7 @@ namespace ODEliteTracker.ViewModels
 
         public void StartLoading(object sender)
         {
-            StatusText = "Loading...";
+            StatusText = Loc.Get("Loading...");
             Percentage = 0;
             Loading.Invoke(sender, true);
         }
@@ -67,15 +69,38 @@ namespace ODEliteTracker.ViewModels
         public void FinishLoading(object sender)
         {
             Loading.Invoke(sender, false);
-            StatusText = "Loading...";
+            StatusText = Loc.Get("Loading...");
             Percentage = 0;
+        }
+
+        // These come from the journal library, which is in English. Anything else is the name of a log file
+        private static readonly string[] statuses =
+        [
+            Loc.Later("No Journal Logs Found"),
+            Loc.Later("No Commanders Found"),
+            Loc.Later("Scanning for Log Files..."),
+            Loc.Later("Loading...")
+        ];
+
+        private static string TranslateStatus(string text)
+        {
+            if (statuses.Contains(text))
+                return Loc.Get(text);
+
+            if (Regex.Match(text, "^(Grabbing|Parsing) (.+) Logs$") is { Success: true } match)
+            {
+                var store = match.Groups[2].Value;
+                return match.Groups[1].Value == "Grabbing" ? Loc.Format($"Grabbing {store} Logs") : Loc.Format($"Parsing {store} Logs");
+            }
+
+            return text;
         }
 
         private void EventParser_LoadingStatusUpdate(object? sender, (string text, int percentage) e)
         {
             Application.Current?.Dispatcher.BeginInvoke(() =>
             {
-                StatusText = e.text;
+                StatusText = TranslateStatus(e.text);
                 Percentage = e.percentage;
             });
         }

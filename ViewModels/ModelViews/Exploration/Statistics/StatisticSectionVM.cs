@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Extensions;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Exploration.Statistics;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
@@ -19,8 +20,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration.Statistics
     }
 
     /// <summary>A choice of which of a line's places to list.</summary>
-    public sealed record LocationFilter(string Name, Predicate<StatisticLocation> IsMatch)
+    public sealed record LocationFilter(string English, Predicate<StatisticLocation> IsMatch)
     {
+        // These are kept while the language changes
+        public string Name => Loc.Get(English);
+
         public static LocationFilter All { get; } = new("All", _ => true);
         public static LocationFilter Terraformable { get; } = new("Terraformable", x => x.IsTerraformable);
         public static LocationFilter Mapped { get; } = new("Mapped", x => x.IsMapped);

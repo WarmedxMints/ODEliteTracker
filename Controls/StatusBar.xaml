@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.StatusBar"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -34,19 +35,19 @@
             <Button.ContextMenu>
                 <ContextMenu HasDropShadow="False"
                              Placement="Top">
-                    <MenuItem Header="Open On Inara"
+                    <MenuItem Header="{loc:Text 'Open On Inara'}"
                               Command="{Binding OpenSystemFromEnumCommand}"
                               CommandParameter="{x:Static models:SystemWebSite.Inara}"
                               Style="{DynamicResource EliteContextMenuItemStyle}" />
-                    <MenuItem Header="Open On Spansh"
+                    <MenuItem Header="{loc:Text 'Open On Spansh'}"
                               Command="{Binding OpenSystemFromEnumCommand}"
                               CommandParameter="{x:Static models:SystemWebSite.Spansh}"
                               Style="{DynamicResource EliteContextMenuItemStyle}" />
-                    <MenuItem Header="Open On Raven Colonial"
+                    <MenuItem Header="{loc:Text 'Open On Raven Colonial'}"
                               Command="{Binding OpenSystemFromEnumCommand}"
                               CommandParameter="{x:Static models:SystemWebSite.RavenColonial}"
                               Style="{DynamicResource EliteContextMenuItemStyle}" />
-                    <MenuItem Header="Copy To Clipboard"
+                    <MenuItem Header="{loc:Text 'Copy To Clipboard'}"
                               Command="{Binding CopyToClipboardCommand}"
                               CommandParameter="{Binding CurrentSystemName}"
                               Style="{DynamicResource EliteContextMenuItemStyle}" />
@@ -64,15 +65,15 @@
             <Button.ContextMenu>
                 <ContextMenu HasDropShadow="False"
                              Placement="Top">
-                    <MenuItem Header="Open On Inara"
+                    <MenuItem Header="{loc:Text 'Open On Inara'}"
                               Command="{Binding OpenStationFromEnumCommand}"
                               CommandParameter="{x:Static models:SystemWebSite.Inara}"
                               Style="{DynamicResource EliteContextMenuItemStyle}" />
-                    <MenuItem Header="Open On Spansh"
+                    <MenuItem Header="{loc:Text 'Open On Spansh'}"
                               Command="{Binding OpenStationFromEnumCommand}"
                               CommandParameter="{x:Static models:SystemWebSite.Spansh}"
                               Style="{DynamicResource EliteContextMenuItemStyle}" />
-                    <MenuItem Header="Copy To Clipboard"
+                    <MenuItem Header="{loc:Text 'Copy To Clipboard'}"
                               Command="{Binding CopyToClipboardCommand}"
                               CommandParameter="{Binding CurrentBody_Station}"
                               Style="{DynamicResource EliteContextMenuItemStyle}" />
@@ -112,15 +113,15 @@
             <Button.ContextMenu>
                 <ContextMenu HasDropShadow="False"
                              Placement="Top">
-                    <MenuItem Header="Open On EDSY"
+                    <MenuItem Header="{loc:Text 'Open On EDSY'}"
                               Command="{Binding OpenShipyardFromEnumCommand}"
                               CommandParameter="{x:Static models:ShipyardWebSite.EDSY}"
                               Style="{DynamicResource EliteContextMenuItemStyle}" />
-                    <MenuItem Header="Open On Coriolis"
+                    <MenuItem Header="{loc:Text 'Open On Coriolis'}"
                               Command="{Binding OpenShipyardFromEnumCommand}"
                               CommandParameter="{x:Static models:ShipyardWebSite.Coriolis}"
                               Style="{DynamicResource EliteContextMenuItemStyle}" />
-                    <MenuItem Header="Copy To Clipboard"
+                    <MenuItem Header="{loc:Text 'Copy To Clipboard'}"
                               Command="{Binding CopyToClipboardCommand}"
                               CommandParameter="{Binding CurrentShipName}"
                               Style="{DynamicResource EliteContextMenuItemStyle}" />
@@ -148,8 +149,8 @@
                     IsEnabled="{Binding UiEnabled, Mode=OneWay}"
                     Margin="5,0">
                 <Button.ToolTip>
-                    <TextBlock Text="Reload Commander"
-                               FontFamily="{StaticResource AppFont}" />
+                    <TextBlock Text="{loc:Text 'Reload Commander'}"
+                               FontFamily="{DynamicResource AppFont}" />
                 </Button.ToolTip>
                 <icons:ODIcon Kind="Refresh" />
             </Button>

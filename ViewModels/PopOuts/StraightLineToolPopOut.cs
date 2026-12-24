@@ -1,5 +1,6 @@
 ﻿using ODEliteTracker.Controls;
 using System.Windows.Media;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Stores;
 using ODMVVM.SharedInstance;
 
@@ -23,7 +24,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
         private readonly ColonisationStore colonisationStore;
 
         public ColonisationRoutePlannerViewModel Planner => plannerLease.Instance;
-        public override string Name => "Straight Line Tool Overlay";
+        public override string Name => Loc.Get("Straight Line Tool Overlay");
 
         public override bool IsLive => colonisationStore.IsLive;
 

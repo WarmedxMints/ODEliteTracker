@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Database.DTOs;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Colonisation;
 using ODMVVM.Colonisation;
 
@@ -16,8 +17,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
         public string StarClass => System.StarClass;
         public string Source => System.Source switch
         {
-            RouteBucketSource.NavRoute => "Plot",
-            RouteBucketSource.Journal => "Journal",
+            RouteBucketSource.NavRoute => Loc.Get("Plot"),
+            RouteBucketSource.Journal => Loc.Get("Journal"),
             RouteBucketSource.Edsm => "EDSM",
             _ => "Spansh",
         };
@@ -37,8 +38,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
         public string ColonyText => Colony switch
         {
             RouteBucketColony.None when ClosedText.Length > 0 => ClosedText,
-            RouteBucketColony.Unfinished => "Unfinished",
-            RouteBucketColony.Colonised => ControllingFaction.Length > 0 ? ControllingFaction : "Colonised",
+            RouteBucketColony.Unfinished => Loc.Get("Unfinished"),
+            RouteBucketColony.Colonised => ControllingFaction.Length > 0 ? ControllingFaction : Loc.Get("Colonised"),
             _ => string.Empty,
         };
 
@@ -73,7 +74,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
     {
         public ColonyRoute Route { get; } = route;
         public string Name { get; } = name;
-        public string Description { get; } = $"{route.Hops} hops, longest {route.LongestHop:N3} ly, {route.Length:N2} ly in all";
+        public string Description { get; } = Loc.Format($"{route.Hops} hops, longest {route.LongestHop:N3} ly, {route.Length:N2} ly in all");
         public IReadOnlyList<FoundRouteHopVM> Hops { get; } = hops;
     }
 

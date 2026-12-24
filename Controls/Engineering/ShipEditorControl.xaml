@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Engineering.ShipEditorControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -71,7 +72,7 @@
                                             Property="Fill"
                                             Value="{DynamicResource PrimaryForeground}" />
                                     <Setter Property="ToolTip"
-                                            Value="Running, but not if the power plant breaks" />
+                                            Value="{loc:Text 'Running, but not if the power plant breaks'}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}}"
                                              Value="Protected">
@@ -82,7 +83,7 @@
                                             Property="Fill"
                                             Value="{DynamicResource StatusGood}" />
                                     <Setter Property="ToolTip"
-                                            Value="Running, even if the power plant breaks" />
+                                            Value="{loc:Text 'Running, even if the power plant breaks'}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Content, RelativeSource={RelativeSource Self}}"
                                              Value="NotEnough">
@@ -96,7 +97,7 @@
                                             Property="StrokeThickness"
                                             Value="2" />
                                     <Setter Property="ToolTip"
-                                            Value="Not enough power" />
+                                            Value="{loc:Text 'Not enough power'}" />
                                 </DataTrigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -183,7 +184,7 @@
                         </Grid.ColumnDefinitions>
                         <CheckBox IsChecked="{Binding IsOn}"
                                   HorizontalAlignment="Left"
-                                  ToolTip="Untick to switch it off"
+                                  ToolTip="{loc:Text 'Untick to switch it off'}"
                                   Style="{DynamicResource CheckBoxStyle}" />
                         <TextBlock Grid.Column="1"
                                    Text="{Binding Title}"
@@ -205,7 +206,7 @@
                         <ComboBox Grid.Column="2"
                                   ItemsSource="{Binding Priorities}"
                                   SelectedItem="{Binding Priority, Mode=TwoWay}"
-                                  ToolTip="If there isn't enough power, 5 is the first to lose it" />
+                                  ToolTip="{loc:Text 'If there isn\'t enough power, 5 is the first to lose it'}" />
                         <TextBlock Grid.Column="3"
                                    Text="{Binding PowerText}"
                                    TextAlignment="Right"
@@ -313,7 +314,7 @@
                         </Grid>
                         <Button Grid.Column="2"
                                 Margin="5,0,0,0"
-                                Content="Undo"
+                                Content="{loc:Text 'Undo'}"
                                 Padding="8,0"
                                 ToolTip="{Binding ChangeNote}"
                                 Focusable="False"
@@ -346,7 +347,7 @@
                             <ItemsControl Grid.Column="1"
                                           ItemsSource="{Binding Grades}"
                                           ItemsPanel="{StaticResource Horizontal}"
-                                          ToolTip="Engineer up to this grade"
+                                          ToolTip="{loc:Text 'Engineer up to this grade'}"
                                           VerticalAlignment="Center"
                                           Margin="8,0,5,0"
                                           Focusable="False" />
@@ -414,24 +415,24 @@
                                         <ColumnDefinition Width="38" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="2"
-                                               Text="Pri."
-                                               ToolTip="Power priority"
+                                               Text="{loc:Text 'Pri.'}"
+                                               ToolTip="{loc:Text 'Power priority'}"
                                                TextAlignment="Left" />
                                     <TextBlock Grid.Column="3"
                                                Text="MW"
-                                               ToolTip="Megawatts it uses"
+                                               ToolTip="{loc:Text 'Megawatts it uses'}"
                                                TextAlignment="Right" />
                                     <TextBlock Grid.Column="4"
                                                Text="%"
-                                               ToolTip="How much of the power plant it uses"
+                                               ToolTip="{loc:Text 'How much of the power plant it uses'}"
                                                TextAlignment="Right" />
                                     <TextBlock Grid.Column="5"
-                                               Text="Ret."
-                                               ToolTip="With the hardpoints retracted"
+                                               Text="{loc:Text 'Ret.'}"
+                                               ToolTip="{loc:Text 'With the hardpoints retracted'}"
                                                TextAlignment="Center" />
                                     <TextBlock Grid.Column="6"
-                                               Text="Dep."
-                                               ToolTip="With the hardpoints deployed"
+                                               Text="{loc:Text 'Dep.'}"
+                                               ToolTip="{loc:Text 'With the hardpoints deployed'}"
                                                TextAlignment="Center" />
                                 </Grid>
                                 </DataTemplate>
@@ -470,17 +471,17 @@
                        MouseEnter="Header_MouseEnter"
                        Visibility="{Binding HasShip, Converter={StaticResource BoolToVis}}">
                 <Button DockPanel.Dock="Right"
-                        Content="Add to Wishlist"
+                        Content="{loc:Text 'Add To Wishlist'}"
                         Padding="8,2"
                         Margin="5,0,0,0"
-                        ToolTip="Starts a wishlist with all the engineering on this ship. Anything your own ship already has shows as done"
+                        ToolTip="{loc:Text 'Starts a wishlist with all the engineering on this ship. Anything your own ship already has shows as done'}"
                         Command="{Binding AddToWishlistCommand}"
                         Style="{DynamicResource EliteStyleButton}" />
                 <Button DockPanel.Dock="Right"
-                        Content="Undo All"
+                        Content="{loc:Text 'Undo All'}"
                         Padding="8,2"
                         Margin="5,0,0,0"
-                        ToolTip="Puts every module back to how it was copied or imported"
+                        ToolTip="{loc:Text 'Puts every module back to how it was copied or imported'}"
                         Command="{Binding UndoAllCommand}"
                         Style="{DynamicResource EliteStyleButton}" />
                 <TextBlock DockPanel.Dock="Right"
@@ -494,21 +495,21 @@
                                Foreground="{DynamicResource Header}"
                                VerticalAlignment="Center" />
                     <ToggleButton x:Name="ShipsButton"
-                                  Content=" Ships "
-                                  ToolTip="Shows or hides the rows for choosing, adding and renaming ships"
+                                  Content="{loc:Text ' Ships '}"
+                                  ToolTip="{loc:Text 'Shows or hides the rows for choosing, adding and renaming ships'}"
                                   IsChecked="{Binding AreShipControlsPinned, Mode=TwoWay}"
                                   Style="{StaticResource ShowButton}" />
-                    <ToggleButton Content=" Auto-hide "
-                                  ToolTip="Hides those rows until the mouse is over the ship's name"
+                    <ToggleButton Content="{loc:Text ' Auto-hide '}"
+                                  ToolTip="{loc:Text 'Hides those rows until the mouse is over the ship\'s name'}"
                                   IsChecked="{Binding AutoHideShipControls, Mode=TwoWay}"
                                   Margin="3,0,15,0"
                                   Style="{StaticResource ShowButton}" />
-                    <ToggleButton Content=" Stats "
-                                  ToolTip="Shows or hides the stats you have chosen"
+                    <ToggleButton Content="{loc:Text ' Stats '}"
+                                  ToolTip="{loc:Text 'Shows or hides the stats you have chosen'}"
                                   IsChecked="{Binding ShowStats, Mode=TwoWay}"
                                   Style="{StaticResource ShowButton}" />
                     <ToggleButton x:Name="LinesButton"
-                                  ToolTip="Choose which stats to show"
+                                  ToolTip="{loc:Text 'Choose which stats to show'}"
                                   Margin="3,0,0,0">
                         <ToggleButton.Style>
                             <Style TargetType="{x:Type ToggleButton}"
@@ -593,14 +594,14 @@
                 <StackPanel>
                     <DockPanel Margin="0,8,0,0">
                         <Button DockPanel.Dock="Right"
-                                Content="Import Build"
+                                Content="{loc:Text 'Import Build'}"
                                 Padding="8,2"
                                 Margin="5,0,0,0"
-                                ToolTip="Adds a build you have copied: a share code, or the SLEF export from EDSY or Coriolis"
+                                ToolTip="{loc:Text 'Adds a build you have copied: a share code, or the SLEF export from EDSY or Coriolis'}"
                                 Command="{Binding ImportCommand}"
                                 Style="{DynamicResource EliteStyleButton}" />
-                        <TextBlock Text="Start from"
-                                   Width="85"
+                        <TextBlock Text="{loc:Text 'Start from'}"
+                                   MinWidth="85"
                                    Margin="3,0,0,0"
                                    VerticalAlignment="Center" />
                         <Grid>
@@ -614,12 +615,12 @@
                                       ItemsSource="{Binding OwnShips}"
                                       DisplayMemberPath="Name"
                                       SelectedItem="{Binding SelectedOwnShip, Mode=TwoWay}"
-                                      ToolTip="One of your own ships" />
+                                      ToolTip="{loc:Text 'One of your own ships'}" />
                             <Button Grid.Column="1"
-                                    Content="Copy Ship"
+                                    Content="{loc:Text 'Copy Ship'}"
                                     Padding="8,2"
                                     Margin="5,0,15,0"
-                                    ToolTip="Adds a copy of this ship for you to change"
+                                    ToolTip="{loc:Text 'Adds a copy of this ship for you to change'}"
                                     Command="{Binding CopyShipCommand}"
                                     Style="{DynamicResource EliteStyleButton}" />
                             <ComboBox x:Name="HullChoice"
@@ -627,12 +628,12 @@
                                       ItemsSource="{Binding Hulls}"
                                       DisplayMemberPath="Name"
                                       SelectedItem="{Binding SelectedHull, Mode=TwoWay}"
-                                      ToolTip="Any type of ship" />
+                                      ToolTip="{loc:Text 'Any type of ship'}" />
                             <Button Grid.Column="3"
-                                    Content="New Ship"
+                                    Content="{loc:Text 'New Ship'}"
                                     Padding="8,2"
                                     Margin="5,0,0,0"
-                                    ToolTip="Adds this type of ship as a shipyard sells it"
+                                    ToolTip="{loc:Text 'Adds this type of ship as a shipyard sells it'}"
                                     Command="{Binding NewShipCommand}"
                                     Style="{DynamicResource EliteStyleButton}" />
                         </Grid>
@@ -640,16 +641,16 @@
                     <DockPanel Margin="0,10,0,0"
                                Visibility="{Binding HasShip, Converter={StaticResource BoolToVis}}">
                         <Button DockPanel.Dock="Right"
-                                Content="Delete"
+                                Content="{loc:Text 'Delete'}"
                                 Padding="8,2"
                                 Margin="5,0,0,0"
-                                ToolTip="Removes it from the ship editor"
+                                ToolTip="{loc:Text 'Removes it from the ship editor'}"
                                 Command="{Binding DeleteCommand}"
                                 Style="{DynamicResource EliteStyleButton}" />
                         <Button DockPanel.Dock="Right"
                                 Padding="6,2"
                                 Margin="5,0,0,0"
-                                ToolTip="Open this build on Coriolis"
+                                ToolTip="{loc:Text 'Open this build on Coriolis'}"
                                 Command="{Binding OpenShipyardCommand}"
                                 CommandParameter="{x:Static models:ShipyardWebSite.Coriolis}"
                                 Style="{DynamicResource EliteStyleButton}">
@@ -660,7 +661,7 @@
                         <Button DockPanel.Dock="Right"
                                 Padding="6,2"
                                 Margin="5,0,0,0"
-                                ToolTip="Open this build on EDSY"
+                                ToolTip="{loc:Text 'Open this build on EDSY'}"
                                 Command="{Binding OpenShipyardCommand}"
                                 CommandParameter="{x:Static models:ShipyardWebSite.EDSY}"
                                 Style="{DynamicResource EliteStyleButton}">
@@ -673,17 +674,17 @@
                                 Padding="8,2"
                                 MinWidth="70"
                                 Margin="5,0,0,0"
-                                ToolTip="Copy a code or a link for this build. Anyone with Elite Tracker can copy either one and use Import Build, and the link shows the build to everyone else"
+                                ToolTip="{loc:Text 'Copy a code or a link for this build. Anyone with Elite Tracker can copy either one and use Import Build, and the link shows the build to everyone else'}"
                                 Click="Share_Click"
                                 Style="{DynamicResource EliteStyleButton}" />
                         <Button DockPanel.Dock="Right"
-                                Content="Duplicate"
+                                Content="{loc:Text 'Duplicate'}"
                                 Padding="8,2"
                                 Margin="5,0,0,0"
-                                ToolTip="Copies it, to try something else"
+                                ToolTip="{loc:Text 'Copies it, to try something else'}"
                                 Command="{Binding DuplicateCommand}"
                                 Style="{DynamicResource EliteStyleButton}" />
-                        <TextBlock Text="Editing"
+                        <TextBlock Text="{loc:Text 'Editing'}"
                                    Width="85"
                                    Margin="3,0,0,0"
                                    VerticalAlignment="Center" />
@@ -696,14 +697,14 @@
                                       ItemsSource="{Binding Ships}"
                                       DisplayMemberPath="Name"
                                       SelectedItem="{Binding SelectedShip, Mode=TwoWay}"
-                                      ToolTip="Choose a ship to edit"
+                                      ToolTip="{loc:Text 'Choose a ship to edit'}"
                                       Margin="0,0,5,0" />
                             <TextBox x:Name="NameBox"
                                      Grid.Column="1"
                                      Text="{Binding ShipName, UpdateSourceTrigger=LostFocus}"
                                      KeyDown="ShipName_KeyDown"
                                      FontSize="{DynamicResource AppFontRegular}"
-                                     ToolTip="Rename this ship"
+                                     ToolTip="{loc:Text 'Rename this ship'}"
                                      Style="{DynamicResource EliteTextBox}" />
                         </Grid>
                     </DockPanel>
@@ -713,7 +714,7 @@
             <TextBlock Grid.Row="2"
                        Margin="3,10"
                        TextWrapping="Wrap"
-                       Text="Copy one of your ships, choose a new one or import a build to start. You can then try out different modules and engineering on it.">
+                       Text="{loc:Text 'Copy one of your ships, choose a new one or import a build to start. You can then try out different modules and engineering on it.'}">
                 <TextBlock.Style>
                     <Style TargetType="{x:Type TextBlock}">
                         <Setter Property="Visibility"
@@ -735,7 +736,7 @@
                            x:Name="PipsRow"
                            Margin="3,8,0,0"
                            Visibility="{Binding ShowPips, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="Pips"
+                    <TextBlock Text="{loc:Text 'Pips'}"
                                Width="95"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource Header}" />
@@ -749,9 +750,9 @@
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                         </ItemsControl>
-                        <Button Content="Reset"
+                        <Button Content="{loc:Text 'Reset'}"
                                 Padding="8,2"
-                                ToolTip="2 pips to each, and none from the crew"
+                                ToolTip="{loc:Text '2 pips to each, and none from the crew'}"
                                 Command="{Binding Pips.ResetCommand}"
                                 Style="{DynamicResource EliteStyleButton}" />
                     </WrapPanel>
@@ -864,7 +865,7 @@
                            Opacity="0.7"
                            TextWrapping="Wrap"
                            FontSize="{DynamicResource AppFontSmall}"
-                           Text="Ship and module data is from EDSY by taleden (edsy.org). Elite Dangerous and its data belong to Frontier Developments." />
+                           Text="{loc:Text 'Ship and module data is from EDSY by taleden (edsy.org). Elite Dangerous and its data belong to Frontier Developments.'}" />
                 <ItemsControl DockPanel.Dock="Bottom"
                               ItemsSource="{Binding Problems}"
                               Margin="3,6,0,0"

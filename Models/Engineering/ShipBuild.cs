@@ -1,5 +1,6 @@
 ﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Ship;
 using ODMVVM.Helpers.Engineering;
 
@@ -10,7 +11,7 @@ namespace ODEliteTracker.Models.Engineering
     /// <param name="Skipped">Engineered modules with nothing to make, such as ones bought ready made, or that we have no recipe for.</param>
     public sealed record ShipBuild(string Ship, string Name, string Ident, IReadOnlyList<EngineeringWishlistItem> Items, IReadOnlyList<string> Skipped)
     {
-        private const string HowTo = "Copy a share code or link, or a build's SLEF export from EDSY or Coriolis, then try again.";
+        private static string HowTo => Loc.Get("Copy a share code or link, or a build's SLEF export from EDSY or Coriolis, then try again.");
 
         /// <summary>Reads a share code, a link from a website, a SLEF export, or a Loadout from the journal, which they are all based on.</summary>
         /// <param name="error">What to tell the user, or null if it worked.</param>
@@ -49,12 +50,12 @@ namespace ODEliteTracker.Models.Engineering
                     return null;
 
                 text = linked;
-                error = "There is no build in that link.";
+                error = Loc.Get("There is no build in that link.");
             }
 
             if (text.StartsWith("http", StringComparison.OrdinalIgnoreCase))
             {
-                error = "That link can't be imported. Copy a share code or a link from Elite Tracker, or a build's SLEF export from EDSY or Coriolis, then try again.";
+                error = Loc.Get("That link can't be imported. Copy a share code or a link from Elite Tracker, or a build's SLEF export from EDSY or Coriolis, then try again.");
                 return null;
             }
 
@@ -78,7 +79,7 @@ namespace ODEliteTracker.Models.Engineering
 
             if (GetText(build["$schema"]).Contains("coriolis", StringComparison.OrdinalIgnoreCase))
             {
-                error = "That is the JSON export from Coriolis. Choose SLEF in its export box, copy that, then try again.";
+                error = Loc.Get("That is the JSON export from Coriolis. Choose SLEF in its export box, copy that, then try again.");
                 return null;
             }
 

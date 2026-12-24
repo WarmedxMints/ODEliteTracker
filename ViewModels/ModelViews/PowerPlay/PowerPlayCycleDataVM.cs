@@ -1,5 +1,6 @@
 ﻿using EliteJournalReader;
 using EliteJournalReader.Events;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.PowerPlay;
 using ODMVVM.Helpers;
 using ODMVVM.ViewModels;
@@ -38,7 +39,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.PowerPlay
                     var merits = kvp.Value.Sum(x => x.Value);
                     var count = kvp.Value.Count;
 
-                    Merits.Add(new PPMeritsVM(kvp.Key, merits, count));
+                    Merits.Add(new PPMeritsVM(Loc.Get(kvp.Key), merits, count));
                 }
 
                 Merits.Sort((x, y) => x.Activity.CompareTo(y.Activity));
@@ -59,13 +60,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.PowerPlay
 
             if (ordered.Count == 0)
             {
-                PowerPlayConflictData.LosingPowers = [new(new("No Opposing Power", -1))];
-                PowerPlayConflictData.ConflictState = "Expansion";
+                PowerPlayConflictData.LosingPowers = [new(new(Loc.Get("No Opposing Power"), -1))];
+                PowerPlayConflictData.ConflictState = Loc.Get("Expansion");
                 return;
             }
 
             PowerPlayConflictData.LosingPowers = [.. ordered.Select(x => new PowerPlayConflictVM(x))];
-            PowerPlayConflictData.ConflictState = "Contested";
+            PowerPlayConflictData.ConflictState = Loc.Get("Contested");
         }
 
         public List<PPMeritsVM> Merits { get; } = [];
@@ -73,7 +74,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.PowerPlay
         public string MeritsEarned => $"{data.MeritsEarned:N0}";
         public string ControllingPower => data.ControllingPower ?? "";
         public PowerplayState PowerState => data.PowerState;
-        public string PowerStateString => data.PowerState.GetEnumDescription();
+        public string PowerStateString => data.PowerState.GetText();
         public string PowerplayStateControlProgress => $"{data.PowerplayStateControlProgress * 100:N2} %";
         public string PowerplayStateReinforcement => $"{data.PowerplayStateReinforcement:N0}";
         public string PowerplayStateUndermining => $"{data.PowerplayStateUndermining:N0}";
@@ -88,7 +89,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.PowerPlay
 
                 if (opposing is null || !opposing.Any())
                 {
-                    return ["No Opposing Power"];
+                    return [Loc.Get("No Opposing Power")];
                 }
                 var ret = opposing.ToList();
                 ret.Sort();

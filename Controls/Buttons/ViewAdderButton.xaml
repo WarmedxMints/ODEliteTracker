@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Buttons.ViewAdderButton"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Buttons"
@@ -48,7 +49,7 @@
                     Visibility="{Binding ElementName=AdderBtn, Path=SideBarButtnVisibilty}"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Top"
-                    ToolTip="Add button to sidebar"
+                    ToolTip="{loc:Text 'Add button to sidebar'}"
                     Width="32"
                     Height="32">
                 <Image Source="/Assets/Icons/sidebar.png" />
@@ -59,7 +60,7 @@
                     CommandParameter="{Binding ElementName=AdderBtn, Path=CommandParameter}"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Top"
-                    ToolTip="Open in new window"
+                    ToolTip="{loc:Text 'Open in new window'}"
                     Width="32"
                     Height="32">
                 <Image Source="/Assets/Icons/expand.png" />

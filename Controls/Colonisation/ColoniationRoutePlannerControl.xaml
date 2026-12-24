@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Colonisation.ColoniationRoutePlannerControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -43,7 +44,7 @@
 
         <StackPanel HorizontalAlignment="Left"
                     Orientation="Horizontal">
-            <controls:ToggleButonWithPopup ToggleButtonContent="Import"
+            <controls:ToggleButonWithPopup ToggleButtonContent="{loc:Text 'Import'}"
                                            Width="80"
                                            Height="30"
                                            x:Name="ImportPopup"
@@ -54,37 +55,37 @@
                           FontSize="{DynamicResource AppFontRegular}"
                           Background="{DynamicResource ViewBackground}"
                           HorizontalAlignment="Left">
-                        <MenuItem Header="Elite Game NavRoute"
+                        <MenuItem Header="{loc:Text 'Elite Game NavRoute'}"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,2"
                                 HorizontalContentAlignment="Left"
                                 Click="LoadGameNavRoute"
                                 Style="{DynamicResource EliteBtnMenuStyle}" />
-                        <MenuItem Header="Saved Elite NavRoute"
+                        <MenuItem Header="{loc:Text 'Saved Elite NavRoute'}"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,2"
                                 Click="ImportSavedNavRoute"
                                 HorizontalContentAlignment="Left"
                                   Style="{DynamicResource EliteBtnMenuStyle}" />
-                        <MenuItem Header="Spansh Colonisation Json"
+                        <MenuItem Header="{loc:Text 'Spansh Colonisation JSON'}"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,2"
                                 Click="ImportSpanshJson"
                                 HorizontalContentAlignment="Left"
                                   Style="{DynamicResource EliteBtnMenuStyle}" />
-                        <MenuItem Header="Reload from Database"
+                        <MenuItem Header="{loc:Text 'Reload from Database'}"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,2"
                                 HorizontalContentAlignment="Left"
                                 Command="{Binding ReloadFromDatabaseCommand}"
                                   Style="{DynamicResource EliteBtnMenuStyle}" />
-                        <MenuItem Header="Exported Route Json"
+                        <MenuItem Header="{loc:Text 'Exported Route JSON'}"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,2"
                                 HorizontalContentAlignment="Left"
                                 Click="LoadFromJsonSave"
                                   Style="{DynamicResource EliteBtnMenuStyle}" />
-                        <MenuItem Header="Othe Commanders Route"
+                        <MenuItem Header="{loc:Text 'Other Commander\'s Route'}"
                                   HorizontalAlignment="Stretch"
                                   Margin="0,2"
                                   Width="200"
@@ -109,19 +110,19 @@
                 </controls:ToggleButonWithPopup.PopupContent>
             </controls:ToggleButonWithPopup>
 
-            <controls:ToggleButonWithPopup ToggleButtonContent="Export"
+            <controls:ToggleButonWithPopup ToggleButtonContent="{loc:Text 'Export'}"
                                            Width="80"
                                            Height="30"
                                            Margin="5,0">
                 <controls:ToggleButonWithPopup.PopupContent>
                     <StackPanel>
-                        <Button Content="To Json"
+                        <Button Content="{loc:Text 'To JSON'}"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,2"
                                 HorizontalContentAlignment="Left"
                                 Click="SaveJson"
                                 Style="{DynamicResource PopOutBtn}" />
-                        <Button Content="To CSV"
+                        <Button Content="{loc:Text 'To CSV'}"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,2"
                                 HorizontalContentAlignment="Left"
@@ -131,42 +132,42 @@
                 </controls:ToggleButonWithPopup.PopupContent>
             </controls:ToggleButonWithPopup>
 
-            <controls:ToggleButonWithPopup ToggleButtonContent="Current System"
+            <controls:ToggleButonWithPopup ToggleButtonContent="{loc:Text 'Current System'}"
                                            Width="130"
                                            Height="30"
                                            BorderThickness="0"
                                            Margin="5,0">
                 <controls:ToggleButonWithPopup.PopupContent>
                     <StackPanel>
-                        <Button Content="Add to Start of Route"
+                        <Button Content="{loc:Text 'Add To Start Of Route'}"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,2"
                                 HorizontalContentAlignment="Left"
                                 Command="{Binding AddCurrentSystemToRouteCommand}"
                                 CommandParameter="{x:Static viewmodels:AddSystemToRouteEnum.AtStart}"
                                 Style="{DynamicResource PopOutBtn}" />
-                        <Button Content="Add Before Selected System"
+                        <Button Content="{loc:Text 'Add Before Selected System'}"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,2"
                                 HorizontalContentAlignment="Left"
                                 Command="{Binding AddCurrentSystemToRouteCommand}"
                                 CommandParameter="{x:Static viewmodels:AddSystemToRouteEnum.BeforeSelected}"
                                 Style="{DynamicResource PopOutBtn}" />
-                        <Button Content="Add After Selected System"
+                        <Button Content="{loc:Text 'Add After Selected System'}"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,2"
                                 HorizontalContentAlignment="Left"
                                 Command="{Binding AddCurrentSystemToRouteCommand}"
                                 CommandParameter="{x:Static viewmodels:AddSystemToRouteEnum.AfterSelected}"
                                 Style="{DynamicResource PopOutBtn}" />
-                        <Button Content="Add to End of Route"
+                        <Button Content="{loc:Text 'Add To End Of Route'}"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,2"
                                 HorizontalContentAlignment="Left"
                                 Command="{Binding AddCurrentSystemToRouteCommand}"
                                 CommandParameter="{x:Static viewmodels:AddSystemToRouteEnum.AtEnd}"
                                 Style="{DynamicResource PopOutBtn}" />
-                        <Button Content="Select in Route"
+                        <Button Content="{loc:Text 'Select in Route'}"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,2"
                                 HorizontalContentAlignment="Left"
@@ -176,14 +177,14 @@
                 </controls:ToggleButonWithPopup.PopupContent>
             </controls:ToggleButonWithPopup>
 
-            <Button Content="Remove All After Selected"
+            <Button Content="{loc:Text 'Remove All After Selected'}"
                     Width="210"
                     Height="30"
                     Margin="5,0"
                     Command="{Binding RemoveAfterSelectedCommand}"
                     Style="{DynamicResource EliteStyleButton}" />
 
-            <controls:ToggleButonWithPopup ToggleButtonContent="Select System"
+            <controls:ToggleButonWithPopup ToggleButtonContent="{loc:Text 'Select System'}"
                                            CloseOnClick="False"
                                            x:Name="SelectSystemPopup"
                                            Width="130"
@@ -191,37 +192,37 @@
                                            Margin="5,0">
                 <controls:ToggleButonWithPopup.PopupContent>
                     <StackPanel>
-                        <Button Content="First System"
+                        <Button Content="{loc:Text 'First System'}"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,2"
                                 HorizontalContentAlignment="Left"
                                 Click="SelectStartOfRoute"
                                 Style="{DynamicResource PopOutBtn}" />
-                        <Button Content="Last Built system"
+                        <Button Content="{loc:Text 'Last Built System'}"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,2"
                                 HorizontalContentAlignment="Left"
                                 Click="SelectLastBuilt"
                                 Style="{DynamicResource PopOutBtn}" />
-                        <Button Content="Last Built Hub"
+                        <Button Content="{loc:Text 'Last Built Hub'}"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,2"
                                 HorizontalContentAlignment="Left"
                                 Click="SelectLastBuiltHub"
                                 Style="{DynamicResource PopOutBtn}" />
-                        <Button Content="Next System With Notes"
+                        <Button Content="{loc:Text 'Next System With Notes'}"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,2"
                                 HorizontalContentAlignment="Left"
                                 Click="SelectNextSystemWithNotes"
                                 Style="{DynamicResource PopOutBtn}" />
-                        <Button Content="First Marked as not built"
+                        <Button Content="{loc:Text 'First Marked as not built'}"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,2"
                                 HorizontalContentAlignment="Left"
                                 Click="SelectFirstNotBuilt"
                                 Style="{DynamicResource PopOutBtn}" />
-                        <Button Content="Last System"
+                        <Button Content="{loc:Text 'Last System'}"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,2"
                                 HorizontalContentAlignment="Left"
@@ -231,7 +232,7 @@
                 </controls:ToggleButonWithPopup.PopupContent>
             </controls:ToggleButonWithPopup>
 
-            <controls:ToggleButonWithPopup ToggleButtonContent="Open Web Page"
+            <controls:ToggleButonWithPopup ToggleButtonContent="{loc:Text 'Open Web Page'}"
                                            CloseOnClick="True"
                                            Width="130"
                                            Height="30"
@@ -267,8 +268,8 @@
         <StackPanel Orientation="Horizontal"
                     Grid.Column="1"
                     HorizontalAlignment="Right">
-            <Button Content="Save"
-                    Width="50"
+            <Button Content="{loc:Text 'Save'}"
+                    MinWidth="50"
                     Height="30"
                     Margin="5,0"
                     Command="{Binding SaveRouteCommand}"
@@ -303,10 +304,10 @@
                         <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
                                   IsChecked="{Binding AutoSelect}"
                                   Margin="10,0"
-                                  Content="Auto Select System"
+                                  Content="{loc:Text 'Auto Select System'}"
                                   VerticalAlignment="Center"
                                   Grid.Row="0" />
-                        <TextBlock Text="Select System In Route When Arriving"
+                        <TextBlock Text="{loc:Text 'Select System In Route When Arriving'}"
                                    FontSize="{DynamicResource AppFontSmall}"
                                    TextWrapping="Wrap"
                                    VerticalAlignment="Center"
@@ -314,7 +315,7 @@
                                    Grid.Row="0"
                                    />
 
-                        <Button Content="Recheck Systems"
+                        <Button Content="{loc:Text 'Recheck Systems'}"
                                 Click="CheckBodyCounts"
                                 Height="35"
                                 Width="150"
@@ -323,7 +324,7 @@
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
                                 Style="{DynamicResource EliteStyleButton}" />
-                        <TextBlock Text="Rechecks system body counts and built status from your logs (will also check Spansh and EDSM if enabled)"
+                        <TextBlock Text="{loc:Text 'Rechecks system body counts and built status from your logs (will also check Spansh and EDSM if enabled)'}"
                                    FontSize="{DynamicResource AppFontSmall}"
                                    TextWrapping="Wrap"
                                    VerticalAlignment="Center"
@@ -334,11 +335,11 @@
                         <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
                                   Margin="10,0"
                                   IsChecked="{Binding UseSpansh}"
-                                  Content="Check Spansh/EDSM"
+                                  Content="{loc:Text 'Check Spansh/EDSM'}"
                                   HorizontalAlignment="Left"
                                   VerticalAlignment="Center"
                                   Grid.Row="2" />
-                        <TextBlock Text="Set if Spansh and EDSM will be used to check system body counts and built status if they aren't found in your logs"
+                        <TextBlock Text="{loc:Text 'Set if Spansh and EDSM will be used to check system body counts and built status if they aren\'t found in your logs'}"
                                    TextWrapping="Wrap"
                                    FontSize="{DynamicResource AppFontSmall}"
                                    VerticalAlignment="Center"
@@ -372,11 +373,11 @@
                                   Margin="10,0"
                                   IsChecked="{Binding CopyOnGalaxyMap}"
                                   IsEnabled="{Binding IsAutoCopyOn}"
-                                  Content="Copy On Opening Galaxy Map"
+                                  Content="{loc:Text 'Copy On Opening Galaxy Map'}"
                                   HorizontalAlignment="Left"
                                   VerticalAlignment="Center"
                                   Grid.Row="4" />
-                        <TextBlock Text="Copies when you open the galaxy map, instead of when you arrive in a system on the route"
+                        <TextBlock Text="{loc:Text 'Copies when you open the galaxy map, instead of when you arrive in a system on the route'}"
                                    TextWrapping="Wrap"
                                    FontSize="{DynamicResource AppFontSmall}"
                                    VerticalAlignment="Center"
@@ -386,11 +387,11 @@
                         <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
                                   Margin="10,0"
                                   IsChecked="{Binding FilterBeforeLastCompletedHub}"
-                                  Content="Filter Before Current Hub"
+                                  Content="{loc:Text 'Filter Before Current Hub'}"
                                   HorizontalAlignment="Left"
                                   VerticalAlignment="Center"
                                   Grid.Row="5" />
-                        <TextBlock Text="If enabled all systems before the last completed hub will be hidden"
+                        <TextBlock Text="{loc:Text 'If enabled all systems before the last completed hub will be hidden'}"
                                    TextWrapping="Wrap"
                                    FontSize="{DynamicResource AppFontSmall}"
                                    VerticalAlignment="Center"
@@ -398,7 +399,7 @@
                                    Grid.Row="5"
                                    />
                         
-                        <Button Content="Clear Route"
+                        <Button Content="{loc:Text 'Clear Route'}"
                                 Height="35"
                                 Width="150"
                                 Margin="10,0"
@@ -407,7 +408,7 @@
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
                                 Style="{DynamicResource EliteStyleButton}" />
-                        <TextBlock Text="Clears the route list"
+                        <TextBlock Text="{loc:Text 'Clears the route list'}"
                                    FontSize="{DynamicResource AppFontSmall}"
                                    VerticalAlignment="Center"
                                    Grid.Column="1"
@@ -420,7 +421,7 @@
         <spinner:EDLoaderControl IsBusy="{Binding IsBusy}"
                                  OverlayBackground="{DynamicResource CardBackground}"
                                  AccentBrush="{DynamicResource Overlay_ForegroundBrush}"
-                                 StatusText="Loading Systems From Database"
+                                 StatusText="{loc:Text 'Loading Systems From Database'}"
                                  Grid.Row="1"
                                  StatusFontSize="{DynamicResource AppFontExLarge}">
             <DataGrid x:Name="RouteListGrid"
@@ -444,35 +445,35 @@
                     <ContextMenu  x:Key="RowMenu"
                                   HasDropShadow="False"
                                   DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
-                        <MenuItem Header="Copy to Clipboard"
+                        <MenuItem Header="{loc:Text 'Copy To Clipboard'}"
                                   Command="{Binding Data.SetClipboardCommand, Source={StaticResource proxy}}"
                                   CommandParameter="{Binding SystemName}"
                                   Style="{DynamicResource EliteContextMenuItemStyle}" />
-                        <MenuItem Header="Toggle Hub"
+                        <MenuItem Header="{loc:Text 'Toggle Hub'}"
                                   Command="{Binding Data.ToggleSelectedHubCommand, Source={StaticResource proxy}}"
                                   Style="{DynamicResource EliteContextMenuItemStyle}" />
-                        <MenuItem Header="Toggle Built"
+                        <MenuItem Header="{loc:Text 'Toggle Built'}"
                                   Command="{Binding Data.ToggleSelectedBuiltCommand, Source={StaticResource proxy}}"
                                   Style="{DynamicResource EliteContextMenuItemStyle}" />
-                        <MenuItem Header="Set As Target"
+                        <MenuItem Header="{loc:Text 'Set As Target'}"
                                   Command="{Binding Data.SetSelctedAsTargetCommand, Source={StaticResource proxy}}"
                                   Style="{DynamicResource EliteContextMenuItemStyle}" />
                         <Separator Style="{DynamicResource EliteSeparatorStyle}" />
-                        <MenuItem Header="Open on Inara"
+                        <MenuItem Header="{loc:Text 'Open On Inara'}"
                                   HorizontalAlignment="Stretch"
                                   Margin="0,2"
                                   HorizontalContentAlignment="Left"
                                   Command="{Binding Data.OpenSystemWebPageCommand, Source={StaticResource proxy}}"
                                   CommandParameter="{x:Static models:SystemWebSite.Inara}"
                                   Style="{DynamicResource EliteContextMenuItemStyle}" />
-                        <MenuItem Header="Open on Spansh"
+                        <MenuItem Header="{loc:Text 'Open On Spansh'}"
                                   HorizontalAlignment="Stretch"
                                   Margin="0,2"
                                   HorizontalContentAlignment="Left"
                                   Command="{Binding Data.OpenSystemWebPageCommand, Source={StaticResource proxy}}"
                                   CommandParameter="{x:Static models:SystemWebSite.Spansh}"
                                   Style="{DynamicResource EliteContextMenuItemStyle}" />
-                        <MenuItem Header="Open on Raven Colonial"
+                        <MenuItem Header="{loc:Text 'Open On Raven Colonial'}"
                                   HorizontalAlignment="Stretch"
                                   Margin="0,2"
                                   HorizontalContentAlignment="Left"
@@ -480,7 +481,7 @@
                                   CommandParameter="{x:Static models:SystemWebSite.RavenColonial}"
                                   Style="{DynamicResource EliteContextMenuItemStyle}" />
                         <Separator Style="{DynamicResource EliteSeparatorStyle}" />
-                        <MenuItem Header="Delete System"
+                        <MenuItem Header="{loc:Text 'Delete System'}"
                                   Click="DeleteSelectedSystem"
                                   Style="{DynamicResource EliteContextMenuItemStyle}" />
                     </ContextMenu>
@@ -491,22 +492,22 @@
                     </Style>
                 </DataGrid.Resources>
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Hop"
+                    <DataGridTextColumn Header="{loc:Text 'Hop'}"
                                         Width="50"
                                         HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                         CellStyle="{DynamicResource CmdrSelectionCellLeft}"
                                         Binding="{Binding HopNumber}" />
-                    <DataGridTextColumn Header="System Name"
+                    <DataGridTextColumn Header="{loc:Text 'System Name'}"
                                         Width="*"
                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                         CellStyle="{DynamicResource CmdrSelectionCellLeft}"
                                         Binding="{Binding SystemName}" />
-                    <DataGridTextColumn Header="Bodies"
+                    <DataGridTextColumn Header="{loc:Text 'Bodies'}"
                                         Width="60"
                                         HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                         CellStyle="{DynamicResource CmdrSelectionCellCenter}"
                                         Binding="{Binding BodyCountString}" />
-                    <DataGridTextColumn Header="Stars"
+                    <DataGridTextColumn Header="{loc:Text 'Stars'}"
                                         Width="60"
                                         HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                         CellStyle="{DynamicResource CmdrSelectionCellCenter}"
@@ -560,7 +561,7 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="Hop Dist"
+                    <DataGridTextColumn Header="{loc:Text 'Hop Dist'}"
                                         Width="110"
                                         HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                         ElementStyle="{StaticResource DataGridElementRightMargin}"
@@ -591,17 +592,17 @@
                         </DataGridTextColumn.CellStyle>
                     </DataGridTextColumn>
 
-                    <DataGridTextColumn Header="Total Hop Dist"
+                    <DataGridTextColumn Header="{loc:Text 'Total Hop Dist'}"
                                         Width="110"
                                         HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                         CellStyle="{DynamicResource CmdrSelectionCellRight}"
                                         Binding="{Binding TotalHopDistance, StringFormat={}{0:N2} ly}" />
-                    <DataGridTextColumn Header="From Hub"
+                    <DataGridTextColumn Header="{loc:Text 'From Hub'}"
                                         Width="110"
                                         HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                         CellStyle="{DynamicResource CmdrSelectionCellRight}"
                                         Binding="{Binding TotalDistance, StringFormat={}{0:N2} ly}" />
-                    <DataGridTextColumn Header="From Start"
+                    <DataGridTextColumn Header="{loc:Text 'From Start'}"
                                         Width="110"
                                         HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                         CellStyle="{DynamicResource CmdrSelectionCellRight}"
@@ -619,7 +620,7 @@
                     Grid.Row="1"
                     Padding="0"
                     Grid.RowSpan="2">
-            <TabItem Header="Selected System">
+            <TabItem Header="{loc:Text 'Selected System'}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition />
@@ -653,8 +654,8 @@
                                            Foreground="{DynamicResource Header}" />
                             </StackPanel>
 
-                            <Button Content="Recheck"
-                                    ToolTip="Recheck Body Counts"
+                            <Button Content="{loc:Text 'Recheck'}"
+                                    ToolTip="{loc:Text 'Recheck Body Counts'}"
                                     HorizontalAlignment="Right"
                                     Click="RecheckSelectBodyCount"
                                     Margin="5"
@@ -664,7 +665,7 @@
                                                     HorizontalAlignment="Center"
                                                     Grid.Row="1" />
 
-                            <TextBlock Text="Notes"
+                            <TextBlock Text="{loc:Text 'Notes'}"
                                        Grid.Row="2"
                                       
                                        Margin="10 5 10 0"
@@ -698,14 +699,14 @@
                           Visibility="{Binding SelectedSystem, Converter={StaticResource NullToVis}, ConverterParameter=Hidden}">
 
                         <StackPanel Orientation="Horizontal">
-                            <CheckBox Content="Hub"
+                            <CheckBox Content="{loc:Text 'Hub'}"
                                       VerticalAlignment="Center"
                                       IsChecked="{Binding SelectedSystem.Hub, Mode=OneWay}"
                                       Command="{Binding ToggleSelectedHubCommand}"
                                       Style="{DynamicResource EliteStyleCheckBox}"
                                       Margin="5" />
 
-                            <CheckBox Content="Built"
+                            <CheckBox Content="{loc:Text 'Built'}"
                                       VerticalAlignment="Center"
                                       IsChecked="{Binding SelectedSystem.Built, Mode=OneWay}"
                                       Command="{Binding ToggleSelectedBuiltCommand}"
@@ -715,14 +716,14 @@
 
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Right">
-                            <Button Content="Set As Target"
+                            <Button Content="{loc:Text 'Set As Target'}"
                                     Style="{DynamicResource EliteStyleButton}"
                                     Command="{Binding SetSelctedAsTargetCommand}"
                                     Margin="5"
                                     Width="120"
                                     Height="30"
                                     HorizontalAlignment="Right" />
-                            <Button Content="Delete"
+                            <Button Content="{loc:Text 'Delete'}"
                                     Style="{DynamicResource EliteStyleButton}"
                                     Click="DeleteSelectedSystem"
                                     Margin="5"
@@ -733,7 +734,7 @@
                     </Grid>
                 </Grid>
             </TabItem>
-            <TabItem Header="Straight Line Tool">
+            <TabItem Header="{loc:Text 'Straight Line Tool'}">
                 <ScrollViewer HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Auto">
                     <Grid>
@@ -746,7 +747,7 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <TextBlock Text="Start Position"
+                        <TextBlock Text="{loc:Text 'Start Position'}"
                                    Margin="5 10"
                                    Grid.Row="0"
                                    Foreground="{DynamicResource Header}"
@@ -755,19 +756,19 @@
                         <StackPanel Orientation="Horizontal"
                                     Grid.Row="0"
                                     HorizontalAlignment="Right">
-                            <controls:ToggleButonWithPopup ToggleButtonContent="Set"
+                            <controls:ToggleButonWithPopup ToggleButtonContent="{loc:Text 'Set'}"
                                                            HorizontalAlignment="Right"
                                                            Width="80"
                                                            Height="25">
                                 <controls:ToggleButonWithPopup.PopupContent>
                                     <StackPanel>
-                                        <Button Content="Use Selected System"
+                                        <Button Content="{loc:Text 'Use Selected System'}"
                                                 HorizontalAlignment="Stretch"
                                                 Margin="0,2"
                                                 HorizontalContentAlignment="Left"
                                                 Command="{Binding SetStartAsSelectedCommand}"
                                                 Style="{DynamicResource PopOutBtn}" />
-                                        <Button Content="Use Current System"
+                                        <Button Content="{loc:Text 'Use Current System'}"
                                                 HorizontalAlignment="Stretch"
                                                 Margin="0,2"
                                                 HorizontalContentAlignment="Left"
@@ -784,7 +785,7 @@
                                     Height="25"
                                     Margin="5,0"
                                     Padding="2"
-                                    ToolTip="Open Overlay">
+                                    ToolTip="{loc:Text 'Open Overlay'}">
                                 <Path Data="{x:Static appcontrols:AppIcons.PopOut}"
                                       Stretch="Uniform"
                                       Fill="White" />
@@ -796,13 +797,13 @@
                         <galaxy:PositionControl Position="{Binding StartPos}"
                                                 Grid.Row="1" />
 
-                        <TextBlock Text="End Position"
+                        <TextBlock Text="{loc:Text 'End Position'}"
                                    Margin="5 10"
                                    Foreground="{DynamicResource Header}"
                                    VerticalAlignment="Center"
                                    Grid.Row="2" />
 
-                        <controls:ToggleButonWithPopup ToggleButtonContent="Set"
+                        <controls:ToggleButonWithPopup ToggleButtonContent="{loc:Text 'Set'}"
                                                        HorizontalAlignment="Right"
                                                        Width="80"
                                                        Margin="0 0 35 0"
@@ -810,19 +811,19 @@
                                                        Height="25">
                             <controls:ToggleButonWithPopup.PopupContent>
                                 <StackPanel>
-                                    <Button Content="Use Target System"
+                                    <Button Content="{loc:Text 'Use Target System'}"
                                             HorizontalAlignment="Stretch"
                                             Margin="0,2"
                                             HorizontalContentAlignment="Left"
                                             Command="{Binding SetEndAsTargetCommand}"
                                             Style="{DynamicResource PopOutBtn}" />
-                                    <Button Content="Use Selected System"
+                                    <Button Content="{loc:Text 'Use Selected System'}"
                                             HorizontalAlignment="Stretch"
                                             Margin="0,2"
                                             HorizontalContentAlignment="Left"
                                             Command="{Binding SetEndAsSelectedCommand}"
                                             Style="{DynamicResource PopOutBtn}" />
-                                    <Button Content="Use Current System"
+                                    <Button Content="{loc:Text 'Use Current System'}"
                                             HorizontalAlignment="Stretch"
                                             Margin="0,2"
                                             HorizontalContentAlignment="Left"
@@ -852,7 +853,7 @@
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
-                            <TextBlock Text="Current distance from start position"
+                            <TextBlock Text="{loc:Text 'Current distance from start position'}"
                                        Foreground="{DynamicResource Header}"
                                        VerticalAlignment="Center"
                                        Margin="0 5"
@@ -864,7 +865,7 @@
                                        Margin="0 5"
                                        Grid.Column="1" />
 
-                            <TextBlock Text="Current distance from 500ly point "
+                            <TextBlock Text="{loc:Text 'Current distance from 500 ly point '}"
                                        Foreground="{DynamicResource Header}"
                                        VerticalAlignment="Center"
                                        Margin="0 5"
@@ -876,7 +877,7 @@
                                        Margin="0 5"
                                        Grid.Column="1" />
 
-                            <TextBlock Text="Current distance from straight line"
+                            <TextBlock Text="{loc:Text 'Current distance from straight line'}"
                                        Foreground="{DynamicResource Header}"
                                        VerticalAlignment="Center"
                                        Margin="0 5"
@@ -888,7 +889,7 @@
                                        Margin="0 5"
                                        Grid.Column="1" />
 
-                            <TextBlock Text="Directions to closest point on line"
+                            <TextBlock Text="{loc:Text 'Directions to closest point on line'}"
                                        Foreground="{DynamicResource Header}"
                                        VerticalAlignment="Center"
                                        Margin="0 5"

@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Mining;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Mining;
 using ODMVVM.ViewModels;
 using System.Windows;
 
@@ -53,12 +54,12 @@ namespace ODEliteTracker.ViewModels.ModelViews.Mining
         public string AsteroidsCracked => Session.AsteroidsCracked.ToString("N0");
         public string ProspectorsFired => Session.ProspectorsFired.ToString("N0");
         public string CollectorsDeployed => Session.CollectorsDeployed.ToString("N0");
-        public string AsteroidMaterialContents => $"Material Contents (L | M | H): {Session.LowContent:N0} │ {Session.MedContent:N0} │ {Session.HighContent:N0}";
+        public string AsteroidMaterialContents => Loc.Format($"Material Contents (L | M | H): {Session.LowContent:N0} │ {Session.MedContent:N0} │ {Session.HighContent:N0}");
         public string InfoText
         {
             get
             {
-                return $"{SessionTime} │ {Items.Where(x => x.Type == MiningItemType.Ore).Sum(x => x.MiningItem.RefinedCount)}t Refined";
+                return Loc.Format($"{SessionTime} │ {Items.Where(x => x.Type == MiningItemType.Ore).Sum(x => x.MiningItem.RefinedCount)}t Refined");
             }
         }
 

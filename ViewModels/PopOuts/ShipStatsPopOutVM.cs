@@ -1,6 +1,7 @@
 ﻿using ODEliteTracker.Controls;
 using System.Windows.Media;
 using Newtonsoft.Json.Linq;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Ship;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews;
@@ -12,7 +13,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
     {
         private readonly SharedDataStore sharedDataStore;
 
-        public override string Name => "Ship Stats";
+        public override string Name => Loc.Get("Ship Stats");
 
         public override bool IsLive => sharedDataStore.IsLive;
 

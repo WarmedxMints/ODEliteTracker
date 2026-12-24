@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using ODEliteTracker.Localisation;
+using System.Windows;
 using System.Windows.Controls;
 
 namespace ODEliteTracker.Controls.Sliders
@@ -154,7 +155,7 @@ namespace ODEliteTracker.Controls.Sliders
                 case ValueDisplayFormat.ExoMillions:
                     if (e.NewValue <= 0)
                     {
-                        ValueText.Text = "All";
+                        ValueText.Text = Loc.Get("All");
                         break;
                     }
                     ValueText.Text = $"{e.NewValue} Mil";

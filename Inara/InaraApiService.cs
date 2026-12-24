@@ -1,6 +1,7 @@
 ﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using ODEliteTracker.Extensions;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using System.Collections.Concurrent;
@@ -327,10 +328,10 @@ namespace ODEliteTracker.Inara
             CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(commanderName))
-                return (false, "Inara Commander Name is required.");
+                return (false, Loc.Get("Inara Commander Name is required."));
 
             if (string.IsNullOrWhiteSpace(apiKey))
-                return (false, "Inara API Key is required.");
+                return (false, Loc.Get("Inara API Key is required."));
 
             try
             {
@@ -356,7 +357,7 @@ namespace ODEliteTracker.Inara
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    var httpMsg = $"Inara returned HTTP {(int)response.StatusCode}.";
+                    var httpMsg = Loc.Format($"Inara returned HTTP {(int)response.StatusCode}.");
                     _appLog.Error(LogCategory, httpMsg);
                     return (false, httpMsg);
                 }
@@ -365,12 +366,12 @@ namespace ODEliteTracker.Inara
                 var result = JObject.Parse(json);
 
                 int headerStatus = result["header"]?["eventStatus"].GetInt() ?? 200;
-                string headerText = result["header"]?["eventStatusText"]?.Value<string>() ?? "Unknown Inara response.";
+                string headerText = result["header"]?["eventStatusText"]?.Value<string>() ?? Loc.Get("Unknown Inara response.");
 
                 if (headerStatus is 200 or 202)
                 {
                     _appLog.Info(LogCategory, $"Credentials verified for {trimmedName}.");
-                    return (true, "Inara credentials verified.");
+                    return (true, Loc.Get("Inara credentials verified."));
                 }
 
                 _appLog.Warn(LogCategory, $"Credential verification failed ({headerStatus}): {headerText}");
@@ -378,12 +379,12 @@ namespace ODEliteTracker.Inara
             }
             catch (OperationCanceledException)
             {
-                return (false, "Verification timed out.");
+                return (false, Loc.Get("Verification timed out."));
             }
             catch (Exception ex)
             {
                 _appLog.Error(LogCategory, $"Could not reach Inara: {ex.Message}", ex);
-                return (false, $"Could not reach Inara: {ex.Message}");
+                return (false, Loc.Format($"Could not reach Inara: {ex.Message}"));
             }
         }
 

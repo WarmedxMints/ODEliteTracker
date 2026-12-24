@@ -1,4 +1,5 @@
-﻿using ODMVVM.SystemMap;
+﻿using ODEliteTracker.Localisation;
+using ODMVVM.SystemMap;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -177,7 +178,7 @@ namespace ODEliteTracker.Controls.SystemMap
             var chosen = surface ? body!.KnownSurfaceSlots : body!.OrbitalSlots;
             OrbitalButton.IsChecked = !surface;
             SurfaceButton.IsChecked = surface;
-            PadTitle.Text = $"{(surface ? "Surface" : "Orbital")} slots:{(chosen > LastNumber ? $" {chosen}" : string.Empty)}";
+            PadTitle.Text = (surface ? Loc.Get("Surface slots:") : Loc.Get("Orbital slots:")) + (chosen > LastNumber ? $" {chosen}" : string.Empty);
 
             PadGrid.Children.Clear();
             PadGrid.ColumnDefinitions.Clear();
@@ -188,7 +189,7 @@ namespace ODEliteTracker.Controls.SystemMap
                 PadGrid.RowDefinitions.Add(new() { Height = GridLength.Auto });
 
             var cell = 0;
-            Add("None", 2, chosen == 0, () => Choose(0));
+            Add(Loc.Get("None"), 2, chosen == 0, () => Choose(0));
             for (var i = 1; i <= LastNumber; i++)
             {
                 var number = i;
@@ -196,13 +197,13 @@ namespace ODEliteTracker.Controls.SystemMap
             }
             if (surface)
             {
-                Add($"Estimate ({ConstructionSlots.GetSurfaceSlots(body)})", 3, chosen is null, () => Choose(null));
+                Add(Loc.Format($"Estimate ({ConstructionSlots.GetSurfaceSlots(body)})"), 3, chosen is null, () => Choose(null));
             }
             else
             {
                 // Stays open, so it can be pressed again
                 Add("+", 1, chosen > LastNumber, () => Choose(Math.Max(chosen ?? 0, LastNumber) + 1, false));
-                Add("Unknown", 2, chosen is null, () => Choose(null));
+                Add(Loc.Get("Unknown"), 2, chosen is null, () => Choose(null));
             }
 
             void Add(string text, int width, bool isChosen, Action choose)

@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Exploration.OrganicCheckListControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
@@ -21,7 +22,7 @@
             <ColumnDefinition Width="450" />
         </Grid.ColumnDefinitions>
         <StackPanel Orientation="Horizontal">
-            <TextBlock Text="Region :"
+            <TextBlock Text="{loc:Text 'Region :'}"
                        VerticalAlignment="Center"
                        FontSize="{DynamicResource AppFontLarge}"
                        Margin="5,0" />
@@ -39,12 +40,12 @@
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
-            <TextBlock Text="Species : "
+            <TextBlock Text="{loc:Text 'Species : '}"
                        Margin="20,0,5,2"
                        VerticalAlignment="Center" />
             <TextBlock Text="{Binding SelectedRegionSpeciesCount}"
                        VerticalAlignment="Center" />
-            <TextBlock Text="Variants : "
+            <TextBlock Text="{loc:Text 'Variants : '}"
                        Margin="20,0,5,2"
                        VerticalAlignment="Center" />
             <TextBlock Text="{Binding SelectedRegionVariantCount}"
@@ -105,7 +106,7 @@
                     <local:OrganicChecklistTable Title="Tussock"
                                                  Species="{Binding Tussock}"
                                                  SelectedItem="{Binding SelectedItem}" />
-                    <local:OrganicChecklistTable Title="Other"
+                    <local:OrganicChecklistTable Title="{loc:Text 'Other'}"
                                                  Visibility="{Binding OthersVisibility}"
                                                  Species="{Binding Other}"
                                                  SelectedItem="{Binding SelectedItem}" />
@@ -124,7 +125,7 @@
                 <RowDefinition Height="30" />
             </Grid.RowDefinitions>
 
-            <TextBlock Text="Variants"
+            <TextBlock Text="{loc:Text 'Variants'}"
                        FontWeight="Bold"
                        FontSize="{DynamicResource AppFontLarge}" />
             <DataGrid ItemsSource="{Binding SelectedItem.Variants}"
@@ -138,11 +139,11 @@
                       HeadersVisibility="Column"
                       IsReadOnly="True">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Name"
+                    <DataGridTextColumn Header="{loc:Text 'Name'}"
                                         Width="*"
                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                         Binding="{Binding LocalName}" />
-                    <DataGridTextColumn Header="State"
+                    <DataGridTextColumn Header="{loc:Text 'State'}"
                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                         Binding="{Binding StateString}" />
                 </DataGrid.Columns>
@@ -158,7 +159,7 @@
                                     HorizontalAlignment="Center"
                                     Grid.Row="3" />
 
-            <TextBlock Text="Some data may be missing as variant information was ommited from the scan logs until an update in 2023"
+            <TextBlock Text="{loc:Text 'Some data may be missing as variant information was omitted from the scan logs until an update in 2023'}"
                        TextWrapping="Wrap"
                        FontSize="{DynamicResource AppFontSmall}"
                        VerticalAlignment="Bottom"

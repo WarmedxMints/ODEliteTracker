@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Exploration.Boxel.BoxelSurveyMapView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration.Boxel"
@@ -330,7 +331,7 @@
                             CornerRadius="5"
                             Padding="5">
                         <TabControl SelectedIndex="{Binding SelectedTab, Mode=TwoWay}">
-                            <TabItem Header="Options">
+                            <TabItem Header="{loc:Text 'Options'}">
                                 <ScrollViewer HorizontalScrollBarVisibility="Disabled"
                                               VerticalScrollBarVisibility="Auto">
                                     <Grid>
@@ -339,55 +340,55 @@
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
                                         <StackPanel>
-                                            <TextBlock Text="Display"
+                                            <TextBlock Text="{loc:Text 'Display'}"
                                                        Foreground="{DynamicResource PrimaryForeground}"
                                                        FontWeight="Bold"
                                                        VerticalAlignment="Center"
                                                        Margin="0" />
 
-                                            <CheckBox Content="Visited"
+                                            <CheckBox Content="{loc:Text 'Visited'}"
                                                       Style="{DynamicResource EliteStyleCheckBox}"
                                                       IsChecked="{Binding ShowVisitedStars, Mode=TwoWay}"
                                                       Foreground="{DynamicResource PrimaryForeground}"
                                                       Margin="{StaticResource CheckBoxMargin}"
                                                       VerticalAlignment="Center" />
 
-                                            <CheckBox Content="Unvisited"
+                                            <CheckBox Content="{loc:Text 'Unvisited'}"
                                                       Style="{DynamicResource EliteStyleCheckBox}"
                                                       IsChecked="{Binding ShowUnvisitedStars, Mode=TwoWay}"
                                                       Foreground="{DynamicResource PrimaryForeground}"
                                                       Margin="{StaticResource CheckBoxMargin}"
                                                       VerticalAlignment="Center" />
 
-                                            <CheckBox Content="System Labels"
+                                            <CheckBox Content="{loc:Text 'System Labels'}"
                                                       Style="{DynamicResource EliteStyleCheckBox}"
                                                       IsChecked="{Binding ShowStarLabels, Mode=TwoWay}"
                                                       Foreground="{DynamicResource PrimaryForeground}"
                                                       Margin="{StaticResource CheckBoxMargin}"
                                                       VerticalAlignment="Center" />
 
-                                            <CheckBox Content="Route Lines"
+                                            <CheckBox Content="{loc:Text 'Route Lines'}"
                                                       Style="{DynamicResource EliteStyleCheckBox}"
                                                       IsChecked="{Binding ShowRouteLines}"
                                                       Foreground="{DynamicResource PrimaryForeground}"
                                                       Margin="{StaticResource CheckBoxMargin}"
                                                       VerticalAlignment="Center" />
 
-                                            <CheckBox Content="Grid Lines"
+                                            <CheckBox Content="{loc:Text 'Grid Lines'}"
                                                       Style="{DynamicResource EliteStyleCheckBox}"
                                                       IsChecked="{Binding ShowGridLines}"
                                                       Foreground="{DynamicResource PrimaryForeground}"
                                                       Margin="{StaticResource CheckBoxMargin}"
                                                       VerticalAlignment="Center" />
 
-                                            <CheckBox Content="Jump Range Sphere"
+                                            <CheckBox Content="{loc:Text 'Jump Range Sphere'}"
                                                       Style="{DynamicResource EliteStyleCheckBox}"
                                                       IsChecked="{Binding ShowJumpRange}"
                                                       Foreground="{DynamicResource PrimaryForeground}"
                                                       Margin="{StaticResource CheckBoxMargin}"
                                                       VerticalAlignment="Center" />
 
-                                            <TextBlock Text="Jump Range Sphere Size"
+                                            <TextBlock Text="{loc:Text 'Jump Range Sphere Size'}"
                                                        Foreground="{DynamicResource PrimaryForeground}"
                                                        FontWeight="Bold"
                                                        VerticalAlignment="Center"
@@ -400,13 +401,13 @@
                                                                         IsChecked="{Binding UseCustomJumpRange}"
                                                                         OnBrush="{DynamicResource EliteBtnFG}"
                                                                         OffBrush="{DynamicResource EliteBtnFG}"
-                                                                        ToolTip="Set the map mode to 2D or 3D"
+                                                                        ToolTip="{loc:Text 'Set the map mode to 2D or 3D'}"
                                                                         Margin="5 0"
-                                                                        OffText="Current Ship Range"
-                                                                        OnText="Fixed Value" />
+                                                                        OffText="{loc:Text 'Current Ship Range'}"
+                                                                        OnText="{loc:Text 'Fixed Value'}" />
 
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="Fixed Value"
+                                                <TextBlock Text="{loc:Text 'Fixed Value'}"
                                                            Foreground="{DynamicResource PrimaryForeground}"
                                                            FontWeight="Bold"
                                                            IsEnabled="{Binding UseCustomJumpRange}"
@@ -440,74 +441,74 @@
                                                                             Style="{DynamicResource EliteTextBox}" />
                                             </StackPanel>
 
-                                            <TextBlock Text="Boxels"
+                                            <TextBlock Text="{loc:Text 'Boxels'}"
                                                        Foreground="{DynamicResource PrimaryForeground}"
                                                        FontWeight="Bold"
                                                        VerticalAlignment="Center"
                                                        Margin="0 5" />
 
-                                            <CheckBox Content="Show Neighbour Boxels"
+                                            <CheckBox Content="{loc:Text 'Show Neighbour Boxels'}"
                                                       Style="{DynamicResource EliteStyleCheckBox}"
                                                       IsChecked="{Binding ShowNeighbourBoxels}"
                                                       Margin="{StaticResource CheckBoxMargin}" />
 
-                                            <CheckBox Content="Only Show Contained Neighbour Boxels"
+                                            <CheckBox Content="{loc:Text 'Only Show Contained Neighbour Boxels'}"
                                                       Style="{DynamicResource EliteStyleCheckBox}"
                                                       IsChecked="{Binding OnlyShowContainedNeighbourBoxels}"
                                                       Margin="{StaticResource CheckBoxMargin}" />
 
                                             <UniformGrid Columns="2"
                                                          Margin="10">
-                                                <CheckBox Content="A Mass"
+                                                <CheckBox Content="{loc:Text 'A Mass'}"
                                                           Style="{DynamicResource EliteStyleCheckBox}"
                                                           IsChecked="{Binding EnabledMassCodes, Converter={StaticResource CharCollectionToBoolConverter}, ConverterParameter=A, Mode=OneWay}"
                                                           Margin="{StaticResource CheckBoxMargin}"
                                                           Command="{Binding ToggleMassCodeCommand}"
                                                           CommandParameter="A" />
 
-                                                <CheckBox Content="B Mass"
+                                                <CheckBox Content="{loc:Text 'B Mass'}"
                                                           Style="{DynamicResource EliteStyleCheckBox}"
                                                           IsChecked="{Binding EnabledMassCodes, Converter={StaticResource CharCollectionToBoolConverter}, ConverterParameter=B, Mode=OneWay}"
                                                           Margin="{StaticResource CheckBoxMargin}"
                                                           Command="{Binding ToggleMassCodeCommand}"
                                                           CommandParameter="B" />
 
-                                                <CheckBox Content="C Mass"
+                                                <CheckBox Content="{loc:Text 'C Mass'}"
                                                           Style="{DynamicResource EliteStyleCheckBox}"
                                                           IsChecked="{Binding EnabledMassCodes, Converter={StaticResource CharCollectionToBoolConverter}, ConverterParameter=C, Mode=OneWay}"
                                                           Margin="{StaticResource CheckBoxMargin}"
                                                           Command="{Binding ToggleMassCodeCommand}"
                                                           CommandParameter="C" />
 
-                                                <CheckBox Content="D Mass"
+                                                <CheckBox Content="{loc:Text 'D Mass'}"
                                                           Style="{DynamicResource EliteStyleCheckBox}"
                                                           IsChecked="{Binding EnabledMassCodes, Converter={StaticResource CharCollectionToBoolConverter}, ConverterParameter=D, Mode=OneWay}"
                                                           Margin="{StaticResource CheckBoxMargin}"
                                                           Command="{Binding ToggleMassCodeCommand}"
                                                           CommandParameter="D" />
 
-                                                <CheckBox Content="E Mass"
+                                                <CheckBox Content="{loc:Text 'E Mass'}"
                                                           Style="{DynamicResource EliteStyleCheckBox}"
                                                           IsChecked="{Binding EnabledMassCodes, Converter={StaticResource CharCollectionToBoolConverter}, ConverterParameter=E, Mode=OneWay}"
                                                           Margin="{StaticResource CheckBoxMargin}"
                                                           Command="{Binding ToggleMassCodeCommand}"
                                                           CommandParameter="E" />
 
-                                                <CheckBox Content="F Mass"
+                                                <CheckBox Content="{loc:Text 'F Mass'}"
                                                           Style="{DynamicResource EliteStyleCheckBox}"
                                                           IsChecked="{Binding EnabledMassCodes, Converter={StaticResource CharCollectionToBoolConverter}, ConverterParameter=F, Mode=OneWay}"
                                                           Margin="{StaticResource CheckBoxMargin}"
                                                           Command="{Binding ToggleMassCodeCommand}"
                                                           CommandParameter="F" />
 
-                                                <CheckBox Content="G Mass"
+                                                <CheckBox Content="{loc:Text 'G Mass'}"
                                                           Style="{DynamicResource EliteStyleCheckBox}"
                                                           IsChecked="{Binding EnabledMassCodes, Converter={StaticResource CharCollectionToBoolConverter}, ConverterParameter=G, Mode=OneWay}"
                                                           Margin="{StaticResource CheckBoxMargin}"
                                                           Command="{Binding ToggleMassCodeCommand}"
                                                           CommandParameter="G" />
 
-                                                <CheckBox Content="H Mass"
+                                                <CheckBox Content="{loc:Text 'H Mass'}"
                                                           Style="{DynamicResource EliteStyleCheckBox}"
                                                           IsChecked="{Binding EnabledMassCodes, Converter={StaticResource CharCollectionToBoolConverter}, ConverterParameter=H, Mode=OneWay}"
                                                           Margin="{StaticResource CheckBoxMargin}"
@@ -516,7 +517,7 @@
                                             </UniformGrid>
 
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="Heat Map"
+                                                <TextBlock Text="{loc:Text 'Heat Map'}"
                                                            Foreground="{DynamicResource PrimaryForeground}"
                                                            FontWeight="Bold"
                                                            VerticalAlignment="Center"
@@ -533,13 +534,13 @@
                                                 </ComboBox>
                                             </StackPanel>
                                             
-                                            <TextBlock Text="Y Axis Filtering"
+                                            <TextBlock Text="{loc:Text 'Y Axis Filtering'}"
                                                        Foreground="{DynamicResource PrimaryForeground}"
                                                        FontWeight="Bold"
                                                        VerticalAlignment="Center"
                                                        Margin="0 5" />
                                             
-                                            <CheckBox Content="Enable Y-Slice Filter"
+                                            <CheckBox Content="{loc:Text 'Enable Y-Slice Filter'}"
                                                           Margin="{StaticResource CheckBoxMargin}"
                                                           Style="{DynamicResource EliteStyleCheckBox}"
                                                           IsChecked="{Binding UseYSlice}" />
@@ -548,7 +549,7 @@
                                                                        Value="{Binding TargetY}"
                                                                        Margin="{StaticResource CheckBoxMargin}"
                                                                        HeaderFontColour="{DynamicResource PrimaryForeground}"
-                                                                       HeaderText="Y Slice Position"
+                                                                       HeaderText="{loc:Text 'Y Slice Position'}"
                                                                        VerticalAlignment="Center"
                                                                        IsEnabled="{Binding UseYSlice}" />
 
@@ -557,11 +558,12 @@
                                                                        Minimum="1"
                                                                        Maximum="{Binding MaxSliceThicknessLy}"
                                                                        HeaderFontColour="{DynamicResource PrimaryForeground}"
-                                                                       HeaderText="Y Slice Thickness"
+                                                                       HeaderText="{loc:Text 'Y Slice Thickness'}"
                                                                        VerticalAlignment="Center"
                                                                        IsEnabled="{Binding UseYSlice}" />
 
-                                            <TextBlock Text="Auto Copy Next Nearest System To Clipboard"
+                                            <TextBlock Text="{loc:Text 'Auto Copy Next Nearest System To Clipboard'}"
+                                                       TextWrapping="Wrap"
                                                        FontWeight="Bold"
                                                        VerticalAlignment="Center"
                                                        Margin="0 5" />
@@ -573,11 +575,11 @@
                                                           Margin="{StaticResource CheckBoxMargin}"
                                                           HorizontalAlignment="Left"
                                                           VerticalAlignment="Center">
-                                                    <ComboBoxItem Content="UNVISITED"
+                                                    <ComboBoxItem Content="{loc:Text 'UNVISITED'}"
                                                                   Tag="{x:Static models:BoxelAutoCopyMode.Unvisited}" />
-                                                    <ComboBoxItem Content="UNDISCOVERED"
+                                                    <ComboBoxItem Content="{loc:Text 'UNDISCOVERED'}"
                                                                   Tag="{x:Static models:BoxelAutoCopyMode.Undiscovered}" />
-                                                    <ComboBoxItem Content="BOTH"
+                                                    <ComboBoxItem Content="{loc:Text 'BOTH'}"
                                                                   Tag="{x:Static models:BoxelAutoCopyMode.Both}" />
                                                 </ComboBox>
                                                 <ComboBox SelectedValue="{Binding AutoCopyMode, Mode=TwoWay}"
@@ -586,11 +588,11 @@
                                                           Margin="{StaticResource CheckBoxMargin}"
                                                           HorizontalAlignment="Left"
                                                           VerticalAlignment="Center">
-                                                    <ComboBoxItem Content="OFF"
+                                                    <ComboBoxItem Content="{loc:Text 'OFF'}"
                                                                   Tag="{x:Static models:AutoCopyMode.None}" />
-                                                    <ComboBoxItem Content="ON ARRIVAL"
+                                                    <ComboBoxItem Content="{loc:Text 'ON ARRIVAL'}"
                                                                   Tag="{x:Static models:AutoCopyMode.Arrive}" />
-                                                    <ComboBoxItem Content="ON GALAXY MAP"
+                                                    <ComboBoxItem Content="{loc:Text 'ON GALAXY MAP'}"
                                                                   Tag="{x:Static models:AutoCopyMode.GalaxyMap}" />
                                                 </ComboBox>
                                             </StackPanel>
@@ -600,13 +602,13 @@
                                                     Grid.Row="1">
                                             <StackPanel Margin="0 5"
                                                         Orientation="Horizontal">
-                                                <Button Content="Refresh Boxel Cache"
+                                                <Button Content="{loc:Text 'Refresh Boxel Cache'}"
                                                         Style="{DynamicResource EliteStyleButton}"
                                                         Margin="{StaticResource CheckBoxMargin}"
                                                         Height="30"
                                                         Width="170"
                                                         Command="{Binding RefreshSpanshCommand}" />
-                                                <Button Content="Refresh All Cache"
+                                                <Button Content="{loc:Text 'Refresh All Cache'}"
                                                         Style="{DynamicResource EliteStyleButton}"
                                                         Margin="{StaticResource CheckBoxMargin}"
                                                         Height="30"
@@ -641,7 +643,7 @@
                                     </Grid>
                                 </ScrollViewer>
                             </TabItem>
-                            <TabItem Header="Systems">
+                            <TabItem Header="{loc:Text 'Systems'}">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
@@ -650,7 +652,7 @@
                                         <RowDefinition />
                                     </Grid.RowDefinitions>
 
-                                    <TextBlock Text="Boxel Search"
+                                    <TextBlock Text="{loc:Text 'Boxel Search'}"
                                                Foreground="{DynamicResource Header}"
                                                FontWeight="Bold"
                                                FontSize="{DynamicResource AppFontRegular}"
@@ -667,7 +669,7 @@
                                             <TextBox Grid.Column="0"
                                                      Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
                                                      Style="{DynamicResource EliteTextBox}"
-                                                     ToolTip="Enter system name or boxel prefix (e.g. Blae Eaec NW-V d2)"
+                                                     ToolTip="{loc:Text 'Enter system name or boxel prefix (e.g. Blae Eaec NW-V d2)'}"
                                                      FontSize="{DynamicResource AppFontRegular}"
                                                      Padding="4,2">
                                                 <TextBox.InputBindings>
@@ -677,7 +679,7 @@
                                             </TextBox>
 
                                             <Button Grid.Column="1"
-                                                    Content="GO"
+                                                    Content="{loc:Text 'GO'}"
                                                     Style="{DynamicResource EliteStyleButton}"
                                                     Command="{Binding SearchBoxelCommand}"
                                                     Margin="4,0,0,0"
@@ -685,18 +687,18 @@
                                                     FontSize="{DynamicResource AppFontSmall}" />
 
                                             <Button Grid.Column="2"
-                                                    Content="LIVE"
+                                                    Content="{loc:Text 'LIVE'}"
                                                     Style="{DynamicResource EliteStyleButton}"
                                                     Command="{Binding ReturnToCurrentBoxelCommand}"
                                                     Visibility="{Binding IsInspectingRemoteBoxel, Converter={StaticResource BoolToVis}}"
-                                                    ToolTip="Return to commander's current boxel"
+                                                    ToolTip="{loc:Text 'Return to commander\'s current boxel'}"
                                                     Margin="4,0,0,0"
                                                     Padding="6,2"
                                                     FontSize="{DynamicResource AppFontSmall}" />
 
                                             <Button Grid.Column="3"
                                                     Command="{Binding ToggleBookmarkCommand}"
-                                                    ToolTip="Bookmark or unbookmark this boxel"
+                                                    ToolTip="{loc:Text 'Bookmark or unbookmark this boxel'}"
                                                     Margin="4,0,0,0"
                                                     Padding="6,2"
                                                     Width="70"
@@ -705,12 +707,12 @@
                                                     <Style TargetType="Button"
                                                            BasedOn="{StaticResource EliteStyleButton}">
                                                         <Setter Property="Content"
-                                                                Value="☆ SAVE" />
+                                                                Value="{loc:Text '☆ SAVE'}" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsCurrentBoxelBookmarked}"
                                                                          Value="True">
                                                                 <Setter Property="Content"
-                                                                        Value="★ SAVED" />
+                                                                        Value="{loc:Text '★ SAVED'}" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -718,7 +720,7 @@
                                             </Button>
                                         </Grid>
                                         <!--Header-->
-                                        <TextBlock Text="Filter &amp; Sorting"
+                                        <TextBlock Text="{loc:Text 'Filter &amp; Sorting'}"
                                                    Foreground="{DynamicResource Header}"
                                                    FontWeight="Bold"
                                                    FontSize="{DynamicResource AppFontRegular}"
@@ -735,13 +737,13 @@
                                             <ComboBox Grid.Column="0"
                                                       SelectedValue="{Binding StarFilterMode, Mode=TwoWay}"
                                                       SelectedValuePath="Tag">
-                                                <ComboBoxItem Content="ALL"
+                                                <ComboBoxItem Content="{loc:Text 'ALL'}"
                                                               Tag="{x:Static models:BoxelStarFilterMode.All}" />
-                                                <ComboBoxItem Content="UNVISITED"
+                                                <ComboBoxItem Content="{loc:Text 'UNVISITED'}"
                                                               Tag="{x:Static models:BoxelStarFilterMode.Unvisited}" />
-                                                <ComboBoxItem Content="VISITED"
+                                                <ComboBoxItem Content="{loc:Text 'VISITED'}"
                                                               Tag="{x:Static models:BoxelStarFilterMode.Visited}" />
-                                                <ComboBoxItem Content="UNDISCOVERED"
+                                                <ComboBoxItem Content="{loc:Text 'UNDISCOVERED'}"
                                                               Tag="{x:Static models:BoxelStarFilterMode.Undiscovered}" />
                                             </ComboBox>
 
@@ -749,15 +751,15 @@
                                             <ComboBox Grid.Column="2"
                                                       SelectedValue="{Binding StarSortMode, Mode=TwoWay}"
                                                       SelectedValuePath="Tag">
-                                                <ComboBoxItem Content="SORT: INDEX"
+                                                <ComboBoxItem Content="{loc:Text 'SORT: INDEX'}"
                                                               Tag="{x:Static models:BoxelStarSortMode.Index}" />
-                                                <ComboBoxItem Content="SORT: DIST"
+                                                <ComboBoxItem Content="{loc:Text 'SORT: DIST'}"
                                                               Tag="{x:Static models:BoxelStarSortMode.Distance}" />
                                             </ComboBox>
                                         </Grid>
                                     </StackPanel>
 
-                                    <TextBlock Text="{Binding BoxelStars.Count, StringFormat='Systems ({0})'}"
+                                    <TextBlock Text="{Binding BoxelStars.Count, Converter={loc:Format 'Systems ({0})'}}"
                                                Foreground="{DynamicResource Header}"
                                                FontWeight="Bold"
                                                Grid.Row="2"
@@ -836,7 +838,7 @@
                                     </ListBox>
                                 </Grid>
                             </TabItem>
-                            <TabItem Header="Boxels">
+                            <TabItem Header="{loc:Text 'Boxels'}">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="50" />
@@ -859,7 +861,7 @@
                                                       Stretch="Uniform"
                                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                                       Data="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z" />
-                                                <TextBlock Text="Back"
+                                                <TextBlock Text="{loc:Text 'Back'}"
                                                            VerticalAlignment="Center" />
                                             </StackPanel>
                                         </Button>
@@ -869,16 +871,16 @@
                                                 Command="{Binding ClearSelectedNeighbourCommand}"
                                                 Style="{DynamicResource EliteStyleButton}"
                                                 Padding="2, 0">
-                                            <TextBlock Text="Clear Selection"
+                                            <TextBlock Text="{loc:Text 'Clear Selection'}"
                                                        VerticalAlignment="Center" />
                                         </Button>
 
                                         <Button Height="30"
                                                 Command="{Binding HideAllCommand}"
                                                 Style="{DynamicResource EliteStyleButton}"
-                                                ToolTip="Hide All Boxels Other Then The Selected One"
+                                                ToolTip="{loc:Text 'Hide All Boxels Other Than The Selected One'}"
                                                 Padding="2, 0">
-                                            <TextBlock Text="Hide All"
+                                            <TextBlock Text="{loc:Text 'Hide All'}"
                                                        VerticalAlignment="Center" />
                                         </Button>
 
@@ -887,12 +889,12 @@
                                                 Command="{Binding ShowAllCommand}"
                                                 Style="{DynamicResource EliteStyleButton}"
                                                 Padding="2, 0">
-                                            <TextBlock Text="Show All"
+                                            <TextBlock Text="{loc:Text 'Show All'}"
                                                        VerticalAlignment="Center" />
                                         </Button>
                                     </StackPanel>
 
-                                    <TextBlock Text="{Binding NeighbourBoxelsView.View.Count, StringFormat='Boxels ({0})'}"
+                                    <TextBlock Text="{Binding NeighbourBoxelsView.View.Count, Converter={loc:Format 'Boxels ({0})'}}"
                                                Foreground="{DynamicResource Header}"
                                                FontWeight="Bold"
                                                Grid.Row="1"
@@ -956,17 +958,17 @@
                                                                Opacity="0.85"
                                                                Foreground="{DynamicResource PrimaryForeground}" />
 
-                                                    <Button Content="Switch"
+                                                    <Button Content="{loc:Text 'Switch'}"
                                                             Command="{Binding DataContext.SelectNeighbourCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                             Style="{DynamicResource EliteStyleButton}"
                                                             CommandParameter="{Binding}"
                                                             Grid.Column="3"
-                                                            ToolTip="Focus this neighbour boxel"
+                                                            ToolTip="{loc:Text 'Focus this neighbour boxel'}"
                                                             Margin="6,0,0,0"
                                                             Padding="6,2" />
 
                                                     <ToggleButton IsChecked="{Binding IsHidden}"
-                                                                  ToolTip="Toggle Visibility"
+                                                                  ToolTip="{loc:Text 'Toggle Visibility'}"
                                                                   Background="Transparent"
                                                                   BorderThickness="0"
                                                                   Grid.Column="4"
@@ -1002,7 +1004,7 @@
                                     </ListBox>
                                 </Grid>
                             </TabItem>
-                            <TabItem Header="BookMarks">
+                            <TabItem Header="{loc:Text 'Bookmarks'}">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
@@ -1011,7 +1013,7 @@
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
 
-                                    <TextBlock Text="Bookmarks"
+                                    <TextBlock Text="{loc:Text 'Bookmarks'}"
                                                FontWeight="Bold"
                                                Grid.Row="0"
                                                VerticalAlignment="Center" />
@@ -1048,7 +1050,7 @@
                                         </ListBox.ItemTemplate>
                                     </ListBox>
 
-                                    <TextBlock Text="Selected Bookmark Notes"
+                                    <TextBlock Text="{loc:Text 'Selected Bookmark Notes'}"
                                                FontWeight="Bold"
                                                Grid.Row="2"
                                                VerticalAlignment="Center" />
@@ -1148,7 +1150,7 @@
                         VerticalAlignment="Center">
 
 
-                <Button Content="RESET VIEW"
+                <Button Content="{loc:Text 'RESET VIEW'}"
                         Click="ResetZoom_Click"
                         Width="110"
                         Visibility="{Binding ThreeDMap, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
@@ -1156,7 +1158,7 @@
                         Padding="8,2"
                         VerticalAlignment="Center" />
 
-                <buttons:ToggleButonWithPopup ToggleButtonContent="RESET VIEW"
+                <buttons:ToggleButonWithPopup ToggleButtonContent="{loc:Text 'RESET VIEW'}"
                                               Width="110"
                                               IsEnabled="True"
                                               BorderThickness="0"
@@ -1172,32 +1174,32 @@
                               Background="{DynamicResource ViewBackground}"
                               IsMainMenu="True"
                               Width="80">
-                            <MenuItem Header="Top-Down"
+                            <MenuItem Header="{loc:Text 'Top-Down'}"
                                       HorizontalAlignment="Center"
                                       Margin="0,2"
                                       Click="TopDownCam"
                                       Style="{DynamicResource EliteBtnMenuStyle}" />
-                            <MenuItem Header="Front"
+                            <MenuItem Header="{loc:Text 'Front'}"
                                       HorizontalAlignment="Center"
                                       Margin="0,2"
                                       Click="FrontCam"
                                       Style="{DynamicResource EliteBtnMenuStyle}" />
-                            <MenuItem Header="Left Side"
+                            <MenuItem Header="{loc:Text 'Left Side'}"
                                       HorizontalAlignment="Center"
                                       Margin="0,2"
                                       Click="LeftSideCam"
                                       Style="{DynamicResource EliteBtnMenuStyle}" />
-                            <MenuItem Header="Right Side"
+                            <MenuItem Header="{loc:Text 'Right Side'}"
                                       HorizontalAlignment="Center"
                                       Margin="0,2"
                                       Click="RightSideCam"
                                       Style="{DynamicResource EliteBtnMenuStyle}" />
-                            <MenuItem Header="Rear-Right"
+                            <MenuItem Header="{loc:Text 'Rear-Right'}"
                                       HorizontalAlignment="Center"
                                       Margin="0,2"
                                       Click="RearRightCam"
                                       Style="{DynamicResource EliteBtnMenuStyle}" />
-                            <MenuItem Header="Default"
+                            <MenuItem Header="{loc:Text 'Default'}"
                                       HorizontalAlignment="Center"
                                       Margin="0,2"
                                       Click="DefaultCam"
@@ -1213,7 +1215,7 @@
                                             IsChecked="{Binding ThreeDMap}"
                                             OnBrush="{DynamicResource EliteBtnFG}"
                                             OffBrush="{DynamicResource EliteBtnFG}"
-                                            ToolTip="Set the map mode to 2D or 3D"
+                                            ToolTip="{loc:Text 'Set the map mode to 2D or 3D'}"
                                             Margin="10 0"
                                             OffText="2D"
                                             OnText="3D" />
@@ -1233,7 +1235,7 @@
                 <ToggleButton x:Name="RightDrawerToggle"
                               Width="26"
                               Height="26"
-                              ToolTip="Toggle Region Map"
+                              ToolTip="{loc:Text 'Toggle Region Map'}"
                               Style="{DynamicResource EliteStyleToggleButton}"
                               IsChecked="{Binding IsRightPanelOpen, Mode=TwoWay}"
                               Checked="OnRightDrawerToggled"
@@ -1361,17 +1363,17 @@
                                     Orientation="Horizontal"
                                     HorizontalAlignment="Center"
                                     Margin="0,6,0,0">
-                            <RadioButton Content="Galaxy"
+                            <RadioButton Content="{loc:Text 'Galaxy'}"
                                          GroupName="RegionZoomGroup"
                                          Style="{DynamicResource EliteStyleRadioButtonBrightMouseOver}"
                                          IsChecked="{Binding RegionZoomMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static exploration:RegionMapZoomMode.Galaxy}}"
                                          Margin="0,0,4,0" />
-                            <RadioButton Content="Region"
+                            <RadioButton Content="{loc:Text 'Region'}"
                                          GroupName="RegionZoomGroup"
                                          Style="{DynamicResource EliteStyleRadioButtonBrightMouseOver}"
                                          IsChecked="{Binding RegionZoomMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static exploration:RegionMapZoomMode.Region}}"
                                          Margin="0,0,4,0" />
-                            <RadioButton Content="Sector"
+                            <RadioButton Content="{loc:Text 'Sector'}"
                                          GroupName="RegionZoomGroup"
                                          Style="{DynamicResource EliteStyleRadioButtonBrightMouseOver}"
                                          IsChecked="{Binding RegionZoomMode, Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static exploration:RegionMapZoomMode.Sector}}" />
@@ -1390,6 +1392,6 @@
                                    Background="Transparent"
                                    Foreground="{DynamicResource PrimaryForeground}"
                                    TextBlock.TextAlignment="Center"
-                                   StatusText="Getting Unvisited Stars From Spansh" />
+                                   StatusText="{loc:Text 'Getting Unvisited Stars From Spansh'}" />
     </Grid>
 </UserControl>

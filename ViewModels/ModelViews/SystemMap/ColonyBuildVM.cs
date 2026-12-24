@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Colonisation.Planner;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Colonisation.Planner;
 using ODMVVM.Colonisation;
 using ODMVVM.ViewModels;
 
@@ -10,11 +11,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
     /// <param name="changed">Called after the user changes something, as that can affect the whole plan.</param>
     public sealed class ColonyBuildVM(ColonyPlanBuild build, Action changed) : ODObservableObject
     {
-        public static IReadOnlyList<ColonyStatusChoice> StatusChoices { get; } =
+        public static IReadOnlyList<ColonyStatusChoice> StatusChoices =>
         [
-            new(ColonyBuildStatus.Planned, "Planned"),
-            new(ColonyBuildStatus.Building, "Being built"),
-            new(ColonyBuildStatus.Built, "Built"),
+            new(ColonyBuildStatus.Planned, Loc.Get("Planned")),
+            new(ColonyBuildStatus.Building, Loc.Get("Being built")),
+            new(ColonyBuildStatus.Built, Loc.Get("Built")),
         ];
 
         public ColonyPlanBuild Build { get; } = build;
@@ -40,7 +41,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
         public bool IsGuess => Build.IsGuess;
         #endregion
 
-        public const string UnknownLocation = "Unknown location";
+        public static string UnknownLocation => Loc.Get("Unknown location");
 
         #region Changed by the user
         public string Name
@@ -110,7 +111,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
             Number = number;
             IsPrimary = step.IsPrimary;
             // One that hasn't been scanned still has to be there, or it would look like it has no body
-            BodyChoices = Build.BodyId is { } id && !bodies.Any(x => x.Id == id) ? [.. bodies, new(id, Build.BodyName ?? $"Body {id}")] : bodies;
+            BodyChoices = Build.BodyId is { } id && !bodies.Any(x => x.Id == id) ? [.. bodies, new(id, Build.BodyName ?? Loc.Format($"Body {id}"))] : bodies;
             BodyName = (Build.BodyId is null ? null : Body?.Name) ?? UnknownLocation;
             var asset = step.Build.Asset;
             Cost = step.Cost == 0 ? string.Empty : $"{step.Cost}x";

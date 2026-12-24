@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Stores;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Stores;
 using ODMVVM.Commands;
 using ODMVVM.Events;
 using ODMVVM.Services.MessageBox;
@@ -139,14 +140,14 @@ namespace ODEliteTracker.ViewModels.ModelViews.Shared
 
             if (string.Equals(obj, "All"))
             {
-                var mb = ODDialogService.ShowWithOwner(null, "Add To Ignored Bounties?", $"Ignore all current bounties?", System.Windows.MessageBoxButton.YesNo);
+                var mb = ODDialogService.ShowWithOwner(null, Loc.Get("Add To Ignored Bounties?"), Loc.Get("Ignore all current bounties?"), System.Windows.MessageBoxButton.YesNo);
                 if (mb == System.Windows.MessageBoxResult.Yes)
                 {
                     sharedData.IgnoreAllBounties();
                 }
                 return;
             }
-            var messageBox = ODDialogService.ShowWithOwner(null, "Add To Ignored Bounties?", $"Ignore bounties from {obj} before now?", System.Windows.MessageBoxButton.YesNo);
+            var messageBox = ODDialogService.ShowWithOwner(null, Loc.Get("Add To Ignored Bounties?"), Loc.Format($"Ignore bounties from {obj} before now?"), System.Windows.MessageBoxButton.YesNo);
             if (messageBox == System.Windows.MessageBoxResult.Yes)
             {
                 sharedData.AddIgnoredBountyFaction(obj);

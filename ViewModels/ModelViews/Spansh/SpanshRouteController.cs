@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models;
 using ODEliteTracker.Models.Spansh;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
@@ -38,7 +39,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
             get
             {
                 if (contianerFilter == SpanshRouteFilterEnum.ShowAll)
-                    return RouteContainers.OrderBy(x => x.RouteType.GetEnumDescription()).ThenBy(x => x.From);
+                    return RouteContainers.OrderBy(x => x.RouteType.GetText()).ThenBy(x => x.From);
 
                 return RouteContainers.Where(x => x.RouteType == (SpanshRouteType)contianerFilter)
                     .OrderBy(x => x.From);

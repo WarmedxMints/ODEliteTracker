@@ -1,5 +1,6 @@
 ﻿using EliteJournalReader;
 using NLog;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Stores;
 using ODExobiology;
@@ -27,7 +28,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         {
             this.codexStore = codexStore;
             this.settingsStore = settingsStore;
-            SelectedRegionText = $"{SelectedRegion.GetEnumDescription()} Selected";
+            SelectedRegionText = Loc.Format($"{SelectedRegion.GetText()} Selected");
             SelectedRegionList = [SelectedRegion];
 
             _ = SafeInitializeAsync();
@@ -59,7 +60,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                     return;
                 settingsStore.ExplorationViewSettings.ExoCheckListRegion = value;
                 SelectedRegionList = [value];
-                SelectedRegionText = $"{SelectedRegion.GetEnumDescription()} Selected";
+                SelectedRegionText = Loc.Format($"{SelectedRegion.GetText()} Selected");
                 OnPropertyChanged(nameof(SelectedRegionList));
                 OnPropertyChanged(nameof(SelectedRegionText));
                 UpdateAllGenera(value);
@@ -83,14 +84,14 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                     var names = ExoData.GetNamesFromSpecies(selectedItem.CodexValue);
 
                     SelectedRegionText = regions == null ? string.Empty :
-                        names is not null ? $"{names.Genus} {names.Species} Is Found In Highlighted Regions" : $"{selectedItem.Name} Is Found In Highlighted Regions";
+                        names is not null ? Loc.Format($"{$"{names.Genus} {names.Species}"} Is Found In Highlighted Regions") : Loc.Format($"{selectedItem.Name} Is Found In Highlighted Regions");
                     OnPropertyChanged(nameof(SelectedRegionList));
                     OnPropertyChanged(nameof(SelectedRegionText));
                     return;
                 }
 
                 SelectedRegionList = [SelectedRegion];
-                SelectedRegionText = $"{SelectedRegion.GetEnumDescription()} Selected";
+                SelectedRegionText = Loc.Format($"{SelectedRegion.GetText()} Selected");
                 OnPropertyChanged(nameof(SelectedRegionList));
                 OnPropertyChanged(nameof(SelectedRegionText));
             }
@@ -318,7 +319,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
         public override string ToString()
         {
-            return "Exobiology Checklist";
+            return Loc.Get("Exobiology Checklist");
         }
     }
 }

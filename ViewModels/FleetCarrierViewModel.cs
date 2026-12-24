@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.FleetCarrier;
 using ODEliteTracker.Models.Settings;
@@ -19,7 +20,7 @@ namespace ODEliteTracker.ViewModels
     {
         public override string ToString()
         {
-            return "Fleet Carrier Tracker";
+            return Loc.Get("Fleet Carrier Tracker");
         }
 
         public FleetCarrierViewModel(FleetCarrierDataStore dataStore, SettingsStore settings, NotificationService notificationService)
@@ -111,7 +112,7 @@ namespace ODEliteTracker.ViewModels
         }
 
         public string? AudioFile => string.IsNullOrEmpty(settings.FleetCarrierSettings.TimerAudioFile) ?
-            "System Beep" :
+            Loc.Get("System Beep") :
             Path.GetFileName(settings.FleetCarrierSettings.TimerAudioFile);
 
         public bool PlayOnSquadronCarrierCooldown
@@ -208,7 +209,7 @@ namespace ODEliteTracker.ViewModels
 
         private void OnSetAudioFile(object? obj)
         {
-            var file = ODDialogService.OpenFileDialog("Select wave or mp3 file", "wav | mp3", "Sound files (*.wav, *.mp3)|*.wav;*.mp3");
+            var file = ODDialogService.OpenFileDialog(Loc.Get("Select wave or mp3 file"), "wav | mp3", $"{Loc.Get("Sound files")}|*.wav;*.mp3");
 
             if (string.IsNullOrEmpty(file))
                 return;

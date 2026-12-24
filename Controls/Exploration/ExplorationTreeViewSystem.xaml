@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:appcontrols="clr-namespace:ODEliteTracker.Controls"
              xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
@@ -17,15 +18,15 @@
     <Grid>
         <Grid.ContextMenu>
             <ContextMenu  Placement="Top">
-                <MenuItem Header="Open On Spansh"
+                <MenuItem Header="{loc:Text 'Open On Spansh'}"
                           Command="{Binding OpenSpanshCommand}"
                           CommandParameter="{Binding CurrentSystem}"
                           Style="{StaticResource EliteContextMenuItemStyle}" />
-                <MenuItem Header="Copy Name To Clipboard"
+                <MenuItem Header="{loc:Text 'Copy Name To Clipboard'}"
                           Command="{Binding CopyToClipboardCommand}"
                           CommandParameter="{Binding CurrentSystem.Name}"
                           Style="{StaticResource EliteContextMenuItemStyle}" />
-                <MenuItem Header="Copy Address To Clipboard"
+                <MenuItem Header="{loc:Text 'Copy Address To Clipboard'}"
                           Command="{Binding CopyToClipboardCommand}"
                           CommandParameter="{Binding CurrentSystem.Address}"
                           Style="{StaticResource EliteContextMenuItemStyle}" />
@@ -40,8 +41,8 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="10" />
                 <ColumnDefinition Width="Auto"
-                                  ToolTip="STAR CLASS" />
-                <ColumnDefinition ToolTip="System" />
+                                  ToolTip="{loc:Text 'STAR CLASS'}" />
+                <ColumnDefinition ToolTip="{loc:Text 'System'}" />
                 <ColumnDefinition Width="Auto"
                                   MinWidth="40" />
                 <ColumnDefinition Width="Auto"
@@ -74,7 +75,7 @@
 
             <TextBlock Grid.Column="2"
                        VerticalAlignment="Center"
-                       Text="NAME" />
+                       Text="{loc:Text 'NAME'}" />
             <Border Grid.Column="2"
                     Grid.Row="1"
                     Margin="0,0,2,0"
@@ -115,8 +116,8 @@
             </Border>
 
             <TextBlock Grid.Column="4"
-                       Text="DB"
-                       ToolTip="Discovered Body Count Reported by the D-Scanner"
+                       Text="{loc:Text 'DB'}"
+                       ToolTip="{loc:Text 'Discovered Body Count Reported by the D-Scanner'}"
                        Margin="0,0,2,0"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center" />
@@ -132,8 +133,8 @@
             </Border>
 
             <TextBlock Grid.Column="5"
-                       Text="KB"
-                       ToolTip="Known Body Count Reported by Spansh"
+                       Text="{loc:Text 'KB'}"
+                       ToolTip="{loc:Text 'Known Body Count Reported by Spansh'}"
                        Margin="0,0,2,0"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center" />
@@ -149,7 +150,7 @@
             </Border>
 
             <TextBlock Grid.Column="6"
-                       Text="VALUE"
+                       Text="{loc:Text 'VALUE'}"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center" />
             <Border Grid.Column="6"
@@ -238,7 +239,7 @@
                 </DataTemplate>
             </DataGrid.RowHeaderTemplate>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="ID"
+                <DataGridTextColumn Header="{loc:Text 'ID'}"
                                     Width="{StaticResource IDWidth}"
                                     HeaderStyle="{StaticResource ExplorationDataGridHeaderCenter}"
                                     Visibility="{Binding Data.BodyDisplayOptions, 
@@ -247,7 +248,7 @@
                             ConverterParameter={x:Static models:BodyInfoDisplay.BodyId}, Mode=OneWay}"
                                     CellStyle="{StaticResource ExplorationCellRightContentRightBorder}"
                                     Binding="{Binding Body.BodyID}" />
-                <DataGridTemplateColumn Header="Name"
+                <DataGridTemplateColumn Header="{loc:Text 'Name'}"
                                         Width="Auto"
                                         MinWidth="60"
                                         HeaderStyle="{StaticResource DataGridHeaderLeft}"
@@ -295,7 +296,7 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="Type"
+                <DataGridTextColumn Header="{loc:Text 'Type'}"
                                     Width="*"
                                     MinWidth="100"
                                     CellStyle="{StaticResource ExplorationCellLeftContentRightBorder}"
@@ -504,7 +505,7 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="Distance"
+                <DataGridTextColumn Header="{loc:Text 'Distance'}"
                                     Width="{StaticResource DistanceWidth}"
                                     Visibility="{Binding Data.BodyDisplayOptions, 
                             Source={StaticResource proxy}, Converter={StaticResource EnumFlagToVisibilty}, 
@@ -512,7 +513,7 @@
                                     Binding="{Binding Body.DistanceFromArrivalLs}"
                                     CellStyle="{StaticResource ExplorationCellRightContentLeftBorder}"
                                     IsReadOnly="True" />
-                <DataGridTextColumn Header="Max Value"
+                <DataGridTextColumn Header="{loc:Text 'Max Value'}"
                                     Width="{StaticResource ValueWidth}"
                                     Binding="{Binding Body.ValueString}"
                                     Visibility="{Binding Data.BodyDisplayOptions, 

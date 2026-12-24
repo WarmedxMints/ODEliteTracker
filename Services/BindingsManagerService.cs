@@ -1,11 +1,12 @@
-﻿using System.IO;
+﻿using ODEliteTracker.Localisation;
+using System.IO;
 using System.Xml.Linq;
 
 namespace ODEliteTracker.Services
 {
     public sealed record BindingsBackupInfo(string FolderName, DateTime CreatedLocal, int FileCount, string FullPath)
     {
-        public string Name => $"{FolderName} ({FileCount} files)";
+        public string Name => Loc.Count(FileCount, $"{FolderName} ({FileCount} file)", $"{FolderName} ({FileCount} files)");
     }
 
     public sealed class BindingsManagerService
@@ -49,14 +50,14 @@ namespace ODEliteTracker.Services
         {
             string safeName = SanitizePresetName(presetName);
             if (string.IsNullOrWhiteSpace(safeName))
-                return (false, "Enter a valid preset name.");
+                return (false, Loc.Get("Enter a valid preset name."));
 
             if (string.Equals(safeName, "Custom", StringComparison.OrdinalIgnoreCase))
-                return (false, "Preset name cannot be 'Custom'.");
+                return (false, Loc.Get("Preset name cannot be 'Custom'."));
 
             var sourceFile = GetLatestCustomBindsFile();
             if (sourceFile is null || !sourceFile.Exists)
-                return (false, "No Custom.*.binds file found in Elite Dangerous Options\\Bindings.");
+                return (false, Loc.Get("No Custom.*.binds file found in Elite Dangerous Options\\Bindings."));
 
             try
             {
@@ -65,22 +66,22 @@ namespace ODEliteTracker.Services
                 string targetPath = Path.Combine(EliteBindingsFolder, $"{safeName}{suffix}");
 
                 if (File.Exists(targetPath) && !overwriteExisting)
-                    return (false, $"Preset '{safeName}{suffix}' already exists.");
+                    return (false, Loc.Format($"Preset '{safeName}{suffix}' already exists."));
 
                 var doc = XDocument.Load(sourceFile.FullName);
                 if (doc.Root is null)
-                    return (false, "Invalid .binds XML structure.");
+                    return (false, Loc.Get("Invalid .binds XML structure."));
 
                 doc.Root.SetAttributeValue("PresetName", safeName);
                 doc.Save(targetPath);
 
                 _appLog.Activity(LogCategory, $"Created named binds preset '{safeName}' ({Path.GetFileName(targetPath)})");
-                return (true, $"Created '{safeName}' — Load/Resart ED and select it in Options > Controls.");
+                return (true, Loc.Format($"Created '{safeName}' — Load/Restart ED and select it in Options > Controls."));
             }
             catch (Exception ex)
             {
                 _appLog.Error(LogCategory, $"Failed to create preset '{safeName}': {ex.Message}", ex);
-                return (false, $"Error: {ex.Message}");
+                return (false, Loc.Format($"Error: {ex.Message}"));
             }
         }
 
@@ -90,14 +91,14 @@ namespace ODEliteTracker.Services
         public (bool Success, string Message) BackupAllBindings()
         {
             if (!Directory.Exists(EliteBindingsFolder))
-                return (false, "Elite Dangerous Bindings folder not found.");
+                return (false, Loc.Get("Elite Dangerous Bindings folder not found."));
 
             var files = Directory.GetFiles(EliteBindingsFolder, "*.binds")
                 .Concat(Directory.GetFiles(EliteBindingsFolder, "*.start"))
                 .ToList();
 
             if (files.Count == 0)
-                return (false, "No .binds files found to back up.");
+                return (false, Loc.Get("No .binds files found to back up."));
 
             try
             {
@@ -111,12 +112,12 @@ namespace ODEliteTracker.Services
                 }
 
                 _appLog.Activity(LogCategory, $"Backed up {files.Count} binding file(s) to {stamp}");
-                return (true, $"Backed up {files.Count} file(s) ({stamp}).");
+                return (true, Loc.Count(files.Count, $"Backed up {files.Count} file ({stamp}).", $"Backed up {files.Count} files ({stamp})."));
             }
             catch (Exception ex)
             {
                 _appLog.Error(LogCategory, $"Bindings backup failed: {ex.Message}", ex);
-                return (false, $"Backup failed: {ex.Message}");
+                return (false, Loc.Format($"Backup failed: {ex.Message}"));
             }
         }
 
@@ -139,7 +140,7 @@ namespace ODEliteTracker.Services
         public (bool Success, string Message) RestoreBackup(BindingsBackupInfo backup)
         {
             if (!Directory.Exists(backup.FullPath))
-                return (false, "Selected backup folder no longer exists.");
+                return (false, Loc.Get("Selected backup folder no longer exists."));
 
             try
             {
@@ -151,12 +152,12 @@ namespace ODEliteTracker.Services
                 }
 
                 _appLog.Activity(LogCategory, $"Restored {files.Length} binding file(s) from {backup.FolderName}");
-                return (true, $"Restored {files.Length} file(s) from {backup.FolderName}.");
+                return (true, Loc.Count(files.Length, $"Restored {files.Length} file from {backup.FolderName}.", $"Restored {files.Length} files from {backup.FolderName}."));
             }
             catch (Exception ex)
             {
                 _appLog.Error(LogCategory, $"Restore failed: {ex.Message}", ex);
-                return (false, $"Restore failed: {ex.Message}");
+                return (false, Loc.Format($"Restore failed: {ex.Message}"));
             }
         }
 

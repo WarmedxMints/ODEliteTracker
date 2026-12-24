@@ -2,6 +2,7 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using ODEliteTracker.Extensions;
+using ODEliteTracker.Localisation;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Events;
 using System.Collections.Concurrent;
@@ -533,10 +534,10 @@ namespace ODEliteTracker.Services
         public async Task<(bool IsValid, string Message)> VerifyCredentialsAsync(string commanderName, string apiKey, CancellationToken ct = default)
         {
             if (string.IsNullOrWhiteSpace(commanderName))
-                return (false, "EDSM Commander Name is required.");
+                return (false, Loc.Get("EDSM Commander Name is required."));
 
             if (string.IsNullOrWhiteSpace(apiKey))
-                return (false, "EDSM API Key is required.");
+                return (false, Loc.Get("EDSM API Key is required."));
 
             try
             {
@@ -551,7 +552,7 @@ namespace ODEliteTracker.Services
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    var httpMsg = $"EDSM returned HTTP {(int)response.StatusCode}.";
+                    var httpMsg = Loc.Format($"EDSM returned HTTP {(int)response.StatusCode}.");
                     _appLog.Error(LogCategory, httpMsg);
                     return (false, httpMsg);
                 }
@@ -559,12 +560,12 @@ namespace ODEliteTracker.Services
                 var json = await response.Content.ReadAsStringAsync(ct);
                 var result = JObject.Parse(json);
                 int msgNum = result["msgnum"].GetInt() ?? 0;
-                string msg = result.Value<string>("msg") ?? "Unknown response from EDSM.";
+                string msg = result.Value<string>("msg") ?? Loc.Get("Unknown response from EDSM.");
 
                 if (msgNum is 100 or 207)
                 {
                     _appLog.Info(LogCategory, $"Credentials verified for {commanderName.Trim()}.");
-                    return (true, "EDSM credentials verified.");
+                    return (true, Loc.Get("EDSM credentials verified."));
                 }
 
                 _appLog.Warn(LogCategory, $"Credential verification failed ({msgNum}): {msg}");
@@ -572,12 +573,12 @@ namespace ODEliteTracker.Services
             }
             catch (OperationCanceledException)
             {
-                return (false, "Verification timed out.");
+                return (false, Loc.Get("Verification timed out."));
             }
             catch (Exception ex)
             {
                 _appLog.Error(LogCategory, $"Could not reach EDSM: {ex.Message}", ex);
-                return (false, $"Could not reach EDSM: {ex.Message}");
+                return (false, Loc.Format($"Could not reach EDSM: {ex.Message}"));
             }
         }
 

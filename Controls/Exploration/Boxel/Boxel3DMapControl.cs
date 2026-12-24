@@ -1,6 +1,7 @@
 using HelixToolkit.Wpf.SharpDX;
 using ODEliteTracker.Extensions;
 using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Models.Galaxy;
@@ -901,7 +902,7 @@ namespace ODEliteTracker.Controls.Exploration.Boxel
 
             var title = new TextBlock
             {
-                Text = "3D map unavailable",
+                Text = Loc.Get("3D map unavailable"),
                 FontSize = 20,
                 FontWeight = FontWeights.SemiBold,
                 Margin = new Thickness(0, 0, 0, 8)
@@ -912,9 +913,8 @@ namespace ODEliteTracker.Controls.Exploration.Boxel
             var body = new TextBlock
             {
                 TextWrapping = TextWrapping.Wrap,
-                Text = "The DirectX 11 renderer could not start, so the map has switched to 2D.\n\n" +
-                       "If you are running on Linux via Proton/Wine, install Microsoft's shader compiler into the prefix " +
-                       "Elite Tracker runs in, then restart OD Elite Tracker:",
+                Text = Loc.Get("The DirectX 11 renderer could not start, so the map has switched to 2D.") + "\n\n" +
+                       Loc.Get("If you are running on Linux via Proton/Wine, install Microsoft's shader compiler into the prefix Elite Tracker runs in, then restart OD Elite Tracker:"),
                 Margin = new Thickness(0, 0, 0, 8)
             };
             body.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding(nameof(HudTextBrush)) { Source = this });
@@ -2148,11 +2148,11 @@ namespace ODEliteTracker.Controls.Exploration.Boxel
                 var screenPt = _viewport.Project(ToScenePoint(_hoveredStar.StarPos, center));
                 if (!double.IsNaN(screenPt.X) && !double.IsNaN(screenPt.Y))
                 {
-                    string status = _hoveredStar.IsCurrent ? "CURRENT SYSTEM"
-                                  : boxel.VisitedStars.ContainsKey(_hoveredStar.SystemAddress) ? "VISITED"
-                                  : _hoveredStar.IsFromNavRoute ? "UNVISITED (NAV ROUTE)"
-                                  : "UNVISITED (SPANSH)";
-                    _tooltipText!.Text = $"{_hoveredStar.Name}\n{status}  •  ({_hoveredStar.StarPos.X:F1}, {_hoveredStar.StarPos.Y:F1}, {_hoveredStar.StarPos.Z:F1})\nLeft-click: Ruler  |  Right-click: Copy name";
+                    string status = _hoveredStar.IsCurrent ? Loc.Get("CURRENT SYSTEM")
+                                  : boxel.VisitedStars.ContainsKey(_hoveredStar.SystemAddress) ? Loc.Get("VISITED")
+                                  : _hoveredStar.IsFromNavRoute ? Loc.Get("UNVISITED (NAV ROUTE)")
+                                  : Loc.Get("UNVISITED (SPANSH)");
+                    _tooltipText!.Text = Loc.Format($"{_hoveredStar.Name}\n{status}  •  ({_hoveredStar.StarPos.X:F1}, {_hoveredStar.StarPos.Y:F1}, {_hoveredStar.StarPos.Z:F1})\nLeft-click: Ruler  |  Right-click: Copy name");
                     _tooltipBorder!.Visibility = Visibility.Visible;
                     _tooltipBorder.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                     Canvas.SetLeft(_tooltipBorder, Math.Min(screenPt.X + 14, ActualWidth - _tooltipBorder.DesiredSize.Width - 10));
@@ -2168,9 +2168,8 @@ namespace ODEliteTracker.Controls.Exploration.Boxel
                 var mousePos = Mouse.GetPosition(_overlayCanvas);
                 double pct = cell.KnownTotal > 0 ? (double)cell.VisitedCount / cell.KnownTotal * 100.0 : 0.0;
                 _tooltipText!.Text =
-                    $"Sub-Octant [{cell.Ix}, {cell.Iy}, {cell.Iz}]  |  Visited: {cell.VisitedCount}/{cell.KnownTotal} ({pct:F0}%)\n" +
-                    $"Unvisited: {cell.UnvisitedCount}" +
-                    (cell.EstimatedSystems > 0 ? $"  |  Est: ~{cell.EstimatedSystems}" : string.Empty);
+                    Loc.Format($"Sub-Octant [{cell.Ix}, {cell.Iy}, {cell.Iz}]  |  Visited: {cell.VisitedCount}/{cell.KnownTotal} ({pct:F0}%)\nUnvisited: {cell.UnvisitedCount}") +
+                    (cell.EstimatedSystems > 0 ? Loc.Format($"  |  Est: ~{cell.EstimatedSystems}") : string.Empty);
 
                 _tooltipBorder!.Visibility = Visibility.Visible;
                 _tooltipBorder.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));

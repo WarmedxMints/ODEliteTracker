@@ -29,7 +29,7 @@ namespace ODEliteTracker.Notifications
                         break;
                     }
 
-                    Icon = args.Text[0] switch
+                    Icon = args.StationType switch
                     {
                         "Fleet Carrier" => NotificationIcons.Carrier,
                         "Coriolis" => NotificationIcons.Coriolis,

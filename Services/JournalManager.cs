@@ -2,6 +2,7 @@
 using NLog;
 using ODCapi.Models;
 using ODCapi.Services;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Stores;
 using ODEliteTracker.Views.Dialogs;
 using ODJournalDatabase.Database.Interfaces;
@@ -554,7 +555,7 @@ namespace ODEliteTracker.Services
         }
         private void OnCAPIErrorString(object? sender, string e)
         {
-            CAPIErrorMessage.Invoke(this, e);
+            CAPIErrorMessage.Invoke(this, Loc.Get(e));
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Colonisation.Planner;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Colonisation.Planner;
 using ODEliteTracker.Models.Settings;
 using ODMVVM.Commands;
 using ODMVVM.ViewModels;
@@ -125,12 +126,12 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
 
         public IReadOnlyList<ulong> Addresses => [.. all.Select(x => x.Address)];
 
-        public string Status => $"{(Shown.Count == all.Count ? $"{all.Count}" : $"{Shown.Count} of {all.Count}")} {(all.Count == 1 ? "system" : "systems")}"
-                                + (IsReading ? ". Counting the builds in your journals" : string.Empty);
+        public string Status => (Shown.Count == all.Count ? Loc.Count(all.Count, $"{all.Count} system", $"{all.Count} systems") : Loc.Count(all.Count, $"{Shown.Count} of {all.Count} system", $"{Shown.Count} of {all.Count} systems"))
+                                + (IsReading ? Loc.Get(". Counting the builds in your journals") : string.Empty);
 
         public string EmptyNote => Shown.Count > 0 ? string.Empty
-            : all.Count == 0 ? "You have no bookmarks yet. Find any system, then use the bookmark button beside the map to add it."
-            : "Nothing matches.";
+            : all.Count == 0 ? Loc.Get("You have no bookmarks yet. Find any system, then use the bookmark button beside the map to add it.")
+            : Loc.Get("Nothing matches.");
 
         private string searchText = string.Empty;
         /// <summary>Part of a name or a note.</summary>

@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Services;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.Themes;
 using ODEliteTracker.ViewModels.ModelViews;
@@ -63,7 +64,7 @@ namespace ODEliteTracker.ViewModels
 
         public override bool IsLive => true;
 
-        public override string ToString() => "Themes";
+        public override string ToString() => Loc.Get("Themes");
 
         public ICommand CopyCommand { get; }
         public ICommand DeleteCommand { get; }
@@ -149,7 +150,7 @@ namespace ODEliteTracker.ViewModels
         private void OnDelete(object? _)
         {
             if (selectedTheme.Choice.Custom is not { } custom
-                || ODDialogService.ShowWithOwner(null, "Delete Theme", $"Delete {custom.Name}? It can't be brought back.", MessageBoxButton.YesNo) != MessageBoxResult.Yes)
+                || ODDialogService.ShowWithOwner(null, Loc.Get("Delete Theme"), Loc.Format($"Delete {custom.Name}? It can't be brought back."), MessageBoxButton.YesNo) != MessageBoxResult.Yes)
                 return;
 
             Delete(custom);
@@ -231,15 +232,15 @@ namespace ODEliteTracker.ViewModels
         {
             (ThemeColour Front, ThemeColour Back, string Text)[] pairs =
             [
-                (ThemeColour.Text, ThemeColour.Panels, "Text on panels"),
-                (ThemeColour.Text, ThemeColour.Window, "Text on the window"),
-                (ThemeColour.Text, ThemeColour.AlternateRows, "Text on alternate rows"),
-                (ThemeColour.Text, ThemeColour.TextBoxes, "Text in text boxes"),
-                (ThemeColour.Text, ThemeColour.Bars, "Text on the bars"),
-                (ThemeColour.Headings, ThemeColour.Panels, "Headings on panels"),
-                (ThemeColour.Headings, ThemeColour.Window, "Headings on the window"),
-                (ThemeColour.ButtonText, ThemeColour.Buttons, "Button text"),
-                (ThemeColour.ButtonText, ThemeColour.NavigationButtons, "Icons on the navigation buttons"),
+                (ThemeColour.Text, ThemeColour.Panels, Loc.Get("Text on panels")),
+                (ThemeColour.Text, ThemeColour.Window, Loc.Get("Text on the window")),
+                (ThemeColour.Text, ThemeColour.AlternateRows, Loc.Get("Text on alternate rows")),
+                (ThemeColour.Text, ThemeColour.TextBoxes, Loc.Get("Text in text boxes")),
+                (ThemeColour.Text, ThemeColour.Bars, Loc.Get("Text on the bars")),
+                (ThemeColour.Headings, ThemeColour.Panels, Loc.Get("Headings on panels")),
+                (ThemeColour.Headings, ThemeColour.Window, Loc.Get("Headings on the window")),
+                (ThemeColour.ButtonText, ThemeColour.Buttons, Loc.Get("Button text")),
+                (ThemeColour.ButtonText, ThemeColour.NavigationButtons, Loc.Get("Icons on the navigation buttons")),
             ];
             return [.. pairs.Where(x => ColourMaths.GetContrast(palette[x.Front], palette[x.Back]) < LeastContrast).Select(x => x.Text)];
         }
@@ -269,20 +270,20 @@ namespace ODEliteTracker.ViewModels
         }
 
         private void OnCopyCode(object? _) => Status = ODMVVM.Helpers.OperatingSystem.SetStringToClipboard(palette.GetCode(ThemeName))
-            ? "Copied. Send it to a friend, who can paste it below in their own app."
-            : "Something else is using the clipboard. Try again.";
+            ? Loc.Get("Copied. Send it to a friend, who can paste it below in their own app.")
+            : Loc.Get("Something else is using the clipboard. Try again.");
 
         private void OnImport(object? _)
         {
             if (ThemePalette.FindCode(ImportText) is not { } found)
             {
-                Status = "There is no theme code in that.";
+                Status = Loc.Get("There is no theme code in that.");
                 return;
             }
 
             ImportText = string.Empty;
             AddTheme(found.Palette, found.Name);
-            Status = $"Added {ThemeName}.";
+            Status = Loc.Format($"Added {ThemeName}.");
         }
         #endregion
 

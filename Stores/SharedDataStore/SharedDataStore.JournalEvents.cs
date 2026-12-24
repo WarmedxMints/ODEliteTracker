@@ -3,6 +3,7 @@ using EliteJournalReader.Events;
 using ODEliteTracker.Database;
 using ODEliteTracker.Extensions;
 using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Managers;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.BGS;
@@ -120,22 +121,22 @@ namespace ODEliteTracker.Stores
             {
                 SystemNotification(fsdJump.StarSystem,
                 [
-                    "Unpopulated",
+                    Loc.Get("Unpopulated"),
                     fsdJump.SystemSecurity_Localised,
-                    $"Visit # {systemVisits}"
+                    Loc.Format($"Visit # {systemVisits}")
                 ]);
                 return;
             }
             SystemNotification(fsdJump.StarSystem,
             [
                     fsdJump.SystemFaction.Name,
-                    $"Population : {EliteHelpers.FormatNumber(fsdJump.Population)}",
+                    Loc.Format($"Population : {EliteHelpers.FormatNumber(fsdJump.Population)}"),
                     fsdJump.SystemAllegiance,
                     //fsdJump.SystemFaction.FactionState,
                     fsdJump.ControllingFactionState,
                     fsdJump.SystemSecurity_Localised,
                     EliteHelpers.FactionReputationToString(fsdJump.Factions.FirstOrDefault(x => string.Equals(x.Name, fsdJump.SystemFaction.Name))?.MyReputation),
-                    $"Visit # {systemVisits}"
+                    Loc.Format($"Visit # {systemVisits}")
                 ]);
         }
 
@@ -165,7 +166,7 @@ namespace ODEliteTracker.Stores
             {
                 SystemNotification(carrierJump.StarSystem,
                 [
-                    "Unpopulated",
+                    Loc.Get("Unpopulated"),
                     carrierJump.SystemSecurity_Localised,
                 ]);
                 return;
@@ -174,7 +175,7 @@ namespace ODEliteTracker.Stores
             SystemNotification(carrierJump.StarSystem,
                 [
                     carrierJump.SystemFaction.Name,
-                    $"Population : {EliteHelpers.FormatNumber(carrierJump.Population ?? 0)}",
+                    Loc.Format($"Population : {EliteHelpers.FormatNumber(carrierJump.Population ?? 0)}"),
                     carrierJump.SystemAllegiance,
                     carrierJump.SystemFaction.FactionState,
                     carrierJump.SystemSecurity_Localised,
@@ -205,7 +206,7 @@ namespace ODEliteTracker.Stores
                 if (!location.InSRV && !location.OnFoot)
                 {
                     // Relogged inside a landed ship on a planet surface
-                    ParkedShipPin = new RadarVehiclePin(latitude, longitude, "SHIP");
+                    ParkedShipPin = new RadarVehiclePin(latitude, longitude, Loc.Get("SHIP"));
                 }
                 else if (location.InSRV)
                 {
@@ -257,7 +258,7 @@ namespace ODEliteTracker.Stores
             {
                 SystemNotification(location.StarSystem,
                 [
-                    "Unpopulated",
+                    Loc.Get("Unpopulated"),
                     location.SystemSecurity_Localised,
                 ]);
                 return;
@@ -266,7 +267,7 @@ namespace ODEliteTracker.Stores
             SystemNotification(location.StarSystem,
                 [
                     location.SystemFaction.Name,
-                    $"Population : {EliteHelpers.FormatNumber(location.Population ?? 0)}",
+                    Loc.Format($"Population : {EliteHelpers.FormatNumber(location.Population ?? 0)}"),
                     location.SystemAllegiance,
                     location.ControllingFactionState,
                     location.SystemSecurity_Localised,
@@ -392,7 +393,7 @@ namespace ODEliteTracker.Stores
 
             if (stationFaction.Equals("FleetCarrier", StringComparison.OrdinalIgnoreCase))
             {
-                stationFaction = docked.StationServices?.Contains("squadronBank") == true ? "Squadron Carrier" : "Personal Carrier";
+                stationFaction = docked.StationServices?.Contains("squadronBank") == true ? Loc.Get("Squadron Carrier") : Loc.Get("Personal Carrier");
             }
 
             var stationType = EliteJournalReaderHelpers.StationTypeText(docked.StationType);
@@ -406,13 +407,13 @@ namespace ODEliteTracker.Stores
             }
             var args = new NotificationArgs(stationName,
                 [
-                    $"{stationType}",
+                    Loc.Get(stationType),
                     $"{stationFaction}",
                     $"{docked.StationGovernment_Localised ?? docked.StationGovernment}",
                     $"{docked.StationEconomy_Localised ?? docked.StationEconomy}",
                     $"{docked.LandingPads.LandPadText()}"
                 ],
-                NotificationOptions.Station);
+                NotificationOptions.Station, stationType);
 
             notificationService.ShowBasicNotification(args);
         }
@@ -422,7 +423,7 @@ namespace ODEliteTracker.Stores
             if (!IsLive)
                 return;
 
-            notificationService.ShowDockingNotification("Docking Denied", dockingDenied.Reason);
+            notificationService.ShowDockingNotification(Loc.Get("Docking Denied"), dockingDenied.Reason);
         }
 
         private void HandleUndocked()
@@ -554,14 +555,14 @@ namespace ODEliteTracker.Stores
                 if (HasValidCoords(latitude, longitude))
                 {
                     if (IsNomadEvent(disembark.ID))
-                        ParkedNomadPin = new RadarVehiclePin(latitude, longitude, "NOMAD");
+                        ParkedNomadPin = new RadarVehiclePin(latitude, longitude, Loc.Get("NOMAD"));
                     else
-                        ParkedSrvPin = new RadarVehiclePin(latitude, longitude, "SRV");
+                        ParkedSrvPin = new RadarVehiclePin(latitude, longitude, Loc.Get("SRV"));
                 }
                 return;
             }
             if (HasValidCoords(latitude, longitude))
-                ParkedShipPin = new RadarVehiclePin(latitude, longitude, "SHIP");
+                ParkedShipPin = new RadarVehiclePin(latitude, longitude, Loc.Get("SHIP"));
         }
 
         private void HandleEmbark(EmbarkEvent.EmbarkEventArgs embark)
@@ -605,7 +606,7 @@ namespace ODEliteTracker.Stores
             onFoot = true;
             if (ParkedShipPin == null && HasValidCoords(latitude, longitude))
             {
-                ParkedShipPin = new RadarVehiclePin(latitude, longitude, "SHIP");
+                ParkedShipPin = new RadarVehiclePin(latitude, longitude, Loc.Get("SHIP"));
             }
         }
 
@@ -650,9 +651,9 @@ namespace ODEliteTracker.Stores
                 {
                     // Touchdown while Nomad is deployed places/updates the Nomad pin instead of the Ship pin
                     if (_nomadId > 0)
-                        ParkedNomadPin = new RadarVehiclePin(latitude, longitude, "NOMAD");
+                        ParkedNomadPin = new RadarVehiclePin(latitude, longitude, Loc.Get("NOMAD"));
                     else
-                        ParkedShipPin = new RadarVehiclePin(latitude, longitude, "SHIP");
+                        ParkedShipPin = new RadarVehiclePin(latitude, longitude, Loc.Get("SHIP"));
                 }
             }
         }

@@ -1,6 +1,7 @@
 using EliteJournalReader;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using ODEliteTracker.Localisation;
 using ODJournalDatabase.Database.DTOs;
 using ODJournalDatabase.JournalManagement;
 
@@ -39,7 +40,7 @@ namespace ODEliteTracker.Models.History
         public string? SystemName { get; }
         public bool HasSystem => !string.IsNullOrEmpty(SystemName);
         public string DisplayTime => TimeStamp.ToLocalTime().ToString("G");
-        public string GameTime => $"{TimeStamp:HH:mm:ss} game time";
+        public string GameTime => Loc.Format($"{TimeStamp:HH:mm:ss} game time");
 
         public static HistoryEntry FromLive(JournalEntry entry)
         {

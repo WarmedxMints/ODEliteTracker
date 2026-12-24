@@ -1,5 +1,6 @@
 ﻿using ODEliteTracker.Database;
 using ODEliteTracker.Database.DTOs;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Bookmarks;
 using ODEliteTracker.ViewModels.ModelViews.Bookmarks;
 using ODJournalDatabase.Database.Interfaces;
@@ -65,7 +66,7 @@ namespace ODEliteTracker.Stores
             if (bookmarksToSave.Any() == false)
                 return false;
 
-            var filename = ODDialogService.SaveFileDialog("Export Bookmarks", "Json File|*.json");
+            var filename = ODDialogService.SaveFileDialog(Loc.Get("Export Bookmarks"), $"{Loc.Get("JSON files")}|*.json");
 
             if (string.IsNullOrEmpty(filename))
                 return false;
@@ -79,7 +80,7 @@ namespace ODEliteTracker.Stores
         /// <returns>Null if no file was chosen.</returns>
         internal static List<SystemBookmarkDTO>? ImportBookmarks()
         {
-            var filename = ODDialogService.OpenFileDialog("Import Bookmarks", "json", "Json File|*.json", 1);
+            var filename = ODDialogService.OpenFileDialog(Loc.Get("Import Bookmarks"), "json", $"{Loc.Get("JSON files")}|*.json", 1);
 
             if (string.IsNullOrEmpty(filename))
                 return null;

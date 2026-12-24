@@ -1,6 +1,7 @@
-﻿<UserControl x:Class="ODEliteTracker.Views.PopOuts.MarketWatchListPopOut"
+<UserControl x:Class="ODEliteTracker.Views.PopOuts.MarketWatchListPopOut"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views.PopOuts"
@@ -17,7 +18,7 @@
     <spinner:EDLoaderControl IsBusy="{Binding IsBusy}"
                              OverlayBackground="{DynamicResource Overlay_CardBackground}"
                              AccentBrush="{DynamicResource Overlay_ForegroundBrush}"
-                             StatusText="Parsing Colonisation Logs"
+                             StatusText="{loc:Text 'Parsing Colonisation Logs'}"
                              StatusFontSize="{DynamicResource AppFontExLarge}">
         <Border CornerRadius="5"
                 Grid.Row="2"
@@ -48,9 +49,9 @@
                     <StackPanel Grid.Column="2"
                                 Visibility="{Binding IsMouseOver, Converter={StaticResource BoolToVis}}"
                                 Orientation="Horizontal">
-                        <TextBlock Text="Commodity Sorting "
+                        <TextBlock Text="{loc:Text 'Commodity Sorting '}"
                                    VerticalAlignment="Center" />
-                        <ComboBox ItemsSource="{Binding Source={StaticResource CommodityEnum}}"
+                        <ComboBox ItemsSource="{Binding Source={StaticResource CommodityEnum}}" ItemTemplate="{StaticResource EnumTextTemplate}"
                                   SelectedItem="{Binding WatchListController.WatchedMarketSorting}"
                                   Margin="5,0,10,0"
                                   Grid.Column="2"
@@ -82,7 +83,7 @@
                             Grid.Column="1"
                             Visibility="{Binding IsMouseOver, Converter={StaticResource BoolToVis}}"
                             HorizontalAlignment="Right"
-                            ToolTip="Remove From Watched List" />
+                            ToolTip="{loc:Text 'Remove From Watched List'}" />
                 </Grid>
 
                 <DataGrid ItemsSource="{Binding WatchListController.SelectedWatchedMarketCommodities}"
@@ -105,19 +106,19 @@
                                                 Data="{Binding }" />
                     </DataGrid.Resources>
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Commodity"
+                        <DataGridTextColumn Header="{loc:Text 'Commodity'}"
                                             Width="*"
                                             MinWidth="150"
                                             HeaderStyle="{DynamicResource OverlayDataGridHeaderLeft}"
                                             ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                             Binding="{Binding Name_Localised}" />
-                        <DataGridTextColumn Header="Category"
+                        <DataGridTextColumn Header="{loc:Text 'Category'}"
                                             Width="*"
                                             Visibility="{Binding Data.CategoryColumnVisibilty, Source={StaticResource proxy}}"
                                             HeaderStyle="{DynamicResource OverlayDataGridHeaderLeft}"
                                             ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                             Binding="{Binding Category_Localised}" />
-                        <DataGridTextColumn Header="Demand"
+                        <DataGridTextColumn Header="{loc:Text 'Demand'}"
                                             MinWidth="100"
                                             HeaderStyle="{DynamicResource OverDataGridHeaderCenter}"
                                             ElementStyle="{DynamicResource DataGridElementRightMargin}"
@@ -155,7 +156,7 @@
                                       Grid.Column="3"
                                       Margin="0,0,10,0"
                                       Visibility="{Binding IsMouseOver, Converter={StaticResource BoolToVis}}"
-                                      Content="Category Column"
+                                      Content="{loc:Text 'Category Column'}"
                                       IsChecked="{Binding CategoryColumnVisibilty, Converter={StaticResource VisToBoolConverter}, Mode=OneWay}"
                                       Command="{Binding ToggleCategoryColumnCommand}"
                                       CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
@@ -164,7 +165,7 @@
                                       HorizontalAlignment="Right"
                                       Margin="0,0,10,0"
                                       Visibility="{Binding IsMouseOver, Converter={StaticResource BoolToVis}}"
-                                      Content="Station Market"
+                                      Content="{loc:Text 'Station Market'}"
                                       IsChecked="{Binding StationMarketVisible}"
                                       Command="{Binding OnToggleStationMarket}"
                                       CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
@@ -195,25 +196,25 @@
                                                         Data="{Binding}" />
                             </DataGrid.Resources>
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Commodity"
+                                <DataGridTextColumn Header="{loc:Text 'Commodity'}"
                                                     Width="*"
                                                     MinWidth="150"
                                                     HeaderStyle="{DynamicResource OverlayDataGridHeaderLeft}"
                                                     ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                     Binding="{Binding Name_Localised}" />
-                                <DataGridTextColumn Header="Category"
+                                <DataGridTextColumn Header="{loc:Text 'Category'}"
                                                     Width="*"
                                                     MinWidth="100"
                                                     Visibility="{Binding Data.CategoryColumnVisibilty, Source={StaticResource proxy}}"
                                                     HeaderStyle="{DynamicResource OverlayDataGridHeaderLeft}"
                                                     ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                     Binding="{Binding Category_Localised}" />
-                                <DataGridTextColumn Header="Stock"
+                                <DataGridTextColumn Header="{loc:Text 'Stock'}"
                                                     MinWidth="100"
                                                     HeaderStyle="{DynamicResource OverDataGridHeaderCenter}"
                                                     ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                     Binding="{Binding Stock, StringFormat={}{0:N0} t}" />
-                                <DataGridTextColumn Header="Required"
+                                <DataGridTextColumn Header="{loc:Text 'Required'}"
                                                     MinWidth="100"
                                                     HeaderStyle="{DynamicResource OverDataGridHeaderCenter}"
                                                     ElementStyle="{DynamicResource DataGridElementRightMargin}"

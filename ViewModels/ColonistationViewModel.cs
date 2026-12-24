@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Colonisation;
 using ODEliteTracker.Models.Colonisation.Builds;
@@ -43,7 +44,7 @@ namespace ODEliteTracker.ViewModels
     {
         public override string ToString()
         {
-            return "Colonisation Tracker";
+            return Loc.Get("Colonisation Tracker");
         }
 
         public ColonisationViewModel(ColonisationStore colonisationStore,
@@ -210,7 +211,7 @@ namespace ODEliteTracker.ViewModels
                 if (selectedDepot == null)
                     return string.Empty;
 
-                return selectedDepot.Inactive ? "Set Active" : "Set Inactive";
+                return selectedDepot.Inactive ? Loc.Get("Set Active") : Loc.Get("Set Inactive");
             }
         }
 
@@ -305,15 +306,15 @@ namespace ODEliteTracker.ViewModels
                     case ColonisationSelectedTab.SelectedDepot:
                         if (selectedDepot == null)
                             return string.Empty;
-                        return $"Estimated Trips {Math.Ceiling((double)selectedDepot.Resources.Sum(x => x.RemainingCount) / capacity):N0}";
+                        return Loc.Format($"Estimated Trips {Math.Ceiling((double)selectedDepot.Resources.Sum(x => x.RemainingCount) / capacity):N0}");
                     case ColonisationSelectedTab.ShoppingList:
                         if (ShoppingList == null || ShoppingList.Depots.Count == 0)
                             return string.Empty;
-                        return $"Estimated Trips {Math.Ceiling((double)ShoppingList.Resources.Sum(x => x.RemainingCount) / capacity):N0}";
+                        return Loc.Format($"Estimated Trips {Math.Ceiling((double)ShoppingList.Resources.Sum(x => x.RemainingCount) / capacity):N0}");
                     case ColonisationSelectedTab.MarketWatchlist:
                         if (WatchListController.SelectedWatchedMarket == null || WatchListController.WatchedMarkets.Count == 0)
                             return string.Empty;
-                        return $"Estimated Trips {Math.Ceiling((double)WatchListController.SelectedWatchedMarket.Commodities.Sum(x => x.Demand) / capacity):N0}";
+                        return Loc.Format($"Estimated Trips {Math.Ceiling((double)WatchListController.SelectedWatchedMarket.Commodities.Sum(x => x.Demand) / capacity):N0}");
                     default:
                         return string.Empty;
 
@@ -472,7 +473,7 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        private string discordButtonText = "Create Post";
+        private string discordButtonText = Loc.Get("Create Post");
         public string DiscordButtonText
         {
             get => discordButtonText;
@@ -508,7 +509,7 @@ namespace ODEliteTracker.ViewModels
 
                 if (type == ColonisationPostType.CSV)
                 {
-                    var filename = ODDialogService.SaveFileDialog("Save CSV File", "csv files (*.csv)|*.csv", $"{SelectedDepot.StationNameSplit}.csv");
+                    var filename = ODDialogService.SaveFileDialog(Loc.Get("Save CSV File"), $"{Loc.Get("CSV files")}|*.csv", $"{SelectedDepot.StationNameSplit}.csv");
 
                     if (filename != null && DiscordPostCreator.CreateDepotCSV(SelectedDepotResources) is Tuple<bool, string> tuple && tuple.Item1)
                     {
@@ -518,9 +519,9 @@ namespace ODEliteTracker.ViewModels
                 }
                 if (DiscordPostCreator.CreateColonisationPost(SelectedDepot, SelectedDepotResources, type))
                 {
-                    DiscordButtonText = "Post Created";
-                    notification.ShowBasicNotification(new("Clipboard", ["Construction Post", "Copied To Clipboard"], Models.Settings.NotificationOptions.CopyToClipboard));
-                    Task.Delay(4000).ContinueWith(e => { DiscordButtonText = "Create Post"; });
+                    DiscordButtonText = Loc.Get("Post Created");
+                    notification.ShowBasicNotification(new(Loc.Get("Clipboard"), [Loc.Get("Construction Post"), Loc.Get("Copied To Clipboard")], Models.Settings.NotificationOptions.CopyToClipboard));
+                    Task.Delay(4000).ContinueWith(e => { DiscordButtonText = Loc.Get("Create Post"); });
                 }
                 return;
             }
@@ -534,7 +535,7 @@ namespace ODEliteTracker.ViewModels
                 {
                     var names = ShoppingList.Depots.Select(x => x.StationNameSplit);
 
-                    var filename = ODDialogService.SaveFileDialog("Save CSV File", "csv files (*.csv)|*.csv", $"{string.Join("-", names)}.csv");
+                    var filename = ODDialogService.SaveFileDialog(Loc.Get("Save CSV File"), $"{Loc.Get("CSV files")}|*.csv", $"{string.Join("-", names)}.csv");
 
                     if (filename != null && DiscordPostCreator.CreateDepotCSV(ShoppingListResources) is Tuple<bool, string> tuple && tuple.Item1)
                     {
@@ -545,9 +546,9 @@ namespace ODEliteTracker.ViewModels
 
                 if (DiscordPostCreator.CreateColonisationPost(ShoppingList, ShoppingListResources, type))
                 {
-                    DiscordButtonText = "Post Created";
-                    notification.ShowBasicNotification(new("Clipboard", ["Construction Post", "Copied To Clipboard"], Models.Settings.NotificationOptions.CopyToClipboard));
-                    Task.Delay(4000).ContinueWith(e => { DiscordButtonText = "Create Post"; });
+                    DiscordButtonText = Loc.Get("Post Created");
+                    notification.ShowBasicNotification(new(Loc.Get("Clipboard"), [Loc.Get("Construction Post"), Loc.Get("Copied To Clipboard")], Models.Settings.NotificationOptions.CopyToClipboard));
+                    Task.Delay(4000).ContinueWith(e => { DiscordButtonText = Loc.Get("Create Post"); });
                 }
             }
             //Build Totals
@@ -555,7 +556,7 @@ namespace ODEliteTracker.ViewModels
             {
                 if (type == ColonisationPostType.CSV)
                 {
-                    var filename = ODDialogService.SaveFileDialog("Save CSV File", "csv files (*.csv)|*.csv", $"{SelectedBuild}.csv");
+                    var filename = ODDialogService.SaveFileDialog(Loc.Get("Save CSV File"), $"{Loc.Get("CSV files")}|*.csv", $"{SelectedBuild}.csv");
 
                     if (filename != null && DiscordPostCreator.CreateBuildCsv(ColonisationBuildTotals.WishListItems) is Tuple<bool, string> tuple && tuple.Item1)
                     {
@@ -566,9 +567,9 @@ namespace ODEliteTracker.ViewModels
 
                 if (DiscordPostCreator.CreateBuildPost(SelectedBuild.GetEnumDescription(), ColonisationBuildTotals.Items, type))
                 {
-                    DiscordButtonText = "Post Created";
-                    notification.ShowBasicNotification(new("Clipboard", ["Build Total Post", "Copied To Clipboard"], Models.Settings.NotificationOptions.CopyToClipboard));
-                    Task.Delay(4000).ContinueWith(e => { DiscordButtonText = "Create Post"; });
+                    DiscordButtonText = Loc.Get("Post Created");
+                    notification.ShowBasicNotification(new(Loc.Get("Clipboard"), [Loc.Get("Build Total Post"), Loc.Get("Copied To Clipboard")], Models.Settings.NotificationOptions.CopyToClipboard));
+                    Task.Delay(4000).ContinueWith(e => { DiscordButtonText = Loc.Get("Create Post"); });
                 }
             }
             //Build Wishlist
@@ -578,7 +579,7 @@ namespace ODEliteTracker.ViewModels
                 {
                     var wishlistNames = ColonisationBuildTotals.WishListBuilds.Select(x => x.Build.ToString());
 
-                    var filename = ODDialogService.SaveFileDialog("Save CSV File", "csv files (*.csv)|*.csv", $"{string.Join("-", wishlistNames)}.csv");
+                    var filename = ODDialogService.SaveFileDialog(Loc.Get("Save CSV File"), $"{Loc.Get("CSV files")}|*.csv", $"{string.Join("-", wishlistNames)}.csv");
 
                     if (filename != null && DiscordPostCreator.CreateBuildCsv(ColonisationBuildTotals.WishListItems) is Tuple<bool, string> tuple && tuple.Item1)
                     {
@@ -590,9 +591,9 @@ namespace ODEliteTracker.ViewModels
 
                 if (DiscordPostCreator.CreateBuildPost(GetWishListBuildNames(), ColonisationBuildTotals.WishListItems, type))
                 {
-                    DiscordButtonText = "Post Created";
-                    notification.ShowBasicNotification(new("Clipboard", ["Build Wishlist Post", "Copied To Clipboard"], Models.Settings.NotificationOptions.CopyToClipboard));
-                    Task.Delay(4000).ContinueWith(e => { DiscordButtonText = "Create Post"; });
+                    DiscordButtonText = Loc.Get("Post Created");
+                    notification.ShowBasicNotification(new(Loc.Get("Clipboard"), [Loc.Get("Build Wishlist Post"), Loc.Get("Copied To Clipboard")], Models.Settings.NotificationOptions.CopyToClipboard));
+                    Task.Delay(4000).ContinueWith(e => { DiscordButtonText = Loc.Get("Create Post"); });
                 }
             }
         }
@@ -612,7 +613,7 @@ namespace ODEliteTracker.ViewModels
             }
             catch (Exception)
             {
-                _ = ODDialogService.ShowNoOwner("Error", "Error Saving csv");
+                _ = ODDialogService.ShowNoOwner(Loc.Get("Error"), Loc.Get("Error Saving csv"));
             }
         }
 

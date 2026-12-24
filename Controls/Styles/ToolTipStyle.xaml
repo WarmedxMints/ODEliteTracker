@@ -8,7 +8,7 @@
         <Setter Property="Background"
                 Value="{DynamicResource CardBackground}" />
         <Setter Property="FontFamily"
-                Value="{StaticResource AppFont}" />
+                Value="{DynamicResource AppFont}" />
         <Setter Property="FontSize"
                 Value="{DynamicResource AppFontRegular}" />
     </Style>

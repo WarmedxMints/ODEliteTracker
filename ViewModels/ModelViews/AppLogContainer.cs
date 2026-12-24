@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Services;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Services;
 using ODMVVM.Commands;
 using ODMVVM.Events;
 using ODMVVM.SharedInstance;
@@ -15,10 +16,10 @@ namespace ODEliteTracker.ViewModels.ModelViews
         private readonly AppLogService _appLogService;
 
         public ObservableCollection<AppLogEntry> Entries { get; } = [];
-        public ObservableCollection<string> Categories { get; } = ["All"];
+        public ObservableCollection<string> Categories { get; } = [Loc.Get("All")];
         public ICollectionView FilteredEntries { get; }
 
-        private string _selectedCategory = "All";
+        private string _selectedCategory;
         public string SelectedCategory
         {
             get => _selectedCategory;
@@ -54,6 +55,7 @@ namespace ODEliteTracker.ViewModels.ModelViews
         public AppLogContainer(AppLogService appLogService)
         {
             _appLogService = appLogService;
+            _selectedCategory = Categories[0];
 
             // Hydrate in normal chronological order (oldest -> newest)
             foreach (var entry in _appLogService.GetHistory())
@@ -96,7 +98,7 @@ namespace ODEliteTracker.ViewModels.ModelViews
             if (ErrorsOnly && entry.Level != AppLogLevel.Error)
                 return false;
 
-            if (SelectedCategory != "All" && !string.Equals(entry.Category, SelectedCategory, StringComparison.OrdinalIgnoreCase))
+            if (SelectedCategory != Categories[0] && !string.Equals(entry.Category, SelectedCategory, StringComparison.OrdinalIgnoreCase))
                 return false;
 
             return true;

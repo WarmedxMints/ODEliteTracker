@@ -1,4 +1,5 @@
-﻿using EliteJournalReader;
+﻿using ODEliteTracker.Localisation;
+using EliteJournalReader;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Stores;
@@ -52,7 +53,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         public ObservableCollection<OrganicVariantViewModel> Variants { get; set; } = [];
         public string SystemName => Item.Body.Owner.Name;
         public string BodyName => Item.Body.BodyName;
-        public string ScanStage => Item.ScanStage.GetEnumDescription();
+        public string ScanStage => Item.ScanStage.GetText();
         public string SpeciesCodex => item.SpeciesCodex;
         public bool WasLogged => Item.WasLogged;
         public DataState DataState => item.DataState;

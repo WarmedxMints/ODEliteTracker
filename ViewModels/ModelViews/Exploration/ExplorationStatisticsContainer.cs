@@ -1,5 +1,6 @@
 ﻿using EliteJournalReader;
 using ODEliteTracker.Database;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Exploration.Statistics;
 using ODEliteTracker.Models.History;
 using ODEliteTracker.Models.Settings;
@@ -128,12 +129,12 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         #region Range
         public IReadOnlyList<StatisticsRangeOption> RangeOptions { get; } =
         [
-            new("Today", StatisticsRange.Today),
-            new("Last 7 Days", StatisticsRange.LastWeek),
-            new("Last 30 Days", StatisticsRange.LastMonth),
-            new("This Year", StatisticsRange.ThisYear),
-            new("All Time", StatisticsRange.AllTime),
-            new("Custom", StatisticsRange.Custom),
+            new(Loc.Get("Today"), StatisticsRange.Today),
+            new(Loc.Get("Last 7 Days"), StatisticsRange.LastWeek),
+            new(Loc.Get("Last 30 Days"), StatisticsRange.LastMonth),
+            new(Loc.Get("This Year"), StatisticsRange.ThisYear),
+            new(Loc.Get("All Time"), StatisticsRange.AllTime),
+            new(Loc.Get("Custom"), StatisticsRange.Custom),
         ];
 
         public GameDatePickerVM FromPicker { get; }
@@ -165,8 +166,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             }
         }
 
-        public string FromText => GetStart() <= firstDay ? "The Beginning" : GetStart().ToLocalTime().ToString(DateFormat);
-        public string ToText => Settings.To?.ToLocalTime().ToString(DateFormat) ?? "Now";
+        public string FromText => GetStart() <= firstDay ? Loc.Get("The Beginning") : GetStart().ToLocalTime().ToString(DateFormat);
+        public string ToText => Settings.To?.ToLocalTime().ToString(DateFormat) ?? Loc.Get("Now");
 
         private DateTime GetStart()
         {
@@ -240,7 +241,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         private string locationsText = string.Empty;
         public string LocationsText { get => locationsText; private set => SetProperty(ref locationsText, value); }
 
-        private string locationsTitle = "Locations";
+        private string locationsTitle = Loc.Get("Locations");
         public string LocationsTitle { get => locationsTitle; private set => SetProperty(ref locationsTitle, value); }
 
         private void OnRowSelected(StatisticRowVM row)
@@ -267,7 +268,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         private void ShowLocations()
         {
             var found = SelectedRow?.Row.Locations ?? [];
-            LocationsTitle = SelectedRow is null ? "Locations" : $"Locations - {SelectedRow.Row.Name}";
+            LocationsTitle = SelectedRow is null ? Loc.Get("Locations") : Loc.Format($"Locations - {SelectedRow.Row.Name}");
 
             // Nothing to do for most live events, and this would lose the selected place
             if (!found.SequenceEqual(locations, LocationComparer.Instance))
@@ -278,8 +279,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         private void UpdateLocationsText()
         {
             LocationsText = SelectedRow is null
-                ? "Select a line of any breakdown to list where they are"
-                : $"{LocationsView.Count:N0} listed. Right click one to copy its name or open it on Spansh";
+                ? Loc.Get("Select a line of any breakdown to list where they are")
+                : Loc.Format($"{LocationsView.Count:N0} listed. Right click one to copy its name or open it on Spansh");
         }
 
         private sealed class LocationComparer : IEqualityComparer<StatisticLocation>
@@ -337,11 +338,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
             if (to <= from)
             {
-                Status = "The start has to be before the end";
+                Status = Loc.Get("The start has to be before the end");
                 return;
             }
 
-            Status = "Loading...";
+            Status = Loc.Get("Loading...");
             var commanderId = settingsStore.SelectedCommanderID;
             var temperature = settingsStore.ExplorationViewSettings.TemperatureDisplay;
             var recent = (historyStore.GetLiveEntries().FirstOrDefault()?.TimeStamp ?? DateTime.UtcNow) - saveDelay;
@@ -377,7 +378,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             catch (Exception ex)
             {
                 appLog.Error("Exploration", "Failed to load the exploration statistics", ex);
-                Status = "Could not load the statistics, see the app log";
+                Status = Loc.Get("Could not load the statistics, see the app log");
             }
         }
 

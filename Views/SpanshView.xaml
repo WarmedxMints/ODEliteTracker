@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.SpanshView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
@@ -55,13 +56,13 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Height="40"
                             Orientation="Horizontal">
-                    <TextBlock Text="Spansh Route Parser"
+                    <TextBlock Text="{loc:Text 'Spansh Route Parser'}"
                                Foreground="{DynamicResource Header}"
                                FontSize="{DynamicResource AppFontLarge}"
                                VerticalAlignment="Center"
                                Margin="10,0,10,0" />
 
-                    <buttons:ToggleButonWithPopup ToggleButtonContent="Import"
+                    <buttons:ToggleButonWithPopup ToggleButtonContent="{loc:Text 'Import'}"
                                                   Margin="0,0,10,0"
                                                   Width="100"
                                                   Height="30">
@@ -75,44 +76,44 @@
                                         <StackPanel Orientation="Vertical" />
                                     </ItemsPanelTemplate>
                                 </Menu.ItemsPanel>
-                                <MenuItem Header="Import CSV"
+                                <MenuItem Header="{loc:Text 'Import CSV'}"
                                           Style="{DynamicResource EliteMenuStyle}"
                                           Click="ImportCSV" />
-                                <MenuItem Header="Import Json"
+                                <MenuItem Header="{loc:Text 'Import JSON'}"
                                           Style="{DynamicResource EliteMenuStyle}">
-                                    <MenuItem Header="Road To Riches Route"
+                                    <MenuItem Header="{loc:Text 'Road To Riches Route'}"
                                               Style="{DynamicResource EliteMenuStyle}"
                                               Tag="{x:Static spanshModels:SpanshRouteType.RoadToRiches}"
                                               Click="ImportJson" />
-                                    <MenuItem Header="Neutron Route"
+                                    <MenuItem Header="{loc:Text 'Neutron Route'}"
                                               Style="{DynamicResource EliteMenuStyle}"
                                               Tag="{x:Static spanshModels:SpanshRouteType.NeutronRoute}"
                                               Click="ImportJson" />
-                                    <MenuItem Header="World Type Route"
+                                    <MenuItem Header="{loc:Text 'World Type Route'}"
                                               Style="{DynamicResource EliteMenuStyle}"
                                               Tag="{x:Static spanshModels:SpanshRouteType.WorldTypeRoute}"
                                               Click="ImportJson" />
-                                    <MenuItem Header="Tourist Planner Route"
+                                    <MenuItem Header="{loc:Text 'Tourist Planner Route'}"
                                               Style="{DynamicResource EliteMenuStyle}"
                                               Tag="{x:Static spanshModels:SpanshRouteType.TouristRoute}"
                                               Click="ImportJson" />
-                                    <MenuItem Header="Fleet Carrier Route"
+                                    <MenuItem Header="{loc:Text 'Fleet Carrier Route'}"
                                               Style="{DynamicResource EliteMenuStyle}"
                                               Tag="{x:Static spanshModels:SpanshRouteType.FleetCarrier}"
                                               Click="ImportJson" />
-                                    <MenuItem Header="Galaxy Plotter Route"
+                                    <MenuItem Header="{loc:Text 'Galaxy Plotter Route'}"
                                               Style="{DynamicResource EliteMenuStyle}"
                                               Tag="{x:Static spanshModels:SpanshRouteType.GalaxyPlotter}"
                                               Click="ImportJson" />
-                                    <MenuItem Header="Exobiology Route"
+                                    <MenuItem Header="{loc:Text 'Exobiology Route'}"
                                               Style="{DynamicResource EliteMenuStyle}"
                                               Tag="{x:Static spanshModels:SpanshRouteType.Exobiology}"
                                               Click="ImportJson" />
-                                    <MenuItem Header="Colonisation Route"
+                                    <MenuItem Header="{loc:Text 'Colonisation Route'}"
                                               Style="{DynamicResource EliteMenuStyle}"
                                               Tag="{x:Static spanshModels:SpanshRouteType.Colonisation}"
                                               Click="ImportJson" />
-                                    <MenuItem Header="Trade Planner Route"
+                                    <MenuItem Header="{loc:Text 'Trade Planner Route'}"
                                               Style="{DynamicResource EliteMenuStyle}"
                                               Tag="{x:Static spanshModels:SpanshRouteType.TradePlanner}"
                                               Click="ImportJson" />
@@ -126,56 +127,56 @@
                               VerticalScrollBarVisibility="Hidden">
                     <StackPanel Orientation="Horizontal"
                                 Height="40">
-                        <Button Content="Road to Riches"
+                        <Button Content="{loc:Text 'Road To Riches'}"
                                 Command="{Binding RouteController.SetCurrentRouteTypeCommand}"
                                 CommandParameter="{x:Static spanshModels:SpanshRouteType.RoadToRiches}"
                                 Style="{DynamicResource TabButton}"
-                                Width="{StaticResource ButtonWidth}" />
-                        <Button Content="Neutron Plotter"
+                                MinWidth="{StaticResource ButtonWidth}" />
+                        <Button Content="{loc:Text 'Neutron Plotter'}"
                                 Command="{Binding RouteController.SetCurrentRouteTypeCommand}"
                                 CommandParameter="{x:Static spanshModels:SpanshRouteType.NeutronRoute}"
                                 Style="{DynamicResource TabButton}"
-                                Width="{StaticResource ButtonWidth}" />
-                        <Button Content="World Type"
+                                MinWidth="{StaticResource ButtonWidth}" />
+                        <Button Content="{loc:Text 'World Type'}"
                                 Command="{Binding RouteController.SetCurrentRouteTypeCommand}"
                                 CommandParameter="{x:Static spanshModels:SpanshRouteType.WorldTypeRoute}"
                                 Style="{DynamicResource TabButton}"
-                                Width="{StaticResource ButtonWidth}" />
-                        <Button Content="Tourist Planner"
+                                MinWidth="{StaticResource ButtonWidth}" />
+                        <Button Content="{loc:Text 'Tourist Planner'}"
                                 Command="{Binding RouteController.SetCurrentRouteTypeCommand}"
                                 CommandParameter="{x:Static spanshModels:SpanshRouteType.TouristRoute}"
                                 Style="{DynamicResource TabButton}"
-                                Width="{StaticResource ButtonWidth}" />
-                        <Button Content="Fleet Carrier"
+                                MinWidth="{StaticResource ButtonWidth}" />
+                        <Button Content="{loc:Text 'Fleet Carrier'}"
                                 Command="{Binding RouteController.SetCurrentRouteTypeCommand}"
                                 CommandParameter="{x:Static spanshModels:SpanshRouteType.FleetCarrier}"
                                 Style="{DynamicResource TabButton}"
-                                Width="{StaticResource ButtonWidth}" />
-                        <Button Content="Galaxy Plotter"
+                                MinWidth="{StaticResource ButtonWidth}" />
+                        <Button Content="{loc:Text 'Galaxy Plotter'}"
                                 Command="{Binding RouteController.SetCurrentRouteTypeCommand}"
                                 CommandParameter="{x:Static spanshModels:SpanshRouteType.GalaxyPlotter}"
                                 Style="{DynamicResource TabButton}"
-                                Width="140" />
-                        <Button Content="Exobiology"
+                                MinWidth="140" />
+                        <Button Content="{loc:Text 'Exobiology'}"
                                 Command="{Binding RouteController.SetCurrentRouteTypeCommand}"
                                 CommandParameter="{x:Static spanshModels:SpanshRouteType.Exobiology}"
                                 Style="{DynamicResource TabButton}"
-                                Width="{StaticResource ButtonWidth}" />
-                        <Button Content="Colonisation"
+                                MinWidth="{StaticResource ButtonWidth}" />
+                        <Button Content="{loc:Text 'Colonisation'}"
                                 Command="{Binding RouteController.SetCurrentRouteTypeCommand}"
                                 CommandParameter="{x:Static spanshModels:SpanshRouteType.Colonisation}"
                                 Style="{DynamicResource TabButton}"
-                                Width="{StaticResource ButtonWidth}" />
-                        <Button Content="Trade Planner"
+                                MinWidth="{StaticResource ButtonWidth}" />
+                        <Button Content="{loc:Text 'Trade Planner'}"
                                 Command="{Binding RouteController.SetCurrentRouteTypeCommand}"
                                 CommandParameter="{x:Static spanshModels:SpanshRouteType.TradePlanner}"
                                 Style="{DynamicResource TabButton}"
-                                Width="{StaticResource ButtonWidth}" />
+                                MinWidth="{StaticResource ButtonWidth}" />
                     </StackPanel>
                 </ScrollViewer>
 
                 <StackPanel Grid.Column="2">
-                    <TextBlock Text="Auto Copy to Clipboard Mode"
+                    <TextBlock Text="{loc:Text 'Auto Copy To Clipboard Mode'}"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"  />
                     <ComboBox ItemsSource="{Binding Source={StaticResource AutoCopyEnum}}"
@@ -202,7 +203,7 @@
                         Margin="5,0"
                         Padding="5"
                         Grid.Column="3"
-                        ToolTip="Open Overlay">
+                        ToolTip="{loc:Text 'Open Overlay'}">
                     <Path Data="{x:Static appcontrols:AppIcons.PopOut}"
                           Stretch="Uniform"
                           Fill="White" />
@@ -230,7 +231,7 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition />
                     </Grid.RowDefinitions>
-                    <TextBlock Text="Route Details"
+                    <TextBlock Text="{loc:Text 'Route Details'}"
                                FontSize="{DynamicResource AppFontLarge}"
                                Foreground="{DynamicResource Header}"
                                Margin="0 0 0 10"
@@ -260,7 +261,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition />
                         </Grid.RowDefinitions>
-                        <TextBlock Text="Spansh Api"
+                        <TextBlock Text="{loc:Text 'Spansh API'}"
                                    FontSize="{DynamicResource AppFontLarge}"
                                    Foreground="{DynamicResource Header}"
                                    Margin="0 0 0 10" />
@@ -298,25 +299,25 @@
                                             Grid.RowSpan="1"
                                             VerticalAlignment="Top"
                                             Visibility="{Binding ApiController.ShowWarning, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="WARNING"
+                                    <TextBlock Text="{loc:Text 'WARNING'}"
                                                FontSize="{DynamicResource AppFontLarge}"
                                                Margin="5"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center"
                                                Foreground="{DynamicResource StatusBad}" />
-                                    <TextBlock Text="No Fuel Scoop!"
+                                    <TextBlock Text="{loc:Text 'No Fuel Scoop!'}"
                                                Margin="5"
                                                Visibility="{Binding ApiController.WarnAboutScoop, Converter={StaticResource BoolToVis}}"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center"
                                                Foreground="{DynamicResource StatusBad}" />
-                                    <TextBlock Text="No DSS!"
+                                    <TextBlock Text="{loc:Text 'No DSS!'}"
                                                Margin="5"
                                                Visibility="{Binding ApiController.WarnAboutDSS, Converter={StaticResource BoolToVis}}"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center"
                                                Foreground="{DynamicResource StatusBad}" />
-                                    <TextBlock Text="No AFMU!"
+                                    <TextBlock Text="{loc:Text 'No AFMU!'}"
                                                Margin="5"
                                                Visibility="{Binding ApiController.WarnAboutAFMU, Converter={StaticResource BoolToVis}}"
                                                HorizontalAlignment="Center"
@@ -334,7 +335,7 @@
                                         Command="{Binding ApiController.ImportStatsCommand}"
                                         Style="{DynamicResource EliteStyleButton}" />
 
-                                <buttons:ToggleButonWithPopup ToggleButtonContent="Destinations"
+                                <buttons:ToggleButonWithPopup ToggleButtonContent="{loc:Text 'Destinations'}"
                                                               Grid.Row="4"
                                                               x:Name="DestinationsBtn"
                                                               IsEnabled="{Binding ApiController.CurrentApiArgs.CanImportDestinations}"
@@ -354,14 +355,14 @@
                                                     <StackPanel Orientation="Vertical" />
                                                 </ItemsPanelTemplate>
                                             </Menu.ItemsPanel>
-                                            <MenuItem Header="Import From File"
+                                            <MenuItem Header="{loc:Text 'Import From File'}"
                                                       Style="{DynamicResource EliteMenuStyle}"
                                                       Click="ImportDestinationsFromFile" />
-                                            <MenuItem Header="Import From Clipboard"
+                                            <MenuItem Header="{loc:Text 'Import From Clipboard'}"
                                                       Style="{DynamicResource EliteMenuStyle}"
                                                       Click="ImportDestinationsFromClipboard" />
                                             <Separator Style="{DynamicResource EliteSeparatorStyle}" />
-                                            <MenuItem Header="Clear List"
+                                            <MenuItem Header="{loc:Text 'Clear List'}"
                                                       Style="{DynamicResource EliteMenuStyle}"
                                                       Click="CloseDestinaionsBtn"
                                                       Command="{Binding ApiController.ClearAdditionDestinationsCommand}" />
@@ -369,7 +370,7 @@
                                     </buttons:ToggleButonWithPopup.PopupContent>
                                 </buttons:ToggleButonWithPopup>
 
-                                <Button Content="Reverse Route"
+                                <Button Content="{loc:Text 'Reverse Route'}"
                                         Grid.Row="5"
                                         HorizontalAlignment="Right"
                                         VerticalAlignment="Center"
@@ -379,7 +380,7 @@
                                         Command="{Binding ApiController.ReverseRouteCommand}"
                                         Style="{DynamicResource EliteStyleButton}" />
 
-                                <Button Content="Generate Route"
+                                <Button Content="{loc:Text 'Generate Route'}"
                                         Grid.Row="6"
                                         HorizontalAlignment="Right"
                                         VerticalAlignment="Center"
@@ -465,7 +466,7 @@
                         Margin="5"
                         Padding="5">
                     <TabControl SelectedIndex="{Binding RouteController.SelectedTab}">
-                        <TabItem Header="Spansh Route"
+                        <TabItem Header="{loc:Text 'Spansh Route'}"
                                  Style="{DynamicResource HeaderStyleTabItem }">
                             <DataGrid Style="{DynamicResource SpanshDataGrid}"
                                       HeadersVisibility="Column"
@@ -483,7 +484,7 @@
                                     <odmvvm:WpfBindingProxy x:Key="proxy"
                                                             Data="{Binding }" />
                                     <ContextMenu x:Key="RowContextMenu">
-                                        <MenuItem Header="Copy To Clipboard"
+                                        <MenuItem Header="{loc:Text 'Copy To Clipboard'}"
                                                   Style="{DynamicResource EliteMenuStyle}"
                                                   Command="{Binding Data.RouteController.CopyToClipboardCommand, Source={StaticResource proxy}}"
                                                   CommandParameter="{Binding SystemName}" />
@@ -517,14 +518,14 @@
                                     </Style>
                                 </DataGrid.ItemContainerStyle>
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="System Name"
+                                    <DataGridTextColumn Header="{loc:Text 'System Name'}"
                                                         Width="*"
                                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                         Binding="{Binding SystemName}" />
                                 </DataGrid.Columns>
                             </DataGrid>
                         </TabItem>
-                        <TabItem Header="Saved Routes"
+                        <TabItem Header="{loc:Text 'Saved Routes'}"
                                  Style="{DynamicResource HeaderStyleTabItem }">
                             <Grid>
                                 <Grid.RowDefinitions>
@@ -540,13 +541,13 @@
                                 <StackPanel Orientation="Horizontal"
                                             HorizontalAlignment="Left">
                                     <Button Style="{DynamicResource EliteStyleButton}"
-                                            Content="Load Route"
+                                            Content="{loc:Text 'Load Route'}"
                                             Width="120"
                                             Margin="5 0"
                                             Command="{Binding RouteController.LoadSavedRouteCommand}"
                                             Height="30" />
                                     <Button Style="{DynamicResource EliteStyleButton}"
-                                            Content="Delete Route"
+                                            Content="{loc:Text 'Delete Route'}"
                                             Command="{Binding RouteController.DeleteRouteCommand}"
                                             CommandParameter="{Binding RouteController.SelectedContainer}"
                                             Width="120"
@@ -556,7 +557,7 @@
                                 <StackPanel Orientation="Horizontal"
                                             HorizontalAlignment="Right"
                                             VerticalAlignment="Center">
-                                    <TextBlock Text="Filter"
+                                    <TextBlock Text="{loc:Text 'Filter'}"
                                                VerticalAlignment="Center"
                                                Foreground="{DynamicResource Header}"
                                                />
@@ -590,23 +591,23 @@
                                           HorizontalAlignment="Stretch"
                                           GridLinesVisibility="All">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Route Type"
+                                        <DataGridTextColumn Header="{loc:Text 'Route Type'}"
                                                             Width="*"
                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                             Binding="{Binding RouteType, NotifyOnSourceUpdated=True, Converter={StaticResource EnumDescriptionConverter}}" />
-                                        <DataGridTextColumn Header="From"
+                                        <DataGridTextColumn Header="{loc:Text 'From'}"
                                                             CellStyle="{DynamicResource CmdrSelectionCellLeftVertCenter}"
                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                             Binding="{Binding From, NotifyOnSourceUpdated=True}" />
-                                        <DataGridTextColumn Header="To"
+                                        <DataGridTextColumn Header="{loc:Text 'To'}"
                                                             CellStyle="{DynamicResource CmdrSelectionCellLeftVertCenter}"
                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                             Binding="{Binding To, NotifyOnSourceUpdated=True}" />
-                                        <DataGridTextColumn Header="Ship Name"
+                                        <DataGridTextColumn Header="{loc:Text 'Ship Name'}"
                                                             CellStyle="{DynamicResource CmdrSelectionCellLeftVertCenter}"
                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                             Binding="{Binding ShipNameGrid, NotifyOnSourceUpdated=True}" />
-                                        <DataGridTextColumn Header="System Count"
+                                        <DataGridTextColumn Header="{loc:Text 'System Count'}"
                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                             CellStyle="{DynamicResource CmdrSelectionCellRightVertCenter}"
                                                             Binding="{Binding SystemCount, NotifyOnSourceUpdated=True}" />
@@ -615,7 +616,7 @@
                                 </DataGrid>
                             </Grid>
                         </TabItem>
-                        <TabItem Header="Game Route"
+                        <TabItem Header="{loc:Text 'Game Route'}"
                                  Style="{DynamicResource HeaderStyleTabItem }">
                             <Grid>
                                 <Grid.RowDefinitions>
@@ -628,17 +629,17 @@
                                             Margin="5"
                                             Height="30"
                                             Command="{Binding ApiController.SetSelectedGameSystemAsSourceCommand}"
-                                            Content="Set as Source System" />
+                                            Content="{loc:Text 'Set as Source System'}" />
                                     <Button Style="{DynamicResource EliteStyleButton}"
                                             Margin="5"
                                             Height="30"
                                             Command="{Binding ApiController.SetSelectedGameSystemAsTargetCommand}"
-                                            Content="Set as Target System" />
+                                            Content="{loc:Text 'Set as Target System'}" />
                                     <Button Style="{DynamicResource EliteStyleButton}"
                                             Margin="5"
                                             Height="30"
                                             Command="{Binding ApiController.SetLastGameSystemAsTargetCommand}"
-                                            Content="Set Last as Target System" />
+                                            Content="{loc:Text 'Set Last as Target System'}" />
                                 </StackPanel>
                                 <DataGrid ItemsSource="{Binding ApiController.GameRouteSystems}"
                                           Style="{DynamicResource SpanshDataGrid}"
@@ -653,15 +654,15 @@
                                           SelectionMode="Single"
                                           GridLinesVisibility="Horizontal">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Star"
+                                        <DataGridTextColumn Header="{loc:Text 'Star'}"
                                                             Width="100"
                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                             Binding="{Binding StarClass}" />
-                                        <DataGridTextColumn Header="System Name"
+                                        <DataGridTextColumn Header="{loc:Text 'System Name'}"
                                                             Width="*"
                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                             Binding="{Binding Name}" />
-                                        <DataGridTextColumn Header="Distance"
+                                        <DataGridTextColumn Header="{loc:Text 'Distance'}"
                                                             Width="120"
                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                             CellStyle="{DynamicResource CmdrSelectionCellRight}"
@@ -671,7 +672,7 @@
                                 </DataGrid>
                             </Grid>
                         </TabItem>
-                        <TabItem Header="Ships"
+                        <TabItem Header="{loc:Text 'Ships'}"
                                  Style="{DynamicResource HeaderStyleTabItem }">
                             <Grid>
                                 <Grid.RowDefinitions>
@@ -685,26 +686,26 @@
                                           SelectionChanged="ShipGridSelectionChanged"
                                           MinRowHeight="30">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Name"
+                                        <DataGridTextColumn Header="{loc:Text 'Name'}"
                                                             Binding="{Binding Name}"
                                                             Width="*"
                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                             CellStyle="{DynamicResource CmdrSelectionCellLeftVertCenter}" />
-                                        <DataGridTextColumn Header="Ident"
+                                        <DataGridTextColumn Header="{loc:Text 'Ident'}"
                                                             Width="110"
                                                             Binding="{Binding Ident}"
                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                             CellStyle="{DynamicResource CmdrSelectionCellCenter}" />
-                                        <DataGridTextColumn Header="Model"
+                                        <DataGridTextColumn Header="{loc:Text 'Model'}"
                                                             Binding="{Binding ShipType}"
                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                             CellStyle="{DynamicResource CmdrSelectionCellLeftVertCenter}" />
-                                        <DataGridTextColumn Header="Jump Range"
+                                        <DataGridTextColumn Header="{loc:Text 'Jump Range'}"
                                                             Binding="{Binding JumpRangeFullTank, StringFormat={}{0:N2} ly}"
                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                             CellStyle="{DynamicResource CmdrSelectionCellRightVertCenter}" />
                                         <DataGridCheckBoxColumn  Binding="{Binding HasScoopBool, Mode=OneWay}"
-                                                                 Header="Scoop"
+                                                                 Header="{loc:Text 'Scoop'}"
                                                                  Width="70"
                                                                  HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                                  ElementStyle="{DynamicResource ShipListCheckBoxStyle}"
@@ -729,7 +730,7 @@
                                             Margin="10 20 10 5"
                                             Grid.Row="1">
                                     <Button Style="{DynamicResource EliteStyleButton}"
-                                            ToolTip="Open on Coriolis"
+                                            ToolTip="{loc:Text 'Open On Coriolis'}"
                                             Height="30"
                                             Width="40"
                                             Command="{Binding ApiController.OpenShipyardCommand}"
@@ -743,7 +744,7 @@
                                                Height="20" />
                                     </Button>
                                     <Button Style="{DynamicResource EliteStyleButton}"
-                                            ToolTip="Open on EDSY"
+                                            ToolTip="{loc:Text 'Open On EDSY'}"
                                             Height="30"
                                             Width="40"
                                             Command="{Binding ApiController.OpenShipyardCommand}"
@@ -757,7 +758,7 @@
                                                Height="20" />
                                     </Button>
                                     <Button Style="{DynamicResource EliteStyleButton}"
-                                            Content="Select Current Ship"
+                                            Content="{loc:Text 'Select Current Ship'}"
                                             Height="30"
                                             Width="180"
                                             Command="{Binding ApiController.SelectCurrentShipCommand}"
@@ -785,7 +786,7 @@
                             <RowDefinition />
                         </Grid.RowDefinitions>
 
-                        <TextBlock Text="Selected Ship Info"
+                        <TextBlock Text="{loc:Text 'Selected Ship Info'}"
                                    Foreground="{DynamicResource Header}"
                                    FontSize="{DynamicResource AppFontLarge}"
                                    Margin="0 0 0 10"/>
@@ -798,7 +799,7 @@
                                 Width="35"
                                 Margin="5 0"
                                 Padding="5"
-                                ToolTip="Open Overlay">
+                                ToolTip="{loc:Text 'Open Overlay'}">
                             <Path Data="{x:Static appcontrols:AppIcons.PopOut}"
                                   Stretch="Uniform"
                                   Fill="White" />
@@ -821,7 +822,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="Name"
+                                <TextBlock Text="{loc:Text 'Name'}"
                                            Grid.Column="0"
                                            Grid.Row="0"
                                            Foreground="{DynamicResource Header}"
@@ -830,7 +831,7 @@
                                            Grid.Column="0"
                                            Grid.Row="1"
                                            Margin="10" />
-                                <TextBlock Text="Ident"
+                                <TextBlock Text="{loc:Text 'Ident'}"
                                            Grid.Column="0"
                                            Grid.Row="2"
                                            Foreground="{DynamicResource Header}"
@@ -839,7 +840,7 @@
                                            Grid.Column="0"
                                            Grid.Row="3"
                                            Margin="10" />
-                                <TextBlock Text="Model"
+                                <TextBlock Text="{loc:Text 'Model'}"
                                            Grid.Column="1"
                                            Grid.Row="0"
                                            Foreground="{DynamicResource Header}"
@@ -848,7 +849,7 @@
                                            Grid.Column="1"
                                            Grid.Row="1"
                                            Margin="10" />
-                                <TextBlock Text="Cargo   |  Capacity"
+                                <TextBlock Text="{loc:Text 'Cargo   |  Capacity'}"
                                            Grid.Column="1"
                                            Grid.Row="2"
                                            Foreground="{DynamicResource Header}"
@@ -874,13 +875,13 @@
                                 <StackPanel Orientation="Horizontal"
                                             Grid.Column="2"
                                             Grid.Row="0">
-                                    <TextBlock Text="Jump Range"
+                                    <TextBlock Text="{loc:Text 'Jump Range'}"
                                                Grid.Column="1"
                                                Grid.Row="2"
                                                VerticalAlignment="Center"
                                                Foreground="{DynamicResource Header}"
                                                FontSize="{DynamicResource AppFontLarge}" />
-                                    <TextBlock Text="(Current)"
+                                    <TextBlock Text="{loc:Text '(Current)'}"
                                                Margin="5 2 0 0"
                                                VerticalAlignment="Center"
                                                Foreground="{DynamicResource Header}"
@@ -893,13 +894,13 @@
                                 <StackPanel Orientation="Horizontal"
                                             Grid.Column="2"
                                             Grid.Row="2">
-                                    <TextBlock Text="Jump Range"
+                                    <TextBlock Text="{loc:Text 'Jump Range'}"
                                                Grid.Column="1"
                                                Grid.Row="2"
                                                VerticalAlignment="Center"
                                                Foreground="{DynamicResource Header}"
                                                FontSize="{DynamicResource AppFontLarge}" />
-                                    <TextBlock Text="(Laden)"
+                                    <TextBlock Text="{loc:Text '(Laden)'}"
                                                Margin="5 2 0 0"
                                                VerticalAlignment="Center"
                                                Foreground="{DynamicResource Header}"
@@ -913,13 +914,13 @@
                                             HorizontalAlignment="Left"
                                             Grid.Column="3"
                                             Grid.Row="0">
-                                    <TextBlock Text="Total Range"
+                                    <TextBlock Text="{loc:Text 'Total Range'}"
                                                Grid.Column="1"
                                                Grid.Row="2"
                                                VerticalAlignment="Center"
                                                Foreground="{DynamicResource Header}"
                                                FontSize="{DynamicResource AppFontLarge}" />
-                                    <TextBlock Text="(Current)"
+                                    <TextBlock Text="{loc:Text '(Current)'}"
                                                Margin="5 2 0 0"
                                                VerticalAlignment="Center"
                                                Foreground="{DynamicResource Header}"
@@ -944,7 +945,7 @@
                                         <RowDefinition />
                                         <RowDefinition />
                                     </Grid.RowDefinitions>
-                                    <TextBlock Text="Scoop"
+                                    <TextBlock Text="{loc:Text 'Scoop'}"
                                                Grid.Column="0"
                                                Grid.Row="0"
                                                HorizontalAlignment="Center"

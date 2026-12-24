@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Engineering;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Engineering;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Stores;
 using ODMVVM.Controls;
@@ -53,7 +54,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
 
         public void Update(FootItemCounts counts, IReadOnlyList<MaterialNeed> needs, IReadOnlyList<string> unlocks)
         {
-            var uses = needs.Select(x => $"{x.Count} for {x.Wishlist}").ToList();
+            var uses = needs.Select(x => Loc.Format($"{x.Count} for {x.Wishlist}")).ToList();
 
             if (counts == Counts && uses.SequenceEqual(Uses) && unlocks.SequenceEqual(Unlocks))
                 return;
@@ -66,14 +67,14 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
             OnPropertyChanged(string.Empty);
         }
 
-        private static string Describe(int? count) => count?.ToString("N0") ?? "Not known";
+        private static string Describe(int? count) => count?.ToString("N0") ?? Loc.Get("Not known");
 
         //The names the game shows
         public static string GetTypeName(FootMaterialType type) => type switch
         {
-            FootMaterialType.Item => "Goods",
-            FootMaterialType.Component => "Assets",
-            _ => "Data"
+            FootMaterialType.Item => Loc.Get("Goods"),
+            FootMaterialType.Component => Loc.Get("Assets"),
+            _ => Loc.Get("Data")
         };
 
         public static ODIconKind GetIcon(FootMaterialType type) => type switch
@@ -134,7 +135,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
             if (!breakdown.SequenceEqual(Breakdown))
             {
                 Breakdown = breakdown;
-                Summary = $"{breakdown.Sum(x => x.Count):N0} held";
+                Summary = Loc.Format($"{breakdown.Sum(x => x.Count):N0} held");
                 OnPropertyChanged(nameof(Breakdown));
                 OnPropertyChanged(nameof(Summary));
             }
@@ -155,7 +156,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
             OnPropertyChanged(nameof(IsEmpty));
         }
 
-        private static string GetGroupName(FootItemGroup group) => group == FootItemGroup.Unlocks ? "Engineer unlocks" : group.ToString();
+        private static string GetGroupName(FootItemGroup group) => group == FootItemGroup.Unlocks ? Loc.Get("Engineer unlocks") : group.ToString();
     }
 
     /// <summary>The foot materials tab.</summary>
@@ -178,11 +179,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
 
             Filters =
             [
-                CreateFilter("In stock", "Leave out what you have none of", FootMaterialFilter.InStock),
-                CreateFilter("Blueprints", "Used for upgrades and modifications", FootMaterialFilter.Blueprints),
-                CreateFilter("Engineer unlocks", "Wanted by an engineer before they will work with you", FootMaterialFilter.Unlocks),
-                CreateFilter("Powerplay", "Handed in for Powerplay", FootMaterialFilter.Powerplay),
-                CreateFilter("Other", "Not used for anything above. Only lists what you have", FootMaterialFilter.Other),
+                CreateFilter(Loc.Get("In stock"), Loc.Get("Leave out what you have none of"), FootMaterialFilter.InStock),
+                CreateFilter(Loc.Get("Blueprints"), Loc.Get("Used for upgrades and modifications"), FootMaterialFilter.Blueprints),
+                CreateFilter(Loc.Get("Engineer unlocks"), Loc.Get("Wanted by an engineer before they will work with you"), FootMaterialFilter.Unlocks),
+                CreateFilter(Loc.Get("Powerplay"), Loc.Get("Handed in for Powerplay"), FootMaterialFilter.Powerplay),
+                CreateFilter(Loc.Get("Other"), Loc.Get("Not used for anything above. Only lists what you have"), FootMaterialFilter.Other),
             ];
         }
 

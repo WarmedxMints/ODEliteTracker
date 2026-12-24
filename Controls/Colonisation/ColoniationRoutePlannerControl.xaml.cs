@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.ViewModels;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.ViewModels;
 using ODEliteTracker.ViewModels.ModelViews.Colonisation;
 using ODMVVM.Services.MessageBox;
 using System.Windows;
@@ -69,7 +70,7 @@ namespace ODEliteTracker.Controls.Colonisation
         {
             if (DataContext is ColonisationRoutePlannerViewModel vm)
             {
-                var mb = ODDialogService.ShowWithOwner(Window.GetWindow(this), "Save Colonisation Route Changes?", "Warning : You have unsaved changes that will be lost!\nWould you like to save?", MessageBoxButton.YesNo);
+                var mb = ODDialogService.ShowWithOwner(Window.GetWindow(this), Loc.Get("Save Colonisation Route Changes?"), Loc.Get("Warning : You have unsaved changes that will be lost!\nWould you like to save?"), MessageBoxButton.YesNo);
 
                 if (mb == MessageBoxResult.Yes)
                 {
@@ -115,7 +116,7 @@ namespace ODEliteTracker.Controls.Colonisation
             if (vm.ParseSpanshRoute(fileName, result == MessageBoxResult.Yes))
                 return;
 
-            ODDialogService.ShowWithOwner(Window.GetWindow(this), "Error", "Unable to process JSON file");
+            ODDialogService.ShowWithOwner(Window.GetWindow(this), Loc.Get("Error"), Loc.Get("Unable to process JSON file"));
         }
 
 
@@ -123,7 +124,7 @@ namespace ODEliteTracker.Controls.Colonisation
         {
             Microsoft.Win32.OpenFileDialog ofd = new()
             {
-                Filter = "Json | *.json",
+                Filter = $"{Loc.Get("JSON files")}|*.json",
                 Multiselect = false,
             };
 
@@ -140,7 +141,7 @@ namespace ODEliteTracker.Controls.Colonisation
             if (DataContext is not ColonisationRoutePlannerViewModel vm || vm.SelectedSystem == null)
                 return;
 
-            var shouldDelete = ODDialogService.ShowWithOwner(Window.GetWindow(this), "Delete System?", $"Delete {vm.SelectedSystem.SystemName}?", MessageBoxButton.YesNo);
+            var shouldDelete = ODDialogService.ShowWithOwner(Window.GetWindow(this), Loc.Get("Delete System?"), Loc.Format($"Delete {vm.SelectedSystem.SystemName}?"), MessageBoxButton.YesNo);
 
             if (shouldDelete == MessageBoxResult.Yes)
             {
@@ -153,7 +154,7 @@ namespace ODEliteTracker.Controls.Colonisation
             if (DataContext is not ColonisationRoutePlannerViewModel vm)
                 return;
 
-            var clear = ODDialogService.ShowWithOwner(Window.GetWindow(this), "Clear Route?", $"Remove all systems in Route?", MessageBoxButton.YesNo);
+            var clear = ODDialogService.ShowWithOwner(Window.GetWindow(this), Loc.Get("Clear Route?"), Loc.Get("Remove all systems in Route?"), MessageBoxButton.YesNo);
 
             if (clear == MessageBoxResult.Yes)
             {
@@ -168,7 +169,7 @@ namespace ODEliteTracker.Controls.Colonisation
 
             Microsoft.Win32.SaveFileDialog sfd = new()
             {
-                Filter = "Json | *.json",
+                Filter = $"{Loc.Get("JSON files")}|*.json",
                 AddExtension = true,
                 DefaultExt = ".json",
                 CheckPathExists = true
@@ -182,7 +183,7 @@ namespace ODEliteTracker.Controls.Colonisation
             if (vm.SaveJson(sfd.FileName))
                 return;
 
-            _ = ODDialogService.ShowWithOwner(Window.GetWindow(this), "Error", "Error saving Json file", MessageBoxButton.OK);
+            _ = ODDialogService.ShowWithOwner(Window.GetWindow(this), Loc.Get("Error"), Loc.Get("Error saving JSON file"), MessageBoxButton.OK);
         }
 
         private void SaveCsv(object sender, RoutedEventArgs e)
@@ -192,7 +193,7 @@ namespace ODEliteTracker.Controls.Colonisation
 
             Microsoft.Win32.SaveFileDialog sfd = new()
             {
-                Filter = "csv | *.csv",
+                Filter = $"{Loc.Get("CSV files")}|*.csv",
                 AddExtension = true,
                 DefaultExt = ".csv",
                 CheckPathExists = true
@@ -206,7 +207,7 @@ namespace ODEliteTracker.Controls.Colonisation
             if (vm.SaveCSV(sfd.FileName))
                 return;
 
-            _ = ODDialogService.ShowWithOwner(Window.GetWindow(this), "Error", "Error saving CSV file", MessageBoxButton.OK);
+            _ = ODDialogService.ShowWithOwner(Window.GetWindow(this), Loc.Get("Error"), Loc.Get("Error saving CSV file"), MessageBoxButton.OK);
         }
 
         private void LoadFromJsonSave(object sender, RoutedEventArgs e)
@@ -228,12 +229,12 @@ namespace ODEliteTracker.Controls.Colonisation
             {
                 return;
             }
-            ODDialogService.ShowWithOwner(Window.GetWindow(this), "Error", "Unable to process JSON file");
+            ODDialogService.ShowWithOwner(Window.GetWindow(this), Loc.Get("Error"), Loc.Get("Unable to process JSON file"));
         }
 
         private MessageBoxResult AskIfAddToRoute()
         {
-            return ODDialogService.ShowWithOwner(Window.GetWindow(this), "Route Options", "Add to Route or Replace Current?", MessageBoxButton.YesNoCancel, "_Add", "_Replace");
+            return ODDialogService.ShowWithOwner(Window.GetWindow(this), Loc.Get("Route Options"), Loc.Get("Add to Route or Replace Current?"), MessageBoxButton.YesNoCancel, Loc.Get("_Add"), Loc.Get("_Replace"));
         }
 
         private void LoadGameNavRoute(object sender, RoutedEventArgs e)
@@ -250,7 +251,7 @@ namespace ODEliteTracker.Controls.Colonisation
             {
                 return;
             }
-            ODDialogService.ShowWithOwner(Window.GetWindow(this), "Error", "Unable to process JSON file");
+            ODDialogService.ShowWithOwner(Window.GetWindow(this), Loc.Get("Error"), Loc.Get("Unable to process JSON file"));
         }
 
         private async void CheckBodyCounts(object sender, RoutedEventArgs e)

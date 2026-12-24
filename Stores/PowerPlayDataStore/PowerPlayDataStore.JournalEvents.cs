@@ -1,5 +1,6 @@
 ﻿using EliteJournalReader;
 using EliteJournalReader.Events;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.PowerPlay;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Helpers;
@@ -67,17 +68,17 @@ namespace ODEliteTracker.Stores
                 case ShipTargetedEvent.ShipTargetedEventArgs shipTargeted: HandleShipTargeted(shipTargeted, cycle, evt.TimeStamp); break;
                 case SupercruiseDestinationDropEvent.SupercruiseDestinationDropEventArgs destinationDropEvent: HandleSupercruiseDestinationDrop(destinationDropEvent, cycle, evt.TimeStamp); break;
                 case SupercruiseEntryEvent.SupercruiseEntryEventArgs: ClearActivities(cycle); break;
-                case BountyEvent.BountyEventArgs bnty: SetActivity(cycle, "Bounties", evt.TimeStamp, bnty.Rewards.Count); break;
+                case BountyEvent.BountyEventArgs bnty: SetActivity(cycle, Loc.Later("Bounties"), evt.TimeStamp, bnty.Rewards.Count); break;
                 case FactionKillBondEvent.FactionKillBondEventArgs factionKillBond: HandleFactionKillBond(factionKillBond, cycle, evt.TimeStamp); break;
                 case MissionCompletedEvent.MissionCompletedEventArgs missionCompleted: HandleMissionCompleted(missionCompleted, cycle, evt.TimeStamp); break;
                 case DatalinkScanEvent.DatalinkScanEventArgs datalink: HandleDatalinkScan(datalink, cycle, evt.TimeStamp); break;
                 case DataScannedEvent.DataScannedEventArgs datascan: HandleDataScanned(datascan, cycle, evt.TimeStamp); break;
-                case SearchAndRescueEvent.SearchAndRescueEventArgs: SetActivity(cycle, "Search & Rescue", evt.TimeStamp); break;
+                case SearchAndRescueEvent.SearchAndRescueEventArgs: SetActivity(cycle, Loc.Later("Search & Rescue"), evt.TimeStamp); break;
                 case MarketSellEvent.MarketSellEventArgs sell: HandleMarketSell(sell, cycle, evt.TimeStamp); break;
                 case SellExplorationDataEvent.SellExplorationDataEventArgs:
-                case MultiSellExplorationDataEvent.MultiSellExplorationDataEventArgs: SetActivity(cycle, "Cartographic Data Sales", evt.TimeStamp); break;
-                case SellOrganicDataEvent.SellOrganicDataEventArgs: SetActivity(cycle, "Exobiology Sales", evt.TimeStamp); break;
-                case HoloscreenHackedEvent.HoloscreenHackedEventArgs: SetActivity(cycle, "Holoscreen Hacks", evt.TimeStamp); break;
+                case MultiSellExplorationDataEvent.MultiSellExplorationDataEventArgs: SetActivity(cycle, Loc.Later("Cartographic Data Sales"), evt.TimeStamp); break;
+                case SellOrganicDataEvent.SellOrganicDataEventArgs: SetActivity(cycle, Loc.Later("Exobiology Sales"), evt.TimeStamp); break;
+                case HoloscreenHackedEvent.HoloscreenHackedEventArgs: SetActivity(cycle, Loc.Later("Holoscreen Hacks"), evt.TimeStamp); break;
                 case DiedEvent.DiedEventArgs: ClearActivities(cycle); break;
             }
         }
@@ -232,7 +233,7 @@ namespace ODEliteTracker.Stores
         {
             if (systems.TryGetValue(currentSystemAddress, out var system))
             {
-                SetActivity(cycle, "Powerplay Deliveries", timeStamp);
+                SetActivity(cycle, Loc.Later("Powerplay Deliveries"), timeStamp);
                 var itemName = powerplayDeliver.GetTypeCollected();
 
                 if (system.CycleData.TryGetValue(cycle, out var ppData))
@@ -256,11 +257,11 @@ namespace ODEliteTracker.Stores
         {
             if (string.IsNullOrEmpty(shipTargeted.LegalStatus) && shipTargeted.LegalStatus == "Enemy")
             {
-                SetActivity(cycle, "Enemy Kill", timeStamp);
+                SetActivity(cycle, Loc.Later("Enemy Kill"), timeStamp);
                 return;
             }
             if (shipTargeted.ScanStage > 2)
-                SetActivity(cycle, "Ship Scans", timeStamp);
+                SetActivity(cycle, Loc.Later("Ship Scans"), timeStamp);
         }
 
         private void HandleSupercruiseDestinationDrop(SupercruiseDestinationDropEvent.SupercruiseDestinationDropEventArgs destinationDropEvent, DateTime cycle, DateTime timeStamp)
@@ -268,7 +269,7 @@ namespace ODEliteTracker.Stores
             if (destinationDropEvent.Type.StartsWith("$Warzone_Powerplay"))
             {
                 inPowerplayCZ = true;
-                SetActivity(cycle, "Enemy CZ Kills", timeStamp);
+                SetActivity(cycle, Loc.Later("Enemy CZ Kills"), timeStamp);
             }
         }
 
@@ -276,7 +277,7 @@ namespace ODEliteTracker.Stores
         {
             if (string.Equals(factionKillBond.AwardingFaction, pledgeData?.Power))
             {
-                SetActivity(cycle, "Enemy CZ Kills", timeStamp);
+                SetActivity(cycle, Loc.Later("Enemy CZ Kills"), timeStamp);
             }
         }
 
@@ -284,42 +285,42 @@ namespace ODEliteTracker.Stores
         {
             if (missionCompleted.Name.Contains("Mission_Altruism"))
             {
-                SetActivity(cycle, "Donations", timeStamp);
+                SetActivity(cycle, Loc.Later("Donations"), timeStamp);
                 return;
             }
 
             if (missionCompleted.Name.Contains("Mission_OnFoot_RebootRestore"))
             {
-                SetActivity(cycle, "Settlement Restore", timeStamp);
+                SetActivity(cycle, Loc.Later("Settlement Restore"), timeStamp);
             }
         }
 
         private void HandleDatalinkScan(DatalinkScanEvent.DatalinkScanEventArgs datalink, DateTime cycle, DateTime timeStamp)
         {
             if (datalink.Message.Contains("$Datascan_ShipUplink;"))
-                SetActivity(cycle, "Data Link Scans", timeStamp);
+                SetActivity(cycle, Loc.Later("Data Link Scans"), timeStamp);
         }
 
         private void HandleDataScanned(DataScannedEvent.DataScannedEventArgs datascan, DateTime cycle, DateTime timeStamp)
         {
             if (datascan.Type.Contains("$Datascan_ShipUplink;"))
-                SetActivity(cycle, "Data Link Scans", timeStamp);
+                SetActivity(cycle, Loc.Later("Data Link Scans"), timeStamp);
         }
 
         private void HandleMarketSell(MarketSellEvent.MarketSellEventArgs sell, DateTime cycle, DateTime timeStamp)
         {
             if (sell.AvgPricePaid == 0)
             {
-                SetActivity(cycle, "Mined Ore Sales", timeStamp);
+                SetActivity(cycle, Loc.Later("Mined Ore Sales"), timeStamp);
                 return;
             }
 
             if (EliteCommodityHelpers.IsRare(sell.Type))
             {
-                SetActivity(cycle, "Rare Good Sales", timeStamp);
+                SetActivity(cycle, Loc.Later("Rare Good Sales"), timeStamp);
                 return;
             }
-            SetActivity(cycle, "Market Sales", timeStamp);
+            SetActivity(cycle, Loc.Later("Market Sales"), timeStamp);
         }
     }
 }

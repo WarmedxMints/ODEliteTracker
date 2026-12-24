@@ -1,6 +1,7 @@
-﻿<UserControl x:Class="ODEliteTracker.Views.ColonisationView"
+<UserControl x:Class="ODEliteTracker.Views.ColonisationView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -46,17 +47,17 @@
                             Background="{DynamicResource CardBackground}"
                             Margin="5"
                             Padding="5">
-                    <TabItem Header="Active">
+                    <TabItem Header="{loc:Text 'Active'}">
                         <colonisation:DepotList Depots="{Binding ActiveDepots}"
                                                 SelectedDepot="{Binding SelectedDepot}"
                                                 SelectDepotCommand="{Binding SetSelectedDepotCommand}" />
                     </TabItem>
-                    <TabItem Header="Inactive">
+                    <TabItem Header="{loc:Text 'Inactive'}">
                         <colonisation:DepotList Depots="{Binding InactiveDepots}"
                                                 SelectedDepot="{Binding SelectedDepot}"
                                                 SelectDepotCommand="{Binding SetSelectedDepotCommand}" />
                     </TabItem>
-                    <TabItem Header="Your Systems">
+                    <TabItem Header="{loc:Text 'Your Systems'}">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition />
@@ -158,7 +159,7 @@
                             </ListBox>
                         </Grid>
                     </TabItem>
-                    <TabItem Header="Resource">
+                    <TabItem Header="{loc:Text 'Resource'}">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -174,7 +175,7 @@
                                        Grid.Row="1"
                                        FontSize="{DynamicResource AppFontLarge}"
                                        Foreground="{DynamicResource Header}" />
-                            <TextBlock Text="Previously Purchased Locations"
+                            <TextBlock Text="{loc:Text 'Previously Purchased Locations'}"
                                        Grid.Row="3"
                                        FontSize="{DynamicResource AppFontSmall}"
                                        Foreground="{DynamicResource Header}" />
@@ -206,7 +207,7 @@
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Header="Location"
+                                    <DataGridTemplateColumn Header="{loc:Text 'Location'}"
                                                             Width="*"
                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}">
                                         <DataGridTemplateColumn.CellTemplate>
@@ -218,7 +219,7 @@
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Header="Info"
+                                    <DataGridTemplateColumn Header="{loc:Text 'Info'}"
                                                             Width="100"
                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}">
                                         <DataGridTemplateColumn.CellTemplate>
@@ -282,13 +283,13 @@
                                   AutoGenerateColumns="False"
                                   HorizontalAlignment="Center">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Commodity"
+                                <DataGridTextColumn Header="{loc:Text 'Commodity'}"
                                                     Width="*"
                                                     MinWidth="250"
                                                     HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                     ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                     Binding="{Binding Name}" />
-                                <DataGridTextColumn Header="Count"
+                                <DataGridTextColumn Header="{loc:Text 'Count'}"
                                                     MinWidth="100"
                                                     HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                     ElementStyle="{DynamicResource DataGridElementRightMargin}"
@@ -309,7 +310,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition />
                         </Grid.RowDefinitions>
-                        <TextBlock Text="Carrier Selection"
+                        <TextBlock Text="{loc:Text 'Carrier Selection'}"
                                    FontSize="{DynamicResource AppFontLarge}"
                                    Foreground="{DynamicResource Header}" />
                         <buttons:SwitchToggleButton HorizontalAlignment="Center"
@@ -319,9 +320,9 @@
                                                     HorizontalContentAlignment="Left"
                                                     VerticalContentAlignment="Center"
                                                     IsChecked="{Binding CarrierSelect}"
-                                                    ToolTip="Selects the carrier in use for Colonisation and Trade Views"
-                                                    OffText="Personal Carrier"
-                                                    OnText="Squadron Carrier" />
+                                                    ToolTip="{loc:Text 'Selects the carrier in use for Colonisation and Trade Views'}"
+                                                    OffText="{loc:Text 'Personal Carrier'}"
+                                                    OnText="{loc:Text 'Squadron Carrier'}" />
                     </Grid>
                 </Border>
             </Grid>
@@ -338,7 +339,7 @@
                         Margin="5,5,5,5"
                         Padding="5">
                     <TabControl SelectedIndex="{Binding SelectedDepotTab, Converter={StaticResource ColonisationTabConverter}}">
-                        <TabItem Header="Selected Depot">
+                        <TabItem Header="{loc:Text 'Selected Depot'}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
@@ -384,9 +385,9 @@
                                                                            Command="{Binding CreatePostCommand}"
                                                                            Height="30" />
 
-                                        <TextBlock Text="Commodity Sorting "
+                                        <TextBlock Text="{loc:Text 'Commodity Sorting '}"
                                                    VerticalAlignment="Center" />
-                                        <ComboBox ItemsSource="{Binding Source={StaticResource CommodityEnum}}"
+                                        <ComboBox ItemsSource="{Binding Source={StaticResource CommodityEnum}}" ItemTemplate="{StaticResource EnumTextTemplate}"
                                                   SelectedItem="{Binding CommoditySorting}"
                                                   Margin="5,0,10,0"
                                                   Grid.Column="2"
@@ -401,7 +402,7 @@
                                                 Width="35"
                                                 Margin="5,0"
                                                 Padding="5"
-                                                ToolTip="Open Overlay">
+                                                ToolTip="{loc:Text 'Open Overlay'}">
                                             <Path Data="{x:Static controls:AppIcons.PopOut}"
                                                   Stretch="Uniform"
                                                   Fill="White" />
@@ -412,7 +413,7 @@
                                                 Width="35"
                                                 Margin="0,0,5,0"
                                                 Padding="2,0,0,0"
-                                                ToolTip="Add/Remove From Shopping List">
+                                                ToolTip="{loc:Text 'Add/Remove From Shopping List'}">
                                             <Path Data="{x:Static controls:AppIcons.ShoppingCart}"
                                                   Stretch="Uniform"
                                                   Fill="White" />
@@ -428,7 +429,7 @@
                                     <TextBlock Text="{Binding SelectedDepot.StationNameSplit}"
                                                Grid.ColumnSpan="2"
                                                Grid.Row="1" />
-                                    <TextBlock Text="{Binding SelectedDepot.BuildType}"
+                                    <TextBlock Text="{Binding SelectedDepot.BuildTypeText}"
                                                Grid.ColumnSpan="2"
                                                Grid.Row="2" />
                                     <Grid Grid.Row="3"
@@ -440,7 +441,7 @@
                                             <ColumnDefinition  Width="Auto" />
                                             <ColumnDefinition  Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="Progress"
+                                        <TextBlock Text="{loc:Text 'Progress'}"
                                                    Margin="0,0,10,0"
                                                    Grid.Column="0" />
                                         <TextBlock Text="{Binding SelectedDepot.Progress}"
@@ -450,7 +451,7 @@
                                                    Margin="0,0,10,0"
                                                    Grid.Column="2" />
 
-                                        <TextBlock Text="Total"
+                                        <TextBlock Text="{loc:Text 'Total'}"
                                                    Margin="0,0,10,0"
                                                    Grid.Column="3" />
                                         <TextBlock Text="{Binding SelectedDepot.TotalRemaining}"
@@ -476,43 +477,43 @@
                                           AutoGenerateColumns="False"
                                           HorizontalAlignment="Center">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Commodity"
+                                        <DataGridTextColumn Header="{loc:Text 'Commodity'}"
                                                             MinWidth="250"
                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                             ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                             Binding="{Binding LocalName}" />
-                                        <DataGridTextColumn Header="Category"
+                                        <DataGridTextColumn Header="{loc:Text 'Category'}"
                                                             MinWidth="180"
                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                             ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                             Binding="{Binding Category}" />
-                                        <DataGridTextColumn Header="Previously Purchased From"
+                                        <DataGridTextColumn Header="{loc:Text 'Previously Purchased From'}"
                                                             MinWidth="250"
                                                             Width="*"
                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                             ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                             Binding="{Binding FirstPurchase}" />
-                                        <DataGridTextColumn Header="Total"
+                                        <DataGridTextColumn Header="{loc:Text 'Total'}"
                                                             MinWidth="100"
                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                             ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                             Binding="{Binding Required}" />
-                                        <DataGridTextColumn Header="Carrier Stock"
+                                        <DataGridTextColumn Header="{loc:Text 'Carrier Stock'}"
                                                             MinWidth="100"
                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                             ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                             Binding="{Binding CarrierStock}" />
-                                        <DataGridTextColumn Header="Carrier Diff"
+                                        <DataGridTextColumn Header="{loc:Text 'Carrier Diff'}"
                                                             MinWidth="100"
                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                             ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                             Binding="{Binding CarrierStockDiff}" />
-                                        <DataGridTextColumn Header="Delivered"
+                                        <DataGridTextColumn Header="{loc:Text 'Delivered'}"
                                                             MinWidth="100"
                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                             ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                             Binding="{Binding Delivered}" />
-                                        <DataGridTextColumn Header="Remaining"
+                                        <DataGridTextColumn Header="{loc:Text 'Remaining'}"
                                                             MinWidth="100"
                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                             ElementStyle="{DynamicResource DataGridElementRightMargin}"
@@ -521,7 +522,7 @@
                                 </DataGrid>
                             </Grid>
                         </TabItem>
-                        <TabItem Header="Shopping List">
+                        <TabItem Header="{loc:Text 'Shopping List'}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="35" />
@@ -536,7 +537,7 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
 
-                                    <TextBlock Text="Depots"
+                                    <TextBlock Text="{loc:Text 'Depots'}"
                                                FontSize="{DynamicResource AppFontExLarge}"
                                                Margin="5"
                                                Foreground="{DynamicResource Header}" />
@@ -546,9 +547,9 @@
                                         <buttons:ColonisationDiscordButton Text="{Binding DiscordButtonText}"
                                                                            Command="{Binding CreatePostCommand}"
                                                                            Height="30" />
-                                        <TextBlock Text="Commodity Sorting "
+                                        <TextBlock Text="{loc:Text 'Commodity Sorting '}"
                                                    VerticalAlignment="Center" />
-                                        <ComboBox ItemsSource="{Binding Source={StaticResource CommodityEnum}}"
+                                        <ComboBox ItemsSource="{Binding Source={StaticResource CommodityEnum}}" ItemTemplate="{StaticResource EnumTextTemplate}"
                                                   SelectedItem="{Binding ShoppingListCommoditySorting}"
                                                   Margin="5,0,10,0"
                                                   Grid.Column="2"
@@ -563,7 +564,7 @@
                                                 Width="35"
                                                 Margin="0,0,5,0"
                                                 Padding="5"
-                                                ToolTip="Open Overlay">
+                                                ToolTip="{loc:Text 'Open Overlay'}">
                                             <Path Data="{x:Static controls:AppIcons.PopOut}"
                                                   Stretch="Uniform"
                                                   Fill="White" />
@@ -587,12 +588,12 @@
                                           AutoGenerateColumns="False"
                                           HorizontalAlignment="Center">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="System Name"
+                                        <DataGridTextColumn Header="{loc:Text 'System Name'}"
                                                             MinWidth="250"
                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                             ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                             Binding="{Binding SystemNameText}" />
-                                        <DataGridTextColumn Header="Station Name"
+                                        <DataGridTextColumn Header="{loc:Text 'Station Name'}"
                                                             MinWidth="250"
                                                             Width="*"
                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
@@ -608,7 +609,7 @@
                                                             Margin="2"
                                                             Width="25"
                                                             Height="25"
-                                                            ToolTip="Remove From Shopping List" />
+                                                            ToolTip="{loc:Text 'Remove From Shopping List'}" />
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
@@ -644,33 +645,33 @@
                                           HeadersVisibility="Column"
                                           AutoGenerateColumns="False">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Commodity"
+                                        <DataGridTextColumn Header="{loc:Text 'Commodity'}"
                                                             MinWidth="250"
                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                             ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                             Binding="{Binding LocalName}" />
-                                        <DataGridTextColumn Header="Category"
+                                        <DataGridTextColumn Header="{loc:Text 'Category'}"
                                                             MinWidth="180"
                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                             ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                             Binding="{Binding Category}" />
-                                        <DataGridTextColumn Header="Previously Purchased From"
+                                        <DataGridTextColumn Header="{loc:Text 'Previously Purchased From'}"
                                                             MinWidth="250"
                                                             Width="*"
                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                             ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                             Binding="{Binding FirstPurchase}" />
-                                        <DataGridTextColumn Header="Carrier Stock"
+                                        <DataGridTextColumn Header="{loc:Text 'Carrier Stock'}"
                                                             MinWidth="150"
                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                             ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                             Binding="{Binding CarrierStock}" />
-                                        <DataGridTextColumn Header="Carrier Diff"
+                                        <DataGridTextColumn Header="{loc:Text 'Carrier Diff'}"
                                                             MinWidth="150"
                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                             ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                             Binding="{Binding CarrierStockDiff}" />
-                                        <DataGridTextColumn Header="Remaining"
+                                        <DataGridTextColumn Header="{loc:Text 'Remaining'}"
                                                             MinWidth="100"
                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                             ElementStyle="{DynamicResource DataGridElementRightMargin}"
@@ -679,7 +680,7 @@
                                 </DataGrid>
                             </Grid>
                         </TabItem>
-                        <TabItem Header="Market Watchlist">
+                        <TabItem Header="{loc:Text 'Market Watchlist'}">
                             <Grid DataContext="{Binding WatchListController}">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
@@ -693,16 +694,16 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
 
-                                    <TextBlock Text="Markets"
+                                    <TextBlock Text="{loc:Text 'Markets'}"
                                                FontSize="{DynamicResource AppFontLarge}"
                                                Margin="5"
                                                Foreground="{DynamicResource Header}" />
 
                                     <StackPanel Grid.Column="1"
                                                 Orientation="Horizontal">
-                                        <TextBlock Text="Commodity Sorting "
+                                        <TextBlock Text="{loc:Text 'Commodity Sorting '}"
                                                    VerticalAlignment="Center" />
-                                        <ComboBox ItemsSource="{Binding Source={StaticResource CommodityEnum}}"
+                                        <ComboBox ItemsSource="{Binding Source={StaticResource CommodityEnum}}" ItemTemplate="{StaticResource EnumTextTemplate}"
                                                   SelectedItem="{Binding WatchedMarketSorting}"
                                                   Margin="5,0,10,0"
                                                   Grid.Column="2"
@@ -717,7 +718,7 @@
                                                 Width="35"
                                                 Margin="0,0,5,0"
                                                 Padding="5"
-                                                ToolTip="Open Overlay">
+                                                ToolTip="{loc:Text 'Open Overlay'}">
                                             <Path Data="{x:Static controls:AppIcons.PopOut}"
                                                   Stretch="Uniform"
                                                   Fill="White" />
@@ -737,13 +738,13 @@
                                     <Button Command="{Binding AddRemoveWatchedMarketsCommand}"
                                             CommandParameter="{Binding SelectedWatchedMarket.MarketId}"
                                             Style="{DynamicResource EliteStyleButton}"
-                                            Content="Remove From Watchlist"
+                                            Content="{loc:Text 'Remove From Watchlist'}"
                                             Margin="2"
                                             Width="200"
                                             Height="30"
                                             Grid.Column="1"
                                             HorizontalAlignment="Right"
-                                            ToolTip="Remove From Watched List" />
+                                            ToolTip="{loc:Text 'Remove From Watched List'}" />
                                 </Grid>
 
                                 <DataGrid ItemsSource="{Binding SelectedWatchedMarketCommodities}"
@@ -762,17 +763,17 @@
                                           HeadersVisibility="Column"
                                           AutoGenerateColumns="False">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Commodity"
+                                        <DataGridTextColumn Header="{loc:Text 'Commodity'}"
                                                             MinWidth="250"
                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                             ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                             Binding="{Binding Name_Localised}" />
-                                        <DataGridTextColumn Header="Category"
+                                        <DataGridTextColumn Header="{loc:Text 'Category'}"
                                                             Width="*"
                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                             ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                             Binding="{Binding Category_Localised}" />
-                                        <DataGridTextColumn Header="Demand"
+                                        <DataGridTextColumn Header="{loc:Text 'Demand'}"
                                                             MinWidth="100"
                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                             ElementStyle="{DynamicResource DataGridElementRightMargin}"
@@ -790,7 +791,7 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="100" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Total"
+                                    <TextBlock Text="{loc:Text 'Total'}"
                                                Margin="1" />
 
                                     <TextBlock Text="{Binding ElementName=Root, Path=DataContext.EstimatedTrips}"
@@ -805,7 +806,7 @@
                                 </Grid>
                             </Grid>
                         </TabItem>
-                        <TabItem Header="Build Totals">
+                        <TabItem Header="{loc:Text 'Build Totals'}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
@@ -831,8 +832,8 @@
                                                 Height="35"
                                                 Margin="5,0">
                                             <Button.ToolTip>
-                                                <TextBlock Text="Remove From Wishlist"
-                                                           FontFamily="{StaticResource AppFont}" />
+                                                <TextBlock Text="{loc:Text 'Remove From Wishlist'}"
+                                                           FontFamily="{DynamicResource AppFont}" />
                                             </Button.ToolTip>
                                             <icons:ODIcon Kind="Remove" />
                                         </Button>
@@ -843,8 +844,8 @@
                                                 Height="35"
                                                 Margin="5,0">
                                             <Button.ToolTip>
-                                                <TextBlock Text="Add To Wishlist"
-                                                           FontFamily="{StaticResource AppFont}" />
+                                                <TextBlock Text="{loc:Text 'Add To Wishlist'}"
+                                                           FontFamily="{DynamicResource AppFont}" />
                                             </Button.ToolTip>
                                             <icons:ODIcon Kind="Add" />
                                         </Button>
@@ -858,9 +859,9 @@
                                         <buttons:ColonisationDiscordButton Text="{Binding DiscordButtonText}"
                                                                            Command="{Binding CreatePostCommand}"
                                                                            Height="30" />
-                                        <TextBlock Text="Commodity Sorting "
+                                        <TextBlock Text="{loc:Text 'Commodity Sorting '}"
                                                    VerticalAlignment="Center" />
-                                        <ComboBox ItemsSource="{Binding Source={StaticResource BuildSortingEnum}}"
+                                        <ComboBox ItemsSource="{Binding Source={StaticResource BuildSortingEnum}}" ItemTemplate="{StaticResource EnumTextTemplate}"
                                                   SelectedItem="{Binding BuildItemSorting}"
                                                   Margin="5,0,10,0"
                                                   Grid.Column="2"
@@ -916,11 +917,11 @@
                                                     <Grid Grid.Row="0">
                                                         <Grid.ColumnDefinitions>
                                                             <ColumnDefinition />
-                                                            <ColumnDefinition Width="50" />
-                                                            <ColumnDefinition Width="50" />
-                                                            <ColumnDefinition Width="50" />
-                                                            <ColumnDefinition Width="50" />
-                                                            <ColumnDefinition Width="50" />
+                                                            <ColumnDefinition Width="Auto" MinWidth="50" />
+                                                            <ColumnDefinition Width="Auto" MinWidth="50" />
+                                                            <ColumnDefinition Width="Auto" MinWidth="50" />
+                                                            <ColumnDefinition Width="Auto" MinWidth="50" />
+                                                            <ColumnDefinition Width="Auto" MinWidth="50" />
                                                         </Grid.ColumnDefinitions>
 
                                                         <StackPanel Orientation="Vertical"
@@ -936,7 +937,7 @@
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Grid.Column="1">
-                                                            <TextBlock Text="Tier"
+                                                            <TextBlock Text="{loc:Text 'Tier'}"
                                                                        FontWeight="Bold"
                                                                        HorizontalAlignment="Center" />
                                                             <TextBlock Text="{Binding Tier}"
@@ -946,7 +947,7 @@
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Grid.Column="2">
-                                                            <TextBlock Text="Pads"
+                                                            <TextBlock Text="{loc:Text 'Pads'}"
                                                                        FontWeight="Bold"
                                                                        HorizontalAlignment="Center" />
                                                             <TextBlock Text="{Binding Pad}"
@@ -956,7 +957,7 @@
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Grid.Column="3">
-                                                            <TextBlock Text="Cost"
+                                                            <TextBlock Text="{loc:Text 'Cost'}"
                                                                        FontWeight="Bold"
                                                                        HorizontalAlignment="Center" />
                                                             <TextBlock Text="{Binding PointCost}"
@@ -966,7 +967,7 @@
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Grid.Column="4">
-                                                            <TextBlock Text="Gain"
+                                                            <TextBlock Text="{loc:Text 'Gain'}"
                                                                        FontWeight="Bold"
                                                                        HorizontalAlignment="Center" />
                                                             <TextBlock Text="{Binding PointGain}"
@@ -976,7 +977,7 @@
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Grid.Column="5">
-                                                            <TextBlock Text="Score"
+                                                            <TextBlock Text="{loc:Text 'Score'}"
                                                                        FontWeight="Bold"
                                                                        HorizontalAlignment="Center" />
                                                             <TextBlock Text="{Binding Score}"
@@ -988,18 +989,18 @@
                                                     <Grid Grid.Row="1">
                                                         <Grid.ColumnDefinitions>
                                                             <ColumnDefinition />
-                                                            <ColumnDefinition Width="50" />
-                                                            <ColumnDefinition Width="60" />
-                                                            <ColumnDefinition Width="70" />
-                                                            <ColumnDefinition Width="60" />
-                                                            <ColumnDefinition Width="50" />
-                                                            <ColumnDefinition Width="50" />
-                                                            <ColumnDefinition Width="50" />
+                                                            <ColumnDefinition Width="Auto" MinWidth="50" />
+                                                            <ColumnDefinition Width="Auto" MinWidth="60" />
+                                                            <ColumnDefinition Width="Auto" MinWidth="70" />
+                                                            <ColumnDefinition Width="Auto" MinWidth="60" />
+                                                            <ColumnDefinition Width="Auto" MinWidth="50" />
+                                                            <ColumnDefinition Width="Auto" MinWidth="50" />
+                                                            <ColumnDefinition Width="Auto" MinWidth="50" />
                                                         </Grid.ColumnDefinitions>
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Margin="0,0,10,0">
-                                                            <TextBlock Text="Economy"
+                                                            <TextBlock Text="{loc:Text 'Economy'}"
                                                                        FontWeight="Bold"
                                                                        FontSize="{DynamicResource AppFontSmall}" />
                                                             <StackPanel Orientation="Horizontal">
@@ -1007,14 +1008,14 @@
                                                                            Height="10"
                                                                            Margin="0,0,5,0"
                                                                            Style="{StaticResource AssetEconomyRectange}" />
-                                                                <TextBlock Text="{Binding Economy}"
+                                                                <TextBlock Text="{Binding Economy, Converter={StaticResource EnumDescriptionConverter}}"
                                                                            FontSize="{DynamicResource AppFontSmall}" />
                                                             </StackPanel>
                                                         </StackPanel>
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Grid.Column="1">
-                                                            <TextBlock Text="Pop"
+                                                            <TextBlock Text="{loc:Text 'Pop'}"
                                                                        FontWeight="Bold"
                                                                        FontSize="{DynamicResource AppFontSmall}"
                                                                        HorizontalAlignment="Center" />
@@ -1026,7 +1027,7 @@
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Grid.Column="2">
-                                                            <TextBlock Text="Max Pop"
+                                                            <TextBlock Text="{loc:Text 'Max Pop'}"
                                                                        FontWeight="Bold"
                                                                        FontSize="{DynamicResource AppFontSmall}"
                                                                        HorizontalAlignment="Center" />
@@ -1038,7 +1039,7 @@
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Grid.Column="3">
-                                                            <TextBlock Text="Security"
+                                                            <TextBlock Text="{loc:Text 'Security'}"
                                                                        FontWeight="Bold"
                                                                        FontSize="{DynamicResource AppFontSmall}"
                                                                        HorizontalAlignment="Center" />
@@ -1050,7 +1051,7 @@
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Grid.Column="4">
-                                                            <TextBlock Text="Wealth"
+                                                            <TextBlock Text="{loc:Text 'Wealth'}"
                                                                        FontWeight="Bold"
                                                                        FontSize="{DynamicResource AppFontSmall}"
                                                                        HorizontalAlignment="Center" />
@@ -1062,7 +1063,7 @@
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Grid.Column="5">
-                                                            <TextBlock Text="Tech"
+                                                            <TextBlock Text="{loc:Text 'Tech'}"
                                                                        FontWeight="Bold"
                                                                        FontSize="{DynamicResource AppFontSmall}"
                                                                        HorizontalAlignment="Center" />
@@ -1074,7 +1075,7 @@
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Grid.Column="6">
-                                                            <TextBlock Text="SoL"
+                                                            <TextBlock Text="{loc:Text 'SoL'}"
                                                                        FontWeight="Bold"
                                                                        FontSize="{DynamicResource AppFontSmall}"
                                                                        HorizontalAlignment="Center" />
@@ -1086,7 +1087,7 @@
 
                                                         <StackPanel Orientation="Vertical"
                                                                     Grid.Column="7">
-                                                            <TextBlock Text="Dev"
+                                                            <TextBlock Text="{loc:Text 'Dev'}"
                                                                        FontWeight="Bold"
                                                                        FontSize="{DynamicResource AppFontSmall}"
                                                                        HorizontalAlignment="Center" />
@@ -1116,27 +1117,27 @@
                                               AutoGenerateColumns="False"
                                               HorizontalAlignment="Center">
                                         <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Commodity"
+                                            <DataGridTextColumn Header="{loc:Text 'Commodity'}"
                                                                 MinWidth="250"
                                                                 HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                                 ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                                 Binding="{Binding Name}" />
-                                            <DataGridTextColumn Header="Category"
+                                            <DataGridTextColumn Header="{loc:Text 'Category'}"
                                                                 Width="*"
                                                                 HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                                 ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                                 Binding="{Binding Category}" />
-                                            <DataGridTextColumn Header="Carrier Stock"
+                                            <DataGridTextColumn Header="{loc:Text 'Carrier Stock'}"
                                                                 MinWidth="130"
                                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                                 Binding="{Binding CarrierStock}" />
-                                            <DataGridTextColumn Header="Carrier Diff"
+                                            <DataGridTextColumn Header="{loc:Text 'Carrier Diff'}"
                                                                 MinWidth="100"
                                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                                 Binding="{Binding CarrierStockDifference}" />
-                                            <DataGridTextColumn Header="Required"
+                                            <DataGridTextColumn Header="{loc:Text 'Required'}"
                                                                 MinWidth="100"
                                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}"
@@ -1150,7 +1151,7 @@
                                             VerticalAlignment="Top"
                                             Margin="25,0"
                                             Grid.Row="3">
-                                    <TextBlock Text="Total"
+                                    <TextBlock Text="{loc:Text 'Total'}"
                                                Margin="10,0"
                                                VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding ColonisationBuildTotals.Total}"
@@ -1158,7 +1159,7 @@
                                 </StackPanel>
                             </Grid>
                         </TabItem>
-                        <TabItem Header="Build Wishlist">
+                        <TabItem Header="{loc:Text 'Build Wishlist'}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
@@ -1171,7 +1172,7 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
 
-                                    <TextBlock Text="Build Wishlist"
+                                    <TextBlock Text="{loc:Text 'Build Wishlist'}"
                                                FontSize="{DynamicResource AppFontLarge}"
                                                Margin="5"
                                                Foreground="{DynamicResource Header}" />
@@ -1181,9 +1182,9 @@
                                         <buttons:ColonisationDiscordButton Text="{Binding DiscordButtonText}"
                                                                            Command="{Binding CreatePostCommand}"
                                                                            Height="30" />
-                                        <TextBlock Text="Commodity Sorting "
+                                        <TextBlock Text="{loc:Text 'Commodity Sorting '}"
                                                    VerticalAlignment="Center" />
-                                        <ComboBox ItemsSource="{Binding Source={StaticResource BuildSortingEnum}}"
+                                        <ComboBox ItemsSource="{Binding Source={StaticResource BuildSortingEnum}}" ItemTemplate="{StaticResource EnumTextTemplate}"
                                                   SelectedItem="{Binding BuildItemSorting}"
                                                   Margin="5,0,10,0"
                                                   Grid.Column="2"
@@ -1212,7 +1213,7 @@
                                             <colonisation:AssetSelectionMenu Command="{Binding AddBuildToWishList}"
                                                                              IsChecked="{Binding ColonisationBuildTotals.MenuOpen, Mode=TwoWay}"
                                                                              VerticalAlignment="Center" />
-                                            <TextBlock Text="Add To Wishlist"
+                                            <TextBlock Text="{loc:Text 'Add To Wishlist'}"
                                                        VerticalAlignment="Center"
                                                        Margin="5,0" />
                                         </StackPanel>
@@ -1231,13 +1232,13 @@
                                                   AutoGenerateColumns="False"
                                                   HorizontalAlignment="Center">
                                             <DataGrid.Columns>
-                                                <DataGridTextColumn Header="Build"
+                                                <DataGridTextColumn Header="{loc:Text 'Build'}"
                                                                     MinWidth="250"
                                                                     Width="*"
                                                                     HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                                     ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                                     Binding="{Binding BuildName}" />
-                                                <DataGridTextColumn Header="Qty"
+                                                <DataGridTextColumn Header="{loc:Text 'Qty'}"
                                                                     Width="40"
                                                                     HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                                     ElementStyle="{DynamicResource DataGridElementRightMargin}"
@@ -1285,27 +1286,27 @@
                                               HeadersVisibility="Column"
                                               AutoGenerateColumns="False">
                                         <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Commodity"
+                                            <DataGridTextColumn Header="{loc:Text 'Commodity'}"
                                                                 MinWidth="250"
                                                                 HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                                 ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                                 Binding="{Binding Name}" />
-                                            <DataGridTextColumn Header="Category"
+                                            <DataGridTextColumn Header="{loc:Text 'Category'}"
                                                                 Width="*"
                                                                 HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                                 ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                                 Binding="{Binding Category}" />
-                                            <DataGridTextColumn Header="Carrier Stock"
+                                            <DataGridTextColumn Header="{loc:Text 'Carrier Stock'}"
                                                                 MinWidth="130"
                                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                                 Binding="{Binding CarrierStock}" />
-                                            <DataGridTextColumn Header="Carrier Diff"
+                                            <DataGridTextColumn Header="{loc:Text 'Carrier Diff'}"
                                                                 MinWidth="100"
                                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                                 Binding="{Binding CarrierStockDifference}" />
-                                            <DataGridTextColumn Header="Required"
+                                            <DataGridTextColumn Header="{loc:Text 'Required'}"
                                                                 MinWidth="100"
                                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}"
@@ -1318,7 +1319,7 @@
                                             VerticalAlignment="Top"
                                             Margin="25,0"
                                             Grid.Row="4">
-                                    <TextBlock Text="Total"
+                                    <TextBlock Text="{loc:Text 'Total'}"
                                                Margin="10,0"
                                                VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding ColonisationBuildTotals.WishListTotal}"
@@ -1326,7 +1327,7 @@
                                 </StackPanel>
                             </Grid>
                         </TabItem>
-                        <TabItem Header="Build Stats">
+                        <TabItem Header="{loc:Text 'Build Stats'}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
@@ -1334,7 +1335,7 @@
                                     <RowDefinition />
                                 </Grid.RowDefinitions>
 
-                                <TextBlock Text="Asset Stats"
+                                <TextBlock Text="{loc:Text 'Asset Stats'}"
                                            Foreground="{DynamicResource Header}"
                                            Margin="0,5" />
 
@@ -1343,14 +1344,14 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Filters"
+                                    <TextBlock Text="{loc:Text 'Filters'}"
                                                Foreground="{DynamicResource Header}"
                                                FontSize="{DynamicResource AppFontSmall}"
                                                Margin="10,10" />
 
                                     <StackPanel Orientation="Horizontal"
                                                 Grid.Column="1">
-                                        <CheckBox Content="Starports T1"
+                                        <CheckBox Content="{loc:Text 'Starports T1'}"
                                                   VerticalAlignment="Center"
                                                   Margin="0,0,10,0"
                                                   Command="{Binding AssetFilterCommand}"
@@ -1360,7 +1361,7 @@
                                                         Converter={StaticResource AssetFilterConvertor},
                                                         ConverterParameter={x:Static colonisationModel:AssetFilter.SpaceOutpost},
                                                         Mode=OneWay}" />
-                                        <CheckBox Content="Starports T2/3"
+                                        <CheckBox Content="{loc:Text 'Starports T2/3'}"
                                                   VerticalAlignment="Center"
                                                   Margin="0,0,10,0"
                                                   Command="{Binding AssetFilterCommand}"
@@ -1370,7 +1371,7 @@
                                                         Converter={StaticResource AssetFilterConvertor},
                                                         ConverterParameter={x:Static colonisationModel:AssetFilter.Starport},
                                                         Mode=OneWay}" />
-                                        <CheckBox Content="Space Installations"
+                                        <CheckBox Content="{loc:Text 'Space Installations'}"
                                                   VerticalAlignment="Center"
                                                   Margin="0,0,10,0"
                                                   Command="{Binding AssetFilterCommand}"
@@ -1380,7 +1381,7 @@
                                                         Converter={StaticResource AssetFilterConvertor},
                                                         ConverterParameter={x:Static colonisationModel:AssetFilter.SpaceInstallation},
                                                         Mode=OneWay}" />
-                                        <CheckBox Content="Surface Outposts"
+                                        <CheckBox Content="{loc:Text 'Surface Outposts'}"
                                                   VerticalAlignment="Center"
                                                   Margin="0,0,10,0"
                                                   Command="{Binding AssetFilterCommand}"
@@ -1390,7 +1391,7 @@
                                                         Converter={StaticResource AssetFilterConvertor},
                                                         ConverterParameter={x:Static colonisationModel:AssetFilter.SurfaceOutpost},
                                                         Mode=OneWay}" />
-                                        <CheckBox Content="Settlements"
+                                        <CheckBox Content="{loc:Text 'Settlements'}"
                                                   VerticalAlignment="Center"
                                                   Margin="0,0,10,0"
                                                   Command="{Binding AssetFilterCommand}"
@@ -1400,7 +1401,7 @@
                                                         Converter={StaticResource AssetFilterConvertor},
                                                         ConverterParameter={x:Static colonisationModel:AssetFilter.Settlement},
                                                         Mode=OneWay}" />
-                                        <CheckBox Content="Hubs"
+                                        <CheckBox Content="{loc:Text 'Hubs'}"
                                                   VerticalAlignment="Center"
                                                   Margin="0,0,10,0"
                                                   Command="{Binding AssetFilterCommand}"
@@ -1453,22 +1454,22 @@
                                                           AutoGenerateColumns="False"
                                                           HorizontalAlignment="Left">
                                                     <DataGrid.Columns>
-                                                        <DataGridTextColumn Header="Name"
+                                                        <DataGridTextColumn Header="{loc:Text 'Name'}"
                                                                             Width="200"
                                                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                                             ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                                             Binding="{Binding Name}" />
-                                                        <DataGridTextColumn Header="Small Pads"
+                                                        <DataGridTextColumn Header="{loc:Text 'Small Pads'}"
                                                                             Width="120"
                                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                                             ElementStyle="{DynamicResource DataGridElementCenter}"
                                                                             Binding="{Binding SPad}" />
-                                                        <DataGridTextColumn Header="Medium Pads"
+                                                        <DataGridTextColumn Header="{loc:Text 'Medium Pads'}"
                                                                             Width="120"
                                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                                             ElementStyle="{DynamicResource DataGridElementCenter}"
                                                                             Binding="{Binding MPad}" />
-                                                        <DataGridTextColumn Header="Large Pads"
+                                                        <DataGridTextColumn Header="{loc:Text 'Large Pads'}"
                                                                             Width="120"
                                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                                             ElementStyle="{DynamicResource DataGridElementCenter}"
@@ -1487,7 +1488,7 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTemplateColumn Header="Type"
+                                        <DataGridTemplateColumn Header="{loc:Text 'Type'}"
                                                                 HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                                 IsReadOnly="True"
                                                                 SortMemberPath="Filter"
@@ -1506,21 +1507,21 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="Tier"
+                                        <DataGridTextColumn Header="{loc:Text 'Tier'}"
                                                             Width="60"
                                                             IsReadOnly="True"
                                                             SortMemberPath="TierInt"
                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                             ElementStyle="{DynamicResource DataGridElementCenter}"
                                                             Binding="{Binding Tier, Mode=OneWay}" />
-                                        <DataGridTextColumn Header="Pad Size"
+                                        <DataGridTextColumn Header="{loc:Text 'Pad Size'}"
                                                             Width="90"
                                                             IsReadOnly="True"
                                                             SortMemberPath="PadEnum"
                                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                             ElementStyle="{DynamicResource DataGridElementCenter}"
                                                             Binding="{Binding Pad, Mode=OneWay}" />
-                                        <DataGridTemplateColumn Header="Cost"
+                                        <DataGridTemplateColumn Header="{loc:Text 'Cost'}"
                                                                 Width="60"
                                                                 IsReadOnly="True"
                                                                 SortMemberPath="CostSorting"
@@ -1561,7 +1562,7 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTemplateColumn Header="Gain"
+                                        <DataGridTemplateColumn Header="{loc:Text 'Gain'}"
                                                                 Width="60"
                                                                 IsReadOnly="True"
                                                                 SortMemberPath="GainSorting"
@@ -1601,7 +1602,7 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTemplateColumn Header="Economy"
+                                        <DataGridTemplateColumn Header="{loc:Text 'Economy'}"
                                                                 SortMemberPath="Economy"
                                                                 Width="100"
                                                                 IsReadOnly="True"
@@ -1615,7 +1616,7 @@
                                                                    HorizontalAlignment="Center"
                                                                    VerticalAlignment="Center"
                                                                    Style="{StaticResource AssetEconomyRectange}" />
-                                                        <TextBlock Text="{Binding Economy}"
+                                                        <TextBlock Text="{Binding Economy, Converter={StaticResource EnumDescriptionConverter}}"
                                                                    Margin="0,0,5,0"
                                                                    HorizontalAlignment="Center"
                                                                    VerticalAlignment="Center"
@@ -1636,7 +1637,7 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTemplateColumn Header="Pop"
+                                        <DataGridTemplateColumn Header="{loc:Text 'Pop'}"
                                                                 Width="60"
                                                                 IsReadOnly="True"
                                                                 SortMemberPath="Population"
@@ -1651,7 +1652,7 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTemplateColumn Header="M Pop"
+                                        <DataGridTemplateColumn Header="{loc:Text 'M Pop'}"
                                                                 Width="60"
                                                                 IsReadOnly="True"
                                                                 SortMemberPath="MaxPopulation"
@@ -1666,7 +1667,7 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTemplateColumn Header="Sec"
+                                        <DataGridTemplateColumn Header="{loc:Text 'Sec'}"
                                                                 Width="60"
                                                                 IsReadOnly="True"
                                                                 SortMemberPath="Security"
@@ -1681,7 +1682,7 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTemplateColumn Header="Wealth"
+                                        <DataGridTemplateColumn Header="{loc:Text 'Wealth'}"
                                                                 Width="60"
                                                                 IsReadOnly="True"
                                                                 SortMemberPath="Wealth"
@@ -1696,7 +1697,7 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTemplateColumn Header="Tech"
+                                        <DataGridTemplateColumn Header="{loc:Text 'Tech'}"
                                                                 Width="60"
                                                                 IsReadOnly="True"
                                                                 SortMemberPath="TechLevel"
@@ -1711,7 +1712,7 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTemplateColumn Header="SoL"
+                                        <DataGridTemplateColumn Header="{loc:Text 'SoL'}"
                                                                 Width="60"
                                                                 IsReadOnly="True"
                                                                 SortMemberPath="StandardOfLiving"
@@ -1726,7 +1727,7 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTemplateColumn Header="Dev"
+                                        <DataGridTemplateColumn Header="{loc:Text 'Dev'}"
                                                                 Width="60"
                                                                 IsReadOnly="True"
                                                                 SortMemberPath="Development"
@@ -1741,7 +1742,7 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTextColumn Header="Score"
+                                        <DataGridTextColumn Header="{loc:Text 'Score'}"
                                                             Width="60"
                                                             IsReadOnly="True"
                                                             SortMemberPath="Score"
@@ -1752,7 +1753,7 @@
                                 </DataGrid>
                             </Grid>
                         </TabItem>
-                        <TabItem Header="Construction Totals">
+                        <TabItem Header="{loc:Text 'Construction Totals'}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="300" />
@@ -1761,7 +1762,7 @@
                                 </Grid.ColumnDefinitions>
 
                                 <StackPanel>
-                                    <TextBlock Text="Last 7 days"
+                                    <TextBlock Text="{loc:Text 'Last 7 Days'}"
                                                Foreground="{DynamicResource Header}"
                                                FontSize="{DynamicResource AppFontLarge}"
                                                Margin="0,5" />
@@ -1776,19 +1777,19 @@
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
-                                        <TextBlock Text="Delivered"
+                                        <TextBlock Text="{loc:Text 'Delivered'}"
                                                    FontWeight="Bold"
                                                    Foreground="{DynamicResource PrimaryForeground}"
                                                    Grid.ColumnSpan="2" />
-                                        <TextBlock Text="Depots" Grid.Row="1" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{loc:Text 'Depots'}" Grid.Row="1" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
                                         <TextBlock Text="{Binding Delivered7Days.Depots}" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
-                                        <TextBlock Text="Carriers" Grid.Row="2" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{loc:Text 'Carriers'}" Grid.Row="2" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
                                         <TextBlock Text="{Binding Delivered7Days.Carriers}" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
-                                        <TextBlock Text="Total" Grid.Row="3" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{loc:Text 'Total'}" Grid.Row="3" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
                                         <TextBlock Text="{Binding Delivered7Days.Total}" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Right" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
                                     </Grid>
 
-                                    <TextBlock Text="Last 28 days"
+                                    <TextBlock Text="{loc:Text 'Last 28 days'}"
                                                Foreground="{DynamicResource Header}"
                                                FontSize="{DynamicResource AppFontLarge}"
                                                Margin="0,5" />
@@ -1803,19 +1804,19 @@
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
-                                        <TextBlock Text="Delivered"
+                                        <TextBlock Text="{loc:Text 'Delivered'}"
                                                    FontWeight="Bold"
                                                    Foreground="{DynamicResource PrimaryForeground}"
                                                    Grid.ColumnSpan="2" />
-                                        <TextBlock Text="Depots" Grid.Row="1" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{loc:Text 'Depots'}" Grid.Row="1" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
                                         <TextBlock Text="{Binding Delivered28Days.Depots}" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
-                                        <TextBlock Text="Carriers" Grid.Row="2" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{loc:Text 'Carriers'}" Grid.Row="2" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
                                         <TextBlock Text="{Binding Delivered28Days.Carriers}" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
-                                        <TextBlock Text="Total" Grid.Row="3" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{loc:Text 'Total'}" Grid.Row="3" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
                                         <TextBlock Text="{Binding Delivered28Days.Total}" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Right" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
                                     </Grid>
 
-                                    <TextBlock Text="Last 6 months"
+                                    <TextBlock Text="{loc:Text 'Last 6 months'}"
                                                Foreground="{DynamicResource Header}"
                                                FontSize="{DynamicResource AppFontLarge}"
                                                Margin="0,5" />
@@ -1830,15 +1831,15 @@
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
-                                        <TextBlock Text="Delivered" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Grid.ColumnSpan="2" />
-                                        <TextBlock Text="Depots" Grid.Row="1" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{loc:Text 'Delivered'}" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Grid.ColumnSpan="2" />
+                                        <TextBlock Text="{loc:Text 'Depots'}" Grid.Row="1" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
                                         <TextBlock Text="{Binding Delivered6Months.Depots}" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
-                                        <TextBlock Text="Carriers" Grid.Row="2" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{loc:Text 'Carriers'}" Grid.Row="2" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
                                         <TextBlock Text="{Binding Delivered6Months.Carriers}" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
-                                        <TextBlock Text="Total" Grid.Row="3" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{loc:Text 'Total'}" Grid.Row="3" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
                                         <TextBlock Text="{Binding Delivered6Months.Total}" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Right" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
                                     </Grid>
-                                    <TextBlock Text="Last year"
+                                    <TextBlock Text="{loc:Text 'Last Year'}"
                                                Foreground="{DynamicResource Header}"
                                                FontSize="{DynamicResource AppFontLarge}"
                                                Margin="0,5" />
@@ -1853,15 +1854,15 @@
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
-                                        <TextBlock Text="Delivered"
+                                        <TextBlock Text="{loc:Text 'Delivered'}"
                                                    FontWeight="Bold"
                                                    Foreground="{DynamicResource PrimaryForeground}"
                                                    Grid.ColumnSpan="2" />
-                                        <TextBlock Text="Depots" Grid.Row="1" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{loc:Text 'Depots'}" Grid.Row="1" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
                                         <TextBlock Text="{Binding Delivered1Year.Depots}" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
-                                        <TextBlock Text="Carriers" Grid.Row="2" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{loc:Text 'Carriers'}" Grid.Row="2" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
                                         <TextBlock Text="{Binding Delivered1Year.Carriers}" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
-                                        <TextBlock Text="Total" Grid.Row="3" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
+                                        <TextBlock Text="{loc:Text 'Total'}" Grid.Row="3" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2,20,2" />
                                         <TextBlock Text="{Binding Delivered1Year.Total}" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Right" FontWeight="Bold" Foreground="{DynamicResource PrimaryForeground}" Margin="0,2" />
                                     </Grid>
                                 </StackPanel>
@@ -1878,7 +1879,7 @@
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
 
-                                    <TextBlock Text="Total delivered to depots per system (all time)"
+                                    <TextBlock Text="{loc:Text 'Total delivered to depots per system (all time)'}"
                                                Foreground="{DynamicResource Header}"
                                                FontSize="{DynamicResource AppFontLarge}"
                                                Margin="0,5" />
@@ -1896,13 +1897,13 @@
                                               HorizontalAlignment="Stretch"
                                               VerticalAlignment="Stretch">
                                         <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Name"
+                                            <DataGridTextColumn Header="{loc:Text 'Name'}"
                                                                 MinWidth="250"
                                                                 Width="*"
                                                                 HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                                 ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                                 Binding="{Binding SystemName}" />
-                                            <DataGridTextColumn Header="Total"
+                                            <DataGridTextColumn Header="{loc:Text 'Total'}"
                                                                 MinWidth="100"
                                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}"
@@ -1914,7 +1915,7 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="Total"
+                                        <TextBlock Text="{loc:Text 'Total'}"
                                                    FontWeight="Bold"
                                                    Foreground="{DynamicResource PrimaryForeground}"
                                                    Margin="5,2" />
@@ -1929,10 +1930,10 @@
                                 </Grid>
                             </Grid>
                         </TabItem>
-                        <TabItem Header="Route Planner">
+                        <TabItem Header="{loc:Text 'Route Planner'}">
                             <colonisation:ColoniationRoutePlannerControl DataContext="{Binding RoutePlanner}" />
                         </TabItem>
-                        <TabItem Header="Route Finder">
+                        <TabItem Header="{loc:Text 'Route Finder'}">
                             <colonisation:ColonyRouteFinderControl DataContext="{Binding RoutePlanner}" />
                         </TabItem>
                     </TabControl>
@@ -1970,7 +1971,7 @@
                                 <RowDefinition />
                             </Grid.RowDefinitions>
 
-                            <TextBlock Text="Station Market"
+                            <TextBlock Text="{loc:Text 'Station Market'}"
                                        FontSize="{DynamicResource AppFontExLarge}"
                                        Grid.Row="0"
                                        Foreground="{DynamicResource Header}"
@@ -1979,7 +1980,7 @@
                             <Button Style="{DynamicResource EliteStyleButton}"
                                     Command="{Binding WatchListController.AddRemoveWatchedMarketsCommand}"
                                     CommandParameter="{Binding CurrentMarket.MarketID}"
-                                    Content="Watchlist Add/Remove"
+                                    Content="{loc:Text 'Watchlist Add/Remove'}"
                                     Width="200"
                                     Grid.Column="3"
                                     HorizontalAlignment="Right"
@@ -2011,33 +2012,33 @@
                                   HorizontalAlignment="Center"
                                   VerticalAlignment="Stretch">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Commodity"
+                                <DataGridTextColumn Header="{loc:Text 'Commodity'}"
                                                     MinWidth="250"
                                                     HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                     ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                     Binding="{Binding Name_Localised}" />
-                                <DataGridTextColumn Header="Category"
+                                <DataGridTextColumn Header="{loc:Text 'Category'}"
                                                     Width="*"
                                                     MinWidth="100"
                                                     HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                     ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                     Binding="{Binding Category_Localised}" />
-                                <DataGridTextColumn Header="Stock"
+                                <DataGridTextColumn Header="{loc:Text 'Stock'}"
                                                     MinWidth="100"
                                                     HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                     ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                     Binding="{Binding Stock, StringFormat={}{0:N0} t}" />
-                                <DataGridTextColumn Header="Carrier Stock"
+                                <DataGridTextColumn Header="{loc:Text 'Carrier Stock'}"
                                                     MinWidth="120"
                                                     HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                     ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                     Binding="{Binding CarrierStock}" />
-                                <DataGridTextColumn Header="Carrier Diff"
+                                <DataGridTextColumn Header="{loc:Text 'Carrier Diff'}"
                                                     MinWidth="120"
                                                     HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                     ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                     Binding="{Binding CarrierStockDiff}" />
-                                <DataGridTextColumn Header="Required"
+                                <DataGridTextColumn Header="{loc:Text 'Required'}"
                                                     MinWidth="100"
                                                     HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                     ElementStyle="{DynamicResource DataGridElementRightMargin}"

@@ -1,4 +1,5 @@
-﻿using ODMVVM.Commands;
+﻿using ODEliteTracker.Localisation;
+using ODMVVM.Commands;
 using ODMVVM.ViewModels;
 using System.Windows.Input;
 
@@ -15,7 +16,7 @@ namespace ODEliteTracker.ViewModels
             OpenUrlCommand = new ODRelayCommand<string>(OpenUrl);
         }
 
-        private string _statusMessage = "Closing...";
+        private string _statusMessage = Loc.Get("Closing...");
         public string StatusMessage
         {
             get => _statusMessage;
@@ -64,7 +65,7 @@ namespace ODEliteTracker.ViewModels
 
         public override string ToString()
         {
-            return "Closing View";
+            return Loc.Get("Closing View");
         }
     }
 

@@ -1,5 +1,6 @@
 ﻿using ODEliteTracker.Controls;
 using System.Windows.Media;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Trade;
 using ODMVVM.SharedInstance;
@@ -31,7 +32,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
         private readonly TradeMissionStore missionStore;
         private readonly InstanceLease<TradeMissionsContainer> missionsLease;
 
-        public override string Name => "Trade Overlay";
+        public override string Name => Loc.Get("Trade Overlay");
         public override bool IsLive => missionStore.IsLive;
         public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.Trade);
 

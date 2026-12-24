@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Ship;
@@ -22,7 +23,7 @@ namespace ODEliteTracker.ViewModels
     {
         public override string ToString()
         {
-            return "Main View";
+            return Loc.Get("Main View");
         }
 
         public MainViewModel(NavigationService oDNavigationService,
@@ -127,7 +128,7 @@ namespace ODEliteTracker.ViewModels
                 OnPropertyChanged(nameof(UiEnabled));
             }
         }
-        private string statusNotice = "Reading Logs...";
+        private string statusNotice = Loc.Get("Reading Logs...");
         public string CurrentSystemName
         {
             get
@@ -281,6 +282,37 @@ namespace ODEliteTracker.ViewModels
             _ = ChangeCommander();
         }
 
+        /// <summary>
+        /// Opens everything that is on screen again, for when the language changes, as views keep text that they made while loading.
+        /// The settings are left as they are.
+        /// </summary>
+        public void ReloadViews()
+        {
+            if (!UiEnabled)
+                return;
+
+            var active = Application.Current.Windows.OfType<Window>().FirstOrDefault(x => x.IsActive);
+            var mainView = navigationService.CurrentView is null or SettingsViewModel or LoadingViewModel ? null : navigationService.CurrentView.GetType();
+
+            // A view that is open in two places is shared, so all are let go before any is made again
+            if (mainView != null)
+                navigationService.SwitchToLoadingAndReleaseInstance();
+            var windows = additionalWindowService.UnloadViews();
+
+            // The loading screen has to be drawn first. A view that is ready at once would otherwise be given to the old controls
+            Application.Current.Dispatcher.BeginInvoke(() =>
+            {
+                additionalWindowService.LoadViews(windows);
+                // Not if the user has gone somewhere else
+                if (mainView != null && navigationService.CurrentView is LoadingViewModel)
+                    navigationService.NavigateTo(mainView);
+            }, DispatcherPriority.Background);
+
+            popOutService.CloseViews(settings.SelectedCommanderID);
+            popOutService.OpenSavedViews(settings.SelectedCommanderID);
+            active?.Activate();
+        }
+
         //When switching commanders the manager will be live after all the views have loaded
         //So we listen to both and only enable the ui is both are live
         private void JournalManagerLive(object? sender, bool e)
@@ -417,7 +449,7 @@ namespace ODEliteTracker.ViewModels
         {
             UiEnabled = false;
 
-            statusNotice = "Closing...";
+            statusNotice = Loc.Get("Closing...");
             OnPropertyChanged(nameof(CurrentSystemName));
             OnPropertyChanged(nameof(CurrentBody_Station));
             OnPropertyChanged(nameof(CurrentRegion));
@@ -443,12 +475,12 @@ namespace ODEliteTracker.ViewModels
             IProgress<ShutdownProgress> reporter = progress;
             await Task.Delay(500);
             //Stop journal watcher/ manager
-            reporter.Report(new ShutdownProgress(15, "Stopping journal manager..."));
+            reporter.Report(new ShutdownProgress(15, Loc.Get("Stopping journal manager...")));
             await Task.Run(journalManager.Shutdown);
             await Task.Delay(500);
 
             //Save stores & settings
-            reporter.Report(new ShutdownProgress(30, "Saving commander data & settings..."));
+            reporter.Report(new ShutdownProgress(30, Loc.Get("Saving commander data & settings...")));
             await Task.Run(() =>
             {
                 sharedData.SaveData();
@@ -471,7 +503,7 @@ namespace ODEliteTracker.ViewModels
             }
 
             // Release SQLite file handles (-wal / -shm)
-            reporter.Report(new ShutdownProgress(95, "Closing database..."));
+            reporter.Report(new ShutdownProgress(95, Loc.Get("Closing database...")));
             await Task.Run(Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools);
             await Task.Delay(500);
             reporter.Report(new ShutdownProgress(100, "o7"));

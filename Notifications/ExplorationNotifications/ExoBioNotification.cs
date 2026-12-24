@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models;
 using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Stores;
@@ -75,19 +76,19 @@ namespace ODEliteTracker.Notifications.ExplorationNotifications
                 return confirmed.EnglishName;
             }
         }
-        public string EstimatedValue => $"Estimated Value : {item.TotalValue:N0} cr";
+        public string EstimatedValue => Loc.Format($"Estimated Value : {item.TotalValue:N0} cr");
         public string ScanStage => item.ScanStage switch
         {
-            EliteJournalReader.OrganicScanStage.Codex => "Codex Scan",
-            EliteJournalReader.OrganicScanStage.Log => "Logged",
-            EliteJournalReader.OrganicScanStage.Sample => "Sampled",
-            EliteJournalReader.OrganicScanStage.Analyse => "Analysed",
+            EliteJournalReader.OrganicScanStage.Codex => Loc.Get("Codex Scan"),
+            EliteJournalReader.OrganicScanStage.Log => Loc.Get("Logged"),
+            EliteJournalReader.OrganicScanStage.Sample => Loc.Get("Sampled"),
+            EliteJournalReader.OrganicScanStage.Analyse => Loc.Get("Analysed"),
             _ => string.Empty
         };
         public string ColonyRange => store.ExplorationViewSettings.DistanceUnit switch
         {
-            Distance.Miles => item.Info is null ? string.Empty : $"Colony Range : {item.Info.ColonyRange * 3.280839895:N0} ft",
-            _ => item.Info is null ? string.Empty : $"Colony Range : {item.Info.ColonyRange:N0} m",
+            Distance.Miles => item.Info is null ? string.Empty : Loc.Format($"Colony Range : {item.Info.ColonyRange * 3.280839895:N0} ft"),
+            _ => item.Info is null ? string.Empty : Loc.Format($"Colony Range : {item.Info.ColonyRange:N0} m"),
         };
         public double? HeaderFontSize => Options.FontSize * 1.3;
 

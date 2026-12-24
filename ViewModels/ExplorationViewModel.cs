@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
@@ -21,7 +22,7 @@ namespace ODEliteTracker.ViewModels
     {
         public override string ToString()
         {
-            return "Exploration Tracker";
+            return Loc.Get("Exploration Tracker");
         }
 
         private readonly ISharedInstancePool pool;
@@ -373,8 +374,8 @@ namespace ODEliteTracker.ViewModels
 
         public Dictionary<Distance, string> ExoDistance { get; } = new()
         {
-            { Distance.Miles , "Feet" },
-            { Distance.Kilometres, "Meters" }
+            { Distance.Miles , Loc.Get("Feet") },
+            { Distance.Kilometres, Loc.Get("Meters") }
         };
 
         public Distance Distance
@@ -564,7 +565,7 @@ namespace ODEliteTracker.ViewModels
 
         internal void ShowClipboardNotificaitonWithoutCopy(string text)
         {
-            notificationService.ShowBasicNotification(new("Clipboard", [text, "Copied To Clipboard"], Models.Settings.NotificationOptions.CopyToClipboard));
+            notificationService.ShowBasicNotification(new(Loc.Get("Clipboard"), [text, Loc.Get("Copied To Clipboard")], Models.Settings.NotificationOptions.CopyToClipboard));
         }
 
         internal void SetIgnoredCartoDate(DateTime dateTime)

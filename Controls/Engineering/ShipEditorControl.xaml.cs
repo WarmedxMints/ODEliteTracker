@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.ViewModels;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.ViewModels;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -45,9 +46,9 @@ namespace ODEliteTracker.Controls.Engineering
                 return;
 
             shareMenu = new() { PlacementTarget = (Button)sender, Placement = PlacementMode.Bottom };
-            shareMenu.Items.Add(new MenuItem { Header = "Copy Share Code", Command = viewModel.ShareCommand });
-            shareMenu.Items.Add(new MenuItem { Header = "Copy Link", Command = viewModel.CopyLinkCommand });
-            shareMenu.Items.Add(new MenuItem { Header = "Open Link", Command = viewModel.OpenLinkCommand });
+            shareMenu.Items.Add(new MenuItem { Header = Loc.Get("Copy Share Code"), Command = viewModel.ShareCommand });
+            shareMenu.Items.Add(new MenuItem { Header = Loc.Get("Copy Link"), Command = viewModel.CopyLinkCommand });
+            shareMenu.Items.Add(new MenuItem { Header = Loc.Get("Open Link"), Command = viewModel.OpenLinkCommand });
             shareMenu.IsOpen = true;
         }
 

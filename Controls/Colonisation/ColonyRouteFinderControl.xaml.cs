@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.ViewModels;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.ViewModels;
 using ODMVVM.Services.MessageBox;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,16 +14,16 @@ namespace ODEliteTracker.Controls.Colonisation
             InitializeComponent();
         }
 
-        private void OnClear(object sender, RoutedEventArgs e) => Clear(false, "Empty the bucket? The start and the target stay.");
+        private void OnClear(object sender, RoutedEventArgs e) => Clear(false, Loc.Get("Empty the bucket? The start and the target stay."));
 
-        private void OnNextBridge(object sender, RoutedEventArgs e) => Clear(true, "Empty the bucket and start again from this target?");
+        private void OnNextBridge(object sender, RoutedEventArgs e) => Clear(true, Loc.Get("Empty the bucket and start again from this target?"));
 
         private void Clear(bool next, string question)
         {
             if (DataContext is not ColonisationRoutePlannerViewModel vm)
                 return;
 
-            if (ODDialogService.ShowWithOwner(Window.GetWindow(this), "Route Finder", question, MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+            if (ODDialogService.ShowWithOwner(Window.GetWindow(this), Loc.Get("Route Finder"), question, MessageBoxButton.YesNo) == MessageBoxResult.Yes)
                 vm.RouteFinder.Clear(next);
         }
 
@@ -34,7 +35,7 @@ namespace ODEliteTracker.Controls.Colonisation
             var add = false;
             if (vm.RouteSystems.Count > 0)
             {
-                var result = ODDialogService.ShowWithOwner(Window.GetWindow(this), "Route Options", "Add to Route or Replace Current?", MessageBoxButton.YesNoCancel, "_Add", "_Replace");
+                var result = ODDialogService.ShowWithOwner(Window.GetWindow(this), Loc.Get("Route Options"), Loc.Get("Add to Route or Replace Current?"), MessageBoxButton.YesNoCancel, Loc.Get("_Add"), Loc.Get("_Replace"));
                 if (result is not (MessageBoxResult.Yes or MessageBoxResult.No))
                     return;
                 add = result == MessageBoxResult.Yes;

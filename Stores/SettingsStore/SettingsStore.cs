@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Notifications.Themes;
 using ODEliteTracker.Services;
@@ -38,7 +39,10 @@ namespace ODEliteTracker.Stores
         public int SelectedCommanderID { get; set; } = 0;
         public Type CurrentViewModel { get; set; } = typeof(ButtonAdderViewModel);
         public Theme CurrentTheme { get; set; } = Theme.OD;
-        public AppFont CurrentFont { get; set; } = AppFont.Exo2;
+        public AppFont CurrentFont { get; private set; } = AppFont.Exo2;
+        public FontSettings FontSettings { get; private set; } = new();
+        /// <summary>The code of the language the app is shown in.</summary>
+        public string CurrentLanguage { get; set; } = Language.English.Code;
         public CustomThemeSettings CustomThemes { get; private set; } = new();
 
         public JournalLogAge JournalAge { get; set; } = JournalLogAge.OneHundredEightyDays;

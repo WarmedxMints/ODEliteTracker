@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.PopOutControlView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -117,7 +118,7 @@
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
                             </Rectangle>
-                            <TextBlock Text="Massacre&#x0a;Overlay"
+                            <TextBlock Text="{loc:Text 'Massacre&#10;Overlay'}"
                                        TextWrapping="Wrap"
                                        Margin="5"
                                        TextAlignment="Center"
@@ -150,7 +151,7 @@
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
                             </Rectangle>
-                            <TextBlock Text="Trade&#x0a;Overlay"
+                            <TextBlock Text="{loc:Text 'Trade&#10;Overlay'}"
                                        TextWrapping="Wrap"
                                        Margin="5"
                                        TextAlignment="Center"
@@ -183,7 +184,7 @@
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
                             </Rectangle>
-                            <TextBlock Text="Colonisation&#x0a;Overlay"
+                            <TextBlock Text="{loc:Text 'Colonisation&#10;Overlay'}"
                                        TextWrapping="Wrap"
                                        Margin="5"
                                        TextAlignment="Center"
@@ -216,7 +217,7 @@
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
                             </Rectangle>
-                            <TextBlock Text="Shopping List&#x0a;Overlay"
+                            <TextBlock Text="{loc:Text 'Shopping List&#10;Overlay'}"
                                        TextWrapping="Wrap"
                                        Margin="5"
                                        TextAlignment="Center"
@@ -249,7 +250,7 @@
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
                             </Rectangle>
-                            <TextBlock Text="Market Watchlist&#x0a;Overlay"
+                            <TextBlock Text="{loc:Text 'Market Watchlist&#10;Overlay'}"
                                        TextWrapping="Wrap"
                                        Margin="5"
                                        TextAlignment="Center"
@@ -282,7 +283,7 @@
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
                             </Rectangle>
-                            <TextBlock Text="Compass&#x0a;Overlay"
+                            <TextBlock Text="{loc:Text 'Compass&#10;Overlay'}"
                                        TextWrapping="Wrap"
                                        Margin="5"
                                        TextAlignment="Center"
@@ -315,7 +316,7 @@
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
                             </Rectangle>
-                            <TextBlock Text="Spansh&#x0a;Overlay"
+                            <TextBlock Text="{loc:Text 'Spansh&#10;Overlay'}"
                                        TextWrapping="Wrap"
                                        Margin="5"
                                        TextAlignment="Center"
@@ -348,7 +349,7 @@
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
                             </Rectangle>
-                            <TextBlock Text="Mining Table&#x0a;Overlay"
+                            <TextBlock Text="{loc:Text 'Mining Table&#10;Overlay'}"
                                        TextWrapping="Wrap"
                                        Margin="5"
                                        TextAlignment="Center"
@@ -381,7 +382,7 @@
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
                             </Rectangle>
-                            <TextBlock Text="Prospector&#x0a;Overlay"
+                            <TextBlock Text="{loc:Text 'Prospector&#10;Overlay'}"
                                        TextWrapping="Wrap"
                                        Margin="5"
                                        TextAlignment="Center"
@@ -414,7 +415,7 @@
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
                             </Rectangle>
-                            <TextBlock Text="Settlement Activity&#x0a;Overlay"
+                            <TextBlock Text="{loc:Text 'Settlement Activity&#10;Overlay'}"
                                        TextWrapping="Wrap"
                                        Margin="5"
                                        TextAlignment="Center"
@@ -447,7 +448,7 @@
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
                             </Rectangle>
-                            <TextBlock Text="Straight Line Tool&#x0a;Overlay"
+                            <TextBlock Text="{loc:Text 'Straight Line Tool&#10;Overlay'}"
                                        TextWrapping="Wrap"
                                        Margin="5"
                                        TextAlignment="Center"
@@ -480,7 +481,7 @@
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
                             </Rectangle>
-                            <TextBlock Text="Ship Stats&#x0a;Overlay"
+                            <TextBlock Text="{loc:Text 'Ship Stats&#10;Overlay'}"
                                        TextWrapping="Wrap"
                                        Margin="5"
                                        TextAlignment="Center"
@@ -513,7 +514,7 @@
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
                             </Rectangle>
-                            <TextBlock Text="Bodies&#x0a;Overlay"
+                            <TextBlock Text="{loc:Text 'Bodies&#10;Overlay'}"
                                        TextWrapping="Wrap"
                                        Margin="5"
                                        TextAlignment="Center"
@@ -546,7 +547,7 @@
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
                             </Rectangle>
-                            <TextBlock Text="Exo&#x0a;Overlay"
+                            <TextBlock Text="{loc:Text 'Exo&#10;Overlay'}"
                                        TextWrapping="Wrap"
                                        Margin="5"
                                        TextAlignment="Center"
@@ -579,7 +580,7 @@
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
                             </Rectangle>
-                            <TextBlock Text="Bio Radar&#x0a;Overlay"
+                            <TextBlock Text="{loc:Text 'Bio Radar&#10;Overlay'}"
                                        TextWrapping="Wrap"
                                        Margin="5"
                                        TextAlignment="Center"
@@ -612,7 +613,7 @@
                                     </VisualBrush>
                                 </Rectangle.OpacityMask>
                             </Rectangle>
-                            <TextBlock Text="Game Route&#x0a;Overlay"
+                            <TextBlock Text="{loc:Text 'Game Route&#10;Overlay'}"
                                        TextWrapping="Wrap"
                                        Margin="5"
                                        TextAlignment="Center"
@@ -636,7 +637,7 @@
                     </Grid.RowDefinitions>
 
 
-                    <TextBlock Text="Active Overlays"
+                    <TextBlock Text="{loc:Text 'Active Overlays'}"
                                FontSize="{DynamicResource AppFontLarge}"
                                Margin="5"
                                Foreground="{DynamicResource Header}" />
@@ -662,7 +663,7 @@
 
                                     <Button Style="{DynamicResource EliteStyleImageButton}"
                                             Grid.Column="1"
-                                            ToolTip="Reset Window Position"
+                                            ToolTip="{loc:Text 'Reset Window Position'}"
                                             Command="{Binding ResetWindowPositionCommand}"
                                             Margin="5,0"
                                             Width="35">
@@ -681,8 +682,8 @@
                                             TextOptions.TextFormattingMode="Display"
                                             Width="35">
                                         <Button.ToolTip>
-                                            <TextBlock Text="Close Overlay"
-                                                       FontFamily="{StaticResource AppFont}" />
+                                            <TextBlock Text="{loc:Text 'Close Overlay'}"
+                                                       FontFamily="{DynamicResource AppFont}" />
                                         </Button.ToolTip>
                                         <icons:ODIcon Kind="Close" />
                                     </Button>
@@ -713,7 +714,7 @@
                     <ColumnDefinition />
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Text="Overlay Theme"
+                <TextBlock Text="{loc:Text 'Overlay Theme'}"
                            FontSize="{DynamicResource AppFontLarge}"
                            Grid.ColumnSpan="2"
                            Foreground="{DynamicResource Header}" />
@@ -722,7 +723,7 @@
                     <RadioButton GroupName="ThemeButtons"
                                  Command="{Binding SetTheme}"
                                  CommandParameter="{x:Static overlay:OverlayTheme.ODBright}"
-                                 Content="OD Bright"
+                                 Content="{loc:Text 'OD Bright'}"
                                  Margin="10 5"
                                  Style="{StaticResource EliteStyleRadioButton}"
                                  HorizontalAlignment="Left"
@@ -742,7 +743,7 @@
                     <RadioButton GroupName="ThemeButtons"
                                  Command="{Binding SetTheme}"
                                  CommandParameter="{x:Static overlay:OverlayTheme.Dark}"
-                                 Content="DARK"
+                                 Content="{loc:Text 'DARK'}"
                                  HorizontalAlignment="Left"
                                  Margin="10 5"
                                  FontSize="{DynamicResource AppFontLarge}"
@@ -752,7 +753,7 @@
                     <RadioButton GroupName="ThemeButtons"
                                  Command="{Binding SetTheme}"
                                  CommandParameter="{x:Static overlay:OverlayTheme.Light}"
-                                 Content="LIGHT"
+                                 Content="{loc:Text 'LIGHT'}"
                                  HorizontalAlignment="Left"
                                  Margin="10 5"
                                  FontSize="{DynamicResource AppFontLarge}"
@@ -762,8 +763,8 @@
                     <RadioButton GroupName="ThemeButtons"
                                  Command="{Binding SetTheme}"
                                  CommandParameter="{x:Static overlay:OverlayTheme.MatchApp}"
-                                 Content="MATCH APP"
-                                 ToolTip="Use the same colours as the rest of the app"
+                                 Content="{loc:Text 'MATCH APP'}"
+                                 ToolTip="{loc:Text 'Use the same colours as the rest of the app'}"
                                  HorizontalAlignment="Left"
                                  Margin="10 5"
                                  FontSize="{DynamicResource AppFontLarge}"
@@ -809,7 +810,7 @@
                                         </VisualBrush>
                                     </Rectangle.OpacityMask>
                                 </Rectangle>
-                                <TextBlock Text="Overlay"
+                                <TextBlock Text="{loc:Text 'Overlay'}"
                                            Margin="5,0"
                                            VerticalAlignment="Center"
                                           
@@ -823,7 +824,7 @@
                         </Grid>
 
 
-                        <TextBlock Text="Overlay Foreground"
+                        <TextBlock Text="{loc:Text 'Overlay Foreground'}"
                                    Grid.ColumnSpan="2"
                                    Grid.Column="1"
                                    Grid.RowSpan="3"
@@ -851,7 +852,7 @@
                     <RowDefinition />
                 </Grid.RowDefinitions>
 
-                <TextBlock Text="Toolbar Icon Reference"
+                <TextBlock Text="{loc:Text 'Toolbar Icon Reference'}"
                            FontSize="{DynamicResource AppFontLarge}"
                            Margin="5"
                            Foreground="{DynamicResource Header}" />
@@ -879,7 +880,7 @@
                                 </Rectangle>
                             </Border>
 
-                            <TextBlock Text="Show In Task Bar"
+                            <TextBlock Text="{loc:Text 'Show In Task Bar'}"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
                                        FontSize="{DynamicResource AppFontLarge}"
@@ -906,7 +907,7 @@
                                 </Rectangle>
                             </Border>
 
-                            <TextBlock Text="Always On Top"
+                            <TextBlock Text="{loc:Text 'Always On Top'}"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
                                        FontSize="{DynamicResource AppFontLarge}"
@@ -933,7 +934,7 @@
                                 </Rectangle>
                             </Border>
 
-                            <TextBlock Text="Background Transparency"
+                            <TextBlock Text="{loc:Text 'Background Transparency'}"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
                                        FontSize="{DynamicResource AppFontLarge}"
@@ -960,7 +961,7 @@
                                 </Rectangle>
                             </Border>
 
-                            <TextBlock Text="UI Scale"
+                            <TextBlock Text="{loc:Text 'UI Scale'}"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
                                        FontSize="{DynamicResource AppFontLarge}"
@@ -987,7 +988,7 @@
                                 </Rectangle>
                             </Border>
 
-                            <TextBlock Text="Click Through&#x0a;When activated, the window is made transparent to the mouse cursor.&#x0a;Hold Left Shift when the cursor is over the window to re-activate"
+                            <TextBlock Text="{loc:Text 'Click Through&#10;When activated, the window is made transparent to the mouse cursor.&#10;Hold Left Shift when the cursor is over the window to re-activate'}"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
                                        FontSize="{DynamicResource AppFontLarge}"

@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Spansh;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Spansh;
 using ODEliteTracker.ViewModels;
 using ODEliteTracker.ViewModels.ModelViews.Spansh;
 using ODEliteTracker.Views.Dialogs;
@@ -58,7 +59,7 @@ namespace ODEliteTracker.Views
         {
             if (DataContext is SpanshViewModel vm)
             {
-                var filename = ODDialogService.OpenFileDialog("Browse text files", "txt", "text files (*.txt)|*.txt", 2);
+                var filename = ODDialogService.OpenFileDialog(Loc.Get("Browse text files"), "txt", $"{Loc.Get("Text files")}|*.txt", 2);
 
                 if (string.IsNullOrEmpty(filename))
                     return;
@@ -99,7 +100,7 @@ namespace ODEliteTracker.Views
 
             if (!vm.ApiController.CurrentApiArgs.CanAddAdditional(lines))
             {
-                _ = ODDialogService.ShowWithOwner(Window.GetWindow(this), "Error", $"A maximum of 10 additional systems can be sent to the api");
+                _ = ODDialogService.ShowWithOwner(Window.GetWindow(this), Loc.Get("Error"), Loc.Get("A maximum of 10 additional systems can be sent to the API"));
                 return;
             }
 
@@ -114,7 +115,7 @@ namespace ODEliteTracker.Views
                 && item.Tag is SpanshRouteType routeType
                 && DataContext is SpanshViewModel vm)
             {
-                var filename = ODDialogService.OpenFileDialog("Browse json files", "json", "json files (*.json)|*.json", 2);
+                var filename = ODDialogService.OpenFileDialog(Loc.Get("Browse json files"), "json", $"{Loc.Get("JSON files")}|*.json", 2);
 
                 if (string.IsNullOrEmpty(filename))
                     return;
@@ -122,7 +123,7 @@ namespace ODEliteTracker.Views
                 var response = vm.ApiController.ImportJsonRoute(routeType, filename);
                 if (!response.Item1)
                 {
-                    _ = ODDialogService.ShowWithOwner(Window.GetWindow(this), "Error", $"{response.Item2}");
+                    _ = ODDialogService.ShowWithOwner(Window.GetWindow(this), Loc.Get("Error"), $"{response.Item2}");
 
                 }
             }

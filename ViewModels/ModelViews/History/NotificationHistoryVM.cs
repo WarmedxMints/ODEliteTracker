@@ -1,3 +1,4 @@
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Services;
 using ODMVVM.Commands;
 using ODMVVM.ViewModels;
@@ -10,15 +11,15 @@ namespace ODEliteTracker.ViewModels.ModelViews.History
 {
     public sealed class NotificationHistoryVM : ODObservableObject, IDisposable
     {
-        private const string allCategories = "All";
         private readonly NotificationHistoryService history;
 
         public NotificationHistoryVM(NotificationHistoryService history)
         {
             this.history = history;
+            selectedCategory = Categories[0];
             FilteredEntries = new(history.Entries)
             {
-                Filter = x => SelectedCategory == allCategories || (x as NotificationHistoryEntry)?.Category == SelectedCategory
+                Filter = x => SelectedCategory == Categories[0] || (x as NotificationHistoryEntry)?.Category == SelectedCategory
             };
             ClearCommand = new ODRelayCommand(_ => history.Clear());
 
@@ -27,10 +28,10 @@ namespace ODEliteTracker.ViewModels.ModelViews.History
         }
 
         public ListCollectionView FilteredEntries { get; }
-        public ObservableCollection<string> Categories { get; } = [allCategories];
+        public ObservableCollection<string> Categories { get; } = [Loc.Get("All")];
         public ICommand ClearCommand { get; }
 
-        private string selectedCategory = allCategories;
+        private string selectedCategory;
         public string SelectedCategory
         {
             get => selectedCategory;

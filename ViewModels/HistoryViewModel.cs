@@ -1,5 +1,6 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.History;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Services;
@@ -91,13 +92,13 @@ namespace ODEliteTracker.ViewModels
 
         public IReadOnlyList<HistoryTimeOption> TimeOptions { get; } =
         [
-            new("All", HistoryTimeSpan.All),
-            new("Last Hour", HistoryTimeSpan.LastHour),
-            new("Last 24 Hours", HistoryTimeSpan.LastDay),
-            new("Last 7 Days", HistoryTimeSpan.LastWeek),
-            new("Last 30 Days", HistoryTimeSpan.LastMonth),
-            new("Last 180 Days", HistoryTimeSpan.LastSixMonths),
-            new("Last Year", HistoryTimeSpan.LastYear),
+            new(Loc.Get("All"), HistoryTimeSpan.All),
+            new(Loc.Get("Last Hour"), HistoryTimeSpan.LastHour),
+            new(Loc.Get("Last 24 Hours"), HistoryTimeSpan.LastDay),
+            new(Loc.Get("Last 7 Days"), HistoryTimeSpan.LastWeek),
+            new(Loc.Get("Last 30 Days"), HistoryTimeSpan.LastMonth),
+            new(Loc.Get("Last 180 Days"), HistoryTimeSpan.LastSixMonths),
+            new(Loc.Get("Last Year"), HistoryTimeSpan.LastYear),
         ];
 
         public HistoryTimeSpan SelectedTime
@@ -258,7 +259,7 @@ namespace ODEliteTracker.ViewModels
                 appLog.Error("History", "Failed to load journal history", ex);
                 reloading = false;
                 IsLoading = false;
-                Status = "Could not load the history, see the app log";
+                Status = Loc.Get("Could not load the history, see the app log");
                 return null;
             }
         }
@@ -274,11 +275,11 @@ namespace ODEliteTracker.ViewModels
             CommandManager.InvalidateRequerySuggested();
 
             if (IsLoading)
-                Status = "Loading...";
+                Status = Loc.Get("Loading...");
             else if (IsSearching)
-                Status = $"{EntriesView.Count:N0} of {entries.Count:N0} loaded events match";
+                Status = Loc.Format($"{EntriesView.Count:N0} of {entries.Count:N0} loaded events match");
             else
-                Status = $"{entries.Count:N0} events loaded";
+                Status = Loc.Format($"{entries.Count:N0} events loaded");
         }
 
         private void OnEntryAdded(object? sender, HistoryEntry entry)
@@ -347,6 +348,6 @@ namespace ODEliteTracker.ViewModels
             appLogLease.Dispose();
         }
 
-        public override string ToString() => "History";
+        public override string ToString() => Loc.Get("History");
     }
 }

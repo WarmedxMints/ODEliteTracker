@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Colonisation.Builds;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Colonisation.Builds;
 using ODEliteTracker.Stores;
 using ODMVVM.Extensions;
 using ODMVVM.Helpers;
@@ -72,11 +73,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
         SettlementIndustrialMedium,
         [Description("Industrial Settlement [Large]")]
         SettlementIndustrialLarge,
-        [Description("Miltary Settlement [Small]")]
+        [Description("Military Settlement [Small]")]
         SettlementMiltarySmall,
-        [Description("Miltary Settlement [Medium]")]
+        [Description("Military Settlement [Medium]")]
         SettlementMiltaryMedium,
-        [Description("Miltary Settlement [Large]")]
+        [Description("Military Settlement [Large]")]
         SettlementMiltaryLarge,
         [Description("Research Bio Settlement [Small]")]
         SettlementResearchBioSmall,
@@ -251,7 +252,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
             if (selectedBuild != build)
                 return;
             var onWishList = wishListBuilds.FirstOrDefault(x => x.Build == build);
-            BuildName = onWishList?.Count > 0 ? $"{build.GetEnumDescription()} [{onWishList.Count} in Wishlist]" : build.GetEnumDescription();
+            BuildName = onWishList?.Count > 0 ? Loc.Format($"{build.GetText()} [{onWishList.Count} in Wishlist]") : build.GetText();
         }
 
         public void AddSelectedToWishList()

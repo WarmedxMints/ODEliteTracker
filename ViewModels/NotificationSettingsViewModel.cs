@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Notifications.Themes;
 using ODEliteTracker.Services;
@@ -16,7 +17,7 @@ namespace ODEliteTracker.ViewModels
     {
         public override string ToString()
         {
-            return "Notification Settings";
+            return Loc.Get("Notification Settings");
         }
 
         public override bool IsLive => true;

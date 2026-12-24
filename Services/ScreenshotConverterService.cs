@@ -1,4 +1,5 @@
 ﻿using Microsoft.VisualBasic.FileIO;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Settings;
 using ODJournalDatabase.JournalManagement;
 using System.IO;
@@ -143,7 +144,7 @@ namespace ODEliteTracker.Services
                     {
                         Clipboard.SetImage(clipboardBitmap);
                         notificationService.ShowBasicNotification(
-                            new Notifications.NotificationArgs("Clipboard", [baseName, "Copied To Clipboard"], NotificationOptions.CopyToClipboard));
+                            new Notifications.NotificationArgs(Loc.Get("Clipboard"), [baseName, Loc.Get("Copied To Clipboard")], NotificationOptions.CopyToClipboard));
                     });
                 }
 

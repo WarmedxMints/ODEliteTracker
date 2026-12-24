@@ -9,7 +9,7 @@
                                mc:Ignorable="d"
                                Foreground="{DynamicResource NotificationForeground}"
                                FontSize="{Binding Options.FontSize}"
-                               FontFamily="{StaticResource AppFont}"
+                               FontFamily="{DynamicResource AppFont}"
                                d:DataContext="{d:DesignInstance local:DockingNotification}"
                                d:DesignHeight="450"
                                d:DesignWidth="800">

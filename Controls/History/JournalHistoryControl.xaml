@@ -1,6 +1,7 @@
 <UserControl x:Class="ODEliteTracker.Controls.History.JournalHistoryControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:buttons="clr-namespace:ODEliteTracker.Controls.Buttons"
@@ -52,7 +53,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <TextBlock Text="Time:"
+            <TextBlock Text="{loc:Text 'Time:'}"
                        VerticalAlignment="Center"
                        Margin="0,0,8,0" />
             <ComboBox Grid.Column="1"
@@ -65,13 +66,13 @@
                       Margin="0,0,15,0" />
 
             <TextBlock Grid.Column="2"
-                       Text="Search:"
+                       Text="{loc:Text 'Search:'}"
                        VerticalAlignment="Center"
                        Margin="0,0,8,0" />
             <TextBox Grid.Column="3"
                      x:Name="SearchBox"
                      Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                     ToolTip="Searches the event names and information of the loaded events"
+                     ToolTip="{loc:Text 'Searches the event names and information of the loaded events'}"
                      Style="{DynamicResource EliteTextBox}"
                      Height="30"
                      VerticalContentAlignment="Center"
@@ -79,7 +80,7 @@
 
             <buttons:ToggleButonWithPopup Grid.Column="4"
                                           x:Name="EventsButton"
-                                          ToggleButtonContent="Events"
+                                          ToggleButtonContent="{loc:Text 'Events'}"
                                           Width="100"
                                           Height="30"
                                           CloseOnClick="False"
@@ -98,20 +99,20 @@
 
                         <StackPanel Orientation="Horizontal"
                                     Margin="5">
-                            <Button Content="All"
+                            <Button Content="{loc:Text 'All'}"
                                     Command="{Binding ShowAllCommand}"
                                     Style="{DynamicResource EliteStyleButton}"
                                     Height="30"
                                     Width="100" />
-                            <Button Content="None"
+                            <Button Content="{loc:Text 'None'}"
                                     Command="{Binding HideAllCommand}"
                                     Style="{DynamicResource EliteStyleButton}"
                                     Height="30"
                                     Width="100"
                                     Margin="5,0" />
-                            <Button Content="Default"
+                            <Button Content="{loc:Text 'Default'}"
                                     Command="{Binding ResetCommand}"
-                                    ToolTip="Show everything except the most frequent events"
+                                    ToolTip="{loc:Text 'Show everything except the most frequent events'}"
                                     Style="{DynamicResource EliteStyleButton}"
                                     Height="30"
                                     Width="100" />
@@ -184,15 +185,15 @@
                         <Setter Property="ContextMenu">
                             <Setter.Value>
                                 <ContextMenu>
-                                    <MenuItem Header="Copy Event To Clipboard"
+                                    <MenuItem Header="{loc:Text 'Copy Event To Clipboard'}"
                                               Command="{Binding Data.CopySummaryCommand, Source={StaticResource proxy}}"
                                               CommandParameter="{Binding}"
                                               Style="{StaticResource EliteContextMenuItemStyle}" />
-                                    <MenuItem Header="Copy Journal JSON To Clipboard"
+                                    <MenuItem Header="{loc:Text 'Copy Journal JSON To Clipboard'}"
                                               Command="{Binding Data.CopyJsonCommand, Source={StaticResource proxy}}"
                                               CommandParameter="{Binding}"
                                               Style="{StaticResource EliteContextMenuItemStyle}" />
-                                    <MenuItem Header="Copy System Name To Clipboard"
+                                    <MenuItem Header="{loc:Text 'Copy System Name To Clipboard'}"
                                               Command="{Binding Data.CopySystemCommand, Source={StaticResource proxy}}"
                                               CommandParameter="{Binding}"
                                               IsEnabled="{Binding HasSystem}"
@@ -231,7 +232,7 @@
                     </Style>
                 </DataGrid.CellStyle>
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Time"
+                    <DataGridTextColumn Header="{loc:Text 'Time'}"
                                         Width="180"
                                         Binding="{Binding DisplayTime, Mode=OneWay}"
                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}">
@@ -243,12 +244,12 @@
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Header="Event"
+                    <DataGridTextColumn Header="{loc:Text 'Event'}"
                                         Width="220"
                                         Binding="{Binding EventName, Mode=OneWay}"
                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                         ElementStyle="{StaticResource CellText}" />
-                    <DataGridTextColumn Header="Information"
+                    <DataGridTextColumn Header="{loc:Text 'Information'}"
                                         Width="*"
                                         Binding="{Binding Information, Mode=OneWay}"
                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}">
@@ -274,7 +275,7 @@
         <DockPanel Grid.Row="2"
                    Margin="0,8,0,0">
             <Button DockPanel.Dock="Right"
-                    Content="Load Older"
+                    Content="{loc:Text 'Load Older'}"
                     Command="{Binding LoadOlderCommand}"
                     Style="{DynamicResource EliteStyleButton}"
                     Height="30"

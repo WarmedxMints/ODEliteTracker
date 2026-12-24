@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Colonisation.Builds;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Colonisation.Builds;
 using ODMVVM.Helpers;
 using ODMVVM.ViewModels;
 
@@ -20,7 +21,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
                 return stats.Padsize switch
                 {
                     Models.LandingPadSize.None => string.Empty,
-                    _ => stats.Padsize.ToString()
+                    _ => stats.Padsize.GetText()
                 };
             }
         }
@@ -34,7 +35,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
         public PointTier GainTier => stats.GainTier;
         public int GainSorting => stats.PointGain + (int)stats.PointGain;
         public AssetEconomy Economy => stats.Economy;
-        public string EconomyString => stats.Economy == AssetEconomy.None ? string.Empty : stats.Economy.GetEnumDescription();
+        public string EconomyString => stats.Economy == AssetEconomy.None ? string.Empty : stats.Economy.GetText();
         public short Population => stats.Population;
         public short MaxPopulation => stats.MaxPopulation;
         public short Security => stats.Security;

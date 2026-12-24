@@ -1,6 +1,7 @@
 ﻿using ODEliteTracker.Controls;
 using System.Windows.Media;
 using Newtonsoft.Json.Linq;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Market;
 using ODEliteTracker.Models.Settings;
@@ -56,7 +57,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
         private readonly SettingsStore settings;
         private readonly MarketWatchListController watchListController;
 
-        public override string Name => "Market Watchlist";
+        public override string Name => Loc.Get("Market Watchlist");
 
         public override bool IsLive => colonisationStore.IsLive;
 
@@ -73,7 +74,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             }
         }
 
-        public string HeaderText => IsMouseOver ? "Markets" : WatchListController.SelectedWatchedMarket?.Name ?? string.Empty;
+        public string HeaderText => IsMouseOver ? Loc.Get("Markets") : WatchListController.SelectedWatchedMarket?.Name ?? string.Empty;
 
         public MarketWatchListController WatchListController => watchListController;
         private StationMarketVM? currentMarket;

@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Controls;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Controls;
 using ODEliteTracker.Models.Settings;
 using ODMVVM.Commands;
 using ODMVVM.Helpers;
@@ -71,7 +72,7 @@ namespace ODEliteTracker.Notifications.ScanNotification
 
             ShipType = shipType;
             Faction = faction;
-            TargetType = targetType.GetEnumDescription();
+            TargetType = targetType.GetText();
             BountyVis = bountyValue > 0 ? Visibility.Visible : Visibility.Collapsed;
             BountyString = $"{bountyValue:N0} cr";
             PowerVis = string.IsNullOrEmpty(power) ? Visibility.Collapsed : Visibility.Visible;

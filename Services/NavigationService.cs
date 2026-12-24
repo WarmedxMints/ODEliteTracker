@@ -1,6 +1,7 @@
 ﻿using NLog;
 using ODEliteTracker.Controls;
 using ODEliteTracker.Controls.Navigation;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.ViewModels;
 using ODMVVM.Commands;
 using ODMVVM.Extensions;
@@ -26,8 +27,7 @@ namespace ODEliteTracker.Services
         [
             new UiScaleButton()
             {
-                Label = "Adjust UI Scale"
-            }
+            }.WithText(Loc.GetLive("Adjust UI Scale"), false)
         ];
 
         public override ObservableCollection<ODNavigationButton> FooterButtons { get; } =
@@ -36,23 +36,17 @@ namespace ODEliteTracker.Services
             {
                 ButtonIconGeometry = AppIcons.PopOut,
                 TargetView = typeof(PopOutControlViewModel),
-                ToolTip = "Overlays",
-                Label = "Overlays"
-            },
+            }.WithText(Loc.GetLive("Overlays")),
             new EliteStyleNavigationButton()
             {
                ButtonIconGeometry = AppIcons.Monitor,
                 TargetView = typeof(NotificationSettingsViewModel),
-                ToolTip = "Notification Settings",
-                Label = "Notification Settings"
-            },
+            }.WithText(Loc.GetLive("Notification Settings")),
             new EliteStyleNavigationButton()
             {
                ButtonIconGeometry = AppIcons.Settings,
                 TargetView = typeof(SettingsViewModel),
-                ToolTip = "Settings",
-                Label = "Settings"
-            },
+            }.WithText(Loc.GetLive("Settings")),
         ];
 
         public ICommand AddButtonCommand { get; }
@@ -278,94 +272,79 @@ namespace ODEliteTracker.Services
         private bool GetButton(Type type, out EliteStyleNavigationButton button)
         {
             Type targetView;
-            string toolTip;
-            string label;
+            LocalisedText text;
             Geometry btnGeometry;
             switch (type.Name)
             {
                 case nameof(MassacreMissionsViewModel):
                     targetView = typeof(MassacreMissionsViewModel);
                     btnGeometry = AppIcons.Massacre;
-                    toolTip = "Massacre Mission Tracker";
-                    label = "Massacre Mission Tracker";
+                    text = Loc.GetLive("Massacre Mission Tracker");
                     break;
                 case nameof(TradeMissionViewModel):
                     btnGeometry = AppIcons.Trade;
                     targetView = typeof(TradeMissionViewModel);
-                    toolTip = "Trade Mission Tracker";
-                    label = "Trade Mission Tracker";
+                    text = Loc.GetLive("Trade Mission Tracker");
                     break;
                 case nameof(ColonisationViewModel):
                     btnGeometry = AppIcons.Colonisation;
                     targetView = typeof(ColonisationViewModel);
-                    toolTip = "Colonisation Tracker";
-                    label = "Colonisation Tracker";
+                    text = Loc.GetLive("Colonisation Tracker");
                     break;
                 case nameof(BGSViewModel):
                     btnGeometry = AppIcons.Bgs;
                     targetView = typeof(BGSViewModel);
-                    toolTip = "BGS Tracker";
-                    label = "BGS Tracker";
+                    text = Loc.GetLive("BGS Tracker");
                     break;
                 case nameof(PowerPlayViewModel):
                     btnGeometry = AppIcons.Powerplay;
                     targetView = typeof(PowerPlayViewModel);
-                    toolTip = "Powerplay Tracker";
-                    label = "Powerplay Tracker";
+                    text = Loc.GetLive("Powerplay Tracker");
                     break;
                 case nameof(MiningViewModel):
                     btnGeometry = AppIcons.Mining;
                     targetView = typeof(MiningViewModel);
-                    toolTip = "Mining Tracker";
-                    label = "Mining Tracker";
+                    text = Loc.GetLive("Mining Tracker");
                     break;
                 case nameof(FleetCarrierViewModel):
                     btnGeometry = AppIcons.FleetCarrier;
                     targetView = typeof(FleetCarrierViewModel);
-                    toolTip = "Fleet Carrier Tracker";
-                    label = "Fleet Carrier Tracker";
+                    text = Loc.GetLive("Fleet Carrier Tracker");
                     break;
                 case nameof(SpanshViewModel):
                     btnGeometry = AppIcons.Spansh;
                     targetView = typeof(SpanshViewModel);
-                    toolTip = "Spansh Route Parser";
-                    label = "Spansh Route Parser";
+                    text = Loc.GetLive("Spansh Route Parser");
                     break;
                 case nameof(ExplorationViewModel):
                     btnGeometry = AppIcons.Exploration;
                     targetView = typeof(ExplorationViewModel);
-                    toolTip = "Exploration Tracker";
-                    label = "Exploration Tracker";
+                    text = Loc.GetLive("Exploration Tracker");
                     break;
                 case nameof(ToolsViewModel):
                     btnGeometry = AppIcons.Tools;
                     targetView = typeof(ToolsViewModel);
-                    toolTip = "Tools View";
-                    label = "Tools View";
+                    text = Loc.GetLive("Tools View");
                     break;
                 case nameof(HistoryViewModel):
                     btnGeometry = AppIcons.History;
                     targetView = typeof(HistoryViewModel);
-                    toolTip = "History";
-                    label = "History";
+                    text = Loc.GetLive("History");
                     break;
                 case nameof(EngineeringViewModel):
                     btnGeometry = AppIcons.Engineering;
                     targetView = typeof(EngineeringViewModel);
-                    toolTip = "Engineering Wishlist";
-                    label = "Engineering Wishlist";
+                    text = Loc.GetLive("Engineering Wishlist");
                     break;
                 case nameof(SystemMapViewModel):
                     btnGeometry = AppIcons.SystemMap;
                     targetView = typeof(SystemMapViewModel);
-                    toolTip = "System Map";
-                    label = "System Map";
+                    text = Loc.GetLive("System Map");
                     break;
                 case nameof(ColonyPlannerViewModel):
                     btnGeometry = AppIcons.ColonyPlanner;
                     targetView = typeof(ColonyPlannerViewModel);
-                    toolTip = "Colony Planner";
-                    label = "Colony Planner";
+                    text = Loc.GetLive("Colony Planner");
                     break;
                 default:
                     button = new();
@@ -376,20 +355,20 @@ namespace ODEliteTracker.Services
 
             button = new EliteStyleNavigationButton
             {
-                Name = $"{toolTip.Replace(" ", "").ToLower()}btn",
+                Name = $"{type.Name.ToLowerInvariant()}btn",
                 TargetView = targetView,
-                ToolTip = toolTip,
-                Label = label,
                 ButtonIconGeometry = btnGeometry
             };
+            button.WithText(text);
             var menuItem = new MenuItem
             {
-                Header = "Remove Button",
                 CommandParameter = button,
                 FontSize = 16,
                 Style = style,
                 Command = RemoveButtonCommand,
             };
+
+            menuItem.SetBinding(HeaderedItemsControl.HeaderProperty, Loc.GetLive("Remove Button").CreateBinding());
 
             var contextMenu = new ContextMenu()
             {

@@ -1,4 +1,6 @@
-﻿
+﻿using ODEliteTracker.Localisation;
+
+
 namespace ODEliteTracker.Extensions
 {
     internal static class BoolExtentions
@@ -9,7 +11,7 @@ namespace ODEliteTracker.Extensions
         }
         internal static string ToYesNo(this bool v)
         {
-            return v ? "Yes" : "No";
+            return v ? Loc.Get("Yes") : Loc.Get("No");
         }
     }
 }

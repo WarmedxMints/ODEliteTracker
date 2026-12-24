@@ -10,6 +10,7 @@ namespace ODEliteTracker.Models.Colonisation.Builds
         Colony,
         Extraction,
         Industrial,
+        [Description("High Tech")]
         HighTech,
         Military,
         Refinery,

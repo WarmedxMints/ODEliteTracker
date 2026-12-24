@@ -182,6 +182,9 @@ namespace ODEliteTracker.Controls
             return image;
         }
 
+        public static Geometry Palette { get; } = CreateFrozen(
+            "F0 M12,2 C6.2,2 1.5,6.4 1.5,12 C1.5,17.6 6.2,22 11.6,22 C13.3,22 14.2,20.9 14.2,19.6 C14.2,18.9 13.9,18.4 13.6,17.9 C13.3,17.4 13.1,17 13.1,16.5 C13.1,15.2 14.1,14.3 15.4,14.3 H18.2 C20.9,14.3 22.5,12.4 22.5,10 C22.5,5.4 17.8,2 12,2 Z M4.5,12.4 A1.8,1.8 0 1 0 8.1,12.4 A1.8,1.8 0 1 0 4.5,12.4 Z M6.7,7.4 A1.8,1.8 0 1 0 10.3,7.4 A1.8,1.8 0 1 0 6.7,7.4 Z M12.1,6 A1.8,1.8 0 1 0 15.7,6 A1.8,1.8 0 1 0 12.1,6 Z M16.4,9.4 A1.8,1.8 0 1 0 20,9.4 A1.8,1.8 0 1 0 16.4,9.4 Z");
+
         internal static Geometry CreateFrozen(string pathData)
         {
             var geometry = Geometry.Parse(pathData);

@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Colonisation;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Colonisation;
 using ODEliteTracker.Models.Colonisation.Builds;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Market;
@@ -46,6 +47,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
                 return buildType.GetEnumDescription();
             }
         }
+        /// <summary>The other is for posts, which are in English.</summary>
+        public string BuildTypeText => Loc.Get(BuildType);
         public ObservableCollection<ConstructionResourceVM> Resources { get; set; }
             = [.. depot.Resources.Select(resource => new ConstructionResourceVM(resource))];
 

@@ -1,6 +1,7 @@
 ﻿using EliteJournalReader;
 using EliteJournalReader.Events;
 using ODEliteTracker.Extensions;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.CustomClasses;
 using ODEliteTracker.Models.EventArgs;
@@ -63,20 +64,20 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
             get
             {
                 if (body.IsStar)
-                    return body.StarType.GetEnumDescription();
+                    return body.StarType.GetText();
 
                 if (body.IsPlanet)
-                    return body.PlanetClass == PlanetClass.EarthlikeBody ? "Earth-Like World" : body.PlanetClass.GetEnumDescription();
+                    return body.PlanetClass == PlanetClass.EarthlikeBody ? Loc.Get("Earth-Like World") : body.PlanetClass.GetText();
 
                 if (BodyName.Contains("Belt Cluster", StringComparison.InvariantCultureIgnoreCase))
                 {
-                    return "Ateriod Belt";
+                    return Loc.Get("Asteroid Belt");
                 }
                 if (BodyName == "Barycenter")
                 {
                     return string.Empty;
                 }
-                return "Non Body";
+                return Loc.Get("Non Body");
             }
         }
         public bool IsApiBody => ScanState == ScanState.SpanshSystemApi || ScanState == ScanState.SpanshDumpApi;
@@ -198,7 +199,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
 
         public string Age_MY => body.Age_MY.ToString("N0");
         public string StarLuminosity => body.StarLuminosity.GetEnumDescription();
-        public string StarTypeDescription => body.StarType.GetEnumDescription();
+        public string StarTypeDescription => body.StarType.GetText();
         public string SolarMasses => body.StellarMass.ToString("N3") ?? "1";
         public string GoverningStar => body.GoverningStar.ToString();
         #endregion
@@ -206,7 +207,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
         #region Planet Properties
         public bool LandableBool => ScanState >= ScanState.Fss && body.Landable;
         public string Landable => body.Landable.ToYesNo();
-        public string PlanetClassDescription => body.PlanetClass == PlanetClass.EarthlikeBody ? "Earth-Like World" : body.PlanetClass.GetEnumDescription();
+        public string PlanetClassDescription => body.PlanetClass == PlanetClass.EarthlikeBody ? Loc.Get("Earth-Like World") : body.PlanetClass.GetText();
         public PlanetClass PlanetClass => body.PlanetClass;
         public bool WasFootfalled
         {
@@ -228,7 +229,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
         }
         public string WasMappedString => WasMapped.ToYesNo();
         public string WasDiscoveredString => WasDiscovered.ToYesNo();
-        public string Volcanism => body.Volcanism.GetEnumDescription();
+        public string Volcanism => body.Volcanism.GetText();
         public bool Terraformable => body.Terraformable;
         public int GeoSignals => body.GeoSignalCount;
         public int BiologicalSignals => body.BioSignalCount;
@@ -240,8 +241,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
         public string TidalLock => body.TidalLock.ToYesNo();
         public string TerraformStatus => body.Terraformable.ToYesNo();
         public bool HasAtmosphere => body.AtmosphereType is not AtmosphereClass.None and not AtmosphereClass.NoAtmosphere and not AtmosphereClass.Unknown;
-        public string AtmosphereDescription => body.Atmosphere.GetEnumDescription();
-        public string AtmosphereType => body.AtmosphereType.GetEnumDescription();
+        public string AtmosphereDescription => body.Atmosphere.GetText();
+        public string AtmosphereType => body.AtmosphereType.GetText();
         public List<ScanItemComponent>? AtmosphereComposition => body.AtmosphereComposition;
         public string AtmosphereFormula
         {
@@ -266,16 +267,16 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
                     AtmosphereClass.CarbonDioxide => "CO\u2082",
                     AtmosphereClass.SulphurDioxide => "SO\u2082",
                     AtmosphereClass.Nitrogen => "N\u2082",
-                    AtmosphereClass.WaterRich => "H\u2082O Rich",
-                    AtmosphereClass.MethaneRich => "CH\u2084 Rich",
-                    AtmosphereClass.AmmoniaRich => "NH\u2083 Rich",
-                    AtmosphereClass.CarbonDioxideRich => "CO\u2082 Rich",
+                    AtmosphereClass.WaterRich => Loc.Format($"{"H\u2082O"} Rich"),
+                    AtmosphereClass.MethaneRich => Loc.Format($"{"CH\u2084"} Rich"),
+                    AtmosphereClass.AmmoniaRich => Loc.Format($"{"NH\u2083"} Rich"),
+                    AtmosphereClass.CarbonDioxideRich => Loc.Format($"{"CO\u2082"} Rich"),
                     AtmosphereClass.Methane => "CH\u2084",
                     AtmosphereClass.Helium => "He",
                     AtmosphereClass.SilicateVapour => "Sil Vap",
                     AtmosphereClass.MetallicVapour => "Met Vap",
-                    AtmosphereClass.NeonRich => "Ne Rich",
-                    AtmosphereClass.ArgonRich => "Ar Rich",
+                    AtmosphereClass.NeonRich => Loc.Format($"{"Ne"} Rich"),
+                    AtmosphereClass.ArgonRich => Loc.Format($"{"Ar"} Rich"),
                     AtmosphereClass.Neon => "Ne",
                     AtmosphereClass.Argon => "Ar",
                     AtmosphereClass.Oxygen => "O\u2082",

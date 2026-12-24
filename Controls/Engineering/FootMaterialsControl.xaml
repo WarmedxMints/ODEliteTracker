@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Engineering.FootMaterialsControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -41,10 +42,10 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
-                                        <TextBlock Text="Ship" />
-                                        <TextBlock Text="Backpack" />
-                                        <TextBlock Text="Personal carrier" />
-                                        <TextBlock Text="Squadron bank" />
+                                        <TextBlock Text="{loc:Text 'Ship'}" />
+                                        <TextBlock Text="{loc:Text 'Backpack'}" />
+                                        <TextBlock Text="{loc:Text 'Personal Carrier'}" />
+                                        <TextBlock Text="{loc:Text 'Squadron bank'}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1">
                                         <TextBlock Text="{Binding Counts.Locker, StringFormat=N0}"
@@ -58,13 +59,13 @@
                                     </StackPanel>
                                 </Grid>
                                 <StackPanel Visibility="{Binding IsNeeded, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="Needed"
+                                    <TextBlock Text="{loc:Text 'Needed'}"
                                                Style="{StaticResource TipHeader}" />
                                     <ItemsControl ItemsSource="{Binding Uses}"
                                                   Style="{StaticResource TipList}" />
                                 </StackPanel>
                                 <StackPanel Visibility="{Binding HasUnlocks, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="To unlock engineers"
+                                    <TextBlock Text="{loc:Text 'To unlock engineers'}"
                                                Style="{StaticResource TipHeader}" />
                                     <ItemsControl ItemsSource="{Binding Unlocks}"
                                                   Style="{StaticResource TipList}" />
@@ -86,7 +87,7 @@
                                    VerticalAlignment="Center" />
                         <TextBlock DockPanel.Dock="Right"
                                    Style="{StaticResource NeedText}">
-                            <Run Text="Need " /><Run Text="{Binding Needed, Mode=OneWay}" />
+                            <Run Text="{loc:Text 'Need '}" /><Run Text="{Binding Needed, Mode=OneWay}" />
                         </TextBlock>
                         <TextBlock Text="{Binding Name}"
                                    VerticalAlignment="Center"
@@ -118,17 +119,17 @@
                                 <ColumnDefinition Width="50" />
                                 <ColumnDefinition Width="70" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="For"
+                            <TextBlock Text="{loc:Text 'For'}"
                                        Opacity="0.7"
                                        FontSize="{DynamicResource AppFontSmall}" />
                             <TextBlock Grid.Column="1"
-                                       Text="Kinds"
-                                       ToolTip="How many different items you have"
+                                       Text="{loc:Text 'Kinds'}"
+                                       ToolTip="{loc:Text 'How many different items you have'}"
                                        TextAlignment="Right"
                                        Opacity="0.7"
                                        FontSize="{DynamicResource AppFontSmall}" />
                             <TextBlock Grid.Column="2"
-                                       Text="Total"
+                                       Text="{loc:Text 'Total'}"
                                        TextAlignment="Right"
                                        Opacity="0.7"
                                        FontSize="{DynamicResource AppFontSmall}" />
@@ -157,7 +158,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Text="Nothing to show"
+                        <TextBlock Text="{loc:Text 'Nothing to show'}"
                                    Margin="6,12,0,2"
                                    Opacity="0.7"
                                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}" />
@@ -182,10 +183,10 @@
     <DockPanel>
         <DockPanel DockPanel.Dock="Top"
                    Margin="11,8,11,2">
-            <TextBlock Text="Show only"
+            <TextBlock Text="{loc:Text 'Show only'}"
                        Margin="0,0,10,5"
                        VerticalAlignment="Center"
-                       ToolTip="Choose as many as you like. Everything is listed if none are chosen" />
+                       ToolTip="{loc:Text 'Choose as many as you like. Everything is listed if none are chosen'}" />
             <ItemsControl ItemsSource="{Binding Filters}"
                           Focusable="False">
                 <ItemsControl.ItemsPanel>
@@ -208,7 +209,7 @@
                    Opacity="0.7"
                    TextWrapping="Wrap"
                    FontSize="{DynamicResource AppFontSmall}"
-                   Text="Totals are for your ship, backpack, carrier and squadron bank. Carrier counts are from the last update from Frontier. Mission items are left out." />
+                   Text="{loc:Text 'Totals are for your ship, backpack, carrier and squadron bank. Carrier counts are from the last update from Frontier. Mission items are left out.'}" />
         <ScrollViewer VerticalScrollBarVisibility="Auto"
                       Focusable="False">
             <ItemsControl ItemsSource="{Binding Cards}"

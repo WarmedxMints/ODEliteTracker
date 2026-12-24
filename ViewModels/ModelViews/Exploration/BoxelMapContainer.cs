@@ -1,4 +1,5 @@
-﻿using EliteJournalReader;
+﻿using ODEliteTracker.Localisation;
+using EliteJournalReader;
 using EliteJournalReader.Events;
 using ODEliteTracker.Controls.Exploration;
 using ODEliteTracker.Database;
@@ -165,8 +166,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             private set => SetProperty(ref _activeRegions, value);
         }
         public string ActiveRegionText => ActiveRegions.Count > 0
-            ? string.Join(", ", ActiveRegions.Select(r => r.GetEnumDescription()))
-            : "Unknown Region";
+            ? string.Join(", ", ActiveRegions.Select(r => r.GetText()))
+            : Loc.Get("Unknown Region");
         public RegionMapZoomMode RegionZoomMode
         {
             get => BoxelSettings.RegionZoomMode;
@@ -251,9 +252,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
         public string HeatmapLegendTitle => HeatmapMode switch
         {
-            BoxelHeatmapMode.StarDensity => "Star Density",
-            BoxelHeatmapMode.SurveyCompletion => "Survey Completion",
-            BoxelHeatmapMode.UnvisitedYield => "Unvisited Yield",
+            BoxelHeatmapMode.StarDensity => Loc.Get("Star Density"),
+            BoxelHeatmapMode.SurveyCompletion => Loc.Get("Survey Completion"),
+            BoxelHeatmapMode.UnvisitedYield => Loc.Get("Unvisited Yield"),
             _ => string.Empty
         };
 
@@ -261,14 +262,14 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         {
             BoxelHeatmapMode.SurveyCompletion => "0%",
             BoxelHeatmapMode.UnvisitedYield => "0",
-            _ => "Low"
+            _ => Loc.Get("Low")
         };
 
         public string HeatmapMaxLabel => HeatmapMode switch
         {
             BoxelHeatmapMode.SurveyCompletion => "100%",
-            BoxelHeatmapMode.UnvisitedYield => "Max",
-            _ => "High"
+            BoxelHeatmapMode.UnvisitedYield => Loc.Get("Max"),
+            _ => Loc.Get("High")
         };
 
         public Color HeatmapLowColor => HeatmapMode == BoxelHeatmapMode.SurveyCompletion
@@ -743,11 +744,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                     return string.Empty;
 
                 string sizeMetric = ThreeDMap
-                    ? $"VOLUME: {b.VolumeCubicLy:N0} ly³"
-                    : $"AREA: {b.FootprintAreaSqLy:N0} ly²";
+                    ? Loc.Format($"VOLUME: {b.VolumeCubicLy:N0} ly³")
+                    : Loc.Format($"AREA: {b.FootprintAreaSqLy:N0} ly²");
                 double scale = ThreeDMap ? Scale3D : Scale2D;
 
-                return $"BOXEL: {b.DisplayName}  |  MASS: {b.MassCode} ({b.SideLengthLy:N0} ly)  |  {sizeMetric}  |  SURVEY: {b.VisitedStars.Count}/{b.EstimatedTotalSystems} ({b.CompletionRaioString})  |  SCALE: {scale:F2} px/ly";
+                return Loc.Format($"BOXEL: {b.DisplayName}  |  MASS: {b.MassCode} ({b.SideLengthLy:N0} ly)  |  {sizeMetric}  |  SURVEY: {b.VisitedStars.Count}/{b.EstimatedTotalSystems} ({b.CompletionRaioString})  |  SCALE: {scale:F2} px/ly");
             }
         }
 
@@ -773,19 +774,19 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             _currentBoxelCachedAtUtc = cachedAtUtc;
             if (cachedAtUtc is not { } timestamp || timestamp == default)
             {
-                CacheAgeText = "Boxel Cache Age: Not cached";
+                CacheAgeText = Loc.Get("Boxel Cache Age: Not cached");
                 IsCacheStale = false;
                 return;
             }
             var age = DateTime.UtcNow - timestamp;
             IsCacheStale = age.TotalDays >= 7;
             CacheAgeText = age.TotalSeconds < 60
-                ? "Boxel Cache Age: Just now"
+                ? Loc.Get("Boxel Cache Age: Just now")
                 : age.TotalHours < 1
-                    ? $"Boxel Cache Age: {(int)age.TotalMinutes}m ago"
+                    ? Loc.Format($"Boxel Cache Age: {(int)age.TotalMinutes}m ago")
                     : age.TotalDays < 1
-                        ? $"Boxel Cache Age: {(int)age.TotalHours}h ago"
-                        : $"Boxel Cache Age: {(int)age.TotalDays}d ago";
+                        ? Loc.Format($"Boxel Cache Age: {(int)age.TotalHours}h ago")
+                        : Loc.Format($"Boxel Cache Age: {(int)age.TotalDays}d ago");
         }
 
         public bool SharedIsLive => _sharedData.IsLive;
@@ -1749,7 +1750,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
         public override string ToString()
         {
-            return "Boxel Map";
+            return Loc.Get("Boxel Map");
         }
     }
 }

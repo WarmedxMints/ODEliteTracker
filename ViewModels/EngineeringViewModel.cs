@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Engineering;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Engineering;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Settings;
@@ -102,7 +103,7 @@ namespace ODEliteTracker.ViewModels
         {
             if (open && !LinkRegistration.Register())
             {
-                ODDialogService.ShowWithOwner(Application.Current.MainWindow, "Build Links", "Windows didn't allow that. You can try again in the settings.");
+                ODDialogService.ShowWithOwner(Application.Current.MainWindow, Loc.Get("Build Links"), Loc.Get("Windows didn't allow that. You can try again in the settings."));
                 open = false;
             }
 
@@ -247,7 +248,7 @@ namespace ODEliteTracker.ViewModels
                 item.IsShown = !HideDone || !item.IsDone || item.IsUnchanged;
 
             var hidden = Items.Count(x => !x.IsShown);
-            HiddenItems = hidden == 0 ? null : $"{hidden} hidden";
+            HiddenItems = hidden == 0 ? null : Loc.Format($"{hidden} hidden");
             OnPropertyChanged(nameof(HiddenItems));
         }
 
@@ -283,7 +284,7 @@ namespace ODEliteTracker.ViewModels
 
         private void AskDeleteList()
         {
-            if (HasItems && ODDialogService.ShowWithOwner(Application.Current.MainWindow, "Delete Wishlist?", $"Delete {SelectedList.Name}?", MessageBoxButton.YesNo) != MessageBoxResult.Yes)
+            if (HasItems && ODDialogService.ShowWithOwner(Application.Current.MainWindow, Loc.Get("Delete Wishlist?"), Loc.Format($"Delete {SelectedList.Name}?"), MessageBoxButton.YesNo) != MessageBoxResult.Yes)
                 return;
 
             DeleteList();
@@ -371,10 +372,10 @@ namespace ODEliteTracker.ViewModels
         #endregion
 
         #region Ships
-        private static readonly WishlistShip noShip = new(null, "No ship");
+        private static WishlistShip NoShip => new(null, Loc.Get("No ship"));
 
         /// <summary>Ships the list can be compared with.</summary>
-        public IReadOnlyList<WishlistShip> Ships { get; private set; } = [noShip];
+        public IReadOnlyList<WishlistShip> Ships { get; private set; } = [NoShip];
 
         public WishlistShip? SelectedShip
         {
@@ -398,7 +399,7 @@ namespace ODEliteTracker.ViewModels
         }
 
         public ShipyardWebSite OpenShipyardSite => settingsStore.StatusBarSettings.ShipyardPreference;
-        public string OpenShipyardText => $"Open on {OpenShipyardSite}";
+        public string OpenShipyardText => Loc.Format($"Open on {OpenShipyardSite}");
 
         private ShipInfo? FindShip() => FindShip(SelectedList);
         private ShipInfo? FindShip(EngineeringWishlist list) => list.ShipId is { } id ? sharedData.Ships.FirstOrDefault(x => x.ShipId == id) : null;
@@ -407,7 +408,7 @@ namespace ODEliteTracker.ViewModels
         {
             var ships = sharedData.Ships.Select(x => new WishlistShip(x.ShipId, x.Name == x.ShipType ? $"{x.Name} {x.Ident}".Trim() : $"{x.Name} ({x.ShipType})"))
                                         .OrderBy(x => x.Name, StringComparer.CurrentCulture)
-                                        .Prepend(noShip)
+                                        .Prepend(NoShip)
                                         .ToList();
 
             ShipEditor.UpdateOwnShips(ships);
@@ -437,7 +438,7 @@ namespace ODEliteTracker.ViewModels
         private static void ShowImportMessage(string? message)
         {
             if (message != null)
-                ODDialogService.ShowWithOwner(Application.Current.MainWindow, "Import", message);
+                ODDialogService.ShowWithOwner(Application.Current.MainWindow, Loc.Get("Import"), message);
         }
 
         /// <summary>Also adds the modules without any engineering, to choose some for.</summary>
@@ -456,13 +457,13 @@ namespace ODEliteTracker.ViewModels
         internal string? ImportShip()
         {
             if (commanderId == null || sharedData.CurrentShipInfo is not { } ship)
-                return "Wait for your journals to load, then try again.";
+                return Loc.Get("Wait for your journals to load, then try again.");
 
             var build = ShipBuild.Read(ship, ImportUnmodified);
-            var leftOut = GetLeftOut(build, "Left out, as they can't be changed or there is no recipe for them:");
+            var leftOut = GetLeftOut(build, Loc.Get("Left out, as they can't be changed or there is no recipe for them:"));
 
             if (build.Items.Count == 0)
-                return leftOut ?? "Your ship has no engineering yet. Tick the box to include unmodified modules, then try again.";
+                return leftOut ?? Loc.Get("Your ship has no engineering yet. Tick the box to include unmodified modules, then try again.");
 
             AddList(new() { Name = GetUnusedName(ship.Name), Items = [.. build.Items], ShipId = ship.ShipId });
             return leftOut;
@@ -476,15 +477,15 @@ namespace ODEliteTracker.ViewModels
         internal string? Import(string? text)
         {
             if (commanderId == null)
-                return "Wait for your journals to load, then try again.";
+                return Loc.Get("Wait for your journals to load, then try again.");
 
             if (ShipBuild.Read(text, out var error, ImportUnmodified) is not { } build)
                 return error;
 
-            var leftOut = GetLeftOut(build, "Left out, as there is no recipe for them:");
+            var leftOut = GetLeftOut(build, Loc.Get("Left out, as there is no recipe for them:"));
 
             if (build.Items.Count == 0)
-                return leftOut ?? "That build has no engineering to add.";
+                return leftOut ?? Loc.Get("That build has no engineering to add.");
 
             var ship = FindShip(build);
             var name = build.Name.Length > 0 ? build.Name : ship?.Name ?? EliteHelpers.ConvertShipName(build.Ship);
@@ -568,8 +569,8 @@ namespace ODEliteTracker.ViewModels
             var coins = engineeringStore.MercCoins;
             IsShortOfMercCoins = requirements.MercCoins > coins;
             MercCoins = requirements.MercCoins == 0 ? null
-                : coins == null ? $"{requirements.MercCoins:N0} merc coins needed"
-                : $"{requirements.MercCoins:N0} merc coins needed, you have {coins:N0}";
+                : coins == null ? Loc.Format($"{requirements.MercCoins:N0} merc coins needed")
+                : Loc.Format($"{requirements.MercCoins:N0} merc coins needed, you have {coins:N0}");
 
             foreach (var item in Items)
                 item.UpdateStatus(engineeringStore.GetMaterialCount, engineeringStore.GetEngineer, progress[item.Item], ship != null);
@@ -592,22 +593,22 @@ namespace ODEliteTracker.ViewModels
         private static string GetSummary(IReadOnlyList<WishlistMaterialVM> materials)
         {
             if (materials.Count == 0)
-                return "Nothing needed yet";
+                return Loc.Get("Nothing needed yet");
 
             var find = materials.Count(x => x.State == WishlistMaterialState.Short);
             var trade = materials.Count(x => x.State == WishlistMaterialState.Trade);
 
             if (find == 0 && trade == 0)
-                return "You have everything";
+                return Loc.Get("You have everything");
 
             var parts = new List<string>();
 
             if (find > 0)
-                parts.Add($"{find} to find");
+                parts.Add(Loc.Format($"{find} to find"));
             if (trade > 0)
-                parts.Add($"{trade} to trade for");
+                parts.Add(Loc.Format($"{trade} to trade for"));
 
-            parts.Add($"{materials.Count - find - trade} ready");
+            parts.Add(Loc.Format($"{materials.Count - find - trade} ready"));
             return string.Join(", ", parts);
         }
 
@@ -638,12 +639,12 @@ namespace ODEliteTracker.ViewModels
                 var hasRange = ship?.JumpRangeFullTank > 0;
 
                 Stops = [.. route.Stops.Select((x, i) => WishlistStopVM.Create(i + 1, i == 0, x, [.. x.Items.Select(WishlistItemVM.GetDescription)], hasRange, notification.SetClipboard))];
-                Unavailable = [.. route.Unavailable.Select(x => $"{WishlistItemVM.GetDescription(x)}: unlock {string.Join(" or ", EngineeringRecipes.EngineersFor(x.Item.Module, x.NeedsGrades ? x.Item.Grade : 1).Select(y => y.Name))}")];
+                Unavailable = [.. route.Unavailable.Select(x => Loc.Format($"{WishlistItemVM.GetDescription(x)}: unlock {string.Join(Loc.Get(" or "), EngineeringRecipes.EngineersFor(x.Item.Module, x.NeedsGrades ? x.Item.Grade : 1).Select(y => y.Name))}"))];
 
                 if (Stops.Count > 0)
-                    RouteSummary = $"{Stops.Count} {(Stops.Count == 1 ? "stop" : "stops")}, {WishlistStopVM.GetTravel(route.TotalDistance, hasRange ? route.TotalJumps : null)}";
+                    RouteSummary = Loc.Count(Stops.Count, $"{Stops.Count} stop", $"{Stops.Count} stops") + $", {WishlistStopVM.GetTravel(route.TotalDistance, hasRange ? route.TotalJumps : null)}";
 
-                RouteDetails = hasRange ? $"Jumps are for {ship!.Name} with a full tank and no cargo" : "Jumps aren't shown as the ship's jump range isn't known";
+                RouteDetails = hasRange ? Loc.Format($"Jumps are for {ship!.Name} with a full tank and no cargo") : Loc.Get("Jumps aren't shown as the ship's jump range isn't known");
             }
 
             OnPropertyChanged(nameof(Stops));
@@ -666,7 +667,7 @@ namespace ODEliteTracker.ViewModels
             foreach (var engineer in Engineers)
                 engineer.Update(engineeringStore.GetEngineer(engineer.Name), position);
 
-            EngineerSummary = $"{Engineers.Count(x => x.IsUnlocked)} of {Engineers.Count} ship engineers unlocked";
+            EngineerSummary = Loc.Format($"{Engineers.Count(x => x.IsUnlocked)} of {Engineers.Count} ship engineers unlocked");
             OnPropertyChanged(nameof(EngineerSummary));
         }
         #endregion
@@ -724,6 +725,6 @@ namespace ODEliteTracker.ViewModels
             sharedData.StoreLive -= OnSharedDataLive;
         }
 
-        public override string ToString() => "Engineering Wishlist";
+        public override string ToString() => Loc.Get("Engineering Wishlist");
     }
 }

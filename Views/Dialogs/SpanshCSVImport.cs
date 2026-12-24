@@ -1,3 +1,4 @@
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Spansh;
 using ODEliteTracker.ViewModels.ModelViews.Spansh;
 using ODMVVM.Services.MessageBox;
@@ -14,7 +15,7 @@ namespace ODEliteTracker.Views.Dialogs
     {
         internal static void BrowseAndImport(Window? owner, SpanshRouteController controller)
         {
-            var filename = ODDialogService.OpenFileDialog("Browse csv files", "csv", "csv files (*.csv)|*.csv", 2);
+            var filename = ODDialogService.OpenFileDialog(Loc.Get("Browse csv files"), "csv", $"{Loc.Get("CSV files")}|*.csv", 2);
 
             if (!string.IsNullOrEmpty(filename))
                 Import(owner, controller, filename);
@@ -34,7 +35,7 @@ namespace ODEliteTracker.Views.Dialogs
             if (selector.Result <= SpanshRouteType.None || controller.ForceParseCSV(filename, selector.Result))
                 return;
 
-            ODDialogService.ShowWithOwner(owner, "Unable to parse CSV", $"Error parsing {Path.GetFileName(filename)}", MessageBoxButton.OK);
+            ODDialogService.ShowWithOwner(owner, Loc.Get("Unable to parse CSV"), Loc.Format($"Error parsing {Path.GetFileName(filename)}"), MessageBoxButton.OK);
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using Newtonsoft.Json;
 using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Colonisation;
 using ODEliteTracker.Models.EventArgs;
@@ -283,17 +284,17 @@ namespace ODEliteTracker.ViewModels
             {
                 return RouteClipboardBehavior switch
                 {
-                    ColonisationRouteClipboardBehavior.DoNothing => "Do not copy to clipboard",
-                    ColonisationRouteClipboardBehavior.CopyIfNotBuilt => "Copy the next system on the route to the clipboard if it is not marked as built",
-                    ColonisationRouteClipboardBehavior.CopyNext => "Copy the next system on the route to the clipboard",
-                    ColonisationRouteClipboardBehavior.CopyPrevious => "Copy the previous system on the route to the clipboard",
+                    ColonisationRouteClipboardBehavior.DoNothing => Loc.Get("Do not copy to clipboard"),
+                    ColonisationRouteClipboardBehavior.CopyIfNotBuilt => Loc.Get("Copy the next system on the route to the clipboard if it is not marked as built"),
+                    ColonisationRouteClipboardBehavior.CopyNext => Loc.Get("Copy the next system on the route to the clipboard"),
+                    ColonisationRouteClipboardBehavior.CopyPrevious => Loc.Get("Copy the previous system on the route to the clipboard"),
                     _ => string.Empty,
                 };
             }
         }
 
         public string TargetSystemText => targetSystem == null ?
-            string.Empty : $"{targetSystem.Distance:N2} ly away from {targetSystem.SystemName}";
+            string.Empty : Loc.Format($"{targetSystem.Distance:N2} ly away from {targetSystem.SystemName}");
         internal ODEventHandler DataChangedWarning = new();
         internal ODEventHandler OnViewModelLive = new();
         internal ODEventHandler<ColonisationRouteSystemVM> SelectedSystemChanged = new();
@@ -1043,7 +1044,7 @@ namespace ODEliteTracker.ViewModels
             DistanceFromStart = $"{Position.Distance(sharedData.CurrentSystem.Position, StartPos):N2} ly";
             DistanceFrom500ly = $"{Position.Distance(sharedData.CurrentSystem.Position, point500ly):N2} ly";
             DistanceFromStraightLine = $"{Position.Distance(sharedData.CurrentSystem.Position, nearestPointOnline):N2} ly";
-            DirectionsToStraightLine = $"{DirectionText(nearestPointOnline.X, sharedData.CurrentSystem.Position.X, "Left", "Right")} | {DirectionText(nearestPointOnline.Y, sharedData.CurrentSystem.Position.Y, "Down", "Up")} | {DirectionText(nearestPointOnline.Z, sharedData.CurrentSystem.Position.Z, "Back", "Forward")}";
+            DirectionsToStraightLine = $"{DirectionText(nearestPointOnline.X, sharedData.CurrentSystem.Position.X, Loc.Get("Left"), Loc.Get("Right"))} | {DirectionText(nearestPointOnline.Y, sharedData.CurrentSystem.Position.Y, Loc.Get("Down"), Loc.Get("Up"))} | {DirectionText(nearestPointOnline.Z, sharedData.CurrentSystem.Position.Z, Loc.Get("Back"), Loc.Get("Forward"))}";
         }
 
         private static string DirectionText(double current, double point, string lessText, string moreText)
@@ -1092,7 +1093,7 @@ namespace ODEliteTracker.ViewModels
 
         public override string ToString()
         {
-            return "Colonistaion Route Planner";
+            return Loc.Get("Colonisation Route Planner");
         }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using EliteJournalReader;
 using EliteJournalReader.Events;
 using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Models.Galaxy;
@@ -105,7 +106,7 @@ namespace ODEliteTracker.Services
             Notify(() => new TestNotification(string.Empty, messageOptions, notificationSettings));
         }
 
-        internal void SetClipboard(string? value) => SetClipboard(value, "Copied To Clipboard");
+        internal void SetClipboard(string? value) => SetClipboard(value, Loc.Get("Copied To Clipboard"));
 
         /// <returns>True if it was copied</returns>
         internal bool SetClipboard(string? value, string message)
@@ -115,7 +116,7 @@ namespace ODEliteTracker.Services
 
             if (NotificationsEnabled && settingsStore.NotificationSettings.Options.HasFlag(NotificationOptions.CopyToClipboard))
             {
-                ShowBasicNotification(new("Clipboard", [value, message], NotificationOptions.CopyToClipboard));
+                ShowBasicNotification(new(Loc.Get("Clipboard"), [value, message], NotificationOptions.CopyToClipboard));
             }
             return true;
         }
@@ -191,7 +192,7 @@ namespace ODEliteTracker.Services
                 return;
 
             var victim = string.IsNullOrEmpty(args.Victim_Localised) ? args.Victim : args.Victim_Localised;
-            var valueText = args.Bounty == null || args.Bounty == 0 ? $"{args.Fine:N0} cr fine" : $"{args.Bounty:N0} cr bounty";
+            var valueText = args.Bounty == null || args.Bounty == 0 ? Loc.Format($"{args.Fine:N0} cr fine") : Loc.Format($"{args.Bounty:N0} cr bounty");
 
             var notificationText = new List<string>()
             {
@@ -201,87 +202,87 @@ namespace ODEliteTracker.Services
             switch (args.CrimeType)
             {
                 case "assault":
-                    notificationText.Add($"Assaulting {victim}");
+                    notificationText.Add(Loc.Format($"Assaulting {victim}"));
                     break;
                 case "collidedAtSpeedInNoFireZone":
                 case "collidedAtSpeedInNoFireZone_hulldamage":
-                    notificationText.Add("Reckless Flying");
+                    notificationText.Add(Loc.Get("Reckless Flying"));
                     break;
                 case "dockingMajorBlockingLandingPad":
                 case "dockingMinorBlockingLandingPad":
-                    notificationText.Add("Blocking Landing Pad");
+                    notificationText.Add(Loc.Get("Blocking Landing Pad"));
                     break;
                 case "dockingMinorBlockingAirlock":
-                    notificationText.Add("Blocking Air Lock");
+                    notificationText.Add(Loc.Get("Blocking Air Lock"));
                     break;
                 case "dockingMajorTresspass":
                 case "dockingMinorTresspass":
                 case "onFoot_trespass":
-                    notificationText.Add("Trespass");
+                    notificationText.Add(Loc.Get("Trespass"));
                     break;
                 case "dumpingDangerous":
                 case "dumpingNearStation":
-                    notificationText.Add("Dumping Cargo");
+                    notificationText.Add(Loc.Get("Dumping Cargo"));
                     break;
                 case "fireInNoFireZone":
-                    notificationText.Add("Violating No Fire Zone");
+                    notificationText.Add(Loc.Get("Violating No Fire Zone"));
                     break;
                 case "interdiction":
-                    notificationText.Add($"Interdiction of {victim}");
+                    notificationText.Add(Loc.Format($"Interdiction of {victim}"));
                     break;
                 case "murder":
                 case "onFoot_murder":
-                    notificationText.Add($"Murder of {victim}");
+                    notificationText.Add(Loc.Format($"Murder of {victim}"));
                     break;
                 case "onFoot_arcCutterUse":
-                    notificationText.Add("Arc Cutter Use");
+                    notificationText.Add(Loc.Get("Arc Cutter Use"));
                     break;
                 case "onFoot_carryingIllegalData":
-                    notificationText.Add("Carring Illegal Data");
+                    notificationText.Add(Loc.Get("Carrying Illegal Data"));
                     break;
                 case "onFoot_carryingIllegalGoods":
-                    notificationText.Add("Carring Illegal Goods");
+                    notificationText.Add(Loc.Get("Carrying Illegal Goods"));
                     break;
                 case "onFoot_damagingDefences":
-                    notificationText.Add("Damging Defences");
+                    notificationText.Add(Loc.Get("Damaging Defences"));
                     break;
                 case "onFoot_dataTransfer":
-                    notificationText.Add("Illegal Data Transfer");
+                    notificationText.Add(Loc.Get("Illegal Data Transfer"));
                     break;
                 case "onFoot_detectionOfWeapon":
-                    notificationText.Add("Detection of Weapon");
+                    notificationText.Add(Loc.Get("Detection of Weapon"));
                     break;
                 case "onFoot_eBreachUse":
-                    notificationText.Add("E-Breach Use");
+                    notificationText.Add(Loc.Get("E-Breach Use"));
                     break;
                 case "onFoot_failureToSubmitToPolice":
-                    notificationText.Add("Failure to submit to security");
+                    notificationText.Add(Loc.Get("Failure to submit to security"));
                     break;
                 case "onFoot_identityTheft":
-                    notificationText.Add("Cloning Profile");
+                    notificationText.Add(Loc.Get("Cloning Profile"));
                     break;
                 case "onFoot_overchargedPort":
                 case "onFoot_overchargeIntent":
-                    notificationText.Add("Overcharged Energy Link Use");
+                    notificationText.Add(Loc.Get("Overcharged Energy Link Use"));
                     break;
                 case "onFoot_propertyTheft":
-                    notificationText.Add("Property Theft");
+                    notificationText.Add(Loc.Get("Property Theft"));
                     break;
                 case "onFoot_recklessEndangerment":
-                    notificationText.Add("Reckless Endangerment");
+                    notificationText.Add(Loc.Get("Reckless Endangerment"));
                     break;
                 case "passengerWanted":
-                    notificationText.Add("Carrying Wanted Passenger");
+                    notificationText.Add(Loc.Get("Carrying Wanted Passenger"));
                     break;
                 case "piracy":
-                    notificationText.Add($"Piracy on {victim}");
+                    notificationText.Add(Loc.Format($"Piracy on {victim}"));
                     break;
                 case "recklessWeaponsDischarge":
-                    notificationText.Add("Reckless Weapons Discharge");
+                    notificationText.Add(Loc.Get("Reckless Weapons Discharge"));
                     break;
                 case "stationTamperingMinor":
                 case "stationTamperingMajor":
-                    notificationText.Add($"Tampering with {victim}");
+                    notificationText.Add(Loc.Format($"Tampering with {victim}"));
                     break;
                 default:
                     notificationText.Add($"{args.CrimeType} | {victim}");
@@ -294,7 +295,7 @@ namespace ODEliteTracker.Services
                 notificationText.Add(valueText);
             }
 
-            ShowBasicNotification(new NotificationArgs("Commit Crime", [.. notificationText], NotificationOptions.Crime));
+            ShowBasicNotification(new NotificationArgs(Loc.Get("Crime Committed"), [.. notificationText], NotificationOptions.Crime));
         }
 
         internal void NewExoNotifications(SystemBody body, Dictionary<string, bool> newCodexEntries, Dictionary<string, bool> newSpeciesEntries)
@@ -312,21 +313,21 @@ namespace ODEliteTracker.Services
                 var valueString = string.Empty;
 
                 valueString = min == max ? $"{EliteHelpers.FormatNumber(max)}" : $"{EliteHelpers.FormatNumber(min)} - {EliteHelpers.FormatNumber(max)}";
-                var countString = body.BioSignalCount > 1 ? $"{body.BioSignalCount} Signals" : $"{body.BioSignalCount} Signal";
+                var countString = Loc.Count(body.BioSignalCount, $"{body.BioSignalCount} Signal", $"{body.BioSignalCount} Signals");
 
-                Notify(() => new ExoValuableBodyNotification(settingsStore.NotificationSettings, messageOptions, body.BodyName, valueString, countString, "Valuable Exobiology Body"));
+                Notify(() => new ExoValuableBodyNotification(settingsStore.NotificationSettings, messageOptions, body.BodyName, valueString, countString, Loc.Get("Valuable Exobiology Body")));
             }
 
             if (newCodexEntries.Count > 0
                 && settingsStore.ExoViewSettings.NotificationOptions.HasFlag(ExoNotificationOptions.NewBioCodexEntry))
             {
-                Notify(() => new NewCodexEntriesNotification(settingsStore.NotificationSettings, messageOptions, body.BodyName, newCodexEntries, "Possible New Genus Codex", body.Owner.Region.Name));
+                Notify(() => new NewCodexEntriesNotification(settingsStore.NotificationSettings, messageOptions, body.BodyName, newCodexEntries, Loc.Get("Possible New Genus Codex"), body.Owner.Region.Name));
             }
 
             if (newSpeciesEntries.Count > 0
                 && settingsStore.ExoViewSettings.NotificationOptions.HasFlag(ExoNotificationOptions.NewBioSpecies))
             {
-                Notify(() => new NewCodexEntriesNotification(settingsStore.NotificationSettings, messageOptions, body.BodyName, newSpeciesEntries, "Possible New Species Codex", body.Owner.Region.Name));
+                Notify(() => new NewCodexEntriesNotification(settingsStore.NotificationSettings, messageOptions, body.BodyName, newSpeciesEntries, Loc.Get("Possible New Species Codex"), body.Owner.Region.Name));
             }
         }
 
@@ -353,9 +354,9 @@ namespace ODEliteTracker.Services
             if (settings.BodyNotifications.HasFlag(BodyNotification.WorthMapping) && body.MappedValue >= settingsStore.ExplorationViewSettings.WorthMappingValue)
             {
                 Notify(() => new NotableBodyNotification(BodyNotification.WorthMapping, body,
-                                                         "Valuable Body",
+                                                         Loc.Get("Valuable Body"),
                                                          [
-                                                             body.PlanetClass.GetEnumDescription(),
+                                                             body.PlanetClass.GetText(),
                                                              $"{body.MappedValue:N0} cr",
                                                              $"{body.DistanceFromArrivalLs:N0} ls",
                                                          ], settingsStore.NotificationSettings, messageOptions));
@@ -371,7 +372,7 @@ namespace ODEliteTracker.Services
                 };
 
                 Notify(() => new NotableBodyNotification(BodyNotification.SmallPlanet, body,
-                                                         "Small Radius Body",
+                                                         Loc.Get("Small Radius Body"),
                                                          [radius],
                                                          settingsStore.NotificationSettings, messageOptions));
             }
@@ -380,8 +381,8 @@ namespace ODEliteTracker.Services
             {
 
                 Notify(() => new NotableBodyNotification(BodyNotification.HighEccentricity, body,
-                                                         "High Eccentricity Body",
-                                                         [$"Eccentricity: {body.Eccentricity:N4}"],
+                                                         Loc.Get("High Eccentricity Body"),
+                                                         [Loc.Format($"Eccentricity: {body.Eccentricity:N4}")],
                                                          settingsStore.NotificationSettings, messageOptions));
             }
 
@@ -391,7 +392,7 @@ namespace ODEliteTracker.Services
                && body.Parents[1].Type == ParentType.Planet)
             {
                 Notify(() => new NotableBodyNotification(BodyNotification.NestedMoon, body,
-                                                         "Nested Moon",
+                                                         Loc.Get("Nested Moon"),
                                                          [],
                                                          settingsStore.NotificationSettings, messageOptions));
             }
@@ -401,8 +402,8 @@ namespace ODEliteTracker.Services
                && Math.Abs(body.RotationPeriod * 24) <= settings.FastRotationMin)
             {
                 Notify(() => new NotableBodyNotification(BodyNotification.FastRotation, body,
-                                                         "Fast Rotating Body",
-                                                         [$"Period: {Math.Abs(body.RotationPeriod * 24):N1} hours"],
+                                                         Loc.Get("Fast Rotating Body"),
+                                                         [Loc.Format($"Period: {Math.Abs(body.RotationPeriod * 24):N1} hours")],
                                                          settingsStore.NotificationSettings, messageOptions));
             }
 
@@ -410,8 +411,8 @@ namespace ODEliteTracker.Services
                 && Math.Abs(body.OrbitalPeriod * 24) <= settings.FastOrbit)
             {
                 Notify(() => new NotableBodyNotification(BodyNotification.FastOrbit, body,
-                                                         "Body With Fast Orbit",
-                                                         [$"Period: {Math.Abs(body.OrbitalPeriod * 24):N1} hours"],
+                                                         Loc.Get("Body With Fast Orbit"),
+                                                         [Loc.Format($"Period: {Math.Abs(body.OrbitalPeriod * 24):N1} hours")],
                                                          settingsStore.NotificationSettings, messageOptions));
             }
 
@@ -444,8 +445,8 @@ namespace ODEliteTracker.Services
                         };
 
                         Notify(() => new NotableBodyNotification(BodyNotification.WideRings, body,
-                                                                          "Body With Wide Ring",
-                                                                          [$"{ringName}\nWidth: {widthLs} | {widthUser}\nParent Radius: {radius}"],
+                                                                          Loc.Get("Body With Wide Ring"),
+                                                                          [Loc.Format($"{ringName}\nWidth: {widthLs} | {widthUser}\nParent Radius: {radius}")],
                                                                           settingsStore.NotificationSettings, messageOptions));
                     }
                 }
@@ -475,16 +476,16 @@ namespace ODEliteTracker.Services
                         return $"{metres / 299_792_458:N2} ls | {user}";
                     }
 
-                    var message = $"Moon Orbit: {Format(body.SemiMajorAxis)}";
+                    var message = Loc.Format($"Moon Orbit: {Format(body.SemiMajorAxis)}");
 
                     // Only worth showing periapsis separately if the orbit is noticeably eccentric
                     if (body.Eccentricity >= 0.01)
-                        message += $"\nPeriapsis: {Format(periapsis)}";
+                        message += Loc.Format($"\nPeriapsis: {Format(periapsis)}");
 
-                    message += $"\nRing Radius: {Format(rings.OuterRad)}";
+                    message += Loc.Format($"\nRing Radius: {Format(rings.OuterRad)}");
 
                     Notify(() => new NotableBodyNotification(BodyNotification.ShepherdMoon, body,
-                                                                          "Shepherd Moon",
+                                                                          Loc.Get("Shepherd Moon"),
                                                                           [message],
                                                                           settingsStore.NotificationSettings, messageOptions));
                 }
@@ -493,11 +494,11 @@ namespace ODEliteTracker.Services
             if (settings.BodyNotifications.HasFlag(BodyNotification.GreenGasGiant) && codexGreen)
             {
                 Notify(() => new NotableBodyNotification(BodyNotification.GreenGasGiant, body,
-                                                         "Green Gas Giant",
+                                                         Loc.Get("Green Gas Giant"),
                                                          [
-                                                             body.PlanetClass.GetEnumDescription(),
-                                                             $"Surface Temp: {body.SurfaceTemp:N2} K",
-                                                             "Confirmed by codex entry"
+                                                             body.PlanetClass.GetText(),
+                                                             Loc.Format($"Surface Temp: {body.SurfaceTemp:N2} K"),
+                                                             Loc.Get("Confirmed by codex entry")
                                                          ],
                                                          settingsStore.NotificationSettings, messageOptions));
             }
@@ -505,11 +506,11 @@ namespace ODEliteTracker.Services
                 && GreenGasGiantHelper.Predict(body.PlanetClass, body.SurfaceTemp, body.MassEM, body.Radius) is { } ggg)
             {
                 Notify(() => new NotableBodyNotification(BodyNotification.GreenGasGiant, body,
-                                                         "Potential Green Gas Giant",
+                                                         Loc.Get("Potential Green Gas Giant"),
                                                          [
-                                                             body.PlanetClass.GetEnumDescription(),
-                                                             $"Surface Temp: {body.SurfaceTemp:N2} K",
-                                                             $"Cloud layer {ggg.Layer} on {ggg.Crack:N0} K boundary"
+                                                             body.PlanetClass.GetText(),
+                                                             Loc.Format($"Surface Temp: {body.SurfaceTemp:N2} K"),
+                                                             Loc.Format($"Cloud layer {ggg.Layer} on {ggg.Crack:N0} K boundary")
                                                          ],
                                                          settingsStore.NotificationSettings, messageOptions));
             }
@@ -531,11 +532,11 @@ namespace ODEliteTracker.Services
                     _ => $"{body.Radius:N0} km"
                 });
 
-                sb.AppendLine(body.GeoSignalCount > 0 ? $"{body.GeoSignalCount} Geo Signals" : "No Geological");
-                sb.AppendLine(body.GeoSignalCount > 0 ? $"{body.GeoSignalCount} Bio Signals" : "No Biological");
+                sb.AppendLine(body.GeoSignalCount > 0 ? Loc.Count(body.GeoSignalCount, $"{body.GeoSignalCount} Geo Signal", $"{body.GeoSignalCount} Geo Signals") : Loc.Get("No Geological"));
+                sb.AppendLine(body.BioSignalCount > 0 ? Loc.Count(body.BioSignalCount, $"{body.BioSignalCount} Bio Signal", $"{body.BioSignalCount} Bio Signals") : Loc.Get("No Biological"));
 
                 Notify(() => new NotableBodyNotification(BodyNotification.SmallPlanet, body,
-                                                                  "Large Radius Rocky Body",
+                                                                  Loc.Get("Large Radius Rocky Body"),
                                                                   [sb.ToString().TrimEnd('\r', '\n')],
                                                                   settingsStore.NotificationSettings, messageOptions));
 
@@ -544,15 +545,15 @@ namespace ODEliteTracker.Services
             if (settings.BodyNotifications.HasFlag(BodyNotification.LandableTerraformable) && body.Terraformable)
             {
                 Notify(() => new NotableBodyNotification(BodyNotification.LandableTerraformable, body,
-                                                                  "Landable Terraformable Body",
-                                                                  [body.TerraformState.GetEnumDescription()],
+                                                                  Loc.Get("Landable Terraformable Body"),
+                                                                  [body.TerraformState.GetText()],
                                                                   settingsStore.NotificationSettings, messageOptions));
             }
 
             if (settings.BodyNotifications.HasFlag(BodyNotification.LandableWithRings) && body.Rings?.Count > 0)
             {
                 Notify(() => new NotableBodyNotification(BodyNotification.LandableWithRings, body,
-                                                                  "Landable Body With Rings",
+                                                                  Loc.Get("Landable Body With Rings"),
                                                                   [string.Empty],
                                                                   settingsStore.NotificationSettings, messageOptions));
             }
@@ -560,7 +561,7 @@ namespace ODEliteTracker.Services
             if (settings.BodyNotifications.HasFlag(BodyNotification.LandableHighGravity) && body.SurfaceGravity >= settings.HighSurfaceGravity)
             {
                 Notify(() => new NotableBodyNotification(BodyNotification.LandableHighGravity, body,
-                                                                  "Landable High Gravity Body",
+                                                                  Loc.Get("Landable High Gravity Body"),
                                                                   [$"{body.SurfaceGravity:N2} g"],
                                                                   settingsStore.NotificationSettings, messageOptions));
             }
@@ -574,38 +575,32 @@ namespace ODEliteTracker.Services
                 };
 
                 Notify(() => new NotableBodyNotification(BodyNotification.LandableLargeRadius, body,
-                                                                  "Landable Large Radius Body",
+                                                                  Loc.Get("Landable Large Radius Body"),
                                                                   [radius],
                                                                   settingsStore.NotificationSettings, messageOptions));
             }
 
             if (settings.BodyNotifications.HasFlag(BodyNotification.BioSignals) && body.BioSignalCount > 0)
             {
-                var message = body.BioSignalCount > 1 ? "Signals" : "Signal";
-
                 Notify(() => new NotableBodyNotification(BodyNotification.BioSignals, body,
-                                                         "Body with Biological Signals",
-                                                         [$"{body.BioSignalCount} Biological {message}"],
+                                                         Loc.Get("Body With Biological Signals"),
+                                                         [Loc.Count(body.BioSignalCount, $"{body.BioSignalCount} Biological Signal", $"{body.BioSignalCount} Biological Signals")],
                                                          settingsStore.NotificationSettings, messageOptions));
             }
 
             if (settings.BodyNotifications.HasFlag(BodyNotification.MiningSignals) && body.PlanetaryMiningSignalCount > 0)
             {
-                var message = body.PlanetaryMiningSignalCount > 1 ? "Locationss" : "Locations";
-
                 Notify(() => new NotableBodyNotification(BodyNotification.MiningSignals, body,
-                                                         "Body with Mining Locations",
-                                                         [$"{body.PlanetaryMiningSignalCount} Mining {message}"],
+                                                         Loc.Get("Body With Mining Locations"),
+                                                         [Loc.Count(body.PlanetaryMiningSignalCount, $"{body.PlanetaryMiningSignalCount} Mining Location", $"{body.PlanetaryMiningSignalCount} Mining Locations")],
                                                          settingsStore.NotificationSettings, messageOptions));
             }
 
             if (settings.BodyNotifications.HasFlag(BodyNotification.GeoSignals) && body.GeoSignalCount > 0)
             {
-                var message = body.GeoSignalCount > 1 ? "Signals" : "Signal";
-
                 Notify(() => new NotableBodyNotification(BodyNotification.GeoSignals, body,
-                                                         "Body with Geological Signals",
-                                                         [$"{body.GeoSignalCount} Geological {message}"],
+                                                         Loc.Get("Body With Geological Signals"),
+                                                         [Loc.Count(body.GeoSignalCount, $"{body.GeoSignalCount} Geological Signal", $"{body.GeoSignalCount} Geological Signals")],
                                                          settingsStore.NotificationSettings, messageOptions));
             }
         }
@@ -648,35 +643,35 @@ namespace ODEliteTracker.Services
                     history.Add(GetCategory(basic.Args.Type), basic.Args.Header, basic.Args.Text);
                     break;
                 case ShipScannedNotification ship:
-                    history.Add("Ship Scan", ship.Message,
+                    history.Add(Loc.Get("Ship Scan"), ship.Message,
                         [ship.ShipType, ship.TargetType, ship.Faction,
                          ship.BountyVis == Visibility.Visible ? ship.BountyString : null,
                          ship.PowerVis == Visibility.Visible ? ship.PowerString : null]);
                     break;
                 case DockingNotification docking:
-                    history.Add("Docking", docking.Message, [docking.Reason]);
+                    history.Add(Loc.Get("Docking"), docking.Message, [docking.Reason]);
                     break;
                 case NotableBodyNotification body:
-                    history.Add("Exploration", body.Header, body.Messages);
+                    history.Add(Loc.Get("Exploration"), body.Header, body.Messages);
                     break;
                 case ExoBioNotification bio:
-                    history.Add("Exobiology", bio.Header.Replace("\n", " - "), [bio.ScanStage, bio.EstimatedValue, bio.ColonyRange]);
+                    history.Add(Loc.Get("Exobiology"), bio.Header.Replace("\n", " - "), [bio.ScanStage, bio.EstimatedValue, bio.ColonyRange]);
                     break;
                 case ExoValuableBodyNotification valuable:
-                    history.Add("Exobiology", valuable.Message, [valuable.BodyName, valuable.Value, valuable.BioCount]);
+                    history.Add(Loc.Get("Exobiology"), valuable.Message, [valuable.BodyName, valuable.Value, valuable.BioCount]);
                     break;
                 case NewCodexEntriesNotification codex:
-                    history.Add("Exobiology", codex.Message, [codex.BodyName, codex.Region, .. codex.NewEntries.Select(x => x.Name)]);
+                    history.Add(Loc.Get("Exobiology"), codex.Message, [codex.BodyName, codex.Region, .. codex.NewEntries.Select(x => x.Name)]);
                     break;
             }
         }
 
         private static string GetCategory(NotificationOptions type) => type switch
         {
-            NotificationOptions.CopyToClipboard => "Clipboard",
-            NotificationOptions.FleetCarrierReady or NotificationOptions.SqaudCarrierReady => "Carrier",
+            NotificationOptions.CopyToClipboard => Loc.Get("Clipboard"),
+            NotificationOptions.FleetCarrierReady or NotificationOptions.SqaudCarrierReady => Loc.Get("Carrier"),
             NotificationOptions.SpanshRefuel => "Spansh",
-            NotificationOptions.WebServer => "Web Server",
+            NotificationOptions.WebServer => Loc.Get("Web Server"),
             _ => type.ToString()
         };
 

@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Colonisation.DepotList"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Colonisation"
@@ -118,17 +119,17 @@
                                            BasedOn="{StaticResource EliteContextMenuItemStyle}" />
                                 </ContextMenu.Resources>
                                 <ContextMenu.Items>
-                                    <MenuItem Header="Toggle Active"
+                                    <MenuItem Header="{loc:Text 'Toggle Active'}"
                                               IsCheckable="False"
                                               BorderThickness="0"
                                               Height="25"
                                               Click="SetDepotActiveState" />
-                                    <MenuItem Header="Add/Remove From Shopping List"
+                                    <MenuItem Header="{loc:Text 'Add/Remove From Shopping List'}"
                                               BorderThickness="0"
                                               IsCheckable="False"
                                               Height="25"
                                               Click="AddRemoveShoppingList" />
-                                    <MenuItem Header="Copy System Name to Clipboard"
+                                    <MenuItem Header="{loc:Text 'Copy System Name To Clipboard'}"
                                               BorderThickness="0"
                                               IsCheckable="False"
                                               Height="25"

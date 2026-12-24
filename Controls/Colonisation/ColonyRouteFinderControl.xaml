@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Colonisation.ColonyRouteFinderControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
@@ -31,26 +32,26 @@
             <StackPanel DockPanel.Dock="Right"
                         VerticalAlignment="Top"
                         Orientation="Horizontal">
-                <Button Content="Clear"
+                <Button Content="{loc:Text 'Clear'}"
                         Click="OnClear"
-                        ToolTip="Empties the bucket, but keeps the start and the target"
+                        ToolTip="{loc:Text 'Empties the bucket, but keeps the start and the target'}"
                         Style="{DynamicResource EliteStyleButton}"
                         Padding="10,4" />
-                <Button Content="Next Bridge"
+                <Button Content="{loc:Text 'Next Bridge'}"
                         Click="OnNextBridge"
                         IsEnabled="{Binding HasTarget}"
-                        ToolTip="Empties the bucket and starts again from this target"
+                        ToolTip="{loc:Text 'Empties the bucket and starts again from this target'}"
                         Style="{DynamicResource EliteStyleButton}"
                         Padding="10,4"
                         Margin="6,0,0,0" />
             </StackPanel>
             <WrapPanel Orientation="Horizontal">
-                <TextBlock Text="Start"
+                <TextBlock Text="{loc:Text 'Start'}"
                            VerticalAlignment="Center"
                            Margin="0,0,6,0" />
                 <TextBox Text="{Binding StartText, UpdateSourceTrigger=PropertyChanged}"
                          FontSize="{DynamicResource AppFontRegular}"
-                         ToolTip="Press Enter to look it up"
+                         ToolTip="{loc:Text 'Press Enter to look it up'}"
                          Style="{DynamicResource EliteTextBox}"
                          VerticalContentAlignment="Center"
                          Width="230">
@@ -59,12 +60,12 @@
                                     Command="{Binding SetStartCommand}" />
                     </TextBox.InputBindings>
                 </TextBox>
-                <TextBlock Text="Target"
+                <TextBlock Text="{loc:Text 'Target'}"
                            VerticalAlignment="Center"
                            Margin="12,0,6,0" />
                 <TextBox Text="{Binding TargetText, UpdateSourceTrigger=PropertyChanged}"
                          FontSize="{DynamicResource AppFontRegular}"
-                         ToolTip="Press Enter to look it up"
+                         ToolTip="{loc:Text 'Press Enter to look it up'}"
                          Style="{DynamicResource EliteTextBox}"
                          VerticalContentAlignment="Center"
                          Width="230">
@@ -73,40 +74,40 @@
                                     Command="{Binding SetTargetCommand}" />
                     </TextBox.InputBindings>
                 </TextBox>
-                <Button Content="Use Last Plot"
+                <Button Content="{loc:Text 'Use Last Plot'}"
                         Command="{Binding UseLastPlotCommand}"
-                        ToolTip="Takes the start and the target from the route plotted in the galaxy map, and adds its systems"
+                        ToolTip="{loc:Text 'Takes the start and the target from the route plotted in the galaxy map, and adds its systems'}"
                         Style="{DynamicResource EliteStyleButton}"
                         Padding="10,4"
                         Margin="12,0,0,0" />
-                <Button Content="Search Corridor"
+                <Button Content="{loc:Text 'Search Corridor'}"
                         Command="{Binding SearchCorridorCommand}"
-                        ToolTip="Adds what your journals, Spansh and EDSM have within 30 ly of the line"
+                        ToolTip="{loc:Text 'Adds what your journals, Spansh and EDSM have within 30 ly of the line'}"
                         Style="{DynamicResource EliteStyleButton}"
                         Padding="10,4"
                         Margin="6,0,0,0" />
-                <CheckBox Content="Collect Plots"
+                <CheckBox Content="{loc:Text 'Collect Plots'}"
                           IsChecked="{Binding IsCollecting}"
-                          ToolTip="Adds the systems of every route you plot in the galaxy map"
+                          ToolTip="{loc:Text 'Adds the systems of every route you plot in the galaxy map'}"
                           Style="{DynamicResource EliteStyleCheckBox}"
                           VerticalAlignment="Center"
                           Margin="14,0,0,0" />
-                <CheckBox Content="Use Unfinished"
+                <CheckBox Content="{loc:Text 'Use Unfinished'}"
                           IsChecked="{Binding UseUnfinished}"
-                          ToolTip="Goes through systems that others have claimed but not finished. Your own are always used"
+                          ToolTip="{loc:Text 'Goes through systems that others have claimed but not finished. Your own are always used'}"
                           Style="{DynamicResource EliteStyleCheckBox}"
                           VerticalAlignment="Center"
                           Margin="14,0,0,0" />
-                <CheckBox Content="Faction Bridge"
+                <CheckBox Content="{loc:Text 'Faction Bridge'}"
                           IsChecked="{Binding IsFactionBridge}"
-                          ToolTip="Only begins from a station of this faction, so that it controls every colony on the way"
+                          ToolTip="{loc:Text 'Only begins from a station of this faction, so that it controls every colony on the way'}"
                           Style="{DynamicResource EliteStyleCheckBox}"
                           VerticalAlignment="Center"
                           Margin="14,0,6,0" />
                 <ComboBox ItemsSource="{Binding Factions}"
                           SelectedItem="{Binding Faction}"
                           IsEnabled="{Binding IsFactionBridge}"
-                          ToolTip="The factions that sell claims at the start"
+                          ToolTip="{loc:Text 'The factions that sell claims at the start'}"
                           Width="220" />
             </WrapPanel>
         </DockPanel>
@@ -126,7 +127,7 @@
             <DockPanel DockPanel.Dock="Top"
                        Margin="0,0,0,6">
                 <Button DockPanel.Dock="Right"
-                        Content="Send to Route Planner"
+                        Content="{loc:Text 'Send to Route Planner'}"
                         Click="OnUseRoute"
                         Style="{DynamicResource EliteStyleButton}"
                         Padding="10,4"
@@ -158,7 +159,7 @@
                         <DataGrid.Resources>
                             <ContextMenu x:Key="RowMenu"
                                          HasDropShadow="False">
-                                <MenuItem Header="Copy to Clipboard"
+                                <MenuItem Header="{loc:Text 'Copy To Clipboard'}"
                                           Command="{Binding Data.CopyNameCommand, Source={StaticResource finder}}"
                                           CommandParameter="{Binding Name}"
                                           Style="{DynamicResource EliteContextMenuItemStyle}" />
@@ -170,33 +171,33 @@
                             </Style>
                         </DataGrid.Resources>
                         <DataGrid.Columns>
-                        <DataGridTextColumn Header="Hop"
+                        <DataGridTextColumn Header="{loc:Text 'Hop'}"
                                             Width="50"
                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                             CellStyle="{DynamicResource CmdrSelectionCellLeft}"
                                             Binding="{Binding Number}" />
-                        <DataGridTextColumn Header="System Name"
+                        <DataGridTextColumn Header="{loc:Text 'System Name'}"
                                             Width="1.4*"
                                             MinWidth="150"
                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                             CellStyle="{DynamicResource CmdrSelectionCellLeft}"
                                             Binding="{Binding Name}" />
-                        <DataGridTextColumn Header="Colony"
+                        <DataGridTextColumn Header="{loc:Text 'Colony'}"
                                             Width="*"
                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                             CellStyle="{DynamicResource CmdrSelectionCellLeft}"
                                             Binding="{Binding Colony}" />
-                        <DataGridTextColumn Header="Star"
+                        <DataGridTextColumn Header="{loc:Text 'Star'}"
                                             Width="70"
                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                             CellStyle="{DynamicResource CmdrSelectionCellCenter}"
                                             Binding="{Binding StarClass}" />
-                        <DataGridTextColumn Header="Hop Dist"
+                        <DataGridTextColumn Header="{loc:Text 'Hop Dist'}"
                                             Width="110"
                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                             CellStyle="{DynamicResource CmdrSelectionCellRight}"
                                             Binding="{Binding DistanceText}" />
-                        <DataGridTextColumn Header="To Target"
+                        <DataGridTextColumn Header="{loc:Text 'To Target'}"
                                             Width="110"
                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                             CellStyle="{DynamicResource CmdrSelectionCellRight}"
@@ -208,7 +209,7 @@
         <TabControl Grid.Row="2"
                     Grid.Column="2">
             <TabItem Header="{Binding Systems.Count}"
-                     HeaderStringFormat="Bucket ({0})">
+                     HeaderStringFormat="{loc:Text 'Bucket ({0})'}">
                     <DataGrid ItemsSource="{Binding Systems}"
                               AutoGenerateColumns="False"
                               IsReadOnly="True"
@@ -223,19 +224,19 @@
                         <DataGrid.Resources>
                             <ContextMenu x:Key="RowMenu"
                                          HasDropShadow="False">
-                                <MenuItem Header="Copy to Clipboard"
+                                <MenuItem Header="{loc:Text 'Copy To Clipboard'}"
                                           Command="{Binding Data.CopyNameCommand, Source={StaticResource finder}}"
                                           CommandParameter="{Binding Name}"
                                           Style="{DynamicResource EliteContextMenuItemStyle}" />
-                                <MenuItem Header="Set as Start"
+                                <MenuItem Header="{loc:Text 'Set as Start'}"
                                           Command="{Binding Data.StartHereCommand, Source={StaticResource finder}}"
                                           CommandParameter="{Binding .}"
                                           Style="{DynamicResource EliteContextMenuItemStyle}" />
-                                <MenuItem Header="Set as Target"
+                                <MenuItem Header="{loc:Text 'Set As Target'}"
                                           Command="{Binding Data.TargetHereCommand, Source={StaticResource finder}}"
                                           CommandParameter="{Binding .}"
                                           Style="{DynamicResource EliteContextMenuItemStyle}" />
-                                <MenuItem Header="Remove"
+                                <MenuItem Header="{loc:Text 'Remove'}"
                                           Command="{Binding Data.RemoveCommand, Source={StaticResource finder}}"
                                           CommandParameter="{Binding .}"
                                           Style="{DynamicResource EliteContextMenuItemStyle}" />
@@ -250,39 +251,39 @@
                                         <Setter Property="Opacity"
                                                 Value="0.5" />
                                         <Setter Property="ToolTip"
-                                                Value="Left out of the routes" />
+                                                Value="{loc:Text 'Left out of the routes'}" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </DataGrid.Resources>
                         <DataGrid.Columns>
-                        <DataGridTextColumn Header="System Name"
+                        <DataGridTextColumn Header="{loc:Text 'System Name'}"
                                             Width="1.4*"
                                             MinWidth="150"
                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                             CellStyle="{DynamicResource CmdrSelectionCellLeft}"
                                             Binding="{Binding Name}" />
-                        <DataGridTextColumn Header="Colony"
+                        <DataGridTextColumn Header="{loc:Text 'Colony'}"
                                             Width="*"
                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                             CellStyle="{DynamicResource CmdrSelectionCellLeft}"
                                             Binding="{Binding ColonyText}" />
-                        <DataGridTextColumn Header="Star"
+                        <DataGridTextColumn Header="{loc:Text 'Star'}"
                                             Width="60"
                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                             CellStyle="{DynamicResource CmdrSelectionCellCenter}"
                                             Binding="{Binding StarClass}" />
-                        <DataGridTextColumn Header="From Start"
+                        <DataGridTextColumn Header="{loc:Text 'From Start'}"
                                             Width="110"
                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                             CellStyle="{DynamicResource CmdrSelectionCellRight}"
                                             Binding="{Binding FromStart, StringFormat={}{0:N2} ly}" />
-                        <DataGridTextColumn Header="From Line"
+                        <DataGridTextColumn Header="{loc:Text 'From Line'}"
                                             Width="105"
                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                             CellStyle="{DynamicResource CmdrSelectionCellRight}"
                                             Binding="{Binding FromLine, StringFormat={}{0:N2} ly}" />
-                        <DataGridTextColumn Header="Source"
+                        <DataGridTextColumn Header="{loc:Text 'Source'}"
                                             Width="85"
                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                             CellStyle="{DynamicResource CmdrSelectionCellCenter}"
@@ -291,10 +292,10 @@
                     </DataGrid>
             </TabItem>
             <TabItem Header="{Binding Gaps.Count}"
-                     HeaderStringFormat="Missing Links ({0})">
+                     HeaderStringFormat="{loc:Text 'Missing Links ({0})'}">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Top"
-                               Text="One system within 15 ly of both of these would make a shorter route. Look around the point halfway between them in the galaxy map, and plot to anything you find there."
+                               Text="{loc:Text 'One system within 15 ly of both of these would make a shorter route. Look around the point halfway between them in the galaxy map, and plot to anything you find there.'}"
                                TextWrapping="Wrap"
                                Margin="0,4,0,8" />
                     <DataGrid ItemsSource="{Binding Gaps}"
@@ -311,11 +312,11 @@
                         <DataGrid.Resources>
                             <ContextMenu x:Key="RowMenu"
                                          HasDropShadow="False">
-                                <MenuItem Header="Copy From"
+                                <MenuItem Header="{loc:Text 'Copy From'}"
                                           Command="{Binding Data.CopyNameCommand, Source={StaticResource finder}}"
                                           CommandParameter="{Binding From}"
                                           Style="{DynamicResource EliteContextMenuItemStyle}" />
-                                <MenuItem Header="Copy To"
+                                <MenuItem Header="{loc:Text 'Copy To'}"
                                           Command="{Binding Data.CopyNameCommand, Source={StaticResource finder}}"
                                           CommandParameter="{Binding To}"
                                           Style="{DynamicResource EliteContextMenuItemStyle}" />
@@ -327,27 +328,27 @@
                             </Style>
                         </DataGrid.Resources>
                         <DataGrid.Columns>
-                        <DataGridTextColumn Header="From"
+                        <DataGridTextColumn Header="{loc:Text 'From'}"
                                             Width="*"
                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                             CellStyle="{DynamicResource CmdrSelectionCellLeft}"
                                             Binding="{Binding From}" />
-                        <DataGridTextColumn Header="To"
+                        <DataGridTextColumn Header="{loc:Text 'To'}"
                                             Width="*"
                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                             CellStyle="{DynamicResource CmdrSelectionCellLeft}"
                                             Binding="{Binding To}" />
-                        <DataGridTextColumn Header="Apart"
+                        <DataGridTextColumn Header="{loc:Text 'Apart'}"
                                             Width="95"
                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                             CellStyle="{DynamicResource CmdrSelectionCellRight}"
                                             Binding="{Binding Distance, StringFormat={}{0:N2} ly}" />
-                        <DataGridTextColumn Header="Look Within"
+                        <DataGridTextColumn Header="{loc:Text 'Look Within'}"
                                             Width="105"
                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                             CellStyle="{DynamicResource CmdrSelectionCellRight}"
                                             Binding="{Binding SearchRadius, StringFormat={}{0:N1} ly}" />
-                        <DataGridTextColumn Header="Hops"
+                        <DataGridTextColumn Header="{loc:Text 'Hops'}"
                                             Width="60"
                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                             CellStyle="{DynamicResource CmdrSelectionCellCenter}"

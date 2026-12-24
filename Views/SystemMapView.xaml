@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.SystemMapView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:controls="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
@@ -92,26 +93,26 @@
                                 Margin="18,12,0,0"
                                 Width="40">
                         <RadioButton IsChecked="{Binding ShowMap}"
-                                     ToolTip="Map"
+                                     ToolTip="{loc:Text 'Map'}"
                                      Style="{DynamicResource MapViewButton}">
                             <Path Data="{x:Static appcontrols:AppIcons.BodyMap}"
                                   Style="{DynamicResource MapIcon}" />
                         </RadioButton>
                         <RadioButton IsChecked="{Binding ShowOrrery}"
-                                     ToolTip="Orrery"
+                                     ToolTip="{loc:Text 'Orrery'}"
                                      Style="{DynamicResource MapViewButton}">
                             <Path Data="{x:Static appcontrols:AppIcons.Orrery}"
                                   Style="{DynamicResource MapIcon}" />
                         </RadioButton>
                         <Rectangle Style="{DynamicResource MapButtonLine}" />
                         <ToggleButton IsChecked="{Binding ShowNames}"
-                                      ToolTip="Names"
+                                      ToolTip="{loc:Text 'Names'}"
                                       Style="{DynamicResource MapButton}">
                             <Path Data="{x:Static appcontrols:AppIcons.BodyNames}"
                                   Style="{DynamicResource MapIcon}" />
                         </ToggleButton>
                         <Button Click="FitToView_Click"
-                                ToolTip="Show the whole system"
+                                ToolTip="{loc:Text 'Show the whole system'}"
                                 Style="{DynamicResource MapButton}">
                             <Path Data="{x:Static appcontrols:AppIcons.FitToView}"
                                   Style="{DynamicResource MapIcon}" />
@@ -144,31 +145,31 @@
                             <StackPanel Orientation="Horizontal"
                                         Margin="0,2,10,2">
                                 <Button Command="{Binding SlowerCommand}"
-                                        ToolTip="Slower, or faster backwards"
+                                        ToolTip="{loc:Text 'Slower, or faster backwards'}"
                                         Style="{StaticResource TimeButton}">
                                     <Path Data="M8,0 L0,6 8,12 Z M16,0 L8,6 16,12 Z"
                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                                 </Button>
                                 <Button Command="{Binding BackwardsCommand}"
-                                        ToolTip="Real time, backwards"
+                                        ToolTip="{loc:Text 'Real time, backwards'}"
                                         Style="{StaticResource TimeButton}">
                                     <Path Data="M9,0 L0,6 9,12 Z"
                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                                 </Button>
                                 <Button Command="{Binding StopCommand}"
-                                        ToolTip="Stop"
+                                        ToolTip="{loc:Text 'Stop'}"
                                         Style="{StaticResource TimeButton}">
                                     <Path Data="M0,0 H11 V11 H0 Z"
                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                                 </Button>
                                 <Button Command="{Binding ForwardsCommand}"
-                                        ToolTip="Real time"
+                                        ToolTip="{loc:Text 'Real time'}"
                                         Style="{StaticResource TimeButton}">
                                     <Path Data="M0,0 L9,6 0,12 Z"
                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                                 </Button>
                                 <Button Command="{Binding FasterCommand}"
-                                        ToolTip="Faster, or slower backwards"
+                                        ToolTip="{loc:Text 'Faster, or slower backwards'}"
                                         Style="{StaticResource TimeButton}">
                                     <Path Data="M0,0 L8,6 0,12 Z M8,0 L16,6 8,12 Z"
                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
@@ -182,14 +183,14 @@
                             <StackPanel Orientation="Horizontal"
                                         Margin="0,2,14,2">
                                 <Button x:Name="DateButton"
-                                        Content="Go to Date"
+                                        Content="{loc:Text 'Go to Date'}"
                                         Command="{Binding DatePicker.OpenCommand}"
                                         Style="{StaticResource TimeButton}"
                                         Width="Auto"
                                         Padding="10,0" />
-                                <Button Content="Now"
+                                <Button Content="{loc:Text 'Now'}"
                                         Command="{Binding NowCommand}"
-                                        ToolTip="Go back to the present, in real time"
+                                        ToolTip="{loc:Text 'Go back to the present, in real time'}"
                                         Style="{StaticResource TimeButton}"
                                         Width="Auto"
                                         Padding="10,0" />
@@ -205,7 +206,7 @@
                             <!--The hidden one leaves room for the longest, or the buttons would move as it changes-->
                             <Grid VerticalAlignment="Center"
                                   Margin="0,2">
-                                <TextBlock Text="{x:Static modelviews:OrreryTimeVM.LongestSpeedText}"
+                                <TextBlock Text="{Binding LongestSpeedText, Mode=OneTime}"
                                            Visibility="Hidden" />
                                 <TextBlock Text="{Binding SpeedText}" />
                             </Grid>
@@ -248,7 +249,7 @@
                             </Style.Triggers>
                         </Style>
                     </StackPanel.Style>
-                    <TextBlock Text="System"
+                    <TextBlock Text="{loc:Text 'System'}"
                                FontSize="{DynamicResource AppFontLarge}"
                                Foreground="{DynamicResource Header}"
                                Margin="0,0,0,8" />
@@ -257,16 +258,16 @@
                     <TextBlock Text="{Binding SurfaceSlots}"
                                TextWrapping="Wrap"
                                Margin="0,4,0,0" />
-                    <TextBlock Text="Click a body for its details, then Ctrl and click another for the distance between them."
+                    <TextBlock Text="{loc:Text 'Click a body for its details, then Ctrl and click another for the distance between them.'}"
                                Foreground="{DynamicResource PrimaryForegroundDisabled}"
                                TextWrapping="Wrap"
                                Margin="0,16,0,0" />
-                    <TextBlock Text="Double click a body to go to it. Drag to move and scroll to zoom."
+                    <TextBlock Text="{loc:Text 'Double click a body to go to it. Drag to move and scroll to zoom.'}"
                                Visibility="{Binding Visibility, ElementName=Map}"
                                Foreground="{DynamicResource PrimaryForegroundDisabled}"
                                TextWrapping="Wrap"
                                Margin="0,8,0,0" />
-                    <TextBlock Text="Double click a body to follow it, or empty space to see everything. Drag to turn, right drag to move and scroll to zoom. A + means there is more to see when you zoom in."
+                    <TextBlock Text="{loc:Text 'Double click a body to follow it, or empty space to see everything. Drag to turn, right drag to move and scroll to zoom. A + means there is more to see when you zoom in.'}"
                                Visibility="{Binding Visibility, ElementName=Orrery}"
                                Foreground="{DynamicResource PrimaryForegroundDisabled}"
                                TextWrapping="Wrap"
@@ -312,14 +313,14 @@
                             </Style>
                         </StackPanel.Style>
                         <DockPanel Margin="0,0,0,4">
-                            <TextBlock Text="Distance to"
+                            <TextBlock Text="{loc:Text 'Distance to'}"
                                        Foreground="{DynamicResource Header}"
                                        VerticalAlignment="Center"
                                        Margin="0,0,10,0" />
                             <ComboBox ItemsSource="{Binding CompareChoices}"
                                       SelectedItem="{Binding SelectedCompare, Mode=TwoWay}"
                                       DisplayMemberPath="Name"
-                                      ToolTip="Or Ctrl and click a body" />
+                                      ToolTip="{loc:Text 'Or Ctrl and click a body'}" />
                         </DockPanel>
                         <ItemsControl ItemsSource="{Binding Distance.Details}"
                                       ItemTemplate="{StaticResource DetailRow}"

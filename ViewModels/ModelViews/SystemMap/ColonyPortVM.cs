@@ -1,4 +1,5 @@
-﻿using ODMVVM.Colonisation;
+﻿using ODEliteTracker.Localisation;
+using ODMVVM.Colonisation;
 using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
 using Color = System.Windows.Media.Color;
@@ -41,22 +42,22 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
 
         public static string GetName(ColonyEconomy economy) => economy switch
         {
-            ColonyEconomy.HighTech => "High Tech",
-            ColonyEconomy.Contraband => "Contraband",
-            _ => economy.ToString(),
+            ColonyEconomy.HighTech => Loc.Get("High Tech"),
+            ColonyEconomy.Contraband => Loc.Get("Contraband"),
+            _ => Loc.Get(economy.ToString()),
         };
 
         private static IEnumerable<string> CreateParts(List<ColonyLink> links)
         {
             foreach (var link in links.Where(x => x.Type != ColonyLinkType.Weak).OrderBy(x => x.Type).ThenByDescending(x => x.Value))
             {
-                var source = link.Type == ColonyLinkType.Own ? "Its own" : $"Strong link, {GetSource(link.Source)}";
+                var source = link.Type == ColonyLinkType.Own ? Loc.Get("Its own") : Loc.Format($"Strong link, {GetSource(link.Source)}");
                 yield return link.Reason.Length > 0 ? $"{Format(link.Value)}  {source} ({link.Reason})" : $"{Format(link.Value)}  {source}";
             }
 
             var weak = links.Where(x => x.Type == ColonyLinkType.Weak).ToList();
             if (weak.Count > 0)
-                yield return $"{Format(weak.Sum(x => x.Value))}  {weak.Count} weak {(weak.Count == 1 ? "link" : "links")}: {string.Join(", ", weak.Select(x => GetSource(x.Source)))}";
+                yield return $"{Format(weak.Sum(x => x.Value))}  {Loc.Count(weak.Count, $"{weak.Count} weak link", $"{weak.Count} weak links")}: {string.Join(", ", weak.Select(x => GetSource(x.Source)))}";
         }
 
         /// <summary>The journal has 1 for 100%.</summary>
@@ -80,7 +81,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
             Id = port.Build.Id;
             Name = port.Build.Name.Length > 0 ? port.Build.Name : port.Build.Asset.Name;
             Description = $"{port.Build.Asset.Name}, {bodyName}";
-            Note = port.IsMain ? string.Empty : "Another port here gets the links, so this only has its own economies";
+            Note = port.IsMain ? string.Empty : Loc.Get("Another port here gets the links, so this only has its own economies");
             var largest = port.Totals.Count == 0 ? 1 : port.Totals[0].Value;
             Economies = [.. port.Totals.Select(x => new ColonyEconomyVM(x, largest, port.Links))];
         }

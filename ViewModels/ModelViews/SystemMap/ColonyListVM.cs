@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Colonisation.Planner;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Colonisation.Planner;
 using ODEliteTracker.Models.Settings;
 using ODMVVM.Commands;
 using ODMVVM.ViewModels;
@@ -107,13 +108,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
         private IReadOnlyList<ColonyCardVM> shown = [];
         public IReadOnlyList<ColonyCardVM> Shown { get => shown; private set => SetProperty(ref shown, value); }
 
-        public string Status => $"{(Shown.Count == All.Count ? $"{All.Count}" : $"{Shown.Count} of {All.Count}")} {(All.Count == 1 ? "system" : "systems")}"
-                                + (IsReading ? ". Counting the builds in your journals" : string.Empty);
+        public string Status => (Shown.Count == All.Count ? Loc.Count(All.Count, $"{All.Count} system", $"{All.Count} systems") : Loc.Count(All.Count, $"{Shown.Count} of {All.Count} system", $"{Shown.Count} of {All.Count} systems"))
+                                + (IsReading ? Loc.Get(". Counting the builds in your journals") : string.Empty);
 
         public string EmptyNote => Shown.Count > 0 ? string.Empty
-            : All.Count == 0 ? "You have no colonies or plans yet. Search for a system to plan one."
-            : FavouritesOnly && !All.Any(x => x.IsFavourite) ? "You have no favourites yet. Use the star on a system to add it."
-            : "Nothing matches.";
+            : All.Count == 0 ? Loc.Get("You have no colonies or plans yet. Search for a system to plan one.")
+            : FavouritesOnly && !All.Any(x => x.IsFavourite) ? Loc.Get("You have no favourites yet. Use the star on a system to add it.")
+            : Loc.Get("Nothing matches.");
 
         #region Filters
         private string searchText = string.Empty;
@@ -142,11 +143,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
 
         public IReadOnlyList<ColonyMinChoice> MinChoices { get; } =
         [
-            new(0, "Any number of builds"),
-            new(2, "2 or more builds"),
-            new(3, "3 or more builds"),
-            new(5, "5 or more builds"),
-            new(10, "10 or more builds"),
+            new(0, Loc.Get("Any number of builds")),
+            new(2, Loc.Format($"{2} or more builds")),
+            new(3, Loc.Format($"{3} or more builds")),
+            new(5, Loc.Format($"{5} or more builds")),
+            new(10, Loc.Format($"{10} or more builds")),
         ];
 
         private ColonyMinChoice minBuilds;
@@ -164,9 +165,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
 
         public IReadOnlyList<ColonySortChoice> Sortings { get; } =
         [
-            new(ColonySorting.Name, "Sort by name"),
-            new(ColonySorting.MostBuilds, "Most builds first"),
-            new(ColonySorting.FewestBuilds, "Fewest builds first"),
+            new(ColonySorting.Name, Loc.Get("Sort by name")),
+            new(ColonySorting.MostBuilds, Loc.Get("Most builds first")),
+            new(ColonySorting.FewestBuilds, Loc.Get("Fewest builds first")),
         ];
 
         private ColonySortChoice sorting;

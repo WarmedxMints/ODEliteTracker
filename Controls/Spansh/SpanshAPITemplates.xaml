@@ -1,6 +1,7 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     x:Class="ODEliteTracker.Controls.Spansh.SpanshAPITemplates"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
                     xmlns:buttons="clr-namespace:ODEliteTracker.Controls.Buttons"
                     xmlns:textbox="clr-namespace:ODEliteTracker.Controls.TextBox"
                     xmlns:sliders="clr-namespace:ODEliteTracker.Controls.Sliders"
@@ -20,7 +21,7 @@
     </ObjectDataProvider>
 
     <DataTemplate x:Key="APINotImplement">
-        <TextBlock Text="Coming Soon™"
+        <TextBlock Text="{loc:Text 'Coming Soon™'}"
                    Foreground="{DynamicResource Header}"
                    FontSize="{DynamicResource AppFontExLarge}"
                    HorizontalAlignment="Center"
@@ -54,7 +55,7 @@
             </Grid.RowDefinitions>
 
             <!--#region Coloumn 1-->
-            <TextBlock Text="Source System"
+            <TextBlock Text="{loc:Text 'Source System'}"
                        Grid.Row="0"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -68,7 +69,7 @@
                                        Grid.Row="1"
                                        Height="30" />
 
-            <TextBlock Text="Destination System (optional)"
+            <TextBlock Text="{loc:Text 'Destination System (optional)'}"
                        Grid.Row="2"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -92,7 +93,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="Range (LY)"
+                <TextBlock Text="{loc:Text 'Range (LY)'}"
                            Grid.Row="0"
                            Margin="0 2"
                            HorizontalAlignment="Center"
@@ -110,7 +111,7 @@
                                             HorizontalContentAlignment="Right"
                                             Style="{DynamicResource ApiSystemTextBox}" />
 
-                <TextBlock Text="Radius (LY)"
+                <TextBlock Text="{loc:Text 'Radius (LY)'}"
                            Grid.Row="0"
                            Grid.Column="1"
                            Margin="0 2"
@@ -131,7 +132,7 @@
                                             HorizontalContentAlignment="Right"
                                             Style="{DynamicResource ApiSystemTextBox}" />
 
-                <TextBlock Text="Maximum Systems"
+                <TextBlock Text="{loc:Text 'Maximum Systems'}"
                            Grid.Row="0"
                            Grid.Column="2"
                            Margin="0 2"
@@ -157,7 +158,7 @@
                 <CheckBox IsChecked="{Binding UseMappingValue}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Use Mapping Value"
+                          Content="{loc:Text 'Use Mapping Value'}"
                           Margin="10"
                          
                           Foreground="{DynamicResource Header}"
@@ -166,7 +167,7 @@
                 <CheckBox IsChecked="{Binding AvoidThargoids}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Avoid Thargoids"
+                          Content="{loc:Text 'Avoid Thargoids'}"
                           Margin="10"
                          
                           Foreground="{DynamicResource Header}"
@@ -177,13 +178,13 @@
             <CheckBox IsChecked="{Binding Loop}"
                       DataContext="{Binding CurrentApiArgs}"
                       Style="{DynamicResource EliteStyleCheckBox}"
-                      Content="Loop"
+                      Content="{loc:Text 'Loop'}"
                       Margin="10"
                      
                       Foreground="{DynamicResource Header}"
                       Grid.Row="6" />
 
-            <TextBlock Text="Maximum Distance To Arrival"
+            <TextBlock Text="{loc:Text 'Maximum Distance To Arrival'}"
                        Grid.Row="7"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -198,7 +199,7 @@
                                                  Value="{Binding MaxDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                  SliderWidth="320" />
 
-            <TextBlock Text="Minimum Scan Value"
+            <TextBlock Text="{loc:Text 'Minimum Scan Value'}"
                        Grid.Row="9"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -216,7 +217,7 @@
             <!--#endregion-->
 
             <!--#region Coloumn 3-->
-            <Button Content="Current System"
+            <Button Content="{loc:Text 'Current System'}"
                     Grid.Column="3"
                     Grid.Row="1"
                     Height="30"
@@ -225,7 +226,7 @@
                     Command="{Binding SetCurrentSystemCommand}"
                     Style="{DynamicResource EliteStyleButton}" />
 
-            <Button Content="Last Game Route System"
+            <Button Content="{loc:Text 'Last Game Route System'}"
                     Grid.Column="3"
                     Grid.Row="3"
                     Height="30"
@@ -262,7 +263,7 @@
             </Grid.RowDefinitions>
 
             <!--#region Coloumn 1-->
-            <TextBlock Text="Source System"
+            <TextBlock Text="{loc:Text 'Source System'}"
                        Grid.Row="0"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -276,7 +277,7 @@
                                        MaxWidth="450"
                                        Height="30" />
 
-            <TextBlock Text="Target System"
+            <TextBlock Text="{loc:Text 'Target System'}"
                        Grid.Row="2"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -290,7 +291,7 @@
                                        MaxWidth="450"
                                        Style="{DynamicResource ApiSystemNameTextBox}" />
 
-            <TextBlock Text="Via"
+            <TextBlock Text="{loc:Text 'Via'}"
                        Grid.Row="4"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -314,7 +315,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="Range (LY)"
+                <TextBlock Text="{loc:Text 'Range (LY)'}"
                            Grid.Row="0"
                            Margin="0 2"
                            Foreground="{DynamicResource Header}"
@@ -331,7 +332,7 @@
                                             HorizontalContentAlignment="Right"
                                             Style="{DynamicResource EliteTextBox}" />
 
-                <TextBlock Text="Supercharge"
+                <TextBlock Text="{loc:Text 'Supercharge'}"
                            Grid.Row="0"
                            Grid.Column="1"
                            Margin="0 2"
@@ -343,12 +344,12 @@
                                             VerticalAlignment="Center"
                                             Grid.Row="1"
                                             Grid.Column="1"
-                                            OffText="Normal"
+                                            OffText="{loc:Text 'Normal'}"
                                             DataContext="{Binding CurrentApiArgs}"
                                             IsChecked="{Binding OverChargedSuperCharge, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                            OnText="Overcharge" />
+                                            OnText="{loc:Text 'Overcharge'}" />
             </Grid>
-            <TextBlock Text="Efficiency (%)"
+            <TextBlock Text="{loc:Text 'Efficiency (%)'}"
                        Grid.Row="7"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -363,7 +364,7 @@
             <!--#endregion-->
 
             <!--#region Coloumn 3-->
-            <Button Content="Current System"
+            <Button Content="{loc:Text 'Current System'}"
                     Grid.Column="3"
                     Grid.Row="1"
                     Height="30"
@@ -372,7 +373,7 @@
                     Command="{Binding SetCurrentSystemCommand}"
                     Style="{DynamicResource EliteStyleButton}" />
 
-            <Button Content="Last Game Route System"
+            <Button Content="{loc:Text 'Last Game Route System'}"
                     Grid.Column="3"
                     Grid.Row="3"
                     Height="30"
@@ -381,7 +382,7 @@
                     Command="{Binding SetLastGameSystemAsTargetCommand}"
                     Style="{DynamicResource EliteStyleButton}" />
 
-            <Button Content="Add Via"
+            <Button Content="{loc:Text 'Add Via'}"
                     Grid.Column="3"
                     Grid.Row="5"
                     Height="30"
@@ -392,7 +393,7 @@
                     Style="{DynamicResource EliteStyleButton}" />
 
 
-            <TextBlock Text="Via Systems"
+            <TextBlock Text="{loc:Text 'Via Systems'}"
                        Grid.Row="6"
                        Grid.Column="3"
                        VerticalAlignment="Top"
@@ -460,7 +461,7 @@
             </Grid.RowDefinitions>
 
             <!--#region Coloumn 1-->
-            <TextBlock Text="Source System"
+            <TextBlock Text="{loc:Text 'Source System'}"
                        Grid.Row="0"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -474,7 +475,7 @@
                                        MaxWidth="450"
                                        Height="30" />
 
-            <TextBlock Text="Target System"
+            <TextBlock Text="{loc:Text 'Target System'}"
                        Grid.Row="2"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -490,7 +491,7 @@
             <!--#endregion-->
 
             <!--#region Coloumn 3-->
-            <Button Content="Current System"
+            <Button Content="{loc:Text 'Current System'}"
                     Grid.Column="3"
                     Grid.Row="1"
                     Height="30"
@@ -499,7 +500,7 @@
                     Command="{Binding SetCurrentSystemCommand}"
                     Style="{DynamicResource EliteStyleButton}" />
 
-            <Button Content="Last Game Route System"
+            <Button Content="{loc:Text 'Last Game Route System'}"
                     Grid.Column="3"
                     Grid.Row="3"
                     Height="30"
@@ -535,7 +536,7 @@
             </Grid.RowDefinitions>
 
             <!--#region Coloumn 1-->
-            <TextBlock Text="Source System"
+            <TextBlock Text="{loc:Text 'Source System'}"
                        Grid.Row="0"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -549,7 +550,7 @@
                                        MaxWidth="450"
                                        Height="30" />
 
-            <TextBlock Text="Destination"
+            <TextBlock Text="{loc:Text 'Destination'}"
                        Grid.Row="2"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -573,7 +574,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="Used Capacity"
+                <TextBlock Text="{loc:Text 'Used Capacity'}"
                            Grid.Row="0"
                            Margin="0 2"
                            HorizontalAlignment="Center"
@@ -592,7 +593,7 @@
                                             Text="{Binding CapicityUsed, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                             Style="{DynamicResource ApiSystemTextBox}" />
 
-                <TextBlock Text="Carrier Type"
+                <TextBlock Text="{loc:Text 'Carrier Type'}"
                            Grid.Row="0"
                            Grid.Column="1"
                            Margin="0 2"
@@ -605,22 +606,22 @@
                                             VerticalAlignment="Center"
                                             Grid.Row="1"
                                             Grid.Column="1"
-                                            OffText="Personal"
+                                            OffText="{loc:Text 'Personal'}"
                                             Command="{Binding ChangeCarrierTypeCommand}"
                                             IsChecked="{Binding SquadCarrier, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
-                                            OnText="Squadron" />
+                                            OnText="{loc:Text 'Squadron'}" />
             </Grid>
 
             <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
                       Grid.Row="5"
                       Margin="10"
-                      Content="Determine Tritium Requirements"
+                      Content="{loc:Text 'Determine Tritium Requirements'}"
                       VerticalContentAlignment="Center"
                       VerticalAlignment="Center"
                       DataContext="{Binding CurrentApiArgs}"
                       IsChecked="{Binding DetermineTritRequirements}" />
 
-            <TextBlock Text="Tritium in tank"
+            <TextBlock Text="{loc:Text 'Tritium in tank'}"
                        Grid.Row="6"
                        Margin="10 0"
                        DataContext="{Binding CurrentApiArgs}"
@@ -641,7 +642,7 @@
                                         HorizontalContentAlignment="Right"
                                         Style="{DynamicResource ApiSystemTextBox}" />
 
-            <TextBlock Text="Tritium in market"
+            <TextBlock Text="{loc:Text 'Tritium in market'}"
                        Grid.Row="8"
                        Margin="10 0"
                        DataContext="{Binding CurrentApiArgs}"
@@ -664,7 +665,7 @@
             <!--#endregion-->
 
             <!--#region Coloumn 3-->
-            <Button Content="Carrier Location"
+            <Button Content="{loc:Text 'Carrier Location'}"
                     Grid.Column="3"
                     Grid.Row="1"
                     Height="30"
@@ -673,7 +674,7 @@
                     Command="{Binding SetCurrentSystemCommand}"
                     Style="{DynamicResource EliteStyleButton}" />
 
-            <Button Content="Add Destination"
+            <Button Content="{loc:Text 'Add Destination'}"
                     Grid.Column="3"
                     Grid.Row="3"
                     Height="30"
@@ -684,7 +685,7 @@
                     Style="{DynamicResource EliteStyleButton}" />
 
 
-            <TextBlock Text="Destinations"
+            <TextBlock Text="{loc:Text 'Destinations'}"
                        Grid.Row="4"
                        Grid.Column="3"
                        VerticalAlignment="Top"
@@ -759,7 +760,7 @@
             </Grid.RowDefinitions>
 
             <!--#region Coloumn 1-->
-            <TextBlock Text="Source System"
+            <TextBlock Text="{loc:Text 'Source System'}"
                        Grid.Row="0"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -773,7 +774,7 @@
                                        MaxWidth="450"
                                        Height="30" />
 
-            <TextBlock Text="Target System"
+            <TextBlock Text="{loc:Text 'Target System'}"
                        Grid.Row="2"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -796,7 +797,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="Cargo"
+                <TextBlock Text="{loc:Text 'Cargo'}"
                            Grid.Row="0"
                            Margin="0 2"
                            HorizontalAlignment="Center"
@@ -815,7 +816,7 @@
                                             HorizontalContentAlignment="Right"
                                             Style="{DynamicResource ApiSystemTextBox}" />
 
-                <TextBlock Text="Reserve Fuel (t)"
+                <TextBlock Text="{loc:Text 'Reserve Fuel (t)'}"
                            Grid.Row="0"
                            Grid.Column="1"
                            Margin="0 2"
@@ -846,7 +847,7 @@
                 <CheckBox IsChecked="{Binding IsSupercharged}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Already Supercharged"
+                          Content="{loc:Text 'Already Supercharged'}"
                           Margin="4"
                           FontSize="{DynamicResource AppFontSmall}"
                           Width="{StaticResource CheckBoxWidth}"
@@ -857,7 +858,7 @@
                 <CheckBox IsChecked="{Binding UseSupercharge}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Use Supercharge"
+                          Content="{loc:Text 'Use Supercharge'}"
                           Margin="4"
                           FontSize="{DynamicResource AppFontSmall}"
                           Width="{StaticResource CheckBoxWidth}"
@@ -867,7 +868,7 @@
                 <CheckBox IsChecked="{Binding UseInjections}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Use FSD Injections Always"
+                          Content="{loc:Text 'Use FSD Injections Always'}"
                           Margin="4"
                           FontSize="{DynamicResource AppFontSmall}"
                           Width="{StaticResource CheckBoxWidth}"
@@ -877,7 +878,7 @@
                 <CheckBox IsChecked="{Binding UseInjectionsWhenRequired}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Use FSD Injections When Required"
+                          Content="{loc:Text 'Use FSD Injections When Required'}"
                           Width="{StaticResource CheckBoxWidth}"
                           Margin="4"
                           FontSize="{DynamicResource AppFontSmall}"
@@ -888,7 +889,7 @@
                 <CheckBox IsChecked="{Binding ExcludeSecondary}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Exclude Secondary Stars"
+                          Content="{loc:Text 'Exclude Secondary Stars'}"
                           Margin="4"
                           Width="{StaticResource CheckBoxWidth}"
                           FontSize="{DynamicResource AppFontSmall}"
@@ -898,7 +899,7 @@
                 <CheckBox IsChecked="{Binding RefuelEveryScoopable}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Refuel Every Scoopable"
+                          Content="{loc:Text 'Refuel Every Scoopable'}"
                           Margin="4"
                           Width="{StaticResource CheckBoxWidth}"
                           FontSize="{DynamicResource AppFontSmall}"
@@ -907,7 +908,7 @@
                           Grid.Row="6" />
             </WrapPanel>
 
-            <TextBlock Text="Calculation Time"
+            <TextBlock Text="{loc:Text 'Calculation Time'}"
                        Grid.Row="7"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -938,7 +939,7 @@
 
             <StackPanel Orientation="Horizontal"
                         Grid.Row="10">
-                <TextBlock Text="Routing Algorithm"
+                <TextBlock Text="{loc:Text 'Routing Algorithm'}"
                            Margin="5 0"
                            VerticalAlignment="Center"
                            Foreground="{DynamicResource Header}"
@@ -962,7 +963,7 @@
             <!--#endregion-->
 
             <!--#region Coloumn 3-->
-            <Button Content="Current System"
+            <Button Content="{loc:Text 'Current System'}"
                     Grid.Column="3"
                     Grid.Row="1"
                     Height="30"
@@ -971,7 +972,7 @@
                     Command="{Binding SetCurrentSystemCommand}"
                     Style="{DynamicResource EliteStyleButton}" />
 
-            <Button Content="Last Game Route System"
+            <Button Content="{loc:Text 'Last Game Route System'}"
                     Grid.Column="3"
                     Grid.Row="3"
                     Height="30"
@@ -1008,7 +1009,7 @@
             </Grid.RowDefinitions>
 
             <!--#region Coloumn 1-->
-            <TextBlock Text="Source System"
+            <TextBlock Text="{loc:Text 'Source System'}"
                        Grid.Row="0"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -1022,7 +1023,7 @@
                                        MaxWidth="450"
                                        Height="30" />
 
-            <TextBlock Text="Destination System (optional)"
+            <TextBlock Text="{loc:Text 'Destination System (optional)'}"
                        Grid.Row="2"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -1046,7 +1047,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="Range (LY)"
+                <TextBlock Text="{loc:Text 'Range (LY)'}"
                            Grid.Row="0"
                            Margin="0 2"
                            HorizontalAlignment="Center"
@@ -1065,7 +1066,7 @@
                                             HorizontalContentAlignment="Right"
                                             Style="{DynamicResource ApiSystemTextBox}" />
 
-                <TextBlock Text="Radius (LY)"
+                <TextBlock Text="{loc:Text 'Radius (LY)'}"
                            Grid.Row="0"
                            Grid.Column="1"
                            Margin="0 2"
@@ -1086,7 +1087,7 @@
                                             HorizontalContentAlignment="Right"
                                             Style="{DynamicResource ApiSystemTextBox}" />
 
-                <TextBlock Text="Maximum Systems"
+                <TextBlock Text="{loc:Text 'Maximum Systems'}"
                            Grid.Row="0"
                            Grid.Column="2"
                            Margin="0 2"
@@ -1108,7 +1109,7 @@
                                             Style="{DynamicResource ApiSystemTextBox}" />
             </Grid>
 
-            <TextBlock Text="Body Types"
+            <TextBlock Text="{loc:Text 'Body Types'}"
                        Grid.Row="5"
                        Margin="0 4"
                        HorizontalAlignment="Left"
@@ -1122,7 +1123,7 @@
                 <CheckBox IsChecked="{Binding EarthLike}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Earth-like world"
+                          Content="{loc:Text 'Earth-Like World'}"
                           Margin="4"
                           FontSize="{DynamicResource AppFontSmall}"
                           Width="220"
@@ -1133,7 +1134,7 @@
                 <CheckBox IsChecked="{Binding Ammonia}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Ammonia world"
+                          Content="{loc:Text 'Ammonia World'}"
                           Margin="4"
                           FontSize="{DynamicResource AppFontSmall}"
                           Width="220"
@@ -1143,7 +1144,7 @@
                 <CheckBox IsChecked="{Binding Rocky}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Rocky body"
+                          Content="{loc:Text 'Rocky Body'}"
                           Margin="4"
                           FontSize="{DynamicResource AppFontSmall}"
                           Width="220"
@@ -1153,7 +1154,7 @@
                 <CheckBox IsChecked="{Binding HMC}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="High metal content world"
+                          Content="{loc:Text 'High metal content world'}"
                           Width="220"
                           Margin="4"
                           FontSize="{DynamicResource AppFontSmall}"
@@ -1162,7 +1163,7 @@
                           Grid.Row="5" />
             </WrapPanel>
 
-            <TextBlock Text="Options"
+            <TextBlock Text="{loc:Text 'Options'}"
                        Grid.Row="7"
                        Margin="0 4"
                        HorizontalAlignment="Left"
@@ -1175,7 +1176,7 @@
                 <CheckBox IsChecked="{Binding AvoidThargoids}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Avoid Thargoids"
+                          Content="{loc:Text 'Avoid Thargoids'}"
                           Margin="4"
                           Width="220"
                           FontSize="{DynamicResource AppFontSmall}"
@@ -1185,7 +1186,7 @@
                 <CheckBox IsChecked="{Binding Loop}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Loop"
+                          Content="{loc:Text 'Loop'}"
                           Margin="4"
                           Width="220"
                           FontSize="{DynamicResource AppFontSmall}"
@@ -1194,7 +1195,7 @@
                           Grid.Row="6" />
             </WrapPanel>
 
-            <TextBlock Text="Maximum Distance To Arrival"
+            <TextBlock Text="{loc:Text 'Maximum Distance To Arrival'}"
                        Grid.Row="9"
                        Margin="0 4"
                        Foreground="{DynamicResource Header}"
@@ -1211,7 +1212,7 @@
             <!--#endregion-->
 
             <!--#region Coloumn 3-->
-            <Button Content="Current System"
+            <Button Content="{loc:Text 'Current System'}"
                     Grid.Column="3"
                     Grid.Row="1"
                     Height="30"
@@ -1220,7 +1221,7 @@
                     Command="{Binding SetCurrentSystemCommand}"
                     Style="{DynamicResource EliteStyleButton}" />
 
-            <Button Content="Last Game Route System"
+            <Button Content="{loc:Text 'Last Game Route System'}"
                     Grid.Column="3"
                     Grid.Row="3"
                     Height="30"
@@ -1256,7 +1257,7 @@
             </Grid.RowDefinitions>
 
             <!--#region Coloumn 1-->
-            <TextBlock Text="Source System"
+            <TextBlock Text="{loc:Text 'Source System'}"
                        Grid.Row="0"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -1270,7 +1271,7 @@
                                        MaxWidth="450"
                                        Height="30" />
 
-            <TextBlock Text="Destination System (optional)"
+            <TextBlock Text="{loc:Text 'Destination System (optional)'}"
                        Grid.Row="2"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -1294,7 +1295,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="Range (LY)"
+                <TextBlock Text="{loc:Text 'Range (LY)'}"
                            Grid.Row="0"
                            Margin="0 2"
                            HorizontalAlignment="Center"
@@ -1312,7 +1313,7 @@
                                             HorizontalContentAlignment="Right"
                                             Style="{DynamicResource ApiSystemTextBox}" />
 
-                <TextBlock Text="Radius (LY)"
+                <TextBlock Text="{loc:Text 'Radius (LY)'}"
                            Grid.Row="0"
                            Grid.Column="1"
                            Margin="0 2"
@@ -1333,7 +1334,7 @@
                                             HorizontalContentAlignment="Right"
                                             Style="{DynamicResource ApiSystemTextBox}" />
 
-                <TextBlock Text="Maximum Systems"
+                <TextBlock Text="{loc:Text 'Maximum Systems'}"
                            Grid.Row="0"
                            Grid.Column="2"
                            Margin="0 2"
@@ -1359,7 +1360,7 @@
             <CheckBox IsChecked="{Binding AvoidThargoids}"
                       DataContext="{Binding CurrentApiArgs}"
                       Style="{DynamicResource EliteStyleCheckBox}"
-                      Content="Avoid Thrgoids"
+                      Content="{loc:Text 'Avoid Thargoids'}"
                       Margin="10"
                      
                       Foreground="{DynamicResource Header}"
@@ -1368,13 +1369,13 @@
             <CheckBox IsChecked="{Binding Loop}"
                       DataContext="{Binding CurrentApiArgs}"
                       Style="{DynamicResource EliteStyleCheckBox}"
-                      Content="Loop"
+                      Content="{loc:Text 'Loop'}"
                       Margin="10"
                      
                       Foreground="{DynamicResource Header}"
                       Grid.Row="6" />
 
-            <TextBlock Text="Maximum Distance To Arrival"
+            <TextBlock Text="{loc:Text 'Maximum Distance To Arrival'}"
                        Grid.Row="7"
                        Margin="0 0 0 5"
                        HorizontalAlignment="Left"
@@ -1391,7 +1392,7 @@
                                                  SliderWidth="320" />
 
 
-            <TextBlock Text="Minimum Landmark Value"
+            <TextBlock Text="{loc:Text 'Minimum Landmark Value'}"
                        Grid.Row="9"
                        Margin="0 5"
                        HorizontalAlignment="Left"
@@ -1409,7 +1410,7 @@
             <!--#endregion-->
 
             <!--#region Coloumn 3-->
-            <Button Content="Current System"
+            <Button Content="{loc:Text 'Current System'}"
                     Grid.Column="3"
                     Grid.Row="1"
                     Height="30"
@@ -1418,7 +1419,7 @@
                     Command="{Binding SetCurrentSystemCommand}"
                     Style="{DynamicResource EliteStyleButton}" />
 
-            <Button Content="Last Game Route System"
+            <Button Content="{loc:Text 'Last Game Route System'}"
                     Grid.Column="3"
                     Grid.Row="3"
                     Height="30"
@@ -1454,7 +1455,7 @@
             </Grid.RowDefinitions>
 
             <!--#region Coloumn 1-->
-            <TextBlock Text="Source System"
+            <TextBlock Text="{loc:Text 'Source System'}"
                        Grid.Row="0"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -1468,7 +1469,7 @@
                                        MaxWidth="450"
                                        Height="30" />
 
-            <TextBlock Text="Final Destination System (optional)"
+            <TextBlock Text="{loc:Text 'Final Destination System (optional)'}"
                        Grid.Row="2"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -1483,7 +1484,7 @@
                                        Height="30" />
 
 
-            <TextBlock Text="Additional Destinations"
+            <TextBlock Text="{loc:Text 'Additional Destinations'}"
                        Grid.Row="4"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -1499,7 +1500,7 @@
                                        Style="{DynamicResource ApiSystemTextBox}" />
 
 
-            <TextBlock Text="Range (LY)"
+            <TextBlock Text="{loc:Text 'Range (LY)'}"
                        Grid.Row="6"
                        Margin="0 2"
                        HorizontalAlignment="Left"
@@ -1518,7 +1519,7 @@
                                         Value="{Binding Range, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                         Style="{DynamicResource ApiSystemTextBox}" />
 
-            <Button Content="Add Destination"
+            <Button Content="{loc:Text 'Add Destination'}"
                     Grid.Row="6"
                     Grid.RowSpan="2"
                     Height="30"
@@ -1533,14 +1534,14 @@
             <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
                       Grid.Row="8"
                       Margin="10"
-                      Content="Loop"
+                      Content="{loc:Text 'Loop'}"
                       VerticalContentAlignment="Center"
                       VerticalAlignment="Center"
                       IsChecked="{Binding CurrentApiArgs.Loop}" />
             <!--#endregion-->
 
             <!--#region Coloumn 3-->
-            <Button  Content="Current System"
+            <Button  Content="{loc:Text 'Current System'}"
                      Grid.Column="3"
                      Grid.Row="1"
                      Height="30"
@@ -1551,7 +1552,7 @@
 
 
 
-            <TextBlock Text="Destinations"
+            <TextBlock Text="{loc:Text 'Destinations'}"
                        Grid.Row="3"
                        Grid.Column="3"
                        VerticalAlignment="Top"
@@ -1627,7 +1628,7 @@
             </Grid.RowDefinitions>
 
             <!--#region Coloumn 1-->
-            <TextBlock Text="Source System"
+            <TextBlock Text="{loc:Text 'Source System'}"
                        Grid.Row="0"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -1641,7 +1642,7 @@
                                        Margin="10"
                                        Height="30" />
 
-            <TextBlock Text="Staion"
+            <TextBlock Text="{loc:Text 'Station'}"
                        Grid.Row="2"
                        Margin="0 2"
                        Foreground="{DynamicResource Header}"
@@ -1696,7 +1697,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="Starting Capital"
+                <TextBlock Text="{loc:Text 'Starting Capital'}"
                            Grid.Row="0"
                            Margin="0 2"
                            HorizontalAlignment="Center"
@@ -1715,7 +1716,7 @@
                                             HorizontalContentAlignment="Right"
                                             Style="{DynamicResource ApiSystemTextBox}" />
 
-                <TextBlock Text="Max Hop Distance (LY)"
+                <TextBlock Text="{loc:Text 'Max Hop Distance (LY)'}"
                            Grid.Row="0"
                            Grid.Column="1"
                            Margin="0 2"
@@ -1736,7 +1737,7 @@
                                             HorizontalContentAlignment="Right"
                                             Style="{DynamicResource ApiSystemTextBox}" />
 
-                <TextBlock Text="Max Cargo Capcity"
+                <TextBlock Text="{loc:Text 'Max Cargo Capacity'}"
                            Grid.Row="0"
                            Grid.Column="2"
                            Margin="0 2"
@@ -1758,7 +1759,7 @@
                                             Style="{DynamicResource ApiSystemTextBox}" />
             </Grid>
 
-            <TextBlock Text="Max Distance to Arrival (ls)"
+            <TextBlock Text="{loc:Text 'Max Distance to Arrival (ls)'}"
                        Grid.Row="5"
                        Margin="0 2"
                        HorizontalAlignment="Left"
@@ -1775,7 +1776,7 @@
                                                  Value="{Binding MaxSystemDistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                  SliderWidth="320" />
 
-            <TextBlock Text="Max Hops"
+            <TextBlock Text="{loc:Text 'Max Hops'}"
                        Grid.Row="7"
                        Margin="0 2"
                        HorizontalAlignment="Left"
@@ -1809,7 +1810,7 @@
                         Value="{Binding MaxHops, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
 
-            <TextBlock Text="Max Market Age (Days)"
+            <TextBlock Text="{loc:Text 'Max Market Age (Days)'}"
                        Grid.Row="9"
                        Margin="0 2"
                        HorizontalAlignment="Left"
@@ -1829,7 +1830,7 @@
             <!--#endregion-->
 
             <!--#region Coloumn 3-->
-            <Button  Content="Current System"
+            <Button  Content="{loc:Text 'Current System'}"
                      Grid.Column="3"
                      Grid.Row="1"
                      Height="30"
@@ -1838,7 +1839,7 @@
                      Command="{Binding SetCurrentSystemCommand}"
                      Style="{DynamicResource EliteStyleButton}" />
 
-            <Button  Content="Get Stations"
+            <Button  Content="{loc:Text 'Get Stations'}"
                      Grid.Column="3"
                      Grid.Row="3"
                      Height="30"
@@ -1858,7 +1859,7 @@
                 <CheckBox IsChecked="{Binding HideSettlements}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Hide Settlements"
+                          Content="{loc:Text 'Hide Settlements'}"
                           Margin="5 0 0 20"
                          
                           Height="20"
@@ -1871,7 +1872,7 @@
                 <CheckBox IsChecked="{Binding RequiresLargePad}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Requires Large Pad"
+                          Content="{loc:Text 'Requires Large Pad'}"
                           Margin="5"
                           Width="210"
                           HorizontalAlignment="Left"
@@ -1880,7 +1881,7 @@
                 <CheckBox IsChecked="{Binding AllowPlanetary}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Allow Planetary"
+                          Content="{loc:Text 'Allow Planetary'}"
                           Margin="5"
                           Width="210"
                           HorizontalAlignment="Left"
@@ -1889,7 +1890,7 @@
                 <CheckBox IsChecked="{Binding AllowPlayerOwned}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Allow Player Owned"
+                          Content="{loc:Text 'Allow Player Owned'}"
                           Margin="5"
                           Width="210"
                           HorizontalAlignment="Left"
@@ -1898,7 +1899,7 @@
                 <CheckBox IsChecked="{Binding AllowProhibited}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Allow Prohibited"
+                          Content="{loc:Text 'Allow Prohibited'}"
                           Margin="5"
                           Width="210"
                           HorizontalAlignment="Left"
@@ -1907,7 +1908,7 @@
                 <CheckBox IsChecked="{Binding AllowRestrictedAccess}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Allow Restricted Access"
+                          Content="{loc:Text 'Allow Restricted Access'}"
                           Width="210"
                           Margin="5"
                           HorizontalAlignment="Left"
@@ -1916,7 +1917,7 @@
                 <CheckBox IsChecked="{Binding Permit}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Allow Permit Systems"
+                          Content="{loc:Text 'Allow Permit Systems'}"
                           Width="210"
                           Margin="5"
                           HorizontalAlignment="Left"
@@ -1925,7 +1926,7 @@
                 <CheckBox IsChecked="{Binding Unique}"
                           DataContext="{Binding CurrentApiArgs}"
                           Style="{DynamicResource EliteStyleCheckBox}"
-                          Content="Avoid Loops"
+                          Content="{loc:Text 'Avoid Loops'}"
                           Width="210"
                           Margin="5"
                           HorizontalAlignment="Left"

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:appcontrols="clr-namespace:ODEliteTracker.Controls"
              xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
@@ -79,7 +80,7 @@
             </DataTemplate>
         </DataGrid.RowHeaderTemplate>
         <DataGrid.Columns>
-            <DataGridTextColumn Header="ID"
+            <DataGridTextColumn Header="{loc:Text 'ID'}"
                                 CanUserResize="False"
                                 Width="{StaticResource IDWidth}"
                                 HeaderStyle="{StaticResource ExplorationDataGridHeaderCenter}"
@@ -106,7 +107,7 @@
                     </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="Name"
+            <DataGridTextColumn Header="{loc:Text 'Name'}"
                                 MinWidth="55"
                                 Width="*"
                                 SortMemberPath="BodyNameSorting"
@@ -114,7 +115,7 @@
                                 CellStyle="{StaticResource ExplorationCellLeftContentRightBorder}"
                                 Binding="{Binding BodyNameLocal}"
                                 IsReadOnly="True" />
-            <DataGridTextColumn Header="Type"
+            <DataGridTextColumn Header="{loc:Text 'Type'}"
                                 Width="{StaticResource BodyTypeWidth}"
                                 CellStyle="{StaticResource ExplorationCellLeftContentRightBorder}"
                                 HeaderStyle="{StaticResource DataGridHeaderLeft}"
@@ -152,7 +153,7 @@
                                              Source={StaticResource proxy}, Converter={StaticResource EnumFlagToVisibilty}, 
                                              ConverterParameter={x:Static models:BodyInfoDisplay.SurfacePressure}, Mode=OneWay}"
                                 CellStyle="{StaticResource ExplorationCellRightContentRightBorder}" />
-            <DataGridTemplateColumn Header="Info"
+            <DataGridTemplateColumn Header="{loc:Text 'Info'}"
                                     Width="{Binding Data.BodyDisplayOptions, 
                                         Source={StaticResource proxy}, 
                                         Converter={StaticResource BodyDisplayOptionsToWidthConverter}}"
@@ -341,7 +342,7 @@
                     </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>           
-            <DataGridTextColumn Header="Distance"
+            <DataGridTextColumn Header="{loc:Text 'Distance'}"
                                 Width="{StaticResource DistanceWidth}"
                                 CanUserResize="False"
                                 HeaderStyle="{StaticResource DataGridHeaderCenter}"
@@ -351,7 +352,7 @@
                                 Binding="{Binding DistanceFromArrivalLs}"
                                 CellStyle="{StaticResource ExplorationCellRightContentRightBorder}"
                                 IsReadOnly="True" />
-            <DataGridTextColumn Header="Max Value"
+            <DataGridTextColumn Header="{loc:Text 'Max Value'}"
                                 x:Name="ValueColumn"
                                 CanUserResize="False"
                                 HeaderStyle="{StaticResource DataGridHeaderCenter}"

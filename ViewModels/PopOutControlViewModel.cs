@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Settings;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.Themes.Overlay;
@@ -13,7 +14,7 @@ namespace ODEliteTracker.ViewModels
     {
         public override string ToString()
         {
-            return "Pop Out";
+            return Loc.Get("Pop Out");
         }
 
         public PopOutControlViewModel(PopOutService popOutService, SettingsStore settings, OverlayThemeManager themeManager)

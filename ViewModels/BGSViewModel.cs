@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.BGS;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.BGS;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Missions;
 using ODEliteTracker.Services;
@@ -19,7 +20,7 @@ namespace ODEliteTracker.ViewModels
     {
         public override string ToString()
         {
-            return "BGS Tracker";
+            return Loc.Get("BGS Tracker");
         }
 
         public BGSViewModel(BGSDataStore dataStore,
@@ -185,7 +186,7 @@ namespace ODEliteTracker.ViewModels
                 OnPropertyChanged(nameof(SettlementActivityVM));
             }
         }
-        private string discordButtonText = "Create Post";
+        private string discordButtonText = Loc.Get("Create Post");
         public string DiscordButtonText
         {
             get => discordButtonText;
@@ -258,14 +259,14 @@ namespace ODEliteTracker.ViewModels
 
             if (Helpers.DiscordPostCreator.CreateBGSPost(systems, selectedTick))
             {
-                DiscordButtonText = "Post Created";
-                notification.ShowBasicNotification(new("Clipboard", ["BGS Activity Post", "Copied To Clipboard"], Models.Settings.NotificationOptions.CopyToClipboard));
-                Task.Delay(4000).ContinueWith(e => { DiscordButtonText = "Create Post"; });
+                DiscordButtonText = Loc.Get("Post Created");
+                notification.ShowBasicNotification(new(Loc.Get("Clipboard"), ["BGS Activity Post", Loc.Get("Copied To Clipboard")], Models.Settings.NotificationOptions.CopyToClipboard));
+                Task.Delay(4000).ContinueWith(e => { DiscordButtonText = Loc.Get("Create Post"); });
                 return;
             }
 
-            DiscordButtonText = "No Data";
-            Task.Delay(4000).ContinueWith(e => { DiscordButtonText = "Create Post"; });
+            DiscordButtonText = Loc.Get("No Data");
+            Task.Delay(4000).ContinueWith(e => { DiscordButtonText = Loc.Get("Create Post"); });
         }
 
         private void OnOpenInara(object? obj)
@@ -438,7 +439,7 @@ namespace ODEliteTracker.ViewModels
 
         private async Task OnAddNewTick(Window? window)
         {
-            var time = ODDialogService.ShowDateTimeSelector(window, "Add Tick", DateTime.UtcNow.AddYears(1286));
+            var time = ODDialogService.ShowDateTimeSelector(window, Loc.Get("Add Tick"), DateTime.UtcNow.AddYears(1286));
 
             if (time.Result == true)
             {

@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.TradeMissionView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
@@ -32,7 +33,7 @@
                
                 Background="{DynamicResource ViewBackground}"
                 IsSynchronizedWithCurrentItem="False">
-        <TabItem Header="Active Missions"
+        <TabItem Header="{loc:Text 'Active Missions'}"
                  Style="{DynamicResource HeaderStyleTabItem}">
             <Grid >
                 <Grid.RowDefinitions>
@@ -59,9 +60,9 @@
                                                     Width="SizeToCells"
                                                     HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                     CellStyle="{StaticResource SourceColumn}"
-                                                    Header="Source / Destination" />
+                                                    Header="{loc:Text 'Source / Destination'}" />
 
-                            <DataGridTextColumn Header="Title"
+                            <DataGridTextColumn Header="{loc:Text 'Title'}"
                                                 MinWidth="130"
                                                 MaxWidth="250"
                                                 Width="Auto"
@@ -77,25 +78,25 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
 
-                            <DataGridTemplateColumn Header="Commodities"
+                            <DataGridTemplateColumn Header="{loc:Text 'Commodities'}"
                                                     HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                     CellStyle="{StaticResource CommoditiesColumn}"
                                                     Width="*" />
 
-                            <DataGridTextColumn Header="Reward"
+                            <DataGridTextColumn Header="{loc:Text 'Reward'}"
                                                 MinWidth="100"
                                                 Width="SizeToCells"
                                                 HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                 Binding="{Binding DisplayReward, StringFormat={}{0:N0} cr}" />
 
-                            <DataGridTextColumn Header="Expires"
+                            <DataGridTextColumn Header="{loc:Text 'Expires'}"
                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                 Width="100"
                                                 Binding="{Binding ExpiryRelativeTime}" />
 
-                            <DataGridTemplateColumn Header="Wing"
+                            <DataGridTemplateColumn Header="{loc:Text 'Wing'}"
                                                     HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                     Width="SizeToCells"
                                                     MinWidth="45">
@@ -140,12 +141,12 @@
                                   HeadersVisibility="Column"
                                   IsHitTestVisible="True">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="SYSTEM"
+                                <DataGridTextColumn Header="{loc:Text 'SYSTEM'}"
                                                     Width="SizeToCells"
                                                     MinWidth="70"
                                                     HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                     Binding="{Binding OriginSystem}" />
-                                <DataGridTextColumn Header="STATION"
+                                <DataGridTextColumn Header="{loc:Text 'STATION'}"
                                                     Width="SizeToCells"
                                                     MinWidth="70"
                                                     HeaderStyle="{DynamicResource DataGridHeaderLeft}"
@@ -166,48 +167,48 @@
                                                   IsHitTestVisible="True"
                                                   ItemsSource="{Binding Stacks}">
                                             <DataGrid.Columns>
-                                                <DataGridTextColumn Header="Commodity"
+                                                <DataGridTextColumn Header="{loc:Text 'Commodity'}"
                                                                     Width="*"
                                                                     MinWidth="110"
                                                                     HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                                     Binding="{Binding Path=Commodity}" />
 
-                                                <DataGridTextColumn Header="Count"
+                                                <DataGridTextColumn Header="{loc:Text 'Count'}"
                                                                     MinWidth="80"
                                                                     Width="SizeToCells"
                                                                     HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                                     ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                                     Binding="{Binding Path=CommodityCount}" />
 
-                                                <DataGridTextColumn Header="# MIS"
+                                                <DataGridTextColumn Header="{loc:Text '# MIS'}"
                                                                     MinWidth="50"
                                                                     Width="SizeToCells"
                                                                     HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                                     ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                                     Binding="{Binding Path=MissionCount}" />
 
-                                                <DataGridTextColumn Header="DEL"
+                                                <DataGridTextColumn Header="{loc:Text 'DEL'}"
                                                                     MinWidth="60"
                                                                     Width="SizeToCells"
                                                                     HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                                     ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                                     Binding="{Binding Path=DeliveredCount}" />
 
-                                                <DataGridTextColumn Header="# REM"
+                                                <DataGridTextColumn Header="{loc:Text '# REM'}"
                                                                     MinWidth="60"
                                                                     Width="SizeToCells"
                                                                     HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                                     ElementStyle="{DynamicResource DataGridElementTradeRemaining}"
                                                                     Binding="{Binding Path=RemainingCount}" />
 
-                                                <DataGridTextColumn Header="VALUE"
+                                                <DataGridTextColumn Header="{loc:Text 'VALUE'}"
                                                                     MinWidth="120"
                                                                     Width="SizeToCells"
                                                                     HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                                     ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                                     Binding="{Binding Path=Value}" />
 
-                                                <DataGridTextColumn Header="Cr Per T"
+                                                <DataGridTextColumn Header="{loc:Text 'Cr Per T'}"
                                                                     MinWidth="100"
                                                                     Width="SizeToCells"
                                                                     HeaderStyle="{DynamicResource DataGridHeaderCenter}"
@@ -264,13 +265,13 @@
                                       AutoGenerateColumns="False"
                                       HorizontalAlignment="Center">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Commodity"
+                                    <DataGridTextColumn Header="{loc:Text 'Commodity'}"
                                                         Width="*"
                                                         MinWidth="150"
                                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                         ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
                                                         Binding="{Binding Name}" />
-                                    <DataGridTextColumn Header="Count"
+                                    <DataGridTextColumn Header="{loc:Text 'Count'}"
                                                         MinWidth="100"
                                                         HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}"
@@ -300,20 +301,20 @@
                                       IsHitTestVisible="True"
                                       ItemsSource="{Binding Stacks}">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Commodity"
+                                    <DataGridTextColumn Header="{loc:Text 'Commodity'}"
                                                         Width="*"
                                                         MinWidth="110"
                                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                         Binding="{Binding Path=Commodity}" />
 
-                                    <DataGridTextColumn Header="Count"
+                                    <DataGridTextColumn Header="{loc:Text 'Count'}"
                                                         MinWidth="80"
                                                         Width="SizeToCells"
                                                         HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                                         Binding="{Binding Path=CommodityCount}" />
 
-                                    <DataGridTextColumn Header="C Stock"
+                                    <DataGridTextColumn Header="{loc:Text 'C Stock'}"
                                                         MinWidth="80"
                                                         Width="SizeToCells"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}"
@@ -322,14 +323,14 @@
                                             <Style TargetType="{x:Type DataGridColumnHeader}"
                                                    BasedOn="{StaticResource DataGridHeaderCenter}">
                                                 <Setter Property="ToolTip"
-                                                        Value="Carrier Stock" />
+                                                        Value="{loc:Text 'Carrier Stock'}" />
                                                 <Setter Property="ToolTipService.Placement"
                                                         Value="Top" />
                                             </Style>
                                         </DataGridTextColumn.HeaderStyle>
                                     </DataGridTextColumn>
 
-                                    <DataGridTextColumn Header="C Diff"
+                                    <DataGridTextColumn Header="{loc:Text 'C Diff'}"
                                                         MinWidth="80"
                                                         Width="SizeToCells"
                                                         Binding="{Binding Path=CarrierDiff}">
@@ -337,7 +338,7 @@
                                             <Style TargetType="{x:Type DataGridColumnHeader}"
                                                    BasedOn="{StaticResource DataGridHeaderCenter}">
                                                 <Setter Property="ToolTip"
-                                                        Value="Carrier Stock Difference" />
+                                                        Value="{loc:Text 'Carrier Stock Difference'}" />
                                                 <Setter Property="ToolTipService.Placement"
                                                         Value="Top" />
                                             </Style>
@@ -356,7 +357,7 @@
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
 
-                                    <DataGridTextColumn Header="# MIS"
+                                    <DataGridTextColumn Header="{loc:Text '# MIS'}"
                                                         MinWidth="50"
                                                         Width="SizeToCells"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}"
@@ -365,14 +366,14 @@
                                             <Style TargetType="{x:Type DataGridColumnHeader}"
                                                    BasedOn="{StaticResource DataGridHeaderCenter}">
                                                 <Setter Property="ToolTip"
-                                                        Value="Mission Count" />
+                                                        Value="{loc:Text 'Mission Count'}" />
                                                 <Setter Property="ToolTipService.Placement"
                                                         Value="Top" />
                                             </Style>
                                         </DataGridTextColumn.HeaderStyle>
                                     </DataGridTextColumn>
 
-                                    <DataGridTextColumn Header="DEL"
+                                    <DataGridTextColumn Header="{loc:Text 'DEL'}"
                                                         MinWidth="60"
                                                         Width="SizeToCells"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}"
@@ -381,14 +382,14 @@
                                             <Style TargetType="{x:Type DataGridColumnHeader}"
                                                    BasedOn="{StaticResource DataGridHeaderCenter}">
                                                 <Setter Property="ToolTip"
-                                                        Value="Total Delivered" />
+                                                        Value="{loc:Text 'Total Delivered'}" />
                                                 <Setter Property="ToolTipService.Placement"
                                                         Value="Top" />
                                             </Style>
                                         </DataGridTextColumn.HeaderStyle>
                                     </DataGridTextColumn>
 
-                                    <DataGridTextColumn Header="# REM"
+                                    <DataGridTextColumn Header="{loc:Text '# REM'}"
                                                         MinWidth="60"
                                                         Width="SizeToCells"
                                                         ElementStyle="{DynamicResource DataGridElementTradeRemaining}"
@@ -397,14 +398,14 @@
                                             <Style TargetType="{x:Type DataGridColumnHeader}"
                                                    BasedOn="{StaticResource DataGridHeaderCenter}">
                                                 <Setter Property="ToolTip"
-                                                        Value="Total Remaining" />
+                                                        Value="{loc:Text 'Total Remaining'}" />
                                                 <Setter Property="ToolTipService.Placement"
                                                         Value="Top" />
                                             </Style>
                                         </DataGridTextColumn.HeaderStyle>
                                     </DataGridTextColumn>
 
-                                    <DataGridTextColumn Header="VALUE"
+                                    <DataGridTextColumn Header="{loc:Text 'VALUE'}"
                                                         MinWidth="120"
                                                         Width="SizeToCells"
                                                         HeaderStyle="{DynamicResource DataGridHeaderCenter}"
@@ -439,7 +440,7 @@
                                 <TextBlock Grid.Column="0"
                                            Grid.Row="0"
                                            Margin="0,0,10,0"
-                                           Text="Total Delivered" />
+                                           Text="{loc:Text 'Total Delivered'}" />
                                 <TextBlock Grid.Column="1"
                                            Grid.Row="0"
                                            Text="{Binding TotalDelivered}" />
@@ -448,7 +449,7 @@
                                 <TextBlock Grid.Column="0"
                                            Grid.Row="1"
                                            Margin="0,0,10,0"
-                                           Text="Total Count" />
+                                           Text="{loc:Text 'Total Count'}" />
                                 <TextBlock Grid.Column="1"
                                            Grid.Row="1"
                                            Text="{Binding TotalCount}" />
@@ -456,7 +457,7 @@
                                 <TextBlock Grid.Column="0"
                                            Grid.Row="2"
                                            Margin="0,0,10,0"
-                                           Text="Total Value" />
+                                           Text="{loc:Text 'Total Value'}" />
                                 <TextBlock Grid.Column="1"
                                            Grid.Row="2"
                                            Text="{Binding TotalValue}" />
@@ -464,7 +465,7 @@
                                 <TextBlock Grid.Column="0"
                                            Grid.Row="3"
                                            Margin="0,0,10,0"
-                                           Text="Total Turn In Value" />
+                                           Text="{loc:Text 'Total Turn In Value'}" />
                                 <TextBlock Grid.Column="1"
                                            Grid.Row="3"
                                            Text="{Binding TotalTurnInValue}" />
@@ -472,7 +473,7 @@
                                 <TextBlock Grid.Column="3"
                                            Grid.Row="0"
                                            Margin="0,0,10,0"
-                                           Text="Total Remaining" />
+                                           Text="{loc:Text 'Total Remaining'}" />
                                 <TextBlock Grid.Column="4"
                                            Grid.Row="0"
                                            Text="{Binding TotalRemaining}" />
@@ -480,7 +481,7 @@
                                 <TextBlock Grid.Column="3"
                                            Grid.Row="1"
                                            Margin="0,0,10,0"
-                                           Text="Shareable Value" />
+                                           Text="{loc:Text 'Shareable Value'}" />
                                 <TextBlock Grid.Column="4"
                                            Grid.Row="1"
                                            Text="{Binding ShareableValue}" />
@@ -488,7 +489,7 @@
                                 <TextBlock Grid.Column="3"
                                            Grid.Row="2"
                                            Margin="0,0,10,0"
-                                           Text="Shareable Turn In Value" />
+                                           Text="{loc:Text 'Shareable Turn In Value'}" />
                                 <TextBlock Grid.Column="4"
                                            Grid.Row="2"
                                            Text="{Binding SharableTurnInValue}" />
@@ -496,7 +497,7 @@
                                 <TextBlock Grid.Column="3"
                                            Grid.Row="3"
                                            Margin="0,0,10,0"
-                                           Text="Missions Progress" />
+                                           Text="{loc:Text 'Missions Progress'}" />
                                 <TextBlock Grid.Column="4"
                                            Grid.Row="3"
                                            Text="{Binding MissionsProgress}" />
@@ -506,7 +507,7 @@
                 </Grid>
             </Grid>
         </TabItem>
-        <TabItem Header="Completed Missions"
+        <TabItem Header="{loc:Text 'Completed Missions'}"
                  Style="{DynamicResource HeaderStyleTabItem}">
             <Border Background="{DynamicResource CardBackground}"
                     CornerRadius="5"
@@ -525,9 +526,9 @@
                                                 Width="SizeToCells"
                                                 HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                 CellStyle="{StaticResource SourceColumn}"
-                                                Header="Source / Destination" />
+                                                Header="{loc:Text 'Source / Destination'}" />
 
-                        <DataGridTextColumn Header="Title"
+                        <DataGridTextColumn Header="{loc:Text 'Title'}"
                                             Width="*"
                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                             Binding="{Binding MissionName}">
@@ -543,20 +544,20 @@
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
 
-                        <DataGridTextColumn Header="Reward"
+                        <DataGridTextColumn Header="{loc:Text 'Reward'}"
                                             MinWidth="100"
                                             Width="SizeToCells"
                                             HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                             ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                             Binding="{Binding DisplayReward, StringFormat={}{0:N0} cr}" />
 
-                        <DataGridTextColumn Header="Completed"
+                        <DataGridTextColumn Header="{loc:Text 'Completed'}"
                                             HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                             ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                             Width="200"
                                             Binding="{Binding CompletionTime, StringFormat=dd MMM yyyy HH:mm}" />
 
-                        <DataGridTemplateColumn Header="Wing"
+                        <DataGridTemplateColumn Header="{loc:Text 'Wing'}"
                                                 HeaderStyle="{DynamicResource DataGridHeaderCenter}"
                                                 Width="SizeToCells"
                                                 MinWidth="45">

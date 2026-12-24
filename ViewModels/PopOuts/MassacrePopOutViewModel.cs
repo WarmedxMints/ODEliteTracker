@@ -1,5 +1,6 @@
 ﻿using ODEliteTracker.Controls;
 using System.Windows.Media;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Massacre;
 using ODMVVM.SharedInstance;
@@ -30,7 +31,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
         private readonly MassacreMissionStore massacreStore;
         private readonly InstanceLease<MassacreStacksContainer> stacksLease;
 
-        public override string Name => "Massacre Overlay";
+        public override string Name => Loc.Get("Massacre Overlay");
         public override bool IsLive => massacreStore.IsLive;
         public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.Massacre);
 

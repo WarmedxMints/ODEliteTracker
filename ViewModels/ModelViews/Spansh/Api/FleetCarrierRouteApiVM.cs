@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Models.Spansh;
 
@@ -97,7 +98,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
             return additionalSystems.Count + count <= 10;
         }
         internal override bool CanReverseRoute => false;
-        public override string ButtonText => "Apply FC Stats";
+        public override string ButtonText => Loc.Get("Apply FC Stats");
 
         internal override void LoadFromSave(SpanshAPISave saveData)
         {

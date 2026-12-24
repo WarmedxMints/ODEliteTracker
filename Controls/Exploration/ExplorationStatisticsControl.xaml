@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Exploration.ExplorationStatisticsControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:exploration="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Exploration"
@@ -145,13 +146,13 @@
                           Height="28"
                           Width="150"
                           VerticalContentAlignment="Center" />
-                <TextBlock Text="From"
+                <TextBlock Text="{loc:Text 'From'}"
                            VerticalAlignment="Center"
                            Margin="20,0,8,0" />
                 <Button x:Name="FromButton"
                         Content="{Binding FromText}"
                         Command="{Binding FromPicker.OpenCommand}"
-                        ToolTip="Shown in your time. The picker uses game time"
+                        ToolTip="{loc:Text 'Shown in your time. The picker uses game time'}"
                         Style="{DynamicResource EliteStyleButton}"
                         Height="28"
                         Width="180" />
@@ -162,13 +163,13 @@
                        Placement="Bottom">
                     <systemmap:GameDatePicker DataContext="{Binding FromPicker}" />
                 </Popup>
-                <TextBlock Text="To"
+                <TextBlock Text="{loc:Text 'To'}"
                            VerticalAlignment="Center"
                            Margin="20,0,8,0" />
                 <Button x:Name="ToButton"
                         Content="{Binding ToText}"
                         Command="{Binding ToPicker.OpenCommand}"
-                        ToolTip="Shown in your time. The picker uses game time"
+                        ToolTip="{loc:Text 'Shown in your time. The picker uses game time'}"
                         Style="{DynamicResource EliteStyleButton}"
                         Height="28"
                         Width="180" />
@@ -179,14 +180,14 @@
                        Placement="Bottom">
                     <systemmap:GameDatePicker DataContext="{Binding ToPicker}" />
                 </Popup>
-                <CheckBox Content="Now"
+                <CheckBox Content="{loc:Text 'Now'}"
                           IsChecked="{Binding IsToNow}"
-                          ToolTip="Keep counting as you explore"
+                          ToolTip="{loc:Text 'Keep counting as you explore'}"
                           Style="{DynamicResource CheckBoxStyle}"
                           Foreground="{DynamicResource PrimaryForeground}"
                           VerticalAlignment="Center"
                           Margin="12,0,20,0" />
-                <Button Content="Refresh"
+                <Button Content="{loc:Text 'Refresh'}"
                         Command="{Binding RefreshCommand}"
                         Style="{DynamicResource EliteStyleButton}"
                         Height="28"
@@ -246,47 +247,47 @@
                 </Grid.RowDefinitions>
                 <Border Style="{StaticResource Card}">
                     <DockPanel>
-                        <TextBlock Text="Planets"
+                        <TextBlock Text="{loc:Text 'Planets'}"
                                    Style="{StaticResource CardHeader}" />
                         <Grid>
                             <DataGrid ItemsSource="{Binding Planets.Rows}"
                                       SelectedItem="{Binding Planets.SelectedRow}"
                                       Style="{StaticResource BreakdownGrid}">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Type"
+                                    <DataGridTextColumn Header="{loc:Text 'Type'}"
                                                         Width="*"
                                                         MinWidth="110"
                                                         Binding="{Binding Row.Name, Mode=OneWay}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                         ElementStyle="{StaticResource NameCell}" />
-                                    <DataGridTextColumn Header="Scanned"
+                                    <DataGridTextColumn Header="{loc:Text 'Scanned'}"
                                                         Width="72"
                                                         Binding="{Binding Row.Count, Mode=OneWay, StringFormat='{}{0:#,#}'}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}" />
-                                    <DataGridTextColumn Header="Terraformable"
+                                    <DataGridTextColumn Header="{loc:Text 'Terraformable'}"
                                                         Width="114"
                                                         Binding="{Binding Row.Terraformable, Mode=OneWay, StringFormat='{}{0:#,#}'}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}" />
-                                    <DataGridTextColumn Header="Mapped"
+                                    <DataGridTextColumn Header="{loc:Text 'Mapped'}"
                                                         Width="68"
                                                         Binding="{Binding Row.Mapped, Mode=OneWay, StringFormat='{}{0:#,#}'}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}" />
-                                    <DataGridTextColumn Header="First Found"
+                                    <DataGridTextColumn Header="{loc:Text 'First Found'}"
                                                         Width="90"
                                                         Binding="{Binding Row.FirstDiscovered, Mode=OneWay, StringFormat='{}{0:#,#}'}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}" />
-                                    <DataGridTextColumn Header="First Mapped"
+                                    <DataGridTextColumn Header="{loc:Text 'First Mapped'}"
                                                         Width="106"
                                                         Binding="{Binding Row.FirstMapped, Mode=OneWay, StringFormat='{}{0:#,#}'}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}" />
                                 </DataGrid.Columns>
                             </DataGrid>
-                            <TextBlock Text="No planets scanned"
+                            <TextBlock Text="{loc:Text 'No planets scanned'}"
                                        Style="{StaticResource EmptyText}"
                                        Visibility="{Binding Planets.IsEmpty, Converter={StaticResource BoolToVis}}" />
                         </Grid>
@@ -297,37 +298,37 @@
                 <Border Grid.Row="2"
                         Style="{StaticResource Card}">
                     <DockPanel>
-                        <TextBlock Text="Stars"
+                        <TextBlock Text="{loc:Text 'Stars'}"
                                    Style="{StaticResource CardHeader}" />
                         <Grid>
                             <DataGrid ItemsSource="{Binding Stars.Rows}"
                                       SelectedItem="{Binding Stars.SelectedRow}"
                                       Style="{StaticResource BreakdownGrid}">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Type"
+                                    <DataGridTextColumn Header="{loc:Text 'Type'}"
                                                         Width="*"
                                                         MinWidth="110"
                                                         Binding="{Binding Row.Name, Mode=OneWay}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                         ElementStyle="{StaticResource NameCell}" />
-                                    <DataGridTextColumn Header="Scanned"
+                                    <DataGridTextColumn Header="{loc:Text 'Scanned'}"
                                                         Width="72"
                                                         Binding="{Binding Row.Count, Mode=OneWay, StringFormat='{}{0:#,#}'}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}" />
-                                    <DataGridTextColumn Header="First Found"
+                                    <DataGridTextColumn Header="{loc:Text 'First Found'}"
                                                         Width="90"
                                                         Binding="{Binding Row.FirstDiscovered, Mode=OneWay, StringFormat='{}{0:#,#}'}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}" />
-                                    <DataGridTextColumn Header="Value (cr)"
+                                    <DataGridTextColumn Header="{loc:Text 'Value (cr)'}"
                                                         Width="125"
                                                         Binding="{Binding Row.Value, Mode=OneWay, StringFormat='{}{0:#,#}'}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}" />
                                 </DataGrid.Columns>
                             </DataGrid>
-                            <TextBlock Text="No stars scanned"
+                            <TextBlock Text="{loc:Text 'No stars scanned'}"
                                        Style="{StaticResource EmptyText}"
                                        Visibility="{Binding Stars.IsEmpty, Converter={StaticResource BoolToVis}}" />
                         </Grid>
@@ -348,37 +349,37 @@
                 </Grid.RowDefinitions>
                 <Border Style="{StaticResource Card}">
                     <DockPanel>
-                        <TextBlock Text="Biology"
+                        <TextBlock Text="{loc:Text 'Biology'}"
                                    Style="{StaticResource CardHeader}" />
                         <Grid>
                             <DataGrid ItemsSource="{Binding Biology.Rows}"
                                       SelectedItem="{Binding Biology.SelectedRow}"
                                       Style="{StaticResource BreakdownGrid}">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Genus"
+                                    <DataGridTextColumn Header="{loc:Text 'Genus'}"
                                                         Width="*"
                                                         MinWidth="110"
                                                         Binding="{Binding Row.Name, Mode=OneWay}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                         ElementStyle="{StaticResource NameCell}" />
-                                    <DataGridTextColumn Header="Analysed"
+                                    <DataGridTextColumn Header="{loc:Text 'Analysed'}"
                                                         Width="80"
                                                         Binding="{Binding Row.Count, Mode=OneWay, StringFormat='{}{0:#,#}'}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}" />
-                                    <DataGridTextColumn Header="First Logged"
+                                    <DataGridTextColumn Header="{loc:Text 'First Logged'}"
                                                         Width="100"
                                                         Binding="{Binding Row.FirstLogged, Mode=OneWay, StringFormat='{}{0:#,#}'}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}" />
-                                    <DataGridTextColumn Header="Value (cr)"
+                                    <DataGridTextColumn Header="{loc:Text 'Value (cr)'}"
                                                         Width="135"
                                                         Binding="{Binding Row.Value, Mode=OneWay, StringFormat='{}{0:#,#}'}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}" />
                                 </DataGrid.Columns>
                             </DataGrid>
-                            <TextBlock Text="No biologicals analysed"
+                            <TextBlock Text="{loc:Text 'No biologicals analysed'}"
                                        Style="{StaticResource EmptyText}"
                                        Visibility="{Binding Biology.IsEmpty, Converter={StaticResource BoolToVis}}" />
                         </Grid>
@@ -388,112 +389,112 @@
                               Style="{DynamicResource HorizonalSpliiter}" />
                 <TabControl Grid.Row="2"
                             Margin="5">
-                    <TabItem Header="Regions"
+                    <TabItem Header="{loc:Text 'Regions'}"
                              Style="{DynamicResource HeaderStyleTabItem}">
                         <Grid>
                             <DataGrid ItemsSource="{Binding Systems.Rows}"
                                       SelectedItem="{Binding Systems.SelectedRow}"
                                       Style="{StaticResource BreakdownGrid}">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Region"
+                                    <DataGridTextColumn Header="{loc:Text 'Region'}"
                                                         Width="*"
                                                         MinWidth="110"
                                                         Binding="{Binding Row.Name, Mode=OneWay}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                         ElementStyle="{StaticResource NameCell}" />
-                                    <DataGridTextColumn Header="Visited"
+                                    <DataGridTextColumn Header="{loc:Text 'Visited'}"
                                                         Width="70"
                                                         Binding="{Binding Row.Count, Mode=OneWay, StringFormat='{}{0:#,#}'}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}" />
-                                    <DataGridTextColumn Header="Fully Scanned"
+                                    <DataGridTextColumn Header="{loc:Text 'Fully Scanned'}"
                                                         Width="110"
                                                         Binding="{Binding Row.FullyScanned, Mode=OneWay, StringFormat='{}{0:#,#}'}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}" />
-                                    <DataGridTextColumn Header="First Found"
+                                    <DataGridTextColumn Header="{loc:Text 'First Found'}"
                                                         Width="90"
                                                         Binding="{Binding Row.FirstDiscovered, Mode=OneWay, StringFormat='{}{0:#,#}'}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}" />
                                 </DataGrid.Columns>
                             </DataGrid>
-                            <TextBlock Text="No systems visited"
+                            <TextBlock Text="{loc:Text 'No systems visited'}"
                                        Style="{StaticResource EmptyText}"
                                        Visibility="{Binding Systems.IsEmpty, Converter={StaticResource BoolToVis}}" />
                         </Grid>
                     </TabItem>
-                    <TabItem Header="Notable"
+                    <TabItem Header="{loc:Text 'Notable'}"
                              Style="{DynamicResource HeaderStyleTabItem}">
                         <Grid>
                             <DataGrid ItemsSource="{Binding Notable.Rows}"
                                       SelectedItem="{Binding Notable.SelectedRow}"
                                       Style="{StaticResource BreakdownGrid}">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Found"
+                                    <DataGridTextColumn Header="{loc:Text 'Found'}"
                                                         Width="*"
                                                         MinWidth="110"
                                                         Binding="{Binding Row.Name, Mode=OneWay}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                         ElementStyle="{StaticResource NameCell}" />
-                                    <DataGridTextColumn Header="Count"
+                                    <DataGridTextColumn Header="{loc:Text 'Count'}"
                                                         Width="80"
                                                         Binding="{Binding Row.Count, Mode=OneWay, StringFormat='{}{0:#,#}'}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}" />
                                 </DataGrid.Columns>
                             </DataGrid>
-                            <TextBlock Text="Nothing notable found"
+                            <TextBlock Text="{loc:Text 'Nothing notable found'}"
                                        Style="{StaticResource EmptyText}"
                                        Visibility="{Binding Notable.IsEmpty, Converter={StaticResource BoolToVis}}" />
                         </Grid>
                     </TabItem>
-                    <TabItem Header="Records"
+                    <TabItem Header="{loc:Text 'Records'}"
                              Style="{DynamicResource HeaderStyleTabItem}">
                         <Grid>
                             <DataGrid ItemsSource="{Binding Records.Rows}"
                                       SelectedItem="{Binding Records.SelectedRow}"
                                       Style="{StaticResource BreakdownGrid}">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Record"
+                                    <DataGridTextColumn Header="{loc:Text 'Record'}"
                                                         Width="*"
                                                         MinWidth="110"
                                                         Binding="{Binding Row.Name, Mode=OneWay}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                         ElementStyle="{StaticResource NameCell}" />
-                                    <DataGridTextColumn Header="Best"
+                                    <DataGridTextColumn Header="{loc:Text 'Best'}"
                                                         Width="170"
                                                         Binding="{Binding Row.Text, Mode=OneWay}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}" />
                                 </DataGrid.Columns>
                             </DataGrid>
-                            <TextBlock Text="No records yet"
+                            <TextBlock Text="{loc:Text 'No records yet'}"
                                        Style="{StaticResource EmptyText}"
                                        Visibility="{Binding Records.IsEmpty, Converter={StaticResource BoolToVis}}" />
                         </Grid>
                     </TabItem>
-                    <TabItem Header="Codex"
+                    <TabItem Header="{loc:Text 'Codex'}"
                              Style="{DynamicResource HeaderStyleTabItem}">
                         <Grid>
                             <DataGrid ItemsSource="{Binding Codex.Rows}"
                                       SelectedItem="{Binding Codex.SelectedRow}"
                                       Style="{StaticResource BreakdownGrid}">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Category"
+                                    <DataGridTextColumn Header="{loc:Text 'Category'}"
                                                         Width="*"
                                                         MinWidth="110"
                                                         Binding="{Binding Row.Name, Mode=OneWay}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                                         ElementStyle="{StaticResource NameCell}" />
-                                    <DataGridTextColumn Header="Entries"
+                                    <DataGridTextColumn Header="{loc:Text 'Entries'}"
                                                         Width="80"
                                                         Binding="{Binding Row.Count, Mode=OneWay, StringFormat='{}{0:#,#}'}"
                                                         HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                         ElementStyle="{DynamicResource DataGridElementRightMargin}" />
                                 </DataGrid.Columns>
                             </DataGrid>
-                            <TextBlock Text="No codex entries"
+                            <TextBlock Text="{loc:Text 'No codex entries'}"
                                        Style="{StaticResource EmptyText}"
                                        Visibility="{Binding Codex.IsEmpty, Converter={StaticResource BoolToVis}}" />
                         </Grid>
@@ -538,16 +539,16 @@
                                 <Setter Property="ContextMenu">
                                     <Setter.Value>
                                         <ContextMenu>
-                                            <MenuItem Header="Copy System Name To Clipboard"
+                                            <MenuItem Header="{loc:Text 'Copy System Name To Clipboard'}"
                                                       Command="{Binding Data.CopySystemCommand, Source={StaticResource proxy}}"
                                                       CommandParameter="{Binding}"
                                                       Style="{StaticResource EliteContextMenuItemStyle}" />
-                                            <MenuItem Header="Copy Body Name To Clipboard"
+                                            <MenuItem Header="{loc:Text 'Copy Body Name To Clipboard'}"
                                                       Command="{Binding Data.CopyBodyCommand, Source={StaticResource proxy}}"
                                                       CommandParameter="{Binding}"
                                                       IsEnabled="{Binding HasBody}"
                                                       Style="{StaticResource EliteContextMenuItemStyle}" />
-                                            <MenuItem Header="Open System On Spansh"
+                                            <MenuItem Header="{loc:Text 'Open System On Spansh'}"
                                                       Command="{Binding Data.OpenSpanshCommand, Source={StaticResource proxy}}"
                                                       CommandParameter="{Binding}"
                                                       Style="{StaticResource EliteContextMenuItemStyle}" />
@@ -557,7 +558,7 @@
                             </Style>
                         </DataGrid.RowStyle>
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Where"
+                            <DataGridTextColumn Header="{loc:Text 'Where'}"
                                                 Width="1.35*"
                                                 Binding="{Binding Name, Mode=OneWay}"
                                                 HeaderStyle="{DynamicResource DataGridHeaderLeft}">
@@ -569,7 +570,7 @@
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Header="Details"
+                            <DataGridTextColumn Header="{loc:Text 'Details'}"
                                                 Width="*"
                                                 Binding="{Binding Detail, Mode=OneWay}"
                                                 HeaderStyle="{DynamicResource DataGridHeaderLeft}">
@@ -581,12 +582,12 @@
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Header="Value (cr)"
+                            <DataGridTextColumn Header="{loc:Text 'Value (cr)'}"
                                                 Width="90"
                                                 Binding="{Binding Value, Mode=OneWay, StringFormat='{}{0:#,#}'}"
                                                 HeaderStyle="{DynamicResource DataGridHeaderRight}"
                                                 ElementStyle="{DynamicResource DataGridElementRightMargin}" />
-                            <DataGridTextColumn Header="When"
+                            <DataGridTextColumn Header="{loc:Text 'When'}"
                                                 Width="150"
                                                 SortMemberPath="Time"
                                                 Binding="{Binding DisplayTime, Mode=OneWay}"

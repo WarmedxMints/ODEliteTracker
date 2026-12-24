@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Colonisation;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Colonisation;
 using ODEliteTracker.Models.Colonisation.Planner;
 using ODEliteTracker.ViewModels.ModelViews.SystemMap;
 using ODMVVM.Colonisation;
@@ -53,7 +54,7 @@ namespace ODEliteTracker.Views.Dialogs
             plan = ColonyShare.Read(text, out var leftOut, out var error);
             if (plan is not null && ClosedSystems.Contains(plan.SystemAddress))
             {
-                error = $"Nothing can be built in {plan.SystemName}: {ClosedSystems.GetDescription(plan.SystemAddress).ToLowerInvariant()}.";
+                error = Loc.Format($"Nothing can be built in {plan.SystemName}: {ClosedSystems.GetDescription(plan.SystemAddress).ToLowerInvariant()}.");
                 plan = null;
             }
 
@@ -63,7 +64,7 @@ namespace ODEliteTracker.Views.Dialogs
             Add.IsEnabled = plan is not null;
 
             var own = plan is null ? 0 : getOwnBuilds(plan.SystemAddress);
-            Add.Content = own > 0 ? "Add to My Plan" : "Import";
+            Add.Content = own > 0 ? Loc.Get("Add to My Plan") : Loc.Get("Import");
             Replace.Visibility = own > 0 ? Visibility.Visible : Visibility.Collapsed;
 
             if (plan is null)
@@ -74,7 +75,7 @@ namespace ODEliteTracker.Views.Dialogs
             Builds.ItemsSource = plan.Builds.Select((x, i) => new SharedBuildRow(GetText(x, i + 1), ColonyBuildVM.StatusChoices.First(y => y.Status == x.Status).Name)).ToList();
             Existing.Text = own == 0
                 ? string.Empty
-                : $"You already have {Count(own, "build")} planned here. Adding keeps them, and leaves out any that are the same.";
+                : Loc.Count(own, $"You already have {own} build planned here. Adding keeps it, and leaves out any that are the same.", $"You already have {own} builds planned here. Adding keeps them, and leaves out any that are the same.");
             Existing.Visibility = own == 0 ? Visibility.Collapsed : Visibility.Visible;
         }
 
@@ -82,31 +83,29 @@ namespace ODEliteTracker.Views.Dialogs
         {
             var built = plan.Builds.Count(x => x.Status == ColonyBuildStatus.Built);
             var slots = plan.OrbitalSlots.Keys.Union(plan.SurfaceSlots.Keys).Count();
-            var parts = new List<string> { Count(plan.Builds.Count, "build") };
+            var parts = new List<string> { Loc.Count(plan.Builds.Count, $"{plan.Builds.Count} build", $"{plan.Builds.Count} builds") };
 
             if (built > 0)
-                parts.Add($"{built} already built");
+                parts.Add(Loc.Format($"{built} already built"));
             if (slots > 0)
-                parts.Add($"slots for {(slots == 1 ? "1 body" : $"{slots} bodies")}");
+                parts.Add(Loc.Count(slots, $"slots for {slots} body", $"slots for {slots} bodies"));
             if (leftOut > 0)
-                parts.Add($"{leftOut} left out as this version doesn't know {(leftOut == 1 ? "it" : "them")}");
+                parts.Add(Loc.Count(leftOut, $"{leftOut} left out as this version doesn't know it", $"{leftOut} left out as this version doesn't know them"));
 
             return string.Join(", ", parts);
         }
 
         private static string GetText(ColonyPlanBuild build, int number)
         {
-            var body = build.BodyId is { } id ? build.BodyName ?? $"Body {id}" : ColonyBuildVM.UnknownLocation;
+            var body = build.BodyId is { } id ? build.BodyName ?? Loc.Format($"Body {id}") : ColonyBuildVM.UnknownLocation;
             return $"{number}. {(build.Name.Length > 0 ? $"{build.Name}, {build.Type}" : build.Type)}, {body}";
         }
-
-        private static string Count(int number, string name) => number == 1 ? $"1 {name}" : $"{number} {name}s";
 
         private void Code_TextChanged(object sender, TextChangedEventArgs e) => Read(Code.Text);
 
         private void OpenFile_Click(object sender, RoutedEventArgs e)
         {
-            if (ODDialogService.OpenFileDialog("Import Colony Plan", "json", "Json File|*.json") is not { Length: > 0 } filename)
+            if (ODDialogService.OpenFileDialog(Loc.Get("Import Colony Plan"), "json", $"{Loc.Get("JSON files")}|*.json") is not { Length: > 0 } filename)
                 return;
 
             // This reads the empty box, so it has to be first
@@ -124,7 +123,7 @@ namespace ODEliteTracker.Views.Dialogs
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 Read(null);
-                Message.Text = "That file could not be read.";
+                Message.Text = Loc.Get("That file could not be read.");
                 Message.Visibility = Visibility.Visible;
             }
         }

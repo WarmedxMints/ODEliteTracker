@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Services;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Spansh;
 using ODMVVM.Commands;
@@ -12,7 +13,7 @@ namespace ODEliteTracker.ViewModels
     {
         public override string ToString()
         {
-            return "Spansh Route Parser";
+            return Loc.Get("Spansh Route Parser");
         }
 
         public ICommand OpenPopOut { get; }

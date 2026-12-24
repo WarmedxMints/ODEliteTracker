@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.PopOuts.BodiesPopOutView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:appcontrols="clr-namespace:ODEliteTracker.Controls"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -151,7 +152,7 @@
                                                 MinWidth="90"
                                                 Binding="{Binding DistanceFromArrivalLs}"
                                                 CellStyle="{DynamicResource ExplorationCellRightContent}" />
-                            <DataGridTextColumn Header="VALUE"
+                            <DataGridTextColumn Header="{loc:Text 'VALUE'}"
                                                 Width="110"
                                                 Binding="{Binding ValueString}"
                                                 CellStyle="{DynamicResource ExplorationCellRightContent}" />
@@ -165,7 +166,7 @@
 
                 <CheckBox  Margin="5,0"
                            HorizontalAlignment="Left"
-                           Content="Show Valuable Bodies"
+                           Content="{loc:Text 'Show Valuable Bodies'}"
                            Width="200"
                            Command="{Binding SetBodyFilterCommand}"
                            CommandParameter="{x:Static viewModels:BodyOverlayFilterOptions.WorthMapping}"
@@ -174,7 +175,7 @@
                             Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static viewModels:BodyOverlayFilterOptions.WorthMapping}}" />
                 <CheckBox  Margin="5,0"
                            HorizontalAlignment="Left"
-                           Content="Show Bodies With Bio"
+                           Content="{loc:Text 'Show Bodies With Bio'}"
                            Width="200"
                            Command="{Binding SetBodyFilterCommand}"
                            CommandParameter="{x:Static viewModels:BodyOverlayFilterOptions.Biological}"
@@ -183,7 +184,7 @@
                             Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static viewModels:BodyOverlayFilterOptions.Biological}}" />
                 <CheckBox  Margin="5,0"
                            HorizontalAlignment="Left"
-                           Content="Show Bodies With Geo"
+                           Content="{loc:Text 'Show Bodies With Geo'}"
                            Width="200"
                            Command="{Binding SetBodyFilterCommand}"
                            CommandParameter="{x:Static viewModels:BodyOverlayFilterOptions.GeoLogical}"

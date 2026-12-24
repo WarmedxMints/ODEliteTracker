@@ -34,7 +34,7 @@ namespace ODEliteTracker.Services
 
             var model = getWindowViewModel.Invoke();
 
-            model.SetModel(lease.Instance);
+            model.SetModel(lease);
             model.Disposing.Subscribe(OnModelClose);
             var window = new AdditionalWindow
             {
@@ -42,7 +42,6 @@ namespace ODEliteTracker.Services
             };
             window.Closing += (s, e) =>
             {
-                lease.Dispose();
                 model.Dispose();
             };
             window.Show();
@@ -54,7 +53,7 @@ namespace ODEliteTracker.Services
 
             var model = getWindowViewModel.Invoke();
             model.Disposing.Subscribe(OnModelClose);
-            model.SetModel((ISharedInstance)lease.Instance);
+            model.SetModel(lease);
 
             var window = new AdditionalWindow
             {
@@ -65,10 +64,31 @@ namespace ODEliteTracker.Services
 
             window.Closing += (s, e) =>
             {
-                lease.Dispose();
                 model.Dispose();
             };
             window.Show();
+        }
+
+        /// <summary>Lets go of the views in the open windows. The settings stay, as this is done from there.</summary>
+        /// <returns>The windows and what they showed, for LoadViews.</returns>
+        internal List<(AdditionalWindowViewModel Window, Type View)> UnloadViews()
+        {
+            List<(AdditionalWindowViewModel Window, Type View)> unloaded =
+                [.. OpenWindows.Where(x => x.ViewModel is not (null or SettingsViewModel)).Select(x => (x, x.ViewModel!.GetType()))];
+
+            foreach (var (window, _) in unloaded)
+                window.UnloadModel();
+            return unloaded;
+        }
+
+        internal void LoadViews(List<(AdditionalWindowViewModel Window, Type View)> unloaded)
+        {
+            foreach (var (window, view) in unloaded.Where(x => OpenWindows.Contains(x.Window)))
+                window.LoadModel(_pool.Acquire(view));
+
+            // The settings, which were left open
+            foreach (var window in OpenWindows)
+                window.SetTitle();
         }
 
         private void OnModelClose(object? sender, AdditionalWindowViewModel e)

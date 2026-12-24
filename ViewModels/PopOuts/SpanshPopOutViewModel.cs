@@ -1,5 +1,6 @@
 ﻿using ODEliteTracker.Controls;
 using System.Windows.Media;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Spansh;
 using ODEliteTracker.Stores;
@@ -34,7 +35,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
         private readonly SpanshRouteStore spanshStore;
         private readonly InstanceLease<SpanshRouteController> routeControllerLease;
         public SpanshRouteController RouteController => routeControllerLease.Instance;
-        public override string Name => "Spansh Overlay";
+        public override string Name => Loc.Get("Spansh Overlay");
 
         public override bool IsLive => spanshStore.IsLive;
 

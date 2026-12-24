@@ -1,5 +1,6 @@
 ﻿using ODEliteTracker.Controls;
 using System.Windows.Media;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Mining;
 using ODMVVM.SharedInstance;
@@ -30,7 +31,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             prospectorLease.Dispose();
         }
 
-        public override string Name => "Prospector";
+        public override string Name => Loc.Get("Prospector");
 
         public override bool IsLive => miningData.IsLive;
 

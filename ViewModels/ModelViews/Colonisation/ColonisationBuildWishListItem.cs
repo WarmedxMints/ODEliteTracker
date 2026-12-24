@@ -1,4 +1,5 @@
-﻿using ODMVVM.Helpers;
+﻿using ODEliteTracker.Localisation;
+using ODMVVM.Helpers;
 using ODMVVM.ViewModels;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
@@ -6,7 +7,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
     public sealed class ColonisationBuildWishListItem : ODObservableObject
     {
         public ColonisationBuild Build { get; set; }
-        public string BuildName => Build.GetEnumDescription();
+        public string BuildName => Build.GetText();
 
         private int count;
         public int Count

@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using ODEliteTracker.Localisation;
+using System.IO;
 using System.IO.Compression;
 
 namespace ODEliteTracker.Models.Colonisation
@@ -32,10 +33,10 @@ namespace ODEliteTracker.Models.Colonisation
         public static string GetDescription(ulong address) => GetReason(address) switch
         {
             // As the game puts it
-            ClosedReason.Established => "Previously established inhabited system",
-            ClosedReason.Permit => "Permit locked system",
-            ClosedReason.TouristBeacon => "Tourist beacon system",
-            ClosedReason.Megaship => "Megaship system with no population",
+            ClosedReason.Established => Loc.Get("Previously established inhabited system"),
+            ClosedReason.Permit => Loc.Get("Permit locked system"),
+            ClosedReason.TouristBeacon => Loc.Get("Tourist beacon system"),
+            ClosedReason.Megaship => Loc.Get("Megaship system with no population"),
             _ => string.Empty,
         };
 

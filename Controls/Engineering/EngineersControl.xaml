@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Engineering.EngineersControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -59,7 +60,7 @@
                                              Value="{Binding Progress, Mode=OneWay}"
                                              Height="6"
                                              Margin="0,6"
-                                             ToolTip="Progress towards the next rank is from your last login"
+                                             ToolTip="{loc:Text 'Progress towards the next rank is from your last login'}"
                                              Visibility="{Binding HasRanks, Converter={StaticResource BoolToVis}}"
                                              Style="{StaticResource ThinBar}" />
                                 <DockPanel>
@@ -69,7 +70,7 @@
                                             Height="24"
                                             Margin="8,0,0,0"
                                             VerticalAlignment="Top"
-                                            ToolTip="Copy the system name"
+                                            ToolTip="{loc:Text 'Copy the system name'}"
                                             Command="{Binding CopyCommand}"
                                             Style="{DynamicResource EliteStyleButton}">
                                         <icons:ODIcon Kind="Copy" />
@@ -143,7 +144,7 @@
                                         Padding="0,6,0,0"
                                         Visibility="{Binding HasSteps, Converter={StaticResource BoolToVis}}">
                                     <StackPanel>
-                                        <TextBlock Text="To unlock"
+                                        <TextBlock Text="{loc:Text 'To unlock'}"
                                                    Foreground="{DynamicResource Header}"
                                                    Margin="0,0,0,2" />
                                         <ItemsControl ItemsSource="{Binding Steps}"

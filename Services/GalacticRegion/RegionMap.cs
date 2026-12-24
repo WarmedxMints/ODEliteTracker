@@ -2120,7 +2120,7 @@ namespace ODEliteTracker.Services.GalacticRegion
 
             if (px < 0 || pz < 0 || pz >= RegionMapLines.Length)
             {
-                return new(0, "Unkown");
+                return new(0, "Unknown");
             }
 
             var row = RegionMapLines[pz];
@@ -2139,7 +2139,7 @@ namespace ODEliteTracker.Services.GalacticRegion
 
             if (pv == 0)
             {
-                return new(0, "Unkown");
+                return new(0, "Unknown");
             }
 
             return new GalacticRegion(pv, RegionNames[pv]);

@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.PopOuts.SpanshPopOutView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:ODEliteTracker.Views.PopOuts"
@@ -15,7 +16,7 @@
     <spinner:EDLoaderControl IsBusy="{Binding IsBusy}"
                              OverlayBackground="{DynamicResource Overlay_CardBackground}"
                              AccentBrush="{DynamicResource Overlay_ForegroundBrush}"
-                             StatusText="Parsing Spansh Route Store Logs"
+                             StatusText="{loc:Text 'Parsing Spansh Route Store Logs'}"
                              StatusFontSize="{DynamicResource AppFontExLarge}">
         <Border CornerRadius="5"
                 Grid.Row="2"
@@ -34,7 +35,7 @@
                     <ColumnDefinition />
                 </Grid.ColumnDefinitions>
 
-                <Button Content="Import CSV"
+                <Button Content="{loc:Text 'Import CSV'}"
                         Style="{DynamicResource EliteStyleButton}"
                         Width="110"
                         Height="30"

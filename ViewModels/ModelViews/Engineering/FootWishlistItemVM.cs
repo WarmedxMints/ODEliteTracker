@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Engineering;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Engineering;
 using ODMVVM.Commands;
 using ODMVVM.Helpers.Engineering;
 using ODMVVM.ViewModels;
@@ -37,7 +38,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
     /// <summary>A suit or weapon in a foot wishlist.</summary>
     public sealed class FootWishlistItemVM : ODObservableObject
     {
-        private static readonly FootModificationChoice prompt = new(null, "Add modification");
+        private readonly FootModificationChoice prompt = new(null, Loc.Get("Add modification"));
 
         private readonly Action changed;
         private readonly FootGear gear;
@@ -74,7 +75,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
 
         #region Modifications
         public IReadOnlyList<FootModificationVM> Modifications =>
-            [.. Item.Modifications.Select(x => new FootModificationVM(GetName(x), $"{string.Join(", ", FootEngineering.EngineersFor(x).Select(y => y.Name))}\nClick to take it off the list",
+            [.. Item.Modifications.Select(x => new FootModificationVM(GetName(x), Loc.Format($"{string.Join(", ", FootEngineering.EngineersFor(x).Select(y => y.Name))}\nClick to take it off the list"),
                                                                       !progress.Modifications.Contains(x), new ODRelayCommand(_ => RemoveModification(x))))];
 
         public IReadOnlyList<FootModificationChoice> Choices { get; private set; }
@@ -176,26 +177,26 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
             OnPropertyChanged(nameof(Modifications));
 
             GearNote = !isCompared || IsDone ? null
-                : updated.NoRoom ? "Yours doesn't have the slots left, so this is for a new one"
-                : updated.Owned == null ? "You don't have one to use"
+                : updated.NoRoom ? Loc.Get("Yours doesn't have the slots left, so this is for a new one")
+                : updated.Owned == null ? Loc.Get("You don't have one to use")
                 : GetOwnedNote(updated.Owned);
 
             var locked = updated.Modifications.Where(x => !FootEngineering.EngineersFor(x).Any(y => isUnlocked(y.Name))).Select(GetName).ToList();
-            EngineerNote = locked.Count == 0 ? null : $"No engineer unlocked for {string.Join(", ", locked)}";
+            EngineerNote = locked.Count == 0 ? null : Loc.Format($"No engineer unlocked for {string.Join(", ", locked)}");
 
             var missing = FootRequirements.GetCost(updated).Count(x => inLocker(x.Key) < x.Value);
             IsReady = missing == 0;
-            Status = IsDone ? "Done" : missing == 0 ? "Have the materials" : missing == 1 ? "Short of 1 material" : $"Short of {missing} materials";
+            Status = IsDone ? Loc.Get("Done") : missing == 0 ? Loc.Get("Have the materials") : missing == 1 ? Loc.Get("Short of 1 material") : Loc.Format($"Short of {missing} materials");
         }
 
         private string GetOwnedNote(OwnedFootGear owned)
         {
             var extra = owned.Modifications.Where(x => !Item.Modifications.Contains(x, StringComparer.OrdinalIgnoreCase)).Select(GetName).ToList();
-            return extra.Count == 0 ? $"Yours is grade {owned.Grade}" : $"Yours is grade {owned.Grade} and also has {string.Join(", ", extra)}";
+            return extra.Count == 0 ? Loc.Format($"Yours is grade {owned.Grade}") : Loc.Format($"Yours is grade {owned.Grade} and also has {string.Join(", ", extra)}");
         }
 
         /// <summary>For the list of what a material is needed for.</summary>
-        public static string GetDescription(FootWishlistItem item) => $"{FootEngineering.GetGear(item.Gear)?.Name ?? item.Gear} grade {item.Grade}";
+        public static string GetDescription(FootWishlistItem item) => Loc.Format($"{FootEngineering.GetGear(item.Gear)?.Name ?? item.Gear} grade {item.Grade}");
         #endregion
     }
 }

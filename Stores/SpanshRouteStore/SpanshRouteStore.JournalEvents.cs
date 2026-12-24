@@ -1,5 +1,6 @@
 ﻿using EliteJournalReader;
 using EliteJournalReader.Events;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Spansh;
 using ODJournalDatabase.JournalManagement;
 
@@ -75,7 +76,7 @@ namespace ODEliteTracker.Stores
                     && string.IsNullOrEmpty(CurrentTarget?.Property3) == false
                     && CurrentTarget.Property3.Contains("Yes", StringComparison.OrdinalIgnoreCase))
                     {
-                        notificationService.ShowBasicNotification(new Notifications.NotificationArgs(NextTarget.SystemName, ["Refuel System"], Models.Settings.NotificationOptions.SpanshRefuel));
+                        notificationService.ShowBasicNotification(new Notifications.NotificationArgs(NextTarget.SystemName, [Loc.Get("Refuel System")], Models.Settings.NotificationOptions.SpanshRefuel));
                     }
                 }
             }

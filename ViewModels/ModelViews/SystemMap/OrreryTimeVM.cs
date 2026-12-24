@@ -1,4 +1,5 @@
-﻿using ODMVVM.Commands;
+﻿using ODEliteTracker.Localisation;
+using ODMVVM.Commands;
 using ODMVVM.ViewModels;
 using System.Windows.Input;
 
@@ -7,20 +8,20 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
     /// <summary>The time the orrery is showing and how fast it goes by, with controls like a video's.</summary>
     public sealed class OrreryTimeVM : ODObservableObject
     {
-        private static readonly (string Name, double Seconds)[] speeds =
+        private readonly (string Name, double Seconds)[] speeds =
         [
-            ("Real time", 1),
-            ("1 minute a second", 60),
-            ("10 minutes a second", 600),
-            ("1 hour a second", 3600),
-            ("6 hours a second", 21_600),
-            ("1 day a second", 86_400),
-            ("1 week a second", 604_800),
-            ("1 month a second", 2_629_800),
-            ("6 months a second", 15_778_800),
-            ("1 year a second", 31_557_600),
-            ("10 years a second", 315_576_000),
-            ("100 years a second", 3_155_760_000),
+            (Loc.Get("Real time"), 1),
+            (Loc.Get("1 minute a second"), 60),
+            (Loc.Get("10 minutes a second"), 600),
+            (Loc.Get("1 hour a second"), 3600),
+            (Loc.Get("6 hours a second"), 21_600),
+            (Loc.Get("1 day a second"), 86_400),
+            (Loc.Get("1 week a second"), 604_800),
+            (Loc.Get("1 month a second"), 2_629_800),
+            (Loc.Get("6 months a second"), 15_778_800),
+            (Loc.Get("1 year a second"), 31_557_600),
+            (Loc.Get("10 years a second"), 315_576_000),
+            (Loc.Get("100 years a second"), 3_155_760_000),
         ];
 
         /// <summary>How far the game is ahead.</summary>
@@ -120,9 +121,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
         public double Speed => Step == 0 ? 0 : speeds[Math.Abs(Step) - 1].Seconds * Math.Sign(Step);
 
         /// <summary>The longest it gets, to leave enough room for it.</summary>
-        public static string LongestSpeedText { get; } = $"{speeds.MaxBy(x => x.Name.Length).Name}, backwards";
+        public string LongestSpeedText => GetBackwards(speeds.MaxBy(x => x.Name.Length).Name);
 
-        public string SpeedText => Step == 0 ? "Stopped" : $"{speeds[Math.Abs(Step) - 1].Name}{(Step < 0 ? ", backwards" : string.Empty)}";
+        public string SpeedText => Step == 0 ? Loc.Get("Stopped") : Step < 0 ? GetBackwards(speeds[-Step - 1].Name) : speeds[Step - 1].Name;
+
+        private static string GetBackwards(string speed) => Loc.Format($"{speed}, backwards");
 
         /// <summary>The orrery clears this when it gets to the last date it can show.</summary>
         public bool IsPlaying

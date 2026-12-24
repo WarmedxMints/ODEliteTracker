@@ -1,10 +1,12 @@
-﻿using Hardcodet.Wpf.TaskbarNotification;
+﻿using ODMVVM.Helpers;
+using Hardcodet.Wpf.TaskbarNotification;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NLog;
 using ODCapi.Services;
 using ODEliteTracker.Extensions;
 using ODEliteTracker.Helpers;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Colonisation.Planner;
 using ODEliteTracker.Models.Engineering;
 using ODEliteTracker.Services;
@@ -52,6 +54,15 @@ namespace ODEliteTracker
         private BuildLinkService? buildLinks;
         //One that arrived before the main window was ready
         private string? waitingLink;
+
+        /// <summary>Has to be done before the settings pick one of them.</summary>
+        private void LoadLanguages()
+        {
+            ODTextExtension.Translate = Loc.Get;
+            ODTextExtension.Count = Loc.Count;
+            foreach (var (file, problem) in Loc.LoadFrom(Path.Combine(BaseDirectory, "Languages")))
+                _host!.Services.GetRequiredService<AppLogService>().Error("Languages", $"Could not read {file}: {problem}");
+        }
 
         /// <summary>
         /// Occurs when the application is loading.
@@ -143,6 +154,7 @@ namespace ODEliteTracker
 
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             var settings = _host.Services.GetRequiredService<SettingsStore>();
+            LoadLanguages();
             settings.LoadSettings();
 
  
@@ -200,7 +212,7 @@ namespace ODEliteTracker
 
             if (result == SingleInstanceResult.ExistingNotResponding)
             {
-                MessageBox.Show("OD Elite Tracker is already running but its window could not be shown.\n\nIf you can't find it, end ODEliteTracker.exe in Task Manager and try again.",
+                MessageBox.Show(Loc.Get("OD Elite Tracker is already running but its window could not be shown.\n\nIf you can't find it, end ODEliteTracker.exe in Task Manager and try again."),
                                 "OD Elite Tracker",
                                 MessageBoxButton.OK,
                                 MessageBoxImage.Information);

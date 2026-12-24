@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models;
 using ODEliteTracker.Models.Missions;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Stores;
@@ -13,7 +14,7 @@ namespace ODEliteTracker.ViewModels
     {
         public override string ToString()
         {
-            return "Massacre Mission Tracker";
+            return Loc.Get("Massacre Mission Tracker");
         }
 
         public MassacreMissionsViewModel(MassacreMissionStore massacreStore,

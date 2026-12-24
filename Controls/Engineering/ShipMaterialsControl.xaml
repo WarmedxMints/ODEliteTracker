@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Controls.Engineering.ShipMaterialsControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -24,7 +25,7 @@
                     <StackPanel>
                         <TextBlock Margin="6,0,0,4"
                                    Foreground="{DynamicResource Header}">
-                            <Run Text="{Binding Name, Mode=OneWay}" /><Run Text=" Traders" />
+                            <Run Text="{Binding Name, Mode=OneWay}" /><Run Text="{loc:Text ' Traders'}" />
                         </TextBlock>
                         <ItemsControl ItemsSource="{Binding Traders}"
                                       Focusable="False">
@@ -35,7 +36,7 @@
                                             <Button DockPanel.Dock="Right"
                                                     FontSize="12"
                                                     Margin="8,0,0,0"
-                                                    ToolTip="Copy the system name"
+                                                    ToolTip="{loc:Text 'Copy the system name'}"
                                                     Command="{Binding CopyToClipboardCommand}"
                                                     CommandParameter="{Binding SystemName}"
                                                     Style="{StaticResource SmallButton}">
@@ -46,7 +47,7 @@
                                                 <TextBlock Text="{Binding Distance}"
                                                            TextAlignment="Right" />
                                                 <TextBlock Text="{Binding DistanceToArrival}"
-                                                           ToolTip="From the main star"
+                                                           ToolTip="{loc:Text 'From the main star'}"
                                                            TextAlignment="Right"
                                                            Opacity="0.7"
                                                            FontSize="{DynamicResource AppFontSmall}" />
@@ -81,18 +82,18 @@
                                            FontSize="{DynamicResource AppFontLarge}"
                                            Foreground="{DynamicResource Header}" />
                                 <TextBlock>
-                                    <Run Text="Grade " /><Run Text="{Binding Grade, Mode=OneWay}" />
+                                    <Run Text="{loc:Text 'Grade '}" /><Run Text="{Binding Grade, Mode=OneWay}" />
                                 </TextBlock>
                                 <TextBlock>
-                                    <Run Text="{Binding Owned, Mode=OneWay}" /><Run Text=" of " /><Run Text="{Binding Max, Mode=OneWay}" /><Run Text=" in storage" />
+                                    <Run Text="{Binding Owned, Mode=OneWay}" /><Run Text="{loc:Text ' of '}" /><Run Text="{Binding Max, Mode=OneWay}" /><Run Text="{loc:Text ' in storage'}" />
                                 </TextBlock>
                                 <StackPanel Visibility="{Binding IsNeeded, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="Needed"
+                                    <TextBlock Text="{loc:Text 'Needed'}"
                                                Style="{StaticResource TipHeader}" />
                                     <ItemsControl ItemsSource="{Binding Uses}"
                                                   Style="{StaticResource TipList}" />
                                 </StackPanel>
-                                <TextBlock Text="Where to find"
+                                <TextBlock Text="{loc:Text 'Where to find'}"
                                            Style="{StaticResource TipHeader}" />
                                 <ItemsControl ItemsSource="{Binding Sources}"
                                               Style="{StaticResource TipList}" />
@@ -114,7 +115,7 @@
                                 </TextBlock>
                                 <TextBlock DockPanel.Dock="Right"
                                            Style="{StaticResource NeedText}">
-                                    <Run Text="Need " /><Run Text="{Binding Needed, Mode=OneWay}" />
+                                    <Run Text="{loc:Text 'Need '}" /><Run Text="{Binding Needed, Mode=OneWay}" />
                                 </TextBlock>
                                 <TextBlock Text="{Binding Name}"
                                            TextTrimming="CharacterEllipsis" />
@@ -143,7 +144,7 @@
                         <DockPanel Margin="6,0">
                             <TextBlock DockPanel.Dock="Right"
                                        Text="{Binding Summary}"
-                                       ToolTip="Everything held, out of the most that fits"
+                                       ToolTip="{loc:Text 'Everything held, out of the most that fits'}"
                                        Margin="8,0,0,0"
                                        VerticalAlignment="Bottom" />
                             <TextBlock Text="{Binding Name}"

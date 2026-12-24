@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Models.Settings;
+﻿using ODEliteTracker.Localisation;
+using ODEliteTracker.Models.Settings;
 using System.Windows;
 using ToastNotifications.Core;
 
@@ -17,7 +18,7 @@ namespace ODEliteTracker.Notifications.ExplorationNotifications
             this.settings = settings;
             Options = options;
             BodyName = bodyName;
-            Region = $"In {currentSystemRegion}";
+            Region = Loc.Format($"In {currentSystemRegion}");
             NewEntries = [.. newEntries.Select(x => new CodexNotificationItem(x.Key, x.Value))]; ;
             var thinBorder = 2;
             var thickBorder = 6;

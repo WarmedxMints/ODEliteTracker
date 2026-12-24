@@ -5,6 +5,7 @@ using EliteJournalReader.Events;
 using Newtonsoft.Json.Linq;
 using ODCompass;
 using ODEliteTracker.Controls.Exploration;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Stores;
@@ -44,7 +45,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             }
         }
 
-        public override string Name => "Bio Radar";
+        public override string Name => Loc.Get("Bio Radar");
         public override bool IsLive => _isLive;
         public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.Radar);
         public bool UseImperialUnits => settings.ExplorationViewSettings.DistanceUnit == Distance.Miles;

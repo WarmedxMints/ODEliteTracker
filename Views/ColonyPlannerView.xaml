@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="ODEliteTracker.Views.ColonyPlannerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:appcontrols="clr-namespace:ODEliteTracker.Controls"
@@ -41,14 +42,14 @@
                     <Setter Property="Source"
                             Value="{StaticResource Tier2Point}" />
                     <Setter Property="ToolTip"
-                            Value="Tier 2 points" />
+                            Value="{loc:Text 'Tier 2 points'}" />
                 </Trigger>
                 <Trigger Property="Tag"
                          Value="{x:Static colonisation:ColonyPointType.Tier3}">
                     <Setter Property="Source"
                             Value="{StaticResource Tier3Point}" />
                     <Setter Property="ToolTip"
-                            Value="Tier 3 points" />
+                            Value="{loc:Text 'Tier 3 points'}" />
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -209,7 +210,7 @@
             <Setter Property="Focusable"
                     Value="False" />
             <Setter Property="ToolTip"
-                    Value="Add to your favourites" />
+                    Value="{loc:Text 'Add to your favourites'}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Button}">
@@ -236,7 +237,7 @@
                                         Property="Fill"
                                         Value="{DynamicResource MapOrange}" />
                                 <Setter Property="ToolTip"
-                                        Value="Remove from your favourites" />
+                                        Value="{loc:Text 'Remove from your favourites'}" />
                             </DataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -249,7 +250,7 @@
             <Setter Property="Focusable"
                     Value="False" />
             <Setter Property="ToolTip"
-                    Value="Bookmark it again" />
+                    Value="{loc:Text 'Bookmark it again'}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Button}">
@@ -276,7 +277,7 @@
                                         Property="Fill"
                                         Value="{DynamicResource MapOrange}" />
                                 <Setter Property="ToolTip"
-                                        Value="Remove this bookmark" />
+                                        Value="{loc:Text 'Remove this bookmark'}" />
                             </DataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -292,7 +293,7 @@
                         Style="{StaticResource ColonyCardButton}">
                     <StackPanel Orientation="Horizontal">
                             <StackPanel Orientation="Horizontal"
-                                        ToolTip="Built in space"
+                                        ToolTip="{loc:Text 'Built in space'}"
                                         Margin="0,0,16,0">
                                 <Path Data="{x:Static appcontrols:AppIcons.OrbitalBuilds}"
                                       Style="{DynamicResource MapIcon}"
@@ -304,7 +305,7 @@
                                            Margin="7,0,0,0" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal"
-                                        ToolTip="Built on the surface"
+                                        ToolTip="{loc:Text 'Built on the surface'}"
                                         Margin="0,0,16,0">
                                 <Path Data="{x:Static appcontrols:AppIcons.SurfaceBuilds}"
                                       Style="{DynamicResource MapIcon}"
@@ -316,7 +317,7 @@
                                            Margin="7,0,0,0" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal"
-                                        ToolTip="Being built"
+                                        ToolTip="{loc:Text 'Being built'}"
                                         Margin="0,0,16,0"
                                         Visibility="{Binding HasSites, Converter={StaticResource BoolToVis}}">
                                 <Path Data="{x:Static appcontrols:AppIcons.ConstructionSite}"
@@ -350,7 +351,7 @@
                             Style="{StaticResource ColonyCardButton}">
                         <StackPanel Orientation="Horizontal">
                                 <StackPanel Orientation="Horizontal"
-                                            ToolTip="Built in space"
+                                            ToolTip="{loc:Text 'Built in space'}"
                                             Margin="0,0,16,0">
                                     <Path Data="{x:Static appcontrols:AppIcons.OrbitalBuilds}"
                                           Style="{DynamicResource MapIcon}"
@@ -362,7 +363,7 @@
                                                Margin="7,0,0,0" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal"
-                                            ToolTip="Built on the surface"
+                                            ToolTip="{loc:Text 'Built on the surface'}"
                                             Margin="0,0,16,0">
                                     <Path Data="{x:Static appcontrols:AppIcons.SurfaceBuilds}"
                                           Style="{DynamicResource MapIcon}"
@@ -374,7 +375,7 @@
                                                Margin="7,0,0,0" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal"
-                                            ToolTip="Being built"
+                                            ToolTip="{loc:Text 'Being built'}"
                                             Margin="0,0,16,0"
                                             Visibility="{Binding HasSites, Converter={StaticResource BoolToVis}}">
                                     <Path Data="{x:Static appcontrols:AppIcons.ConstructionSite}"
@@ -409,7 +410,7 @@
                              Padding="8,0"
                              Height="28" />
                     <TextBlock x:Name="Hint"
-                               Text="Add a note"
+                               Text="{loc:Text 'Add a note'}"
                                IsHitTestVisible="False"
                                Opacity="0.5"
                                Foreground="{DynamicResource MapText}"
@@ -473,13 +474,13 @@
                                     VerticalAlignment="Top"
                                     Margin="12,12,0,0">
                             <ToggleButton IsChecked="{Binding Colonies.IsOpen, Mode=TwoWay}"
-                                          ToolTip="My colonies: systems you have claimed or have a plan for"
+                                          ToolTip="{loc:Text 'My colonies: systems you have claimed or have a plan for'}"
                                           Style="{DynamicResource MapButton}">
                                 <Path Data="{x:Static appcontrols:AppIcons.Colonies}"
                                       Style="{DynamicResource MapIcon}" />
                             </ToggleButton>
                             <ToggleButton IsChecked="{Binding Bookmarks.IsOpen, Mode=TwoWay}"
-                                          ToolTip="Bookmarks: any systems you want to find again"
+                                          ToolTip="{loc:Text 'Bookmarks: any systems you want to find again'}"
                                           Style="{DynamicResource MapButton}">
                                 <Path Data="{x:Static appcontrols:AppIcons.Bookmarks}"
                                       Style="{DynamicResource MapIcon}" />
@@ -487,14 +488,14 @@
                             <Rectangle Style="{DynamicResource MapButtonLine}" />
                             <ToggleButton IsChecked="{Binding IsBookmarked, Mode=TwoWay}"
                                           IsEnabled="{Binding CanBookmark}"
-                                          ToolTip="Bookmark this system"
+                                          ToolTip="{loc:Text 'Bookmark this system'}"
                                           Style="{DynamicResource MapButton}">
                                 <Path Data="{x:Static appcontrols:AppIcons.Bookmark}"
                                       Style="{DynamicResource MapIcon}"
                                       Height="20" />
                             </ToggleButton>
                             <Button Click="FitToView_Click"
-                                    ToolTip="Show the whole system"
+                                    ToolTip="{loc:Text 'Show the whole system'}"
                                     Style="{DynamicResource MapButton}">
                                 <Path Data="{x:Static appcontrols:AppIcons.FitToView}"
                                       Style="{DynamicResource MapIcon}" />
@@ -535,7 +536,7 @@
                                            Margin="0,0,6,8">
                                     <Button DockPanel.Dock="Right"
                                             Command="{Binding CloseCommand}"
-                                            ToolTip="Close"
+                                            ToolTip="{loc:Text 'Close'}"
                                             Style="{DynamicResource MapButton}"
                                             Width="30"
                                             Height="30"
@@ -546,7 +547,7 @@
                                               StrokeThickness="2" />
                                     </Button>
                                     <StackPanel>
-                                        <TextBlock Text="MY COLONIES"
+                                        <TextBlock Text="{loc:Text 'MY COLONIES'}"
                                                    Foreground="White"
                                                    FontSize="{DynamicResource AppFontLarge}" />
                                         <TextBlock Text="{Binding Status}" />
@@ -555,7 +556,7 @@
                                 <WrapPanel DockPanel.Dock="Top"
                                            Margin="0,0,0,6">
                                     <DockPanel Margin="0,0,16,6">
-                                        <TextBlock Text="Find"
+                                        <TextBlock Text="{loc:Text 'Find'}"
                                                    VerticalAlignment="Center"
                                                    Margin="0,0,8,0" />
                                         <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
@@ -568,7 +569,7 @@
                                     <ComboBox ItemsSource="{Binding MinChoices, Mode=OneTime}"
                                               SelectedItem="{Binding MinBuilds, Mode=TwoWay}"
                                               DisplayMemberPath="Name"
-                                              ToolTip="Leave out those with fewer, such as systems you only claimed to get further. Your favourites are always listed"
+                                              ToolTip="{loc:Text 'Leave out those with fewer, such as systems you only claimed to get further. Your favourites are always listed'}"
                                               Height="30"
                                               Width="220"
                                               Margin="0,0,8,6" />
@@ -579,13 +580,13 @@
                                               Width="200"
                                               Margin="0,0,8,6" />
                                     <ToggleButton IsChecked="{Binding FavouritesOnly, Mode=TwoWay}"
-                                                  ToolTip="Only list your favourites"
+                                                  ToolTip="{loc:Text 'Only list your favourites'}"
                                                   Style="{DynamicResource MapButton}"
                                                   Height="30"
                                                   Width="Auto"
                                                   Padding="12,0,22,0"
                                                   Margin="0,0,0,6">
-                                        <TextBlock Text="Favourites"
+                                        <TextBlock Text="{loc:Text 'Favourites'}"
                                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
                                     </ToggleButton>
                                 </WrapPanel>
@@ -623,7 +624,7 @@
                                            Margin="0,0,6,8">
                                     <Button DockPanel.Dock="Right"
                                             Command="{Binding CloseCommand}"
-                                            ToolTip="Close"
+                                            ToolTip="{loc:Text 'Close'}"
                                             Style="{DynamicResource MapButton}"
                                             Width="30"
                                             Height="30"
@@ -634,7 +635,7 @@
                                               StrokeThickness="2" />
                                     </Button>
                                     <StackPanel>
-                                        <TextBlock Text="BOOKMARKS"
+                                        <TextBlock Text="{loc:Text 'BOOKMARKS'}"
                                                    Foreground="White"
                                                    FontSize="{DynamicResource AppFontLarge}" />
                                         <TextBlock Text="{Binding Status}" />
@@ -643,7 +644,7 @@
                                 <WrapPanel DockPanel.Dock="Top"
                                            Margin="0,0,0,6">
                                     <DockPanel Margin="0,0,16,6">
-                                        <TextBlock Text="Find"
+                                        <TextBlock Text="{loc:Text 'Find'}"
                                                    VerticalAlignment="Center"
                                                    Margin="0,0,8,0" />
                                         <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
@@ -691,19 +692,19 @@
                                Margin="0,0,0,8">
                         <StackPanel DockPanel.Dock="Right"
                                     Orientation="Horizontal">
-                            <Button Content="Fill from Journals"
+                            <Button Content="{loc:Text 'Fill from Journals'}"
                                     Command="{Binding ImportCommand}"
-                                    ToolTip="Add what you have docked at here, and update what has been finished since"
+                                    ToolTip="{loc:Text 'Add what you have docked at here, and update what has been finished since'}"
                                     Style="{DynamicResource EliteStyleButton}"
                                     Padding="10,4" />
-                            <Button Content="Fix Order"
+                            <Button Content="{loc:Text 'Fix Order'}"
                                     Command="{Binding FixOrderCommand}"
-                                    ToolTip="Move up whatever other builds need first"
+                                    ToolTip="{loc:Text 'Move up whatever other builds need first'}"
                                     Style="{DynamicResource EliteStyleButton}"
                                     Padding="10,4"
                                     Margin="4,0,0,0" />
                             <Button Command="{Binding MoveUpCommand}"
-                                    ToolTip="Build it sooner"
+                                    ToolTip="{loc:Text 'Build it sooner'}"
                                     Style="{DynamicResource EliteStyleButton}"
                                     Width="34"
                                     Margin="4,0,0,0">
@@ -711,38 +712,38 @@
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                             </Button>
                             <Button Command="{Binding MoveDownCommand}"
-                                    ToolTip="Build it later"
+                                    ToolTip="{loc:Text 'Build it later'}"
                                     Style="{DynamicResource EliteStyleButton}"
                                     Width="34"
                                     Margin="4,0,0,0">
                                 <Path Data="M0,0 L12,0 6,9 Z"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                             </Button>
-                            <Button Content="Remove"
+                            <Button Content="{loc:Text 'Remove'}"
                                     Command="{Binding RemoveCommand}"
                                     Style="{DynamicResource EliteStyleButton}"
                                     Padding="10,4"
                                     Margin="4,0,0,0" />
-                            <Button Content="Clear"
+                            <Button Content="{loc:Text 'Clear'}"
                                     Command="{Binding ClearCommand}"
                                     Style="{DynamicResource EliteStyleButton}"
                                     Padding="10,4"
                                     Margin="4,0,0,0" />
-                            <Button Content="Share"
+                            <Button Content="{loc:Text 'Share'}"
                                     Click="Share_Click"
                                     IsEnabled="{Binding CanShare}"
-                                    ToolTip="Give this plan to someone else"
+                                    ToolTip="{loc:Text 'Give this plan to someone else'}"
                                     Style="{DynamicResource EliteStyleButton}"
                                     Padding="10,4"
                                     Margin="16,0,0,0" />
-                            <Button Content="Import"
+                            <Button Content="{loc:Text 'Import'}"
                                     Command="{Binding ImportPlanCommand}"
-                                    ToolTip="Use a plan from someone else. It shows what is in it before changing anything"
+                                    ToolTip="{loc:Text 'Use a plan from someone else. It shows what is in it before changing anything'}"
                                     Style="{DynamicResource EliteStyleButton}"
                                     Padding="10,4"
                                     Margin="4,0,0,0" />
                         </StackPanel>
-                        <TextBlock Text="Build order"
+                        <TextBlock Text="{loc:Text 'Build order'}"
                                    FontSize="{DynamicResource AppFontLarge}"
                                    Foreground="{DynamicResource Header}"
                                    VerticalAlignment="Center"
@@ -836,36 +837,36 @@
                                 <DataGridTextColumn Header="#"
                                                     Width="44"
                                                     Binding="{Binding Number}" />
-                                <DataGridTextColumn Header="Body"
+                                <DataGridTextColumn Header="{loc:Text 'Body'}"
                                                     Width="148"
                                                     Binding="{Binding BodyName}" />
-                                <DataGridTemplateColumn Header="Type"
+                                <DataGridTemplateColumn Header="{loc:Text 'Type'}"
                                                         Width="2*">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal">
                                                 <Path Data="M0,0 H9 V6 H1.4 V13 H0 Z"
                                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridRow}}"
-                                                      ToolTip="Primary port"
+                                                      ToolTip="{loc:Text 'Primary port'}"
                                                       VerticalAlignment="Center"
                                                       Margin="0,0,6,0"
                                                       Visibility="{Binding IsPrimary, Converter={StaticResource BoolToVis}}" />
                                                 <TextBlock Text="{Binding TypeName}" />
                                                 <TextBlock Text="  ?"
-                                                           ToolTip="A guess, as the journal doesn't say which type it is"
+                                                           ToolTip="{loc:Text 'A guess, as the journal doesn\'t say which type it is.'}"
                                                            Foreground="{DynamicResource StatusNote}"
                                                            Visibility="{Binding IsGuess, Converter={StaticResource BoolToVis}}" />
                                             </StackPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTextColumn Header="Name"
+                                <DataGridTextColumn Header="{loc:Text 'Name'}"
                                                     Width="2*"
                                                     Binding="{Binding Name}" />
-                                <DataGridTextColumn Header="Status"
+                                <DataGridTextColumn Header="{loc:Text 'Status'}"
                                                     Width="100"
                                                     Binding="{Binding StatusName}" />
-                                <DataGridTemplateColumn Header="Cost"
+                                <DataGridTemplateColumn Header="{loc:Text 'Cost'}"
                                                         Width="66">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
@@ -878,7 +879,7 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Header="Gives"
+                                <DataGridTemplateColumn Header="{loc:Text 'Gives'}"
                                                         Width="66">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
@@ -893,8 +894,8 @@
                                 </DataGridTemplateColumn>
                                 <DataGridTemplateColumn Width="130">
                                     <DataGridTemplateColumn.Header>
-                                        <TextBlock Text="Points left"
-                                                   ToolTip="Points left once it is built" />
+                                        <TextBlock Text="{loc:Text 'Points left'}"
+                                                   ToolTip="{loc:Text 'Points left once it is built'}" />
                                     </DataGridTemplateColumn.Header>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
@@ -915,7 +916,7 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Header="Problems"
+                                <DataGridTemplateColumn Header="{loc:Text 'Problems'}"
                                                         Width="3*">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
@@ -940,7 +941,7 @@
                                 </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
-                        <TextBlock Text="Nothing here yet. Fill it from your journals, or click a body on the map to add something there. The first build is the primary port."
+                        <TextBlock Text="{loc:Text 'Nothing here yet. Fill it from your journals, or click a body on the map to add something there. The first build is the primary port.'}"
                                    TextWrapping="Wrap"
                                    TextAlignment="Center"
                                    HorizontalAlignment="Center"
@@ -975,7 +976,7 @@
                 Padding="10">
             <TabControl SelectedIndex="{Binding SelectedTab, Mode=TwoWay}">
                 <!--System-->
-                <TabItem Header="System"
+                <TabItem Header="{loc:Text 'System'}"
                          Style="{DynamicResource HeaderStyleTabItem}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled">
@@ -1031,7 +1032,7 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <TextBlock Text="Materials"
+                            <TextBlock Text="{loc:Text 'Materials'}"
                                        Style="{StaticResource GroupTitle}" />
                             <TextBlock Text="{Binding MaterialsTotal}"
                                        TextWrapping="Wrap"
@@ -1054,12 +1055,12 @@
                 </TabItem>
 
                 <!--Body-->
-                <TabItem Header="Add"
+                <TabItem Header="{loc:Text 'Add'}"
                          Style="{DynamicResource HeaderStyleTabItem}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled">
                         <StackPanel Margin="0,10,8,0">
-                            <TextBlock Text="Click a body on the map to see what it is good for and to build there."
+                            <TextBlock Text="{loc:Text 'Click a body on the map to see what it is good for and to build there.'}"
                                        TextWrapping="Wrap"
                                        Margin="0,0,0,12">
                                 <TextBlock.Style>
@@ -1095,7 +1096,7 @@
                                             Content="-"
                                             Command="{Binding DataContext.LessOrbitalCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             Style="{StaticResource SlotButton}" />
-                                    <TextBlock Text="Orbital slots"
+                                    <TextBlock Text="{loc:Text 'Orbital slots'}"
                                                VerticalAlignment="Center"
                                                Width="110" />
                                     <TextBlock Text="{Binding Orbital}"
@@ -1114,7 +1115,7 @@
                                                 Content="-"
                                                 Command="{Binding DataContext.LessSurfaceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 Style="{StaticResource SlotButton}" />
-                                        <TextBlock Text="Surface slots"
+                                        <TextBlock Text="{loc:Text 'Surface slots'}"
                                                    VerticalAlignment="Center"
                                                    Width="110" />
                                         <TextBlock Text="{Binding Surface}"
@@ -1123,7 +1124,7 @@
                                     <TextBlock Text="{Binding SurfaceNote}"
                                                Foreground="{DynamicResource PrimaryForegroundDisabled}" />
                                 </StackPanel>
-                                <TextBlock Text="Economies of a colony port here"
+                                <TextBlock Text="{loc:Text 'Economies of a colony port here'}"
                                            Style="{StaticResource GroupTitle}"
                                            Margin="0,12,0,3" />
                                 <ItemsControl ItemsSource="{Binding Economies}"
@@ -1131,17 +1132,17 @@
                                               Focusable="False" />
                             </StackPanel>
 
-                            <TextBlock Text="Add a build"
+                            <TextBlock Text="{loc:Text 'Add a build'}"
                                        Style="{StaticResource GroupTitle}" />
                             <DockPanel Margin="0,0,0,4">
-                                <TextBlock Text="Kind"
+                                <TextBlock Text="{loc:Text 'Kind'}"
                                            Style="{StaticResource FieldLabel}" />
                                 <ComboBox ItemsSource="{Binding AddKinds}"
                                           SelectedItem="{Binding AddKind, Mode=TwoWay}"
                                           DisplayMemberPath="Name" />
                             </DockPanel>
                             <DockPanel Margin="0,0,0,8">
-                                <TextBlock Text="Type"
+                                <TextBlock Text="{loc:Text 'Type'}"
                                            Style="{StaticResource FieldLabel}" />
                                 <ComboBox ItemsSource="{Binding AddAssets}"
                                           SelectedItem="{Binding AddAsset, Mode=TwoWay}"
@@ -1154,7 +1155,7 @@
                                        Style="{StaticResource HideWhenEmpty}"
                                        Foreground="{DynamicResource StatusNote}"
                                        Margin="0,8,0,0" />
-                            <Button Content="Add to Plan"
+                            <Button Content="{loc:Text 'Add To Plan'}"
                                     Command="{Binding AddCommand}"
                                     Style="{DynamicResource EliteStyleButton}"
                                     HorizontalAlignment="Left"
@@ -1165,12 +1166,12 @@
                 </TabItem>
 
                 <!--Selected build-->
-                <TabItem Header="Build"
+                <TabItem Header="{loc:Text 'Build'}"
                          Style="{DynamicResource HeaderStyleTabItem}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled">
                         <StackPanel Margin="0,10,8,0">
-                            <TextBlock Text="Pick a build from the list to change it."
+                            <TextBlock Text="{loc:Text 'Pick a build from the list to change it.'}"
                                        TextWrapping="Wrap">
                                 <TextBlock.Style>
                                     <Style TargetType="{x:Type TextBlock}">
@@ -1195,7 +1196,7 @@
                                            TextWrapping="Wrap"
                                            Margin="0,0,0,10" />
                                 <DockPanel Margin="0,0,0,4">
-                                    <TextBlock Text="Type"
+                                    <TextBlock Text="{loc:Text 'Type'}"
                                                Style="{StaticResource FieldLabel}" />
                                     <ComboBox ItemsSource="{Binding AssetChoices}"
                                               SelectedItem="{Binding Asset, Mode=TwoWay}"
@@ -1203,10 +1204,10 @@
                                 </DockPanel>
                                 <StackPanel Visibility="{Binding IsGuess, Converter={StaticResource BoolToVis}}"
                                             Margin="70,0,0,6">
-                                    <TextBlock Text="A guess, as the journal doesn't say which type it is."
+                                    <TextBlock Text="{loc:Text 'A guess, as the journal doesn\'t say which type it is.'}"
                                                TextWrapping="Wrap"
                                                Foreground="{DynamicResource StatusNote}" />
-                                    <Button Content="It Is Right"
+                                    <Button Content="{loc:Text 'It Is Right'}"
                                             Command="{Binding DataContext.ConfirmTypeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             Style="{DynamicResource EliteStyleButton}"
                                             HorizontalAlignment="Left"
@@ -1214,21 +1215,21 @@
                                             Margin="0,4,0,0" />
                                 </StackPanel>
                                 <DockPanel Margin="0,0,0,4">
-                                    <TextBlock Text="Body"
+                                    <TextBlock Text="{loc:Text 'Body'}"
                                                Style="{StaticResource FieldLabel}" />
                                     <ComboBox ItemsSource="{Binding BodyChoices}"
                                               SelectedItem="{Binding Body, Mode=TwoWay}"
                                               DisplayMemberPath="Name" />
                                 </DockPanel>
                                 <DockPanel Margin="0,0,0,4">
-                                    <TextBlock Text="Status"
+                                    <TextBlock Text="{loc:Text 'Status'}"
                                                Style="{StaticResource FieldLabel}" />
                                     <ComboBox ItemsSource="{Binding StatusChoices, Mode=OneTime}"
                                               SelectedItem="{Binding Status, Mode=TwoWay}"
                                               DisplayMemberPath="Name" />
                                 </DockPanel>
                                 <DockPanel>
-                                    <TextBlock Text="Name"
+                                    <TextBlock Text="{loc:Text 'Name'}"
                                                Style="{StaticResource FieldLabel}" />
                                     <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, Delay=400}"
                                              FontSize="{DynamicResource AppFontRegular}"
@@ -1243,7 +1244,7 @@
 
                             <StackPanel DataContext="{Binding SelectedPort}"
                                         Visibility="{Binding Converter={StaticResource NullToVis}, ConverterParameter=Collapsed}">
-                                <TextBlock Text="Economies once everything is built"
+                                <TextBlock Text="{loc:Text 'Economies once everything is built'}"
                                            Style="{StaticResource GroupTitle}" />
                                 <TextBlock Text="{Binding Note}"
                                            Style="{StaticResource HideWhenEmpty}"

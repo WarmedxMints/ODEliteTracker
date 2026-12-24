@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:ODEliteTracker.Controls"
                     xmlns:appcontrols="clr-namespace:ODEliteTracker.Controls"
                     xmlns:models="clr-namespace:ODEliteTracker.Models"
                     xmlns:buttons="clr-namespace:ODEliteTracker.Controls.Buttons"
@@ -8,6 +9,14 @@
                     xmlns:converters="clr-namespace:ODEliteTracker.WPFConverters"
                     xmlns:ejr="clr-namespace:EliteJournalReader;assembly=EliteJournalReader"
                     xmlns:exploration="clr-namespace:ODEliteTracker.Controls.Exploration">
+
+    <controls:FittingHeaderSelector x:Key="FittingHeader">
+        <controls:FittingHeaderSelector.Text>
+            <DataTemplate>
+                <controls:FittingContent Content="{Binding}" />
+            </DataTemplate>
+        </controls:FittingHeaderSelector.Text>
+    </controls:FittingHeaderSelector>
 
     <!--#region Column Sizes-->
     <DataGridLength x:Key="IDWidth">40</DataGridLength>
@@ -398,6 +407,8 @@
     <!--#region DataGrid Column Headers-->
     <Style x:Key="ExplorationDataGridHeaderCenter"
            TargetType="{x:Type DataGridColumnHeader}">
+        <Setter Property="ContentTemplateSelector"
+                Value="{StaticResource FittingHeader}" />
         <Setter Property="Background"
                 Value="Transparent" />
         <Setter Property="HorizontalContentAlignment"
@@ -412,6 +423,8 @@
 
     <Style x:Key="ExplorationDataGridHeaderLeft"
            TargetType="{x:Type DataGridColumnHeader}">
+        <Setter Property="ContentTemplateSelector"
+                Value="{StaticResource FittingHeader}" />
         <Setter Property="Background"
                 Value="Transparent" />
         <Setter Property="HorizontalContentAlignment"
@@ -777,11 +790,11 @@
                                 </Rectangle.OpacityMask>
                             </Rectangle>
 
-                            <TextBlock Text="{TemplateBinding Text}"
-                                       Grid.Column="1"
-                                       HorizontalAlignment="Left"
-                                       VerticalAlignment="Center"
-                                       Margin="4 0" />
+                            <controls:FittingContent Content="{TemplateBinding Text}"
+                                                     Grid.Column="1"
+                                                     HorizontalAlignment="Left"
+                                                     VerticalAlignment="Center"
+                                                     Margin="4 0" />
                         </Grid>
                     </Border>
                 </ControlTemplate>

@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Database.DTOs;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Bookmarks;
 using ODEliteTracker.Models.EventArgs;
 using ODEliteTracker.Models.Galaxy;
@@ -239,11 +240,11 @@ namespace ODEliteTracker.ViewModels
             if (BookmarkDataStore.ImportBookmarks() is not { } imported)
                 return;
 
-            var message = imported.Count == 0 ? "There are no bookmarks in that file."
-                : AddBookmarks(imported) is > 0 and var added ? $"Added {added} {(added == 1 ? "bookmark" : "bookmarks")}.\nSave your changes to keep them."
-                : "You already have everything in that file.";
+            var message = imported.Count == 0 ? Loc.Get("There are no bookmarks in that file.")
+                : AddBookmarks(imported) is > 0 and var added ? Loc.Count(added, $"Added {added} bookmark.\nSave your changes to keep them.", $"Added {added} bookmarks.\nSave your changes to keep them.")
+                : Loc.Get("You already have everything in that file.");
 
-            ODDialogService.ShowWithOwner(null, "Import Bookmarks", message);
+            ODDialogService.ShowWithOwner(null, Loc.Get("Import Bookmarks"), message);
         }
 
         /// <summary>Adds the ones that aren't here yet. Nothing that is already here is changed, other than empty notes.</summary>
@@ -339,7 +340,7 @@ namespace ODEliteTracker.ViewModels
         {
             if (SelectedSystem == null || bookmark.CloneOf == null)
                 return;
-            var result = ODDialogService.ShowWithOwner(null, "Delete?", $"Delete Bookmark {bookmark.CloneOf.BookmarkName}?", MessageBoxButton.YesNo);
+            var result = ODDialogService.ShowWithOwner(null, Loc.Get("Delete?"), Loc.Format($"Delete Bookmark {bookmark.CloneOf.BookmarkName}?"), MessageBoxButton.YesNo);
 
             if (result == MessageBoxResult.Yes)
             {
@@ -357,7 +358,7 @@ namespace ODEliteTracker.ViewModels
         }
         private void DeleteSystemBookmark(SystemBookmarkVM systemBookmark)
         {
-            var result = ODDialogService.ShowWithOwner(null, "Delete?", $"Delete Bookmark {systemBookmark.Name}?", MessageBoxButton.YesNo);
+            var result = ODDialogService.ShowWithOwner(null, Loc.Get("Delete?"), Loc.Format($"Delete Bookmark {systemBookmark.Name}?"), MessageBoxButton.YesNo);
 
             if (result == MessageBoxResult.Yes)
             {
@@ -448,7 +449,7 @@ namespace ODEliteTracker.ViewModels
 
         public override string ToString()
         {
-            return "Bookmark Manager";
+            return Loc.Get("Bookmark Manager");
         }
     }
 }

@@ -191,11 +191,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
                 StarSystem.Bodies.Where(body => body.Value.IsPlanet) :
                 StarSystem.Bodies;
 
-            lock (bodies)
-            {
-                foreach (var body in bodies)
-                    AddBody(body.Value, false);
-            }
+            foreach (var body in bodies)
+                AddBody(body.Value, false);
             UpdateTree();
 
             OnPropertyChanged(nameof(EsimatedValueString));

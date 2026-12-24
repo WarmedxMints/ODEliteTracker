@@ -1,6 +1,7 @@
 ﻿using EliteJournalReader;
 using EliteJournalReader.Events;
 using ODEliteTracker.Extensions;
+using ODEliteTracker.Models.CustomClasses;
 using ODEliteTracker.Models.Galaxy;
 using ODExobiology;
 
@@ -19,7 +20,7 @@ namespace ODEliteTracker.Models.Exploration
         public string SpeciesCodex { get; set; }
         public string SpeciesLocalised { get; set; }
         public string SpeciesEnglish { get; set; }
-        public List<OrganicVariant> Variants { get; set; } = [];
+        public SnapshotList<OrganicVariant> Variants { get; set; } = [];
         public bool IsNewSpecies { get; set; }
         public bool WasLogged { get; set; }
         public bool IsDssConfirmed { get; set; }
@@ -37,8 +38,9 @@ namespace ODEliteTracker.Models.Exploration
                 return WasLogged ? 0 : ScanTime < OrganicValues.NewPriceDate ? Info.Value : Info.Value * 4;
             }
         }
-        public int TotalValue => Info is null ? 0 : Info.Value + Bonus;
-        public List<OrganicScanDetails> ScanLocations { get; } = [];
+        /// <summary>A long, as adding up ints gives an int, and an expedition can be worth more than one of those can hold.</summary>
+        public long TotalValue => Info is null ? 0 : (long)Info.Value + Bonus;
+        public SnapshotList<OrganicScanDetails> ScanLocations { get; } = [];
         public ScanNotificationState NotificationState { get; set; }
 
         public OrganicScanItem(SAAGenus genus, SystemBody body, DateTime timeStamp)

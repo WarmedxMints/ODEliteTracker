@@ -75,12 +75,9 @@ namespace ODEliteTracker.Stores
         #region Exo 
         internal long GetEstimatedBaseExoValue()
         {
-            return systems.Values.Where(x => x.Address != CurrentSystem?.Address && x.HasUnsoldExo(settings.ExoViewSettings.IgnoredExoDate))
-                                 .SelectMany(x => x.Bodies.Values)
-                                 .Where(x => x.HasUnsoldExo(settings.ExoViewSettings.IgnoredExoDate))
-                                 .SelectMany(x => x.OrganicScanItems ?? [])
-                                 .Where(x => x.ScanTime >= settings.ExoViewSettings.IgnoredExoDate && x.DataState == DataState.Unsold)
-                                 .Sum(x => x.TotalValue);
+            //Worked out as it is for the current system, so that it stays the same when leaving one
+            return systems.Values.Where(x => x.Address != CurrentSystem?.Address)
+                                 .Sum(x => x.GetCommanderExoValue(settings.ExoViewSettings.IgnoredExoDate));
         }
         public List<StarSystem> GetSystemsWithExoData()
         {

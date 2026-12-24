@@ -150,7 +150,7 @@ namespace ODEliteTracker.Models.Galaxy
         public string? ControllingFaction { get; private set; }
         public string? SystemAllegiance { get; private set; }
         public string? Security { get; private set; }
-        public Dictionary<int, SystemBody> Bodies { get; private set; } = [];
+        public SystemBodyCollection Bodies { get; } = new();
         public int FactionCount { get; private set; }
         public int DiscoveredBodyCount { get; internal set; }
         public int KnownBodyCount { get; internal set; }

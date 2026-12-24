@@ -49,7 +49,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 return Item.SpeciesEnglish;
             }
         }
-        public List<OrganicScanDetails> ScanLocations => item.ScanLocations;
+        public IReadOnlyList<OrganicScanDetails> ScanLocations => item.ScanLocations;
         public ObservableCollection<OrganicVariantViewModel> Variants { get; set; } = [];
         public string SystemName => Item.Body.Owner.Name;
         public string BodyName => Item.Body.BodyName;

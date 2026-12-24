@@ -1,6 +1,7 @@
 ﻿using EliteJournalReader;
 using EliteJournalReader.Events;
 using ODEliteTracker.Helpers;
+using ODEliteTracker.Models.CustomClasses;
 using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Models.Spansh;
 using ODExobiology;
@@ -82,7 +83,7 @@ namespace ODEliteTracker.Models.Galaxy
         public bool HasUnsoldExo(DateTime dateTime) => OrganicScanItems?.Any(x => x.ScanTime >= dateTime && x.ScanStage == OrganicScanStage.Analyse && x.DataState == DataState.Unsold) == true;
         public bool HasSoldExo => OrganicScanItems?.Any(x => x.DataState >= DataState.SoldFSS) == true;
         public bool HasLostExo => OrganicScanItems?.Any(x => x.DataState == DataState.Lost) == true;
-        public List<OrganicScanItem>? OrganicScanItems { get; internal set; }
+        public SnapshotList<OrganicScanItem>? OrganicScanItems { get; internal set; }
 
         public SystemBody(ScanEvent.ScanEventArgs e, StarSystem owner, bool odyssey) : base(owner, e)
         {

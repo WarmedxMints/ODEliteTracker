@@ -63,8 +63,8 @@
                            Height="Auto" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition  />
-            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition />
+            <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
         <Grid Grid.ColumnSpan="2">
@@ -260,10 +260,16 @@
                                   Grid.Column="0"
                                   IsEnabled="{Binding SelectedCommander.CanEditEdsm}">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" MinWidth="160" />
-                                    <ColumnDefinition Width="200*" MaxWidth="200" MinWidth="90" />
-                                    <ColumnDefinition Width="Auto" MinWidth="90" />
-                                    <ColumnDefinition Width="280*" MaxWidth="280" MinWidth="90" />
+                                    <ColumnDefinition Width="Auto"
+                                                      MinWidth="160" />
+                                    <ColumnDefinition Width="200*"
+                                                      MaxWidth="200"
+                                                      MinWidth="90" />
+                                    <ColumnDefinition Width="Auto"
+                                                      MinWidth="90" />
+                                    <ColumnDefinition Width="280*"
+                                                      MaxWidth="280"
+                                                      MinWidth="90" />
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="200*" />
                                 </Grid.ColumnDefinitions>
@@ -326,10 +332,16 @@
                                   Grid.Column="0"
                                   IsEnabled="{Binding SelectedCommander.CanUseInara}">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" MinWidth="160" />
-                                    <ColumnDefinition Width="200*" MaxWidth="200" MinWidth="90" />
-                                    <ColumnDefinition Width="Auto" MinWidth="90" />
-                                    <ColumnDefinition Width="280*" MaxWidth="280" MinWidth="90" />
+                                    <ColumnDefinition Width="Auto"
+                                                      MinWidth="160" />
+                                    <ColumnDefinition Width="200*"
+                                                      MaxWidth="200"
+                                                      MinWidth="90" />
+                                    <ColumnDefinition Width="Auto"
+                                                      MinWidth="90" />
+                                    <ColumnDefinition Width="280*"
+                                                      MaxWidth="280"
+                                                      MinWidth="90" />
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="200*" />
                                 </Grid.ColumnDefinitions>
@@ -486,7 +498,15 @@
 
                         <ComboBox ItemsSource="{Binding Languages}"
                                   SelectedItem="{Binding CurrentLanguage}"
-                                  Margin="0 5 0 10" />
+                                  Margin="0 5" />
+
+                        <Button Content="{loc:Text 'Help Translate'}"
+                                Command="{Binding OpenUrlCommand}"
+                                CommandParameter="https://odelitetracker.github.io/translations/"
+                                ToolTip="{loc:Text 'Correct a language or add your own, on our web site'}"
+                                Style="{DynamicResource EliteStyleButton}"
+                                Height="30"
+                                Margin="0 0 0 10" />
 
                         <TextBlock Text="{loc:Text 'Font'}"
                                    Background="Transparent" />
@@ -606,46 +626,57 @@
                         Padding="5"
                         Grid.Column="0"
                         CornerRadius="5">
-                    <StackPanel Orientation="Vertical">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
                         <TextBlock Text="{loc:Text 'DATABASE'}"
                                    FontSize="{DynamicResource AppFontLarge}"
                                    Foreground="{DynamicResource Header}"
                                    Background="Transparent" />
-                        <Button Content="{loc:Text 'Reset Database'}"
-                                Style="{DynamicResource EliteStyleButton}"
-                                Command="{Binding ResetDataBaseCommand}"
-                                CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Window}}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Grid.RowSpan="2"
-                                Margin="5,5,5,10"
-                                Width="130"
-                                Height="40" />
+                        
+                        <StackPanel Orientation="Vertical"
+                                    VerticalAlignment="Center"
+                                    Grid.Row="1">
+                            
+                            <Button Content="{loc:Text 'Reset Database'}"
+                                    Style="{DynamicResource EliteStyleButton}"
+                                    Command="{Binding ResetDataBaseCommand}"
+                                    CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Window}}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Grid.RowSpan="2"
+                                    Margin="5,5,5,10"
+                                    Width="130"
+                                    Height="40" />
 
-                        <TextBlock Text="{loc:Text 'Log Age'}"
-                                   Margin="5,5,5,10"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   Grid.Column="1" />
-                        <ComboBox ItemsSource="{Binding Source={StaticResource journalAgeValues}}"
-                                  SelectedItem="{Binding LogAge}"
-                                  IsEnabled="{Binding IsLive}"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Center"
-                                  Grid.Column="1"
-                                  Tag="Up"
-                                  Margin="5,5,5,10"
-                                  Grid.Row="1"
-                                  Height="30"
-                                  Width="145">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}"
-                                               Margin="5,0,0,0" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </StackPanel>
+                            <TextBlock Text="{loc:Text 'Log Age'}"
+                                       Margin="5,5,5,10"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Grid.Column="1" />
+                            <ComboBox ItemsSource="{Binding Source={StaticResource journalAgeValues}}"
+                                      SelectedItem="{Binding LogAge}"
+                                      IsEnabled="{Binding IsLive}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      Grid.Column="1"
+                                      Tag="Up"
+                                      Margin="5,5,5,10"
+                                      Grid.Row="1"
+                                      Height="30"
+                                      Width="145">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}"
+                                                   Margin="5,0,0,0" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+
                 </Border>
 
                 <Border Background="{DynamicResource CardBackground}"
@@ -678,7 +709,7 @@
                                 Style="{DynamicResource EliteStyleButton}"
                                 Command="{Binding CAPIButtonCommand}"
                                 HorizontalAlignment="Center"
-                                VerticalAlignment="Bottom"
+                                VerticalAlignment="Center"
                                 Grid.Row="2"
                                 Margin="5,5,5,10"
                                 Width="130"
@@ -695,14 +726,9 @@
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
+                            <RowDefinition />
                         </Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition />
-                            <ColumnDefinition />
-                        </Grid.ColumnDefinitions>
+                        
                         <TextBlock Text="{loc:Text 'PREFERRED WEB SITES'}"
                                    HorizontalAlignment="Left"
                                    Grid.ColumnSpan="3"
@@ -711,83 +737,94 @@
                                    Foreground="{DynamicResource Header}"
                                    Background="Transparent" />
 
-                        <TextBlock Text="{loc:Text 'Star System'}"
-                                   Margin="5"
-                                   Grid.Row="1"
-                                   TextWrapping="NoWrap"
-                                   TextAlignment="Left"
-                                   VerticalAlignment="Center"
-                                   Grid.Column="0" />
-                        <ComboBox ItemsSource="{Binding Source={StaticResource website}}"
-                                  SelectedItem="{Binding SystemPreference}"
-                                  IsEnabled="{Binding IsLive}"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Center"
-                                  Grid.Column="1"
-                                  Margin="5"
-                                  Tag="Down"
-                                  Grid.Row="1"
-                                  Height="30"
-                                  Width="145">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}"
-                                               Margin="5,0,0,0" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
+                        <Grid VerticalAlignment="Center"
+                              Grid.Row="1">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
 
-                        <TextBlock Text="{loc:Text 'Station/Body'}"
-                                   Margin="5"
-                                   Grid.Row="2"
-                                   TextWrapping="NoWrap"
-                                   TextAlignment="Left"
-                                   VerticalAlignment="Center"
-                                   Grid.Column="0" />
-                        <ComboBox ItemsSource="{Binding Source={StaticResource website}}"
-                                  SelectedItem="{Binding StationBodyPreference}"
-                                  IsEnabled="{Binding IsLive}"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Center"
-                                  Grid.Column="1"
-                                  Margin="5"
-                                  Tag="Down"
-                                  Grid.Row="2"
-                                  Height="30"
-                                  Width="145">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}"
-                                               Margin="5,0,0,0" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
+                            <TextBlock Text="{loc:Text 'Star System'}"
+                                       Margin="5"
+                                       TextWrapping="NoWrap"
+                                       TextAlignment="Left"
+                                       VerticalAlignment="Center"
+                                       Grid.Column="0" />
+                            <ComboBox ItemsSource="{Binding Source={StaticResource website}}"
+                                      SelectedItem="{Binding SystemPreference}"
+                                      IsEnabled="{Binding IsLive}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      Grid.Column="1"
+                                      Margin="5"
+                                      Tag="Down"
+                                      Height="30"
+                                      Width="145">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}"
+                                                   Margin="5,0,0,0" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
 
-                        <TextBlock Text="{loc:Text 'Shipyard'}"
-                                   Margin="5"
-                                   Grid.Row="3"
-                                   TextWrapping="NoWrap"
-                                   TextAlignment="Left"
-                                   VerticalAlignment="Center"
-                                   Grid.Column="0" />
-                        <ComboBox ItemsSource="{Binding Source={StaticResource shipyard}}"
-                                  SelectedItem="{Binding ShipyardPrefence}"
-                                  IsEnabled="{Binding IsLive}"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Center"
-                                  Grid.Column="1"
-                                  Margin="5"
-                                  Tag="Down"
-                                  Grid.Row="3"
-                                  Height="30"
-                                  Width="145">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}"
-                                               Margin="5,0,0,0" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
+                            <TextBlock Text="{loc:Text 'Station/Body'}"
+                                       Margin="5"
+                                       Grid.Row="1"
+                                       TextWrapping="NoWrap"
+                                       TextAlignment="Left"
+                                       VerticalAlignment="Center"
+                                       Grid.Column="0" />
+                            <ComboBox ItemsSource="{Binding Source={StaticResource website}}"
+                                      SelectedItem="{Binding StationBodyPreference}"
+                                      IsEnabled="{Binding IsLive}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      Grid.Column="1"
+                                      Margin="5"
+                                      Tag="Down"
+                                      Grid.Row="1"
+                                      Height="30"
+                                      Width="145">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}"
+                                                   Margin="5,0,0,0" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <TextBlock Text="{loc:Text 'Shipyard'}"
+                                       Margin="5"
+                                       Grid.Row="2"
+                                       TextWrapping="NoWrap"
+                                       TextAlignment="Left"
+                                       VerticalAlignment="Center"
+                                       Grid.Column="0" />
+                            <ComboBox ItemsSource="{Binding Source={StaticResource shipyard}}"
+                                      SelectedItem="{Binding ShipyardPrefence}"
+                                      IsEnabled="{Binding IsLive}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      Grid.Column="1"
+                                      Margin="5"
+                                      Tag="Down"
+                                      Grid.Row="2"
+                                      Height="30"
+                                      Width="145">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource EnumDescriptionConverter}}"
+                                                   Margin="5,0,0,0" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </Grid>
                     </Grid>
                 </Border>
 
@@ -805,7 +842,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                      
+
                         <TextBlock Text="{loc:Text 'WEB SERVER'}"
                                    FontSize="{DynamicResource AppFontLarge}"
                                    HorizontalAlignment="Left"
@@ -872,17 +909,19 @@
                                    Foreground="{DynamicResource Header}"
                                    FontSize="{DynamicResource AppFontSmall}" />
 
-                        <StackPanel Orientation="Horizontal"
+                        <StackPanel Orientation="Vertical"
                                     Margin="5"
                                     Grid.Row="4">
                             <Button Content="{loc:Text 'Copy Web Address'}"
                                     Command="{Binding CopyWebAddressCommand}"
                                     Style="{DynamicResource EliteStyleButton}"
-                                    Margin="4 0" />
+                                    Width="180"
+                                    Margin="5" />
                             <Button Content="{loc:Text 'Open Web Page'}"
                                     Command="{Binding OpenWebAddressCommand}"
                                     Style="{DynamicResource EliteStyleButton}"
-                                    Margin="4 0" />
+                                    Width="180"
+                                    Margin="5" />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -983,6 +1022,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <TextBlock Text="{loc:Text 'LINKS'}"
                            Grid.Row="0"
@@ -1064,6 +1104,14 @@
                         </Button>
                     </StackPanel>
                 </DockPanel>
+                <Button Content="{loc:Text 'Web Site and Guides'}"
+                        Grid.Row="2"
+                        Command="{Binding OpenUrlCommand}"
+                        CommandParameter="https://odelitetracker.github.io/"
+                        ToolTip="odelitetracker.github.io"
+                        Style="{DynamicResource EliteStyleButton}"
+                        Height="34"
+                        Margin="15 0 15 5" />
             </Grid>
         </Border>
     </Grid>

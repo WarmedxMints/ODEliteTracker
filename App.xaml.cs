@@ -36,7 +36,12 @@ namespace ODEliteTracker
 #else
         public static readonly string BaseDirectory = AppDomain.CurrentDomain.BaseDirectory;
 #endif
+
+#if DEBUG
+        private const string database = "ODEliteTracker - Debug.db";
+#else
         private const string database = "ODEliteTracker.db";
+#endif
         private static readonly string connectionString = $"DataSource={Path.Combine(BaseDirectory, database)};Default Timeout=5;";
 
         private static readonly string CAPIAppName = $"OD Elite Tracker v{AppVersion}";

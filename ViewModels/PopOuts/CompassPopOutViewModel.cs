@@ -113,8 +113,9 @@ namespace ODEliteTracker.ViewModels.PopOuts
             }
         }
 
-        private double targetHeading;
-        public double TargetHeading
+        private double? targetHeading;
+        /// <summary>Null when there is no target or we aren't near a planet</summary>
+        public double? TargetHeading
         {
             get => targetHeading;
             set
@@ -160,10 +161,12 @@ namespace ODEliteTracker.ViewModels.PopOuts
                 }
                 targetLat = value;
                 OnPropertyChanged(nameof(TargetLat));
+                UpdateTarget();
             }
         }
 
-        private double currentLat, currentLon;
+        // Where we last were, or null when not near a planet
+        private StatusFileEvent? lastPosition;
 
         private bool validLon;
         public bool ValidLon
@@ -190,6 +193,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
                 }
                 targetLon = value;
                 OnPropertyChanged(nameof(TargetLon));
+                UpdateTarget();
             }
         }
 
@@ -250,11 +254,11 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
         private void OnClearTarget(object? obj)
         {
+            // So the same one can be picked again
+            SelectedBookmark = null;
             CurrentTarget.Reset();
             TargetLat = string.Empty;
             TargetLon = string.Empty;
-            TargetHeading = 0;
-            TargetText = string.Empty;
         }
 
         private void OnOpenBookmarks(Window owner)
@@ -282,11 +286,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
         {
             var settings = AdditionalSettings?.ToObject<CompassSettings>();
             CompassSettings.LoadSettings(settings ?? new());
-
-            targetLon = CurrentTarget?.Longitude.ToString("N3") ?? string.Empty;
-            targetLat = CurrentTarget?.Latitude.ToString("N3") ?? string.Empty;
-            OnPropertyChanged(TargetLon);
-            OnPropertyChanged(TargetLat);
+            OnPropertyChanged(nameof(TargetInfoVis));
         }
 
         public override void OnMouseEnter_Leave(bool mouseLeave)
@@ -357,49 +357,48 @@ namespace ODEliteTracker.ViewModels.PopOuts
             var hasLatLong = e.Flags.HasFlag(StatusFlags.HasLatLong);
             var onFoot = e.Flags2.HasFlag(MoreStatusFlags.OnFootOnPlanet);
             var inSrv = e.Flags.HasFlag(StatusFlags.InSRV);
-            var inShip = !onFoot && !inSrv;
 
-            CompassSettings.SetCompassSpeed(inShip);
             CompassSettings.SetCompassVis(hasLatLong, onFoot, inSrv);
 
             if (hasLatLong == false)
             {
-                currentLat = 0;
-                currentLon = 0;
+                lastPosition = null;
                 Heading = 0;
-                TargetHeading = 0;
+                UpdateTarget();
                 return;
             }
 
-            currentLat = e.Latitude;
-            currentLon = e.Longitude;
+            lastPosition = e;
             Heading = e.Heading;
-
-            CalcTarget(currentLat, currentLon, e.Altitude, e.PlanetRadius, onFoot);
+            UpdateTarget();
         }
 
-        private void CalcTarget(double currentLat, double currentLon, double altitude, double radius, bool onFoot)
+        // Also when the target is changed, as the game writes nothing while we are still
+        private void UpdateTarget()
         {
-            if (currentTarget == null)
+            if (lastPosition is not { } position || currentTarget == null || !ValidLat || !ValidLon)
+            {
+                TargetHeading = null;
+                TargetText = string.Empty;
                 return;
+            }
 
-            var distance = altitude < 1000 ? CompassMath.CalculateDistance(currentLat,
-                                                                  currentLon,
-                                                                  currentTarget.Latitude,
-                                                                  currentTarget.Longitude,
-                                                                  radius)
-                                  : CompassMath.CalculateDistanceWithAltitudes(currentLat,
-                                                                               currentLon,
-                                                                               altitude,
-                                                                               currentTarget.Latitude,
-                                                                               currentTarget.Longitude,
-                                                                               0,
-                                                                               radius);
+            var distance = position.Altitude < 1000 ? CompassMath.CalculateDistance(position.Latitude,
+                                                                                    position.Longitude,
+                                                                                    currentTarget.Latitude,
+                                                                                    currentTarget.Longitude,
+                                                                                    position.PlanetRadius)
+                                                    : CompassMath.CalculateDistanceWithAltitudes(position.Latitude,
+                                                                                                 position.Longitude,
+                                                                                                 position.Altitude,
+                                                                                                 currentTarget.Latitude,
+                                                                                                 currentTarget.Longitude,
+                                                                                                 0,
+                                                                                                 position.PlanetRadius);
 
-            TargetHeading = CompassMath.CalculateHeading(currentLat, currentLon, currentTarget.Latitude, currentTarget.Longitude);
-            TargetText = $"{targetHeading:N0}° {distance.FormatMeters()}";
+            var heading = CompassMath.CalculateHeading(position.Latitude, position.Longitude, currentTarget.Latitude, currentTarget.Longitude);
+            TargetHeading = heading;
+            TargetText = $"{Math.Round(heading) % 360:N0}° {distance.FormatMeters()}";
         }
-
-
     }
 }

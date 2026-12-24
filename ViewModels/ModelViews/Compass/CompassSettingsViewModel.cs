@@ -6,8 +6,6 @@ namespace ODEliteTracker.ViewModels.ModelViews.Compass
 {
     public sealed class CompassSettingsViewModel : ODObservableObject
     {
-        private bool inShip;
-
         private bool hideInSrv;
         public bool HideInSrv
         {
@@ -53,32 +51,6 @@ namespace ODEliteTracker.ViewModels.ModelViews.Compass
             }
         }
 
-        private double speedInShip;
-        public double SpeedInShip
-        {
-            get => speedInShip;
-            set
-            {
-                speedInShip = value;
-                OnPropertyChanged(nameof(SpeedInShip));
-                OnPropertyChanged(nameof(CurrentSpeed));
-            }
-        }
-
-        private double speedOnFoot;
-        public double SpeedOnFoot
-        {
-            get => speedOnFoot;
-            set
-            {
-                speedOnFoot = value;
-                OnPropertyChanged(nameof(SpeedOnFoot));
-                OnPropertyChanged(nameof(CurrentSpeed));
-            }
-        }
-
-        public double CurrentSpeed => inShip ? speedInShip : speedOnFoot;
-
         private Visibility compassVis = Visibility.Hidden;
         public Visibility CompassVis
         {
@@ -90,20 +62,12 @@ namespace ODEliteTracker.ViewModels.ModelViews.Compass
             }
         }
 
-        internal void SetCompassSpeed(bool inShip)
-        {
-            this.inShip = inShip;
-            OnPropertyChanged(nameof(CurrentSpeed));
-        }
-
         public void LoadSettings(CompassSettings settings)
         {
             HideInSrv = settings.Bools.HasFlag(CompassBools.HideWhenInSRV);
             HideOnFoot = settings.Bools.HasFlag(CompassBools.HideWhenOnFoot);
             HideWhenNoLatLon = settings.Bools.HasFlag(CompassBools.HideWhenNoLongLat);
             HideTargetInfo = settings.Bools.HasFlag(CompassBools.HideTargetWhenNotActive);
-            SpeedInShip = settings.SpeedInShip;
-            SpeedOnFoot = settings.SpeedOnFoot;
         }
 
         public CompassSettings GetSettings()
@@ -119,11 +83,12 @@ namespace ODEliteTracker.ViewModels.ModelViews.Compass
             if (hideWhenNoLatLon)
                 bools |= CompassBools.HideWhenNoLongLat;
 
+            if (HideTargetInfo)
+                bools |= CompassBools.HideTargetWhenNotActive;
+
             return new CompassSettings()
             {
                 Bools = bools,
-                SpeedInShip = SpeedInShip,
-                SpeedOnFoot = SpeedOnFoot,
             };
         }
 

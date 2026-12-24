@@ -2,6 +2,7 @@
 using ODEliteTracker.Helpers;
 using ODEliteTracker.Localisation;
 using ODEliteTracker.Stores;
+using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -21,10 +22,21 @@ namespace ODEliteTracker.Controls.Exploration
 
     public class ODBioRadar : Control
     {
-        private double _currentHeading;
+        // Milliseconds. Fast monitors ask for far more frames than are needed to look smooth
+        private const double ShortestFrame = 12;
+        // Degrees, about 20 km on a small planet. Further than this between updates and it isn't travel worth showing
+        private const double LongestMove = 1;
+
+        private readonly HeadingSmoother _heading = new();
+        private readonly PositionSmoother _position = new();
+        private bool _positionChanged;
         private double _currentRangeMeters = 300.0;
-        private DateTime _lastFrameTime = DateTime.UtcNow;
+        private double _shownAt;
+        private double _lastFrame;
+        private bool _rendering;
+        private Point? _mousePosition;
         private Pen? _cachedRingPen;
+        private readonly Dictionary<(string Text, double Size), FormattedText> _texts = [];
         private readonly record struct RenderedMarker(Point ScreenPos, string Label, double DistanceMeters);
         private readonly List<RenderedMarker> _renderedMarkers = [];
         private RenderedMarker? _hoveredMarker;
@@ -46,20 +58,32 @@ namespace ODEliteTracker.Controls.Exploration
 
         public ODBioRadar()
         {
-            Loaded += (_, _) =>
-            {
-                _currentHeading = Heading;
-                _currentRangeMeters = RadarRangeMeters;
-                _lastFrameTime = DateTime.UtcNow;
-                CompositionTarget.Rendering += OnRendering;
-            };
-            Unloaded += (_, _) => CompositionTarget.Rendering -= OnRendering;
+            IsVisibleChanged += OnIsVisibleChanged;
+            Unloaded += (_, _) => StopRendering();
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
-            var pos = e.GetPosition(this);
+            _mousePosition = e.GetPosition(this);
+
+            if (_hoveredMarker != GetClosestMarker())
+                InvalidateVisual();
+        }
+
+        protected override void OnMouseLeave(MouseEventArgs e)
+        {
+            base.OnMouseLeave(e);
+            _mousePosition = null;
+
+            if (_hoveredMarker != null)
+                InvalidateVisual();
+        }
+
+        private RenderedMarker? GetClosestMarker()
+        {
+            if (_mousePosition is not { } pos)
+                return null;
 
             RenderedMarker? closest = null;
             double bestDistSq = 12.0 * 12.0;
@@ -76,21 +100,7 @@ namespace ODEliteTracker.Controls.Exploration
                 }
             }
 
-            if (_hoveredMarker != closest)
-            {
-                _hoveredMarker = closest;
-                InvalidateVisual();
-            }
-        }
-
-        protected override void OnMouseLeave(MouseEventArgs e)
-        {
-            base.OnMouseLeave(e);
-            if (_hoveredMarker != null)
-            {
-                _hoveredMarker = null;
-                InvalidateVisual();
-            }
+            return closest;
         }
 
         #region Dependency Properties
@@ -116,7 +126,19 @@ namespace ODEliteTracker.Controls.Exploration
         }
         public static readonly DependencyProperty HeadingProperty =
             DependencyProperty.Register(nameof(Heading), typeof(double), typeof(ODBioRadar),
-                new PropertyMetadata(0.0));
+                new PropertyMetadata(0.0, OnHeadingChanged));
+
+        private static void OnHeadingChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((ODBioRadar)d).TurnTo((double)e.NewValue);
+
+        // Latitude and longitude arrive one after the other, so they are used together on the next frame
+        private static void OnPositionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var radar = (ODBioRadar)d;
+            radar._positionChanged = true;
+            radar.StartRendering();
+        }
+
+        private static void OnRangeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((ODBioRadar)d).StartRendering();
 
         public double PlayerLatitude
         {
@@ -125,7 +147,7 @@ namespace ODEliteTracker.Controls.Exploration
         }
         public static readonly DependencyProperty PlayerLatitudeProperty =
             DependencyProperty.Register(nameof(PlayerLatitude), typeof(double), typeof(ODBioRadar),
-                new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+                new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender, OnPositionChanged));
 
         public double PlayerLongitude
         {
@@ -134,7 +156,7 @@ namespace ODEliteTracker.Controls.Exploration
         }
         public static readonly DependencyProperty PlayerLongitudeProperty =
             DependencyProperty.Register(nameof(PlayerLongitude), typeof(double), typeof(ODBioRadar),
-                new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+                new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender, OnPositionChanged));
 
         public double PlanetRadius
         {
@@ -143,7 +165,7 @@ namespace ODEliteTracker.Controls.Exploration
         }
         public static readonly DependencyProperty PlanetRadiusProperty =
             DependencyProperty.Register(nameof(PlanetRadius), typeof(double), typeof(ODBioRadar),
-                new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+                new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender, OnRangeChanged));
 
         public double ClonalRangeMeters
         {
@@ -152,7 +174,7 @@ namespace ODEliteTracker.Controls.Exploration
         }
         public static readonly DependencyProperty ClonalRangeMetersProperty =
             DependencyProperty.Register(nameof(ClonalRangeMeters), typeof(double), typeof(ODBioRadar),
-                new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+                new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender, OnRangeChanged));
 
         public bool AutoZoom
         {
@@ -161,7 +183,7 @@ namespace ODEliteTracker.Controls.Exploration
         }
         public static readonly DependencyProperty AutoZoomProperty =
             DependencyProperty.Register(nameof(AutoZoom), typeof(bool), typeof(ODBioRadar),
-                new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
+                new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender, OnRangeChanged));
 
         public double RadarRangeMeters
         {
@@ -170,16 +192,7 @@ namespace ODEliteTracker.Controls.Exploration
         }
         public static readonly DependencyProperty RadarRangeMetersProperty =
             DependencyProperty.Register(nameof(RadarRangeMeters), typeof(double), typeof(ODBioRadar),
-                new FrameworkPropertyMetadata(300.0, FrameworkPropertyMetadataOptions.AffectsRender));
-
-        public double CompassMovementSpeed
-        {
-            get => (double)GetValue(CompassMovementSpeedProperty);
-            set => SetValue(CompassMovementSpeedProperty, value);
-        }
-        public static readonly DependencyProperty CompassMovementSpeedProperty =
-            DependencyProperty.Register(nameof(CompassMovementSpeed), typeof(double), typeof(ODBioRadar),
-                new PropertyMetadata(0.25d));
+                new FrameworkPropertyMetadata(300.0, FrameworkPropertyMetadataOptions.AffectsRender, OnRangeChanged));
 
         public IReadOnlyList<BioRadarBlip> Blips
         {
@@ -188,7 +201,7 @@ namespace ODEliteTracker.Controls.Exploration
         }
         public static readonly DependencyProperty BlipsProperty =
             DependencyProperty.Register(nameof(Blips), typeof(IReadOnlyList<BioRadarBlip>), typeof(ODBioRadar),
-                new FrameworkPropertyMetadata(Array.Empty<BioRadarBlip>(), FrameworkPropertyMetadataOptions.AffectsRender));
+                new FrameworkPropertyMetadata(Array.Empty<BioRadarBlip>(), FrameworkPropertyMetadataOptions.AffectsRender, OnRangeChanged));
 
         public double RadarBackgroundOpacity
         {
@@ -232,6 +245,41 @@ namespace ODEliteTracker.Controls.Exploration
         {
             if (d is ODBioRadar radar)
                 radar._cachedRadarBgBrush = null;
+        }
+
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+        {
+            base.OnPropertyChanged(e);
+
+            if (e.Property == ForegroundBrushProperty || e.Property == FontFamilyProperty)
+            {
+                _texts.Clear();
+                InvalidateVisual();
+            }
+        }
+
+        protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+        {
+            base.OnDpiChanged(oldDpi, newDpi);
+            _texts.Clear();
+            InvalidateVisual();
+        }
+
+        // Making these is slow, and most are the same every frame
+        private FormattedText GetText(string text, double size)
+        {
+            if (_texts.TryGetValue((text, size), out var made))
+                return made;
+
+            // The range and distances keep changing
+            if (_texts.Count > 100)
+                _texts.Clear();
+
+            var typeface = new Typeface(FontFamily, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+            made = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, size, ForegroundBrush,
+                                     VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            _texts[(text, size)] = made;
+            return made;
         }
 
         private static string FormatDistance(double meters, bool useImperial)
@@ -283,7 +331,7 @@ namespace ODEliteTracker.Controls.Exploration
                 foreach (var blip in Blips)
                 {
                     double dist = CompassMath.CalculateDistance(
-                        PlayerLatitude, PlayerLongitude, blip.Latitude, blip.Longitude, PlanetRadius);
+                        _position.Latitude, _position.Longitude, blip.Latitude, blip.Longitude, PlanetRadius);
 
                     if (dist > maxAnyDist && dist <= 5000.0)
                         maxAnyDist = dist;
@@ -305,40 +353,121 @@ namespace ODEliteTracker.Controls.Exploration
             return Math.Clamp(target, 75.0, 5000.0);
         }
 
+        #region Movement
+        private static double Now => Stopwatch.GetTimestamp() * 1000d / Stopwatch.Frequency;
+
+        // The first readings often arrive just after being shown, and shouldn't be moved to from the old ones
+        private bool GoStraightThere(double now) => !IsVisible || now - _shownAt < 250;
+
+        private void TurnTo(double heading)
+        {
+            if (GoStraightThere(Now))
+            {
+                _heading.Jump(heading);
+                InvalidateVisual();
+                return;
+            }
+
+            _heading.TurnTo(heading, Now);
+            StartRendering();
+        }
+
+        private void MoveToPlayer(double now)
+        {
+            _positionChanged = false;
+
+            var isTravel = HasPosition(_position.Latitude, _position.Longitude)
+                           && HasPosition(PlayerLatitude, PlayerLongitude)
+                           && Math.Abs(PlayerLatitude - _position.Latitude) < LongestMove
+                           && Math.Abs(CompassMath.CalculateDifferenceBetweenAngles(_position.Longitude, PlayerLongitude)) < LongestMove;
+
+            if (GoStraightThere(now) || !isTravel)
+                _position.Jump(PlayerLatitude, PlayerLongitude);
+            else
+                _position.MoveTo(PlayerLatitude, PlayerLongitude, now);
+        }
+
+        private static bool HasPosition(double latitude, double longitude) => Math.Abs(latitude) > 0.001 || Math.Abs(longitude) > 0.001;
+
+        private void OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            StopRendering();
+
+            if (!IsVisible)
+                return;
+
+            _shownAt = Now;
+            _heading.Jump(Heading);
+            _position.Jump(PlayerLatitude, PlayerLongitude);
+            _currentRangeMeters = ComputeTargetRangeMeters();
+            StartRendering();
+            InvalidateVisual();
+        }
+
+        // The event is static and would keep the control in memory, so it is only used while something is moving
+        private void StartRendering()
+        {
+            if (_rendering || !IsVisible)
+                return;
+
+            _rendering = true;
+            _lastFrame = Now;
+            CompositionTarget.Rendering += OnRendering;
+        }
+
+        private void StopRendering()
+        {
+            if (!_rendering)
+                return;
+
+            _rendering = false;
+            CompositionTarget.Rendering -= OnRendering;
+        }
+
         private void OnRendering(object? sender, EventArgs e)
         {
-            if (!IsVisible) return;
+            var now = Now;
+            var elapsed = now - _lastFrame;
 
-            var now = DateTime.UtcNow;
-            double elapsedMs = Math.Min((now - _lastFrameTime).TotalMilliseconds, 100.0);
-            _lastFrameTime = now;
+            if (elapsed < ShortestFrame)
+                return;
 
-            bool needsRender = false;
+            _lastFrame = now;
 
-            double targetHeading = CompassMath.NormaliseDegrees(Heading);
-            double diff = CompassMath.CalculateDifferenceBetweenAngles(_currentHeading, targetHeading);
-            if (Math.Abs(diff) > 0.1)
-            {
-                double step = CompassMovementSpeed * elapsedMs;
-                _currentHeading = Math.Abs(diff) <= step
-                    ? targetHeading
-                    : CompassMath.NormaliseDegrees(_currentHeading + Math.Sign(diff) * step);
-                needsRender = true;
-            }
+            if (_positionChanged)
+                MoveToPlayer(now);
 
-            double targetRange = ComputeTargetRangeMeters();
-            if (Math.Abs(_currentRangeMeters - targetRange) > 0.5)
-            {
-                double alpha = Math.Clamp(elapsedMs / 150.0, 0.05, 1.0);
-                _currentRangeMeters += (targetRange - _currentRangeMeters) * alpha;
-                if (AutoZoom)
-                    SetCurrentValue(RadarRangeMetersProperty, Math.Round(_currentRangeMeters));
-                needsRender = true;
-            }
+            // All three have to run
+            var changed = _heading.Update(now) | _position.Update(now) | UpdateRange(elapsed);
 
-            if (needsRender)
+            if (changed)
                 InvalidateVisual();
+
+            if (!changed && !_heading.IsMoving && !_position.IsMoving)
+                StopRendering();
         }
+
+        private bool UpdateRange(double elapsed)
+        {
+            var target = ComputeTargetRangeMeters();
+
+            if (_currentRangeMeters == target)
+                return false;
+
+            _currentRangeMeters += (target - _currentRangeMeters) * (1 - Math.Exp(-elapsed / 150));
+
+            if (Math.Abs(_currentRangeMeters - target) > 0.5)
+                return true;
+
+            _currentRangeMeters = target;
+
+            // Only when it gets there, as this is also the saved setting
+            if (AutoZoom)
+                SetCurrentValue(RadarRangeMetersProperty, Math.Round(target));
+
+            return true;
+        }
+        #endregion
 
         protected override void OnMouseWheel(MouseWheelEventArgs e)
         {
@@ -347,7 +476,7 @@ namespace ODEliteTracker.Controls.Exploration
                 SetCurrentValue(AutoZoomProperty, false);
 
             double factor = e.Delta > 0 ? 0.8 : 1.25;
-            double next = Math.Clamp(RadarRangeMeters * factor, 50.0, 5000.0);
+            double next = Math.Clamp(_currentRangeMeters * factor, 50.0, 5000.0);
             SetCurrentValue(RadarRangeMetersProperty, next);
             _currentRangeMeters = next;
             InvalidateVisual();
@@ -357,6 +486,12 @@ namespace ODEliteTracker.Controls.Exploration
         protected override void OnRender(DrawingContext dc)
         {
             _renderedMarkers.Clear();
+            _hoveredMarker = null;
+
+            // Can be drawn before the next frame gets to it
+            if (_positionChanged)
+                MoveToPlayer(Now);
+
             double size = Math.Min(ActualWidth, ActualHeight);
             if (size <= 16 || PlanetRadius <= 0 || _currentRangeMeters <= 0)
                 return;
@@ -374,35 +509,35 @@ namespace ODEliteTracker.Controls.Exploration
             dc.DrawLine(ringPen, center, new Point(cx, cy - maxR));
 
             // Rotating N / E / S / W cardinal markers around outer rim
-            double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-            var typeface = new Typeface(FontFamily, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
-            (string Label, double Deg)[] cardinals = [("N", 0), ("E", 90), ("S", 180), ("W", 270)];
+            var cardinals = Loc.Get("N|E|S|W").Split('|');
 
-            foreach (var (label, deg) in cardinals)
+            for (var i = 0; i < cardinals.Length; i++)
             {
-                double rad = (deg - _currentHeading) * (Math.PI / 180.0);
+                double rad = (i * 90 - _heading.Current) * (Math.PI / 180.0);
                 double tx = cx + (maxR + 8) * Math.Sin(rad);
                 double ty = cy - (maxR + 8) * Math.Cos(rad);
-                var ft = new FormattedText(label, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, 15, ForegroundBrush, dpi);
+                var ft = GetText(cardinals[i], 15);
                 dc.DrawText(ft, new Point(tx - ft.Width / 2.0, ty - ft.Height / 2.0));
             }
 
             double clonalPx = (ClonalRangeMeters / _currentRangeMeters) * maxR;
 
             // Do not draw blips or vehicle pins until Status.json has provided real player coordinates
-            if (Math.Abs(PlayerLatitude) <= 0.001 && Math.Abs(PlayerLongitude) <= 0.001)
+            if (!HasPosition(PlayerLatitude, PlayerLongitude))
                 return;
 
             if (Blips != null)
             {
                 foreach (var blip in Blips)
                 {
+                    // The colour and distance use where we really are, which is slightly ahead of what is drawn
                     double dist = CompassMath.CalculateDistance(PlayerLatitude, PlayerLongitude, blip.Latitude, blip.Longitude, PlanetRadius);
-                    double bearing = CompassMath.CalculateHeading(PlayerLatitude, PlayerLongitude, blip.Latitude, blip.Longitude);
-                    double relRad = (bearing - _currentHeading) * (Math.PI / 180.0);
+                    double shownDist = CompassMath.CalculateDistance(_position.Latitude, _position.Longitude, blip.Latitude, blip.Longitude, PlanetRadius);
+                    double bearing = CompassMath.CalculateHeading(_position.Latitude, _position.Longitude, blip.Latitude, blip.Longitude);
+                    double relRad = (bearing - _heading.Current) * (Math.PI / 180.0);
 
-                    bool clamped = dist > _currentRangeMeters;
-                    double rPx = Math.Min(dist / _currentRangeMeters, 1.0) * maxR;
+                    bool clamped = shownDist > _currentRangeMeters;
+                    double rPx = Math.Min(shownDist / _currentRangeMeters, 1.0) * maxR;
                     var pt = new Point(cx + rPx * Math.Sin(relRad), cy - rPx * Math.Cos(relRad));
 
                     string tooltipLabel = blip.IsCodexScan
@@ -443,10 +578,12 @@ namespace ODEliteTracker.Controls.Exploration
                 {
                     double dist = MathsHelpers.DistanceBetweenLongLats(
                         pin.Latitude, pin.Longitude, PlayerLatitude, PlayerLongitude, PlanetRadius);
-                    double bearing = MathsHelpers.CalculateHeading(PlayerLatitude, PlayerLongitude, pin.Latitude, pin.Longitude);
-                    double relRad = (bearing - _currentHeading) * (Math.PI / 180.0);
+                    double shownDist = MathsHelpers.DistanceBetweenLongLats(
+                        pin.Latitude, pin.Longitude, _position.Latitude, _position.Longitude, PlanetRadius);
+                    double bearing = MathsHelpers.CalculateHeading(_position.Latitude, _position.Longitude, pin.Latitude, pin.Longitude);
+                    double relRad = (bearing - _heading.Current) * (Math.PI / 180.0);
 
-                    double rPx = Math.Min(dist / _currentRangeMeters, 1.0) * maxR;
+                    double rPx = Math.Min(shownDist / _currentRangeMeters, 1.0) * maxR;
                     double vx = cx + rPx * Math.Sin(relRad);
                     double vy = cy - rPx * Math.Cos(relRad);
 
@@ -463,14 +600,7 @@ namespace ODEliteTracker.Controls.Exploration
                     diamond.Freeze();
                     dc.DrawGeometry(GetRadarBgBrush(), vehiclePen, diamond);
 
-                    var tag = new FormattedText(
-                        pin.Label,
-                        CultureInfo.InvariantCulture,
-                        FlowDirection.LeftToRight,
-                        typeface,
-                        9.5,
-                        ForegroundBrush,
-                        dpi);
+                    var tag = GetText(pin.Label, 9.5);
 
                     // If this pin is within 25px of the previous pin, place its label above the diamond
                     bool placeAbove = prevPinPos is { } prev && (new Point(vx, vy) - prev).Length < 25.0;
@@ -493,10 +623,11 @@ namespace ODEliteTracker.Controls.Exploration
             dc.DrawGeometry(ForegroundBrush, null, chevron);
 
             // Zoom scale label
-            var zoomText = new FormattedText(FormatDistance(
-                _currentRangeMeters,
-                UseImperialUnits), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, 15, ForegroundBrush, dpi);
+            var zoomText = GetText(FormatDistance(_currentRangeMeters, UseImperialUnits), 15);
             dc.DrawText(zoomText, new Point(cx - zoomText.Width / 2.0, cy + maxR - zoomText.Height - 4));
+
+            // Looked for again each time, as it moves under the mouse
+            _hoveredMarker = GetClosestMarker();
 
             if (_hoveredMarker is { } hovered)
             {
@@ -506,15 +637,15 @@ namespace ODEliteTracker.Controls.Exploration
                     text,
                     CultureInfo.InvariantCulture,
                     FlowDirection.LeftToRight,
-                    typeface,
+                    new Typeface(FontFamily, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal),
                     14,
                     Brushes.White,
-                    dpi);
+                    VisualTreeHelper.GetDpi(this).PixelsPerDip);
 
                 double pad = 5.0;
                 double boxW = tipText.Width + pad * 2;
                 double boxH = tipText.Height + pad * 2;
-                double boxX = Math.Clamp(hovered.ScreenPos.X - boxW / 2.0, 4, ActualWidth - boxW - 4);
+                double boxX = Math.Clamp(hovered.ScreenPos.X - boxW / 2.0, 4, Math.Max(4, ActualWidth - boxW - 4));
                 double boxY = Math.Max(4, hovered.ScreenPos.Y - boxH - 10);
 
                 dc.DrawRoundedRectangle(TooltipBgBrush, ringPen, new Rect(boxX, boxY, boxW, boxH), 4, 4);

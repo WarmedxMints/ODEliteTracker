@@ -37,9 +37,9 @@
                                   FontSize="{DynamicResource AppFontLarge}"
                                   Visibility="{Binding CompassSettings.CompassVis, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
                                   Heading="{Binding Heading}"
-                                  TargetHeading="{Binding TargetHeading, FallbackValue=0}"
+                                  TargetHeading="{Binding TargetHeading}"
                                   TargetText="{Binding TargetText}"
-                                  CompassMovementSpeed="{Binding CompassSettings.CurrentSpeed}"
+                                  CardinalPoints="{loc:Text 'N|E|S|W'}"
                                   ForegroundBrush="{DynamicResource Overlay_ForegroundBrush}" />
 
             <Grid Grid.Row="1">
@@ -197,29 +197,6 @@
                                           Width="170"
                                           IsChecked="{Binding CompassSettings.HideInSrv, Mode=TwoWay}"
                                           Style="{DynamicResource EliteStyleCheckBox}" />
-                                <StackPanel Width="340"
-                                            HorizontalAlignment="Center">
-                                    <TextBlock Text="{loc:Text 'Compass Speed In Ship'}"
-                                               Margin="5"
-                                               FontSize="{DynamicResource AppFontSmall}"
-                                               Foreground="{DynamicResource Overlay_HeaderBrush}" />
-                                    <Slider Minimum="0.01"
-                                            Maximum="0.1"
-                                            SmallChange="0.01"
-                                            LargeChange="0.01"
-                                            Margin="5"
-                                            Value="{Binding CompassSettings.SpeedInShip}" />
-                                    <TextBlock Text="{loc:Text 'Compass Speed On Foot/SRV'}"
-                                               Margin="5"
-                                               FontSize="{DynamicResource AppFontSmall}"
-                                               Foreground="{DynamicResource Overlay_HeaderBrush}" />
-                                    <Slider Minimum="0.01"
-                                            Maximum="0.1"
-                                            SmallChange="0.01"
-                                            LargeChange="0.01"
-                                            Margin="5"
-                                            Value="{Binding CompassSettings.SpeedOnFoot}" />
-                                </StackPanel>
                             </WrapPanel>
                         </Grid>
                     </Border>

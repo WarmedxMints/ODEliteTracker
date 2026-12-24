@@ -16,9 +16,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Bookmarks
             BookmarkName = bookmark.BookMarkName;
             Description = bookmark.Description;
             Latitude = bookmark.Latitude;
-            latString = bookmark.Latitude.ToString();
+            latString = bookmark.Latitude.ToString(CultureInfo.InvariantCulture);
             Longitude = bookmark.Longitude;
-            lonString = bookmark.Longitude.ToString();
+            lonString = bookmark.Longitude.ToString(CultureInfo.InvariantCulture);
         }
 
         public BookmarkVM(SystemBodyVM body, double lon, double lat)
@@ -28,9 +28,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Bookmarks
             bodyName = body.BodyName;
             bodyNameLocal = body.BodyNameLocal;
             Latitude = lat;
-            latString = lat.ToString();
+            latString = lat.ToString(CultureInfo.InvariantCulture);
             Longitude = lon;
-            lonString = lat.ToString();
+            lonString = lon.ToString(CultureInfo.InvariantCulture);
         }
 
         public BookmarkVM(BookmarkBody selectedBody)
@@ -50,9 +50,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Bookmarks
             BookmarkName = bookmark.BookmarkName;
             Description = bookmark.Description;
             Latitude = bookmark.Latitude;
-            latString = bookmark.Latitude.ToString();
+            latString = bookmark.Latitude.ToString(CultureInfo.InvariantCulture);
             Longitude = bookmark.Longitude;
-            lonString = bookmark.Longitude.ToString();
+            lonString = bookmark.Longitude.ToString(CultureInfo.InvariantCulture);
             CloneOf = bookmark;
         }
 
@@ -209,9 +209,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Bookmarks
             CloneOf.BookmarkName = BookmarkName;
             CloneOf.Description = Description;
             CloneOf.Latitude = Latitude;
-            CloneOf.latString = Latitude.ToString();
+            CloneOf.latString = Latitude.ToString(CultureInfo.InvariantCulture);
             CloneOf.Longitude = Longitude;
-            CloneOf.lonString = Longitude.ToString();
+            CloneOf.lonString = Longitude.ToString(CultureInfo.InvariantCulture);
         }
     }
 }

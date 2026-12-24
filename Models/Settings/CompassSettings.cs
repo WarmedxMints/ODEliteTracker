@@ -13,7 +13,5 @@
     public sealed class CompassSettings
     {
         public CompassBools Bools { get; set; } = CompassBools.HideWhenNoLongLat | CompassBools.HideTargetWhenNotActive;
-        public double SpeedInShip { get; set; } = 0.03d;
-        public double SpeedOnFoot { get; set; } = 0.05d;
     }
 }

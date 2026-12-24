@@ -270,15 +270,15 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
         private void OnCodexSpeciesUpdated(object? sender, (string genusCodex, GalacticRegions region) genusData)
         {
-            if (genusData.region != SelectedRegion)
-                return;
+            // Whatever region it was in, as All shows every region and data can be sold in a different one
             UpdateSingleGenus(genusData.genusCodex, SelectedRegion);
-            OnPropertyChanged(string.Empty);
+            RecalculateRegionTotals();
         }
 
         private void CheckListDataStore_OnOrganicScanDetailsUpdated(object? sender, EventArgs e)
         {
             UpdateAllGenera(SelectedRegion);
+            RecalculateRegionTotals();
         }
 
         private void UpdateAllGenera(GalacticRegions region)

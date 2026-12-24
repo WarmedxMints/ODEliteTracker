@@ -21,6 +21,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 {
                     state = value;
                     OnPropertyChanged();
+                    OnPropertyChanged(nameof(StateString));
                 }
             }
         }

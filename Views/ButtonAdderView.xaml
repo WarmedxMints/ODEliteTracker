@@ -169,7 +169,7 @@
                                           Margin="5" />
                     
                     <btns:ViewAdderButton Text="{loc:Text 'Exobiology&#10;Checklist'}"
-                                          ButtonIconGeometry="{x:Static controls:AppIcons.Exploration}"
+                                          ButtonIconGeometry="{x:Static controls:AppIcons.Exobiology}"
                                           SideBarButtnVisibilty="Hidden"
                                           CommandParameter="{x:Type exploration:ExoBioCheckListContainer}"
                                           Margin="5" />

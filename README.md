@@ -29,7 +29,7 @@ OD Elite Tracker is not affiliated with [Frontier Developments](https://www.fron
 
 There are two downloads for each release:
 - **Installer** (`ODEliteTracker_v...exe`): the smaller download. It needs the two .NET 10 runtimes below, and installs them for you if they are missing.
-- **Self-contained** (`ODEliteTracker_v..._SelfContained.zip`): a larger download that needs nothing else installed. Unzip it and run `ODEliteTracker.exe`.
+- **Self-contained** (`ODEliteTracker_v..._SelfContained.zip`): a larger download that needs nothing else installed. Unzip it and run `ODEliteTracker.exe`. .NET is built in, so its security fixes only arrive with a new version of the app. Use the installer if you can.
 
 The runtimes are both available from [Microsoft's .NET 10 download page](https://dotnet.microsoft.com/download/dotnet/10.0):
 - .NET Desktop Runtime 10.0 (x64)

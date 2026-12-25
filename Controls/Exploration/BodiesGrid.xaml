@@ -108,6 +108,7 @@
                 </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
             <DataGridTextColumn Header="{loc:Text 'Name'}"
+                                x:Name="NameColumn"
                                 MinWidth="55"
                                 Width="*"
                                 SortMemberPath="BodyNameSorting"
@@ -116,6 +117,7 @@
                                 Binding="{Binding BodyNameLocal}"
                                 IsReadOnly="True" />
             <DataGridTextColumn Header="{loc:Text 'Type'}"
+                                x:Name="TypeColumn"
                                 Width="{StaticResource BodyTypeWidth}"
                                 CellStyle="{StaticResource ExplorationCellLeftContentRightBorder}"
                                 HeaderStyle="{StaticResource DataGridHeaderLeft}"
@@ -126,6 +128,7 @@
                                 Binding="{Binding Type}"
                                 IsReadOnly="True" />
             <DataGridTextColumn Binding="{Binding AtmosphereFormula}"
+                                x:Name="AtmosphereColumn"
                                 Width="{StaticResource AtmosphereForumulaWidth}"
                                 FontSize="{DynamicResource AppFontSmall}"
                                 CanUserResize="False"
@@ -136,6 +139,7 @@
                                              ConverterParameter={x:Static models:BodyInfoDisplay.AtmosphereType}, Mode=OneWay}"
                                 CellStyle="{StaticResource ExplorationCellLeftContentRightBorder}" />
             <DataGridTextColumn Binding="{Binding SurfaceTemp}"
+                                x:Name="TempColumn"
                                 Width="{StaticResource SurfaceTempWidth}"
                                 FontSize="{DynamicResource AppFontSmall}"
                                 CanUserResize="False"
@@ -145,6 +149,7 @@
                                              ConverterParameter={x:Static models:BodyInfoDisplay.SurfaceTemp}, Mode=OneWay}"
                                 CellStyle="{StaticResource ExplorationCellRightContentRightBorder}" />
             <DataGridTextColumn Binding="{Binding SurfacePressure}"
+                                x:Name="PressureColumn"
                                 Width="{StaticResource SurfacePressureWidth}"
                                 FontSize="{DynamicResource AppFontSmall}"
                                 CanUserResize="False"
@@ -343,6 +348,7 @@
                 </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>           
             <DataGridTextColumn Header="{loc:Text 'Distance'}"
+                                x:Name="DistanceColumn"
                                 Width="{StaticResource DistanceWidth}"
                                 CanUserResize="False"
                                 HeaderStyle="{StaticResource DataGridHeaderCenter}"

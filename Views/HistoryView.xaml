@@ -1,5 +1,6 @@
 <UserControl x:Class="ODEliteTracker.Views.HistoryView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:layout="clr-namespace:ODEliteTracker.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -37,7 +38,8 @@
                     Value="0,0,0,8" />
         </Style>
     </UserControl.Resources>
-    <Grid>
+    <Grid layout:Stacked.Rows="3*,Auto,2*"
+          layout:Stacked.Key="History">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="{Binding GridSize[0], Mode=TwoWay}"
                               MinWidth="300" />
@@ -46,7 +48,8 @@
                               MinWidth="250" />
         </Grid.ColumnDefinitions>
 
-        <Border Style="{StaticResource Card}">
+        <Border layout:Stacked.At="0"
+                Style="{StaticResource Card}">
             <DockPanel>
                 <TextBlock Text="{loc:Text 'Journal Log'}"
                            Style="{StaticResource CardHeader}" />
@@ -54,10 +57,12 @@
             </DockPanel>
         </Border>
 
-        <GridSplitter Grid.Column="1"
+        <GridSplitter layout:Stacked.At="1"
+                      Grid.Column="1"
                       Style="{DynamicResource VerticalSpliiter}" />
 
-        <Grid Grid.Column="2">
+        <Grid layout:Stacked.At="2"
+              Grid.Column="2">
             <Grid.RowDefinitions>
                 <RowDefinition Height="{Binding GridSize[2], Mode=TwoWay}"
                                MinHeight="120" />

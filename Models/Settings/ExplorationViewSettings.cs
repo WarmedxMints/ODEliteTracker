@@ -31,7 +31,9 @@ namespace ODEliteTracker.Models.Settings
          * VerticalSplit,
          * ThreeWayHorizontalVertical,
          * ThreeWayVerticalHorizontal,
-         * Fourway
+         * Fourway,
+         * ThreeWayHorizontal,
+         * FourWayHorizontal
          */
         public ExplorationViewMode ViewMode { get; set; } = ExplorationViewMode.Fourway;
         public GridSize GridSize { get; set; } = new()
@@ -76,6 +78,22 @@ namespace ODEliteTracker.Models.Settings
                 new(1, GridUnitType.Star),
             ]
         };
+        /// <summary>On its own as the list above was already saved without these</summary>
+        public GridSize HorizontalGridSize { get; set; } = new()
+        {
+            GridLengths =
+            [
+                //ThreeWayHorizontal top to bottom - 0 to 2
+                new(1.5, GridUnitType.Star),
+                new(1, GridUnitType.Star),
+                new(1, GridUnitType.Star),
+                //FourWayHorizontal top to bottom - 3 to 6
+                new(1.5, GridUnitType.Star),
+                new(1, GridUnitType.Star),
+                new(180, GridUnitType.Pixel),
+                new(1, GridUnitType.Star),
+            ]
+        };
         public GridSize CartoDataGridSize { get; set; } = new()
         {
             GridLengths =
@@ -103,6 +121,16 @@ namespace ODEliteTracker.Models.Settings
             { ExplorationViewMode.ThreeWayHorizontalVertical, [ExplorationControl.CurrentSystem, ExplorationControl.Route, ExplorationControl.BodyInfo, ExplorationControl.None] },
             { ExplorationViewMode.ThreeWayVerticalHorizontal, [ExplorationControl.CurrentSystem, ExplorationControl.Route, ExplorationControl.BodyInfo, ExplorationControl.None] },
             { ExplorationViewMode.Fourway, [ExplorationControl.CurrentSystem, ExplorationControl.ExoView, ExplorationControl.MiniBodyInfo, ExplorationControl.RouteMinimal] },
+            { ExplorationViewMode.ThreeWayHorizontal, DefaultControls(ExplorationViewMode.ThreeWayHorizontal) },
+            { ExplorationViewMode.FourWayHorizontal, DefaultControls(ExplorationViewMode.FourWayHorizontal) },
+        };
+
+        /// <summary>For the views that aren't in settings saved before they were added</summary>
+        private static List<ExplorationControl> DefaultControls(ExplorationViewMode mode) => mode switch
+        {
+            ExplorationViewMode.ThreeWayHorizontal => [ExplorationControl.CurrentSystem, ExplorationControl.ExoView, ExplorationControl.Route, ExplorationControl.None],
+            ExplorationViewMode.FourWayHorizontal => [ExplorationControl.CurrentSystem, ExplorationControl.ExoView, ExplorationControl.MiniBodyInfo, ExplorationControl.RouteMinimal],
+            _ => [ExplorationControl.None, ExplorationControl.None, ExplorationControl.None, ExplorationControl.None],
         };
         public Temperature TemperatureDisplay { get; set; } = Temperature.Kelvin;
         public Pressure PressureUnit { get; set; } = Pressure.Pascal;
@@ -161,7 +189,7 @@ namespace ODEliteTracker.Models.Settings
                 return control[index];
             }
 
-            if (ViewControls.TryAdd(ViewMode, [ExplorationControl.None, ExplorationControl.None, ExplorationControl.None, ExplorationControl.None]))
+            if (ViewControls.TryAdd(ViewMode, DefaultControls(ViewMode)))
             {
                 return ViewControls[ViewMode][index];
             }

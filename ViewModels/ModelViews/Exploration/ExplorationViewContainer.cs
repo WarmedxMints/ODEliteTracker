@@ -211,6 +211,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         public ExplorationControl Control3 { get => ViewSettings.GetControlView(2); set { ViewSettings.SetView(value, 2); OnPropertyChanged(nameof(Control3)); } }
         public ExplorationControl Control4 { get => ViewSettings.GetControlView(3); set { ViewSettings.SetView(value, 3); OnPropertyChanged(nameof(Control4)); } }
         public GridSize GridSize => ViewSettings.GridSize;
+        public GridSize HorizontalGridSize => ViewSettings.HorizontalGridSize;
         public GridSize CartoDataGridSize => ViewSettings.CartoDataGridSize;
         public GridSize ExoDataGridSize => settings.ExoViewSettings.ExoDataGridSize;
         public ExplorationViewMode CurrentMode { get => ViewSettings.ViewMode; set { ViewSettings.ViewMode = value; OnPropertyChanged(nameof(CurrentMode)); } }

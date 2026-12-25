@@ -1,5 +1,6 @@
 ﻿<controls:ODNavigationView  x:Class="ODEliteTracker.Controls.Navigation.NavigationView"
                             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                            xmlns:layout="clr-namespace:ODEliteTracker.Controls"
                             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
                             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
                             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -193,7 +194,8 @@
                 <ScaleTransform ScaleX="{Binding UiScale}"
                                 ScaleY="{Binding UiScale}" />
             </Border.LayoutTransform>
-            <ContentControl Content="{Binding NavigationService.CurrentView, NotifyOnTargetUpdated=True, UpdateSourceTrigger=PropertyChanged}"
+            <ContentControl layout:Stacked.Host="True"
+                            Content="{Binding NavigationService.CurrentView, NotifyOnTargetUpdated=True, UpdateSourceTrigger=PropertyChanged}"
                             Opacity="0.1">
                 <ContentControl.Style>
                     <Style TargetType="{x:Type ContentControl}">

@@ -1,5 +1,6 @@
 ﻿<views:ODWindowBase x:Class="ODEliteTracker.Views.AdditionalWindow"
                     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:layout="clr-namespace:ODEliteTracker.Controls"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -52,7 +53,8 @@
                                     ScaleY="{Binding MainVM.UiScale}" />
                 </Border.LayoutTransform>
                 
-                <ContentControl Content="{Binding Model, UpdateSourceTrigger=PropertyChanged}" />
+                <ContentControl layout:Stacked.Host="True"
+                                Content="{Binding Model, UpdateSourceTrigger=PropertyChanged}" />
 
             </Border>
         </Grid>

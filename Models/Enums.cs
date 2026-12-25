@@ -214,7 +214,9 @@ namespace ODEliteTracker.Models
         VerticalSplit,
         ThreeWayHorizontalVertical,
         ThreeWayVerticalHorizontal,
-        Fourway
+        Fourway,
+        ThreeWayHorizontal,
+        FourWayHorizontal
     }
 
     public enum ExplorationControl

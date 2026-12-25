@@ -22,5 +22,4 @@
     <wpfconverters:CharCollectionContainsConverter x:Key="CharCollectionToBoolConverter" />
     <wpfconverters:EnumToBoolConverter x:Key="EnumToBoolConverter" />
     <wpfconverters:PercentageConverter x:Key="PercentageConverter" />
-    <wpfconverters:DrawerSlideConverter x:Key="DrawerSlideConverter" />
-</ResourceDictionary>
+    <wpfconverters:DrawerSlideConverter x:Key="DrawerSlideConverter" /></ResourceDictionary>

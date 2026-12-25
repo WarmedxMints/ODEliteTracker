@@ -147,8 +147,14 @@
                             <Canvas VerticalAlignment="Center"
                                     Height="20"
                                     Visibility="{Binding IsBody, Converter={StaticResource BoolToVis}}">
+                                <!--Gap in the row colour, so the body reads as indented under its system-->
+                                <Border Canvas.Left="0"
+                                        Canvas.Top="-1"
+                                        Width="18"
+                                        Height="22"
+                                        Background="{DynamicResource ViewBackground}" />
                                 <StackPanel Orientation="Horizontal"
-                                            Canvas.Left="14"
+                                            Canvas.Left="18"
                                             Height="20">
                                     <TextBlock Text="{Binding Body.BodyNameLocal, Mode=OneWay}"
                                                MinWidth="55"

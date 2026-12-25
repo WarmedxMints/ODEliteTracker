@@ -183,21 +183,6 @@
                   HorizontalScrollBarVisibility="Disabled"
                   VerticalScrollBarVisibility="Auto">
             <DataGrid.Resources>
-                <DrawingBrush x:Key="TreeLines"
-                              TileMode="Tile"
-                              Viewport="0,0,18,18"
-                              ViewportUnits="Absolute"
-                              Viewbox="0,0,18,18"
-                              ViewboxUnits="Absolute"
-                              Opacity="0.4">
-                    <DrawingBrush.Drawing>
-                        <GeometryDrawing Brush="{DynamicResource PrimaryForeground}">
-                            <GeometryDrawing.Geometry>
-                                <RectangleGeometry Rect="8,0,1,18" />
-                            </GeometryDrawing.Geometry>
-                        </GeometryDrawing>
-                    </DrawingBrush.Drawing>
-                </DrawingBrush>
                 <odmvvm:WpfBindingProxy x:Key="proxy"
                                         Data="{Binding }" />
             </DataGrid.Resources>
@@ -256,9 +241,10 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal">
-                                <!--One line for each level the body is down-->
+                                <!--Gap in the row colour, one step per level the body is down-->
                                 <Border Width="{Binding Indent}"
-                                        Background="{StaticResource TreeLines}" />
+                                        Height="22"
+                                        Background="{DynamicResource ViewBackground}" />
                                 <Grid Width="24"
                                       Visibility="{Binding Data.BodyDisplayOptions, 
                                         Source={StaticResource proxy},

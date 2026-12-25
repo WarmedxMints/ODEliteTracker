@@ -23,7 +23,12 @@
             <TabItem Header="{loc:Text 'Session'}"
                      Style="{DynamicResource HeaderStyleTabItem}"
                      Tag="{x:Static viewmodels:CommanderLogTab.Session}">
-                <logs:SessionLogControl />
+                <logs:SessionLogControl DataContext="{Binding Session}" />
+            </TabItem>
+            <TabItem Header="{loc:Text 'Previous Sessions'}"
+                     Style="{DynamicResource HeaderStyleTabItem}"
+                     Tag="{x:Static viewmodels:CommanderLogTab.History}">
+                <logs:SessionHistoryControl DataContext="{Binding History}" />
             </TabItem>
             <TabItem Header="{loc:Text 'Flight Log'}"
                      Style="{DynamicResource HeaderStyleTabItem}"

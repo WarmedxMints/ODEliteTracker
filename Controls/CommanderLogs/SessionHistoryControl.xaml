@@ -1,0 +1,101 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.CommanderLogs.SessionHistoryControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
+             xmlns:logs="clr-namespace:ODEliteTracker.Controls.CommanderLogs"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels.ModelViews.CommanderLogs"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewmodels:SessionHistoryVM}"
+             FontSize="{DynamicResource AppFontRegular}"
+             Foreground="{DynamicResource PrimaryForeground}"
+             UseLayoutRounding="True"
+             d:DesignHeight="900"
+             d:DesignWidth="1850">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ODEliteTracker;component/Controls/CommanderLogs/LogStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="DateCell"
+                   TargetType="{x:Type TextBlock}"
+                   BasedOn="{StaticResource Cell}">
+                <Setter Property="ToolTip"
+                        Value="{Binding GameTime}" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="430" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource Card}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <DockPanel Margin="0,0,0,8">
+                    <TextBlock Text="{loc:Text 'Search:'}"
+                               VerticalAlignment="Center"
+                               Margin="5,0,8,0" />
+                    <TextBox Text="{Binding Sessions.SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="{loc:Text 'Searches the dates, ships and game modes'}"
+                             Style="{DynamicResource EliteTextBox}"
+                             Height="28"
+                             VerticalContentAlignment="Center" />
+                </DockPanel>
+                <DataGrid Grid.Row="1"
+                          ItemsSource="{Binding Sessions.Rows}"
+                          SelectedItem="{Binding Selected}"
+                          SelectionMode="Single"
+                          CanUserSortColumns="True"
+                          Style="{StaticResource LogGrid}">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="{x:Type DataGridRow}"
+                               BasedOn="{StaticResource LogGridRow}">
+                            <Style.Triggers>
+                                <Trigger Property="IsSelected"
+                                         Value="True">
+                                    <Setter Property="Background"
+                                            Value="{DynamicResource SelectedBuildBackground}" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                    <DataGridTextColumn Header="{loc:Text 'Date'}"
+                                        Width="140"
+                                        SortMemberPath="Time"
+                                        Binding="{Binding DisplayTime, Mode=OneWay}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                        ElementStyle="{StaticResource DateCell}" />
+                    <DataGridTextColumn Header="{loc:Text 'Ship'}"
+                                        Width="*"
+                                        Binding="{Binding Ship, Mode=OneWay}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                        ElementStyle="{StaticResource Cell}" />
+                    <DataGridTextColumn Header="{loc:Text 'Time Played'}"
+                                        Width="105"
+                                        SortMemberPath="Length"
+                                        Binding="{Binding DisplayLength, Mode=OneWay}"
+                                        HeaderStyle="{DynamicResource DataGridHeaderRight}"
+                                        ElementStyle="{DynamicResource DataGridElementRightMargin}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock Grid.Row="1"
+                           Text="{loc:Text 'No sessions to show'}"
+                           Style="{StaticResource EmptyText}"
+                           Visibility="{Binding Sessions.IsEmpty, Converter={StaticResource BoolToVis}}" />
+                <TextBlock Grid.Row="2"
+                           Text="{Binding Sessions.Status}"
+                           Margin="5,8,0,0" />
+            </Grid>
+        </Border>
+        <logs:SessionLogControl Grid.Column="1"
+                                DataContext="{Binding Log}" />
+    </Grid>
+</UserControl>

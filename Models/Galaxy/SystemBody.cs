@@ -49,6 +49,11 @@ namespace ODEliteTracker.Models.Galaxy
         public double StellarMass { get; private set; }
         public double SurfaceGravity { get; private set; }
         public double SurfacePressure { get; private set; }
+        /// <summary>
+        /// Volcanic moons like Io. The journal gives the gas but no description, and the game doesn't count it as an atmosphere.
+        /// These have 4 pascals at most, where the thinnest real ones have 100.
+        /// </summary>
+        public bool HasTraceAtmosphere => AtmosphereType == AtmosphereClass.SulphurDioxide && SurfacePressure < 50;
         public double SurfaceTemp { get; private set; }
         public TerraformState TerraformState { get; private set; }
         public bool TidalLock { get; private set; }

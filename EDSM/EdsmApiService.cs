@@ -155,6 +155,9 @@ namespace ODEliteTracker.Services
             }
         }
 
+        /// <summary>Whether EDSM asks not to be sent it.</summary>
+        public bool IsDiscarded(string eventName) => _discardedEvents.Contains(eventName);
+
         public void ProcessJournalEvent(JObject rawEvent, bool isLive)
         {
             var eventName = rawEvent.Value<string>("event");
@@ -371,17 +374,18 @@ namespace ODEliteTracker.Services
             }
         }
 
-        public async Task<DateTime?> StreamAndUploadHistoryAsync(Func<Func<JournalEntry, Task>, Task> streamSource, Action<DateTime>? onBatchSynced = null, CancellationToken ct = default)
+        /// <param name="sentUntilUtc">What is before this is only read for where the commander is, and in what.</param>
+        /// <returns>False if it stopped before the end.</returns>
+        public async Task<bool> StreamAndUploadHistoryAsync(Func<Func<JournalEntry, Task>, Task> streamSource, DateTime sentUntilUtc, Action<DateTime>? onBatchSynced = null, CancellationToken ct = default)
         {
             if (!IsEnabled)
-                return null;
+                return false;
 
             await EnsureDiscardListLoadedAsync(ct);
 
             var currentBatch = new JArray();
             string batchGameVersion = _gameVersion;
             string batchGameBuild = _gameBuild;
-            DateTime? lastUploadedTimestamp = null;
             DateTime newestInBatch = DateTime.MinValue;
             int totalUploaded = 0;
             var gameState = new EdsmGameState();
@@ -398,10 +402,9 @@ namespace ODEliteTracker.Services
                     throw new InvalidOperationException("EDSM batch upload failed; aborting remaining history sync.");
 
                 totalUploaded += currentBatch.Count;
-                lastUploadedTimestamp = newestInBatch;
                 currentBatch.Clear();
 
-                onBatchSynced?.Invoke(lastUploadedTimestamp.Value);
+                onBatchSynced?.Invoke(newestInBatch);
                 var eventsText = totalUploaded == 1 ? "event" : "events";
                 _appLog.Activity(LogCategory, $"Synced {totalUploaded:N0} historical {eventsText}");
 
@@ -444,6 +447,9 @@ namespace ODEliteTracker.Services
                     if (!isNonMainGame)
                         gameState.Update(raw, onCrew);
 
+                    if (entry.TimeStamp <= sentUntilUtc)
+                        return;
+
                     if (onCrew || isNonMainGame || string.IsNullOrEmpty(batchGameVersion) || !JournalUploadRules.IsLiveGameVersion(batchGameVersion))
                         return;
 
@@ -465,9 +471,10 @@ namespace ODEliteTracker.Services
             catch (InvalidOperationException)
             {
                 // Stopped early due to API error/rate limit; watermark already saved up to last good batch
+                return false;
             }
 
-            return lastUploadedTimestamp;
+            return true;
         }
 
         private async Task<bool> PostHistoryBatchAsync(JArray batch, string gameVersion, string gameBuild, CancellationToken ct)

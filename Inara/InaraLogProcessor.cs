@@ -1,5 +1,6 @@
 ﻿using EliteJournalReader;
 using Newtonsoft.Json.Linq;
+using ODEliteTracker.Database;
 using ODEliteTracker.Extensions;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
@@ -9,7 +10,7 @@ using System.IO;
 
 namespace ODEliteTracker.Inara
 {
-    public sealed class InaraLogProcessor : LogProcessorBase, IAsyncDisposable
+    public sealed partial class InaraLogProcessor : LogProcessorBase, IAsyncDisposable
     {
         private struct SessionContext
         {
@@ -28,7 +29,7 @@ namespace ODEliteTracker.Inara
 
         private readonly IManageJournalEvents journalManager;
         private readonly InaraApiService _inaraService;
-        private readonly IODDatabaseProvider _database;
+        private readonly ODEliteTrackerDatabaseProvider _database;
         private readonly AppLogService appLog;
         private readonly TimeSpan _eventAgeLimit = TimeSpan.FromMinutes(5);
         private volatile bool _isHistorySyncRunning;
@@ -125,7 +126,7 @@ namespace ODEliteTracker.Inara
         {
             this.journalManager = journalManager;
             _inaraService = inaraService;
-            _database = database;
+            _database = (ODEliteTrackerDatabaseProvider)database;
             this.appLog = appLog;
             _inaraService.OnLiveBatchUploaded = syncedUtc =>
             {
@@ -162,6 +163,7 @@ namespace ODEliteTracker.Inara
 
             var raw = evt.OriginalEvent;
             UpdateSessionContext(ref _liveContext, evt.EventType, raw);
+            KeepFleetEntry(evt);
 
             if (_liveContext.IsNonMainGame)
                 return;
@@ -221,6 +223,8 @@ namespace ODEliteTracker.Inara
             {
                 KnownRanks = new(StringComparer.OrdinalIgnoreCase)
             };
+            CancelFleetUpload();
+            ForgetFleetEntries();
             _inaraService.ResetState();
             _currentCommander = journalManager.SelectedCommander;
             // Stop the previous commander's sync before the account it uploads to is changed
@@ -248,6 +252,7 @@ namespace ODEliteTracker.Inara
 
         public async ValueTask DisposeAsync()
         {
+            CancelFleetUpload();
             await _inaraService.FlushAsync(TimeSpan.FromSeconds(3));
             _historySyncCts?.Cancel();
             _historySyncCts?.Dispose();
@@ -306,7 +311,7 @@ namespace ODEliteTracker.Inara
                     ctx.IsTaxiShuttle = taxi && !dropship;
                     // Getting into an SRV has the SRV's ID, not the ship's
                     bool srv = raw["SRV"].GetBool() ?? false;
-                    if (raw["ID"].GetLong() is long embarkShipId && embarkShipId > 0 && !taxi && !dropship && !srv)
+                    if (raw["ID"].GetLong() is long embarkShipId && embarkShipId >= 0 && !taxi && !dropship && !srv)
                         ctx.ShipId = embarkShipId;
                     break;
                 case JournalTypeEnum.Disembark:
@@ -543,8 +548,8 @@ namespace ODEliteTracker.Inara
         private void EnqueueSellShipOnRebuy(Action<string, DateTime, JObject> sink, DateTime ts, JObject raw)
         {
             var shipType = raw["ShipType"]?.Value<string>()?.ToLowerInvariant();
-            long shipId = raw["SellShipID"].GetLong() ?? 0;
-            if (!IsPlayerShip(shipType) || shipId <= 0)
+            long shipId = raw["SellShipID"].GetLong() ?? -1;
+            if (!IsPlayerShip(shipType) || shipId < 0)
                 return;
 
             sink("delCommanderShip", ts, new JObject
@@ -567,7 +572,7 @@ namespace ODEliteTracker.Inara
             if (!ctx.IsCrew)
             {
                 if (!string.IsNullOrEmpty(ctx.ShipType)) data["shipType"] = ctx.ShipType;
-                if (ctx.ShipId > 0) data["shipGameID"] = ctx.ShipId;
+                if (ctx.ShipId >= 0) data["shipGameID"] = ctx.ShipId;
             }
 
             sink("addCommanderTravelCarrierJump", ts, data);
@@ -599,7 +604,7 @@ namespace ODEliteTracker.Inara
             if (!ctx.IsCrew && !ctx.IsTaxiShuttle && !ctx.IsTaxiDropship)
             {
                 if (!string.IsNullOrEmpty(ctx.ShipType)) data["shipType"] = ctx.ShipType;
-                if (ctx.ShipId > 0) data["shipGameID"] = ctx.ShipId;
+                if (ctx.ShipId >= 0) data["shipGameID"] = ctx.ShipId;
             }
             AppendTaxiFlags(data, ctx);
             sink("addCommanderTravelLand", ts, data);
@@ -874,8 +879,8 @@ namespace ODEliteTracker.Inara
                 foreach (var s in shipsHere.OfType<JObject>())
                 {
                     var shipType = s["ShipType"]?.Value<string>()?.ToLowerInvariant();
-                    long shipId = s["ShipID"].GetLong() ?? 0;
-                    if (!IsPlayerShip(shipType) || shipId <= 0) continue;
+                    long shipId = s["ShipID"].GetLong() ?? -1;
+                    if (!IsPlayerShip(shipType) || shipId < 0) continue;
 
                     var data = new JObject
                     {
@@ -898,8 +903,8 @@ namespace ODEliteTracker.Inara
                 foreach (var s in shipsRemote.OfType<JObject>())
                 {
                     var shipType = s["ShipType"]?.Value<string>()?.ToLowerInvariant();
-                    long shipId = s["ShipID"].GetLong() ?? 0;
-                    if (!IsPlayerShip(shipType) || shipId <= 0) continue;
+                    long shipId = s["ShipID"].GetLong() ?? -1;
+                    if (!IsPlayerShip(shipType) || shipId < 0) continue;
 
                     var data = new JObject
                     {
@@ -952,8 +957,8 @@ namespace ODEliteTracker.Inara
             if (ctx.IsCrew) return;
 
             var shipType = raw["Ship"]?.Value<string>()?.ToLowerInvariant();
-            long shipId = raw["ShipID"].GetLong() ?? 0;
-            if (!IsPlayerShip(shipType) || shipId <= 0) return;
+            long shipId = raw["ShipID"].GetLong() ?? -1;
+            if (!IsPlayerShip(shipType) || shipId < 0) return;
 
             var data = new JObject
             {
@@ -976,8 +981,8 @@ namespace ODEliteTracker.Inara
                 return;
 
             var shipType = raw["ShipType"]?.Value<string>()?.ToLowerInvariant();
-            long shipId = raw["ShipID"].GetLong() ?? 0;
-            if (!IsPlayerShip(shipType) || shipId <= 0)
+            long shipId = raw["ShipID"].GetLong() ?? -1;
+            if (!IsPlayerShip(shipType) || shipId < 0)
                 return;
 
             // Ensure the ship exists in Inara's fleet first (setCommanderShip auto-adds if missing, whereas setCommanderShipTransfer does not)
@@ -1074,7 +1079,7 @@ namespace ODEliteTracker.Inara
             if (!ctx.IsCrew && !ctx.IsTaxiShuttle && !ctx.IsTaxiDropship)
             {
                 if (!string.IsNullOrEmpty(ctx.ShipType)) data["shipType"] = ctx.ShipType;
-                if (ctx.ShipId > 0) data["shipGameID"] = ctx.ShipId;
+                if (ctx.ShipId >= 0) data["shipGameID"] = ctx.ShipId;
             }
             AppendTaxiFlags(data, ctx);
             sink("addCommanderTravelFSDJump", ts, data);
@@ -1093,7 +1098,7 @@ namespace ODEliteTracker.Inara
             if (!ctx.IsCrew && !ctx.IsTaxiShuttle && !ctx.IsTaxiDropship)
             {
                 if (!string.IsNullOrEmpty(ctx.ShipType)) data["shipType"] = ctx.ShipType;
-                if (ctx.ShipId > 0) data["shipGameID"] = ctx.ShipId;
+                if (ctx.ShipId >= 0) data["shipGameID"] = ctx.ShipId;
             }
             AppendTaxiFlags(data, ctx);
             sink("addCommanderTravelDock", ts, data);
@@ -1229,8 +1234,8 @@ namespace ODEliteTracker.Inara
 
             // If the old ship was stored at the current station, record its docked location
             var storeOldShip = raw["StoreOldShip"]?.Value<string>()?.ToLowerInvariant();
-            long storeShipId = raw["StoreShipID"].GetLong() ?? 0;
-            if (IsPlayerShip(storeOldShip) && storeShipId > 0)
+            long storeShipId = raw["StoreShipID"].GetLong() ?? -1;
+            if (IsPlayerShip(storeOldShip) && storeShipId >= 0)
             {
                 var oldData = new JObject
                 {
@@ -1245,8 +1250,8 @@ namespace ODEliteTracker.Inara
 
             // If the old ship was sold during the swap, remove it from the fleet
             var sellOldShip = raw["SellOldShip"]?.Value<string>()?.ToLowerInvariant();
-            long sellShipId = raw["SellShipID"].GetLong() ?? 0;
-            if (IsPlayerShip(sellOldShip) && sellShipId > 0)
+            long sellShipId = raw["SellShipID"].GetLong() ?? -1;
+            if (IsPlayerShip(sellOldShip) && sellShipId >= 0)
             {
                 sink("delCommanderShip", ts, new JObject
                 {
@@ -1265,8 +1270,8 @@ namespace ODEliteTracker.Inara
                 return;
 
             var shipType = raw["Ship"]?.Value<string>()?.ToLowerInvariant() ?? raw["ShipType"]?.Value<string>()?.ToLowerInvariant();
-            long shipId = raw["ShipID"].GetLong() ?? 0;
-            if (!IsPlayerShip(shipType) || shipId <= 0)
+            long shipId = raw["ShipID"].GetLong() ?? -1;
+            if (!IsPlayerShip(shipType) || shipId < 0)
                 return;
 
             var data = new JObject { ["shipType"] = shipType, ["shipGameID"] = shipId, ["isCurrentShip"] = true };
@@ -1289,12 +1294,12 @@ namespace ODEliteTracker.Inara
             if (ctx.IsCrew)
                 return;
             var shipType = raw["Ship"]?.Value<string>()?.ToLowerInvariant();
-            long shipId = raw["ShipID"].GetLong() ?? 0;
-            if (!IsPlayerShip(shipType) || shipId <= 0)
+            long shipId = raw["ShipID"].GetLong() ?? -1;
+            if (!IsPlayerShip(shipType) || shipId < 0)
                 return;
 
             EnqueueShipInfo(sink, ts, raw, ctx);
-            if (string.IsNullOrEmpty(shipType) || shipId <= 0 || raw["Modules"] is not JArray modules)
+            if (string.IsNullOrEmpty(shipType) || shipId < 0 || raw["Modules"] is not JArray modules)
                 return;
 
             var loadout = new JArray();
@@ -1454,8 +1459,8 @@ namespace ODEliteTracker.Inara
             if (ctx.IsCrew) return;
 
             var shipType = raw["ShipType"]?.Value<string>()?.ToLowerInvariant();
-            long shipId = raw["ShipID"].GetLong() ?? 0;
-            if (!IsPlayerShip(shipType) || shipId <= 0)
+            long shipId = raw["NewShipID"].GetLong() ?? -1;
+            if (!IsPlayerShip(shipType) || shipId < 0)
                 return;
 
             sink("addCommanderShip", ts, new JObject
@@ -1470,8 +1475,8 @@ namespace ODEliteTracker.Inara
             if (ctx.IsCrew) return;
 
             var storeOldShip = raw["StoreOldShip"]?.Value<string>()?.ToLowerInvariant();
-            long storeShipId = raw["StoreShipID"].GetLong() ?? 0;
-            if (IsPlayerShip(storeOldShip) && storeShipId > 0)
+            long storeShipId = raw["StoreShipID"].GetLong() ?? -1;
+            if (IsPlayerShip(storeOldShip) && storeShipId >= 0)
             {
                 var oldData = new JObject
                 {
@@ -1485,8 +1490,8 @@ namespace ODEliteTracker.Inara
             }
 
             var sellOldShip = raw["SellOldShip"]?.Value<string>()?.ToLowerInvariant();
-            long sellShipId = raw["SellShipID"].GetLong() ?? 0;
-            if (IsPlayerShip(sellOldShip) && sellShipId > 0)
+            long sellShipId = raw["SellShipID"].GetLong() ?? -1;
+            if (IsPlayerShip(sellOldShip) && sellShipId >= 0)
             {
                 sink("delCommanderShip", ts, new JObject
                 {
@@ -1499,8 +1504,8 @@ namespace ODEliteTracker.Inara
         private void EnqueueShipyardSell(Action<string, DateTime, JObject> sink, DateTime ts, JObject raw)
         {
             var shipType = raw["ShipType"]?.Value<string>()?.ToLowerInvariant();
-            long shipId = raw["SellShipID"].GetLong() ?? 0;
-            if (!string.IsNullOrEmpty(shipType) && shipId > 0)
+            long shipId = raw["SellShipID"].GetLong() ?? -1;
+            if (!string.IsNullOrEmpty(shipType) && shipId >= 0)
                 sink("delCommanderShip", ts, new JObject { ["shipType"] = shipType, ["shipGameID"] = shipId });
         }
         private void EnqueueMissionAccepted(Action<string, DateTime, JObject> sink, DateTime ts, JObject raw, SessionContext ctx)
@@ -1789,7 +1794,15 @@ namespace ODEliteTracker.Inara
             {
                 try
                 {
-                    await SyncMissedHistoryAsync(target, ct);
+                    await _historyUploadLock.WaitAsync(ct);
+                    try
+                    {
+                        await SyncMissedHistoryAsync(target, ct);
+                    }
+                    finally
+                    {
+                        _historyUploadLock.Release();
+                    }
                 }
                 catch (OperationCanceledException) { }
                 catch (Exception ex)

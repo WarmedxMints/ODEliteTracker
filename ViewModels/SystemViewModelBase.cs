@@ -37,12 +37,16 @@ namespace ODEliteTracker.ViewModels
         private readonly Dictionary<ulong, SpanshSystem?> spanshSystems = [];
         /// <summary>Those Spansh couldn't be reached for, so going back to one tries again.</summary>
         private readonly HashSet<ulong> failedSystems = [];
+        /// <summary>Only what EDSM has, for when the user would rather see that.</summary>
+        private readonly Dictionary<ulong, SpanshSystem> edsmSystems = [];
 
         private StarSystem? system;
         private List<SystemBody> bodies = [];
         private int loadId;
         private int searchId;
         private bool spanshFailed;
+        /// <summary>Why EDSM isn't being shown after it was asked for.</summary>
+        private string edsmNote = string.Empty;
 
         protected SystemViewModelBase(SharedDataStore sharedData, SpanshClient spanshClient, EdsmSystemSearch edsm, NotificationService notificationService)
         {
@@ -112,6 +116,29 @@ namespace ODEliteTracker.ViewModels
                     CommandManager.InvalidateRequerySuggested();
             }
         }
+
+        private bool useEdsm;
+        /// <summary>
+        /// Show EDSM's bodies in place of Spansh's, for when those look wrong. The user's own scans still come first.
+        /// Only for the system being looked at.
+        /// </summary>
+        public bool UseEdsm
+        {
+            get => useEdsm;
+            set
+            {
+                if (useEdsm == value || system is not { } current)
+                    return;
+
+                useEdsm = value;
+                edsmNote = string.Empty;
+                OnPropertyChanged();
+                _ = LoadAsync(current.Address, current.Name);
+            }
+        }
+
+        /// <summary>False when all of it is from the user's own scans, as the websites make no difference then.</summary>
+        public bool CanUseEdsm => UseEdsm || bodies.Exists(x => x.ScanState == ScanState.SpanshDumpApi);
 
         private string searchText = string.Empty;
         public string SearchText
@@ -271,6 +298,7 @@ namespace ODEliteTracker.ViewModels
             }
 
             loadId++;
+            ResetEdsm();
             SetSystem(null, null);
             Status = string.Empty;
             Message = Loc.Get("Your current system is not known yet");
@@ -279,6 +307,8 @@ namespace ODEliteTracker.ViewModels
         private async Task LoadAsync(ulong address, string name)
         {
             var id = ++loadId;
+            if (address != SystemKey)
+                ResetEdsm();
             var known = sharedData.Systems.GetValueOrDefault(address);
             var spansh = spanshSystems.GetValueOrDefault(address);
 
@@ -300,7 +330,73 @@ namespace ODEliteTracker.ViewModels
                 SetSystem(known ?? CreateSystem(address, name, spansh), spansh);
             }
 
+            if (UseEdsm && !edsmSystems.ContainsKey(address))
+            {
+                Status = Loc.Format($"Getting {name} from EDSM");
+                var note = await GetFromEdsmAsync(address);
+
+                if (IsDisposed || id != loadId)
+                    return;
+
+                if (note.Length > 0)
+                {
+                    useEdsm = false;
+                    edsmNote = note;
+                    OnPropertyChanged(nameof(UseEdsm));
+                }
+                known = sharedData.Systems.GetValueOrDefault(address);
+                SetSystem(known ?? CreateSystem(address, name, spansh), spansh);
+            }
+
             UpdateStatus(name);
+        }
+
+        private void ResetEdsm()
+        {
+            edsmNote = string.Empty;
+            if (!useEdsm)
+                return;
+
+            useEdsm = false;
+            OnPropertyChanged(nameof(UseEdsm));
+        }
+
+        /// <returns>What to tell the user if there is nothing to show from it, or empty.</returns>
+        private async Task<string> GetFromEdsmAsync(ulong address)
+        {
+            try
+            {
+                if (await edsm.GetBodiesAsync(address) is not { } found)
+                    return Loc.Get("EDSM has no bodies here");
+
+                edsmSystems[address] = found;
+                return string.Empty;
+            }
+            catch (Exception ex)
+            {
+                logger.Warn(ex, "Failed to get a system from EDSM");
+                return Loc.Get("EDSM could not be reached");
+            }
+        }
+
+        /// <summary>
+        /// What fills in for the user's own scans. EDSM doesn't have barycentres, so any Spansh knows are kept,
+        /// or pairs would have nothing to say how far out they are.
+        /// </summary>
+        private SpanshSystem? GetShownSystem(ulong address, SpanshSystem? spansh)
+        {
+            if (!UseEdsm || !edsmSystems.TryGetValue(address, out var found))
+                return spansh;
+
+            var known = found.Bodies.Select(x => x.BodyId).ToHashSet();
+            return new()
+            {
+                Id64 = found.Id64,
+                Name = found.Name,
+                BodyCount = found.BodyCount,
+                HasPosition = false,
+                Bodies = [.. found.Bodies, .. spansh?.Bodies.Where(x => x.Type == "Barycentre" && !known.Contains(x.BodyId)) ?? []],
+            };
         }
 
         private StarSystem? CreateSystem(ulong address, string name, SpanshSystem? spansh)
@@ -375,7 +471,7 @@ namespace ODEliteTracker.ViewModels
         {
             var changed = newSystem?.Address != system?.Address;
             system = newSystem;
-            bodies = newSystem is null ? [] : SystemMapHelper.MergeBodies(newSystem, spansh);
+            bodies = newSystem is null ? [] : SystemMapHelper.MergeBodies(newSystem, GetShownSystem(newSystem.Address, spansh));
 
             if (changed)
             {
@@ -386,6 +482,7 @@ namespace ODEliteTracker.ViewModels
             }
 
             MapBodies = CreateMapBodies(bodies, spansh);
+            OnPropertyChanged(nameof(CanUseEdsm));
             OnBodiesChanged();
         }
 
@@ -419,6 +516,8 @@ namespace ODEliteTracker.ViewModels
             var missingSpansh = failedSystems.Contains(SystemKey);
             if (missingSpansh && !HasAllBodies())
                 parts.Add(Loc.Get("Spansh could not be reached"));
+            if (edsmNote.Length > 0)
+                parts.Add(edsmNote);
 
             Status = string.Join(", ", parts);
             Message = count > 0

@@ -72,6 +72,8 @@ namespace ODEliteTracker.ViewModels
             ResetDataBaseCommand = new ODAsyncRelayCommand<Window?>(OnResetDataBase);
             CAPIButtonCommand = new ODAsyncRelayCommand(OnCAPIButtonPressed, () => CAPISate is not (State.AwaitingCallback or State.Cooldown));
             VerifyEdsmCommand = new ODAsyncRelayCommand(OnVerifyEdsm, () => SelectedCommander is { IsLegacy: false, IsVerifyingEdsm: false });
+            SendEdsmCommand = new ODAsyncRelayCommand(OnSendEdsm, () => SelectedCommander is { CanUseEdsm: true } cmdr && cmdr.Id == settings.SelectedCommanderID);
+            SendInaraCommand = new ODAsyncRelayCommand(OnSendInara, () => SelectedCommander is { CanUseInara: true } cmdr && cmdr.Id == settings.SelectedCommanderID);
             VerifyInaraCommand = new ODAsyncRelayCommand(VerifyInaraAsync, () => SelectedCommander is { IsVerifyingInara: false });
 
             EditThemesCommand = new ODRelayCommand((_) => navigationService.NavigateTo<ThemesViewModel>());
@@ -345,6 +347,8 @@ namespace ODEliteTracker.ViewModels
             {
                 selectedCommander = value;
                 ((ODAsyncRelayCommand)VerifyEdsmCommand).RaiseCanExecuteChanged();
+                ((ODAsyncRelayCommand)SendEdsmCommand).RaiseCanExecuteChanged();
+                ((ODAsyncRelayCommand)SendInaraCommand).RaiseCanExecuteChanged();
                 OnPropertyChanged(nameof(SelectedCommander));
             }
         }
@@ -395,6 +399,9 @@ namespace ODEliteTracker.ViewModels
         public ICommand ResetDataBaseCommand { get; }
         public ICommand CAPIButtonCommand { get; }
         public ICommand VerifyEdsmCommand { get; }
+        /// <summary>Only for the commander in use, as that is whose account is being sent to.</summary>
+        public ICommand SendEdsmCommand { get; }
+        public ICommand SendInaraCommand { get; }
         public ICommand VerifyInaraCommand { get; }
         public ICommand CopyWebAddressCommand { get; }
         public ICommand OpenWebAddressCommand { get; }
@@ -672,6 +679,19 @@ namespace ODEliteTracker.ViewModels
                     SelectedCommander.IsVerifyingEdsm = false;
             }
         }
+
+        private async Task OnSendEdsm()
+        {
+            if (SelectedCommander is { } commander && !await edsmLogProcessor.AskAsync(commander.Id))
+                commander.EdsmVerificationMessage = Loc.Get("Enter and verify an EDSM API Key first.");
+        }
+
+        private async Task OnSendInara()
+        {
+            if (SelectedCommander is { } commander)
+                commander.InaraVerificationMessage = await inaraLogProcessor.SendFleetAsync(commander.Id, x => commander.InaraVerificationMessage = x);
+        }
+
         private void OnCopyWebAddress(object? obj) => ODMVVM.Helpers.OperatingSystem.SetStringToClipboard(webServer.GetShareUrl());
 
         private void OnOpenWebAddress(object? obj) => ODMVVM.Helpers.OperatingSystem.OpenUrl(webServer.GetShareUrl());

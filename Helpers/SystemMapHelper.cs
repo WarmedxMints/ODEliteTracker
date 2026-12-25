@@ -104,7 +104,7 @@ namespace ODEliteTracker.Helpers
                     Gravity = body.SurfaceGravity,
                     Landable = body.Landable,
                     // Spansh leaves this blank for Earth-likes
-                    HasAtmosphere = type == MapBodyType.EarthLike || body.AtmosphereType is not AtmosphereClass.None and not AtmosphereClass.NoAtmosphere and not AtmosphereClass.Unknown,
+                    HasAtmosphere = type == MapBodyType.EarthLike || !body.HasTraceAtmosphere && body.AtmosphereType is not AtmosphereClass.None and not AtmosphereClass.NoAtmosphere and not AtmosphereClass.Unknown,
                     Terraformable = body.Terraformable,
                     IsGeological = body.Volcanism != Volcanism.None || body.GeoSignalCount > 0,
                     IsBiological = body.BioSignalCount > 0,

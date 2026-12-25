@@ -271,6 +271,7 @@
                                                       MaxWidth="280"
                                                       MinWidth="90" />
                                     <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="200*" />
                                 </Grid.ColumnDefinitions>
 
@@ -321,7 +322,18 @@
                                         Command="{Binding VerifyEdsmCommand}"
                                         Margin="0,0,12,0" />
 
-                                <TextBlock Grid.Column="5"
+                                <Button Grid.Column="5"
+                                        Content="{loc:Text 'Send History'}"
+                                        ToolTip="{loc:Text 'Choose how much of your journals to send to EDSM. Only for the commander you are using'}"
+                                        ToolTipService.ShowOnDisabled="True"
+                                        Height="40"
+                                        Width="140"
+                                        VerticalAlignment="Center"
+                                        Style="{DynamicResource EliteStyleButton}"
+                                        Command="{Binding SendEdsmCommand}"
+                                        Margin="0,0,12,0" />
+
+                                <TextBlock Grid.Column="6"
                                            Text="{Binding SelectedCommander.EdsmVerificationMessage}"
                                            Foreground="{DynamicResource PrimaryForeground}"
                                            VerticalAlignment="Center"
@@ -342,6 +354,7 @@
                                     <ColumnDefinition Width="280*"
                                                       MaxWidth="280"
                                                       MinWidth="90" />
+                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="200*" />
                                 </Grid.ColumnDefinitions>
@@ -394,7 +407,18 @@
                                         Command="{Binding VerifyInaraCommand}"
                                         Margin="0,0,12,0" />
 
-                                <TextBlock Grid.Column="5"
+                                <Button Grid.Column="5"
+                                        Content="{loc:Text 'Send Ships'}"
+                                        ToolTip="{loc:Text 'Send all your ships with their loadouts, and your stored modules, to Inara. Only for the commander you are using'}"
+                                        ToolTipService.ShowOnDisabled="True"
+                                        Height="40"
+                                        Width="140"
+                                        VerticalAlignment="Center"
+                                        Style="{DynamicResource EliteStyleButton}"
+                                        Command="{Binding SendInaraCommand}"
+                                        Margin="0,0,12,0" />
+
+                                <TextBlock Grid.Column="6"
                                            Text="{Binding SelectedCommander.InaraVerificationMessage}"
                                            Foreground="{DynamicResource PrimaryForeground}"
                                            VerticalAlignment="Center"

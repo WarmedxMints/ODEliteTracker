@@ -120,6 +120,10 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
                 yield return new(Loc.Get("Atmosphere"), body.AtmosphereType == AtmosphereClass.EarthLike || mapBody.Type == MapBodyType.EarthLike ? Loc.Get("Earth-Like") : body.AtmosphereType.GetText());
                 yield return new(Loc.Get("Pressure"), GetPressure(body.SurfacePressure));
             }
+            else if (body.HasTraceAtmosphere)
+            {
+                yield return new(Loc.Get("Atmosphere"), Loc.Format($"{body.AtmosphereType.GetText()} (trace)"));
+            }
             if (body.Volcanism != Volcanism.None)
                 yield return new(Loc.Get("Volcanism"), body.Volcanism.GetText().Replace(" Volcanism", string.Empty));
             if (body.GeoSignalCount > 0)

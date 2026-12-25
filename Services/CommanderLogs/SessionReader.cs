@@ -18,8 +18,9 @@ namespace ODEliteTracker.Services.CommanderLogs
 
             if (filename is not null && journal?.Contains(filename) != true)
             {
-                journal = new(database.GetCommander(commanderId)?.JournalPath ?? string.Empty, filename);
-                session = new(getCarrierName);
+                var commander = database.GetCommander(commanderId);
+                journal = new(commander?.JournalPath ?? string.Empty, filename);
+                session = new(getCarrierName, commander is null ? null : SessionHistory.GetGameName(commander.Name));
             }
             if (journal is null || session is null)
                 return null;
@@ -33,7 +34,7 @@ namespace ODEliteTracker.Services.CommanderLogs
 
             foreach (var line in lines)
                 session.Add(line);
-            return session.Build();
+            return session.IsEmpty ? null : session.Build();
         }
     }
 }

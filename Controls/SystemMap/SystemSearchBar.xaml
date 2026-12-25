@@ -12,6 +12,14 @@
         <StackPanel DockPanel.Dock="Right"
                     Orientation="Horizontal"
                     VerticalAlignment="Center">
+            <CheckBox Content="{loc:Text 'EDSM data'}"
+                      IsChecked="{Binding UseEdsm}"
+                      IsEnabled="{Binding CanUseEdsm}"
+                      ToolTip="{loc:Text 'Show what EDSM has for this system in place of Spansh, for when Spansh looks wrong. Your own scans are always used first.'}"
+                      ToolTipService.ShowOnDisabled="True"
+                      Style="{DynamicResource EliteStyleCheckBox}"
+                      VerticalAlignment="Center"
+                      Margin="0,0,20,0" />
             <TextBlock Text="{loc:Text 'Find a system'}"
                        VerticalAlignment="Center"
                        Margin="0,0,8,0" />

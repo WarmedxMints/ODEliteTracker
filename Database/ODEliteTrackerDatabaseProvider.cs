@@ -9,6 +9,7 @@ using ODEliteTracker.Database.DTOs;
 using ODEliteTracker.Models.Bookmarks;
 using ODEliteTracker.Models.Colonisation;
 using ODEliteTracker.Models.Colonisation.Planner;
+using ODEliteTracker.Models.CommanderLogs;
 using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Models.Spansh;
 using ODEliteTracker.Services;
@@ -20,12 +21,13 @@ using ODJournalDatabase.JournalManagement;
 using ODMVVM.Helpers.IO;
 using System.IO;
 using System.IO.Compression;
+using System.Text.RegularExpressions;
 using static System.Net.WebRequestMethods;
 using BGSIgnoredSystems = ODEliteTracker.Models.BGS.BGSIgnoredSystems;
 
 namespace ODEliteTracker.Database
 {
-    public sealed class ODEliteTrackerDatabaseProvider(ODEliteTrackerDbContextFactory contextFactory, AppLogService appLog) : IODDatabaseProvider
+    public sealed partial class ODEliteTrackerDatabaseProvider(ODEliteTrackerDbContextFactory contextFactory, AppLogService appLog) : IODDatabaseProvider
     {
         private readonly ODEliteTrackerDbContextFactory _contextFactory = contextFactory;
         private readonly AppLogService appLog = appLog;
@@ -590,6 +592,44 @@ namespace ODEliteTracker.Database
                 .Select(x => x.EventData)];
         }
 
+        // Leaves off which part of the session it is, such as 01.log
+        private const string SessionColumn = "substr(j.Filename, 1, length(j.Filename) - 6)";
+
+        /// <summary>Every time the commander entered the game, oldest first, with when their session ended.</summary>
+        public List<SessionLogin> GetLogins(int cmdrId)
+        {
+            using var context = _contextFactory.CreateDbContext();
+            context.Database.OpenConnection();
+            using var command = context.Database.GetDbConnection().CreateCommand();
+            // The plus keeps it from looking through everything the commander has done, rather than the end of the file
+            command.CommandText = $"SELECT {SessionColumn}, j.TimeStamp, j.EventData, (SELECT e.TimeStamp FROM \"JournalEntries\" e WHERE e.Filename >= {SessionColumn} AND e.Filename < {SessionColumn} || '~' "
+                + "AND +e.CommanderID = j.CommanderID ORDER BY e.Filename DESC, e.Offset DESC LIMIT 1) "
+                + "FROM \"JournalEntries\" j INDEXED BY \"IX_JournalEntries_CommanderID_EventTypeId_TimeStamp\" WHERE j.CommanderID = @cmdr AND j.EventTypeId = @type ORDER BY j.TimeStamp";
+            command.Parameters.Add(new Microsoft.Data.Sqlite.SqliteParameter("@cmdr", cmdrId));
+            command.Parameters.Add(new Microsoft.Data.Sqlite.SqliteParameter("@type", (int)JournalTypeEnum.LoadGame));
+
+            var logins = new List<SessionLogin>();
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+                logins.Add(new(reader.GetString(0), DateTime.SpecifyKind(reader.GetDateTime(1), DateTimeKind.Utc), DateTime.SpecifyKind(reader.GetDateTime(3), DateTimeKind.Utc), reader.GetString(2)));
+            return logins;
+        }
+
+        /// <summary>How many events of each type the commander has after a time.</summary>
+        public Dictionary<JournalTypeEnum, int> GetEventCounts(int cmdrId, DateTime afterUtc)
+        {
+            using var context = _contextFactory.CreateDbContext();
+            // Naming every type lets it count from the index, without reading the events
+            var types = Enum.GetValues<JournalTypeEnum>().Select(x => (int)x).Distinct().ToList();
+
+            return context.JournalEntries
+                .AsNoTracking()
+                .Where(x => x.CommanderID == cmdrId && types.Contains(x.EventTypeId) && x.TimeStamp > afterUtc)
+                .GroupBy(x => x.EventTypeId)
+                .Select(x => new { Type = x.Key, Count = x.Count() })
+                .ToDictionary(x => (JournalTypeEnum)x.Type, x => x.Count);
+        }
+
         /// <summary>When the commander last had an event of this type, or null if never.</summary>
         public DateTime? GetLatestEventTime(int cmdrId, JournalTypeEnum type)
         {
@@ -599,6 +639,59 @@ namespace ODEliteTracker.Database
                 .AsNoTracking()
                 .Where(x => x.CommanderID == cmdrId && x.EventTypeId == (int)type)
                 .Max(x => (DateTime?)x.TimeStamp);
+        }
+
+        /// <summary>When the commander last had an event of this type by a time, or null if never.</summary>
+        public DateTime? GetLatestEventTime(int cmdrId, JournalTypeEnum type, DateTime untilUtc)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            return context.JournalEntries
+                .AsNoTracking()
+                .Where(x => x.CommanderID == cmdrId && x.EventTypeId == (int)type && x.TimeStamp <= untilUtc)
+                .Max(x => (DateTime?)x.TimeStamp);
+        }
+
+        [GeneratedRegex("\"ShipID\":\\s*(\\d+)")]
+        private static partial Regex ShipIdRegex();
+
+        /// <summary>The commander's loadouts for these ships. Read as they are asked for, so stop once each has been found.</summary>
+        public IEnumerable<(string Filename, long Offset, DateTime TimeStamp, JObject Raw)> GetLoadoutsNewestFirst(int cmdrId, IReadOnlySet<long> shipIds)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            var loadouts = context.JournalEntries
+                .AsNoTracking()
+                .Where(x => x.CommanderID == cmdrId && x.EventTypeId == (int)JournalTypeEnum.Loadout)
+                .OrderByDescending(x => x.TimeStamp)
+                .ThenByDescending(x => x.Offset)
+                .AsEnumerable();
+
+            foreach (var entry in loadouts)
+            {
+                // There can be tens of thousands and they are long, so only those needed are parsed
+                if (ShipIdRegex().Match(entry.EventData) is { Success: true } match
+                    && long.TryParse(match.Groups[1].Value, out var id) && shipIds.Contains(id))
+                {
+                    yield return (entry.Filename, entry.Offset, entry.TimeStamp, JObject.Parse(entry.EventData));
+                }
+            }
+        }
+
+        /// <summary>Events of these types from a time up to an entry in a journal, oldest first.</summary>
+        public List<JObject> GetEventsBefore(int cmdrId, List<JournalTypeEnum> types, DateTime fromUtc, DateTime untilUtc, string filename, long offset)
+        {
+            var typeIds = types.Select(x => (int)x).ToList();
+            using var context = _contextFactory.CreateDbContext();
+
+            return [.. context.JournalEntries
+                .AsNoTracking()
+                .Where(x => x.CommanderID == cmdrId && typeIds.Contains(x.EventTypeId) && x.TimeStamp >= fromUtc && x.TimeStamp <= untilUtc)
+                .OrderBy(x => x.TimeStamp)
+                .ThenBy(x => x.Offset)
+                .AsEnumerable()
+                .Where(x => x.Filename != filename || x.Offset < offset)
+                .Select(x => JObject.Parse(x.EventData))];
         }
 
         public async Task<List<JournalEntry>> GetJournalEntriesOfType(int cmdrId, List<JournalTypeEnum> types)

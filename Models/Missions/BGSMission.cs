@@ -17,6 +17,13 @@ namespace ODEliteTracker.Models.Missions
     {
         public List<FactionEffects>? FactionEffects { get; private set; }
 
+        /// <summary>The systems where completing it changed the influence of a faction.</summary>
+        public IEnumerable<ulong> InfluencedSystems => FactionEffects?
+            .SelectMany(x => x.Influence)
+            .Where(x => x.Influence != 0)
+            .Select(x => x.SystemAddress)
+            .Distinct() ?? [];
+
         internal void ApplyFactionEffects(IReadOnlyList<MissionCompletedEvent.MissionCompletedEventArgs.FactionEffectsDesc> factionEffects)
         {
             FactionEffects = [];

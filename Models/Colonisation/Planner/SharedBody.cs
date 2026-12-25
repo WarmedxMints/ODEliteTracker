@@ -109,7 +109,8 @@ namespace ODEliteTracker.Models.Colonisation.Planner
                 Mass = Round(body.Mass, barycentre is null ? 2 : 4),
                 Orbit = Round(body.SemiMajorAxis, 3),
                 Period = barycentre is null ? 0 : Round(body.OrbitalPeriodDays, 6),
-                Distance = !knownOrbits.Contains(body.Id) || (barycentre is { } id && !knownOrbits.Contains(id)) ? Round(body.DistanceFromArrivalLs, 4) : 0,
+                // Stars always have theirs, as a pair with no known orbit is placed by how far it is from its star. Far out that takes more digits
+                Distance = body.IsStar || !knownOrbits.Contains(body.Id) || (barycentre is { } id && !knownOrbits.Contains(id)) ? Round(body.DistanceFromArrivalLs, body.DistanceFromArrivalLs < 10000 ? 4 : 7) : 0,
                 // Cold gas giants look different
                 Temperature = body.Type == MapBodyType.GasGiantClass1 ? Round(body.SurfaceTemperature, 3) : 0,
                 Landable = body.Landable,

@@ -5,9 +5,9 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:converters="clr-namespace:ODEliteTracker.WPFConverters"
-             xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
+             xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels.ModelViews.CommanderLogs"
              mc:Ignorable="d"
-             d:DataContext="{d:DesignInstance viewmodels:CommanderLogsViewModel}"
+             d:DataContext="{d:DesignInstance viewmodels:SessionLogVM}"
              FontSize="{DynamicResource AppFontRegular}"
              Foreground="{DynamicResource PrimaryForeground}"
              UseLayoutRounding="True"
@@ -40,12 +40,12 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <TextBlock Text="{Binding Session.Summary}"
+        <TextBlock Text="{Binding Summary}"
                    TextTrimming="CharacterEllipsis"
                    Margin="10,8,10,3" />
 
         <ItemsControl Grid.Row="1"
-                      ItemsSource="{Binding Session.Tiles}"
+                      ItemsSource="{Binding Tiles}"
                       Focusable="False">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -246,7 +246,7 @@
 
         <ScrollViewer Grid.Row="3"
                       VerticalScrollBarVisibility="Auto">
-            <ItemsControl ItemsSource="{Binding SessionGroups}"
+            <ItemsControl ItemsSource="{Binding Groups}"
                           Focusable="False">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>

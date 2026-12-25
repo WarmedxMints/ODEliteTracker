@@ -1,17 +1,29 @@
 # OD Elite Tracker
 
-An app for tracking activities in-game.  It currently tracks;
+A free app for Elite Dangerous that keeps track of what you are doing in-game.
 
-- Pirate Massacre Missions
-- Trade Missions
-- Colonisation Depot Progress
-- Background Simulation Activities
-- Powerplay Activities
-- Mining Sessions
-- Fleet Carriers
-  
-  ## Colonisation Depot Example
-![ODEliteTracker_e2cGqNjgNa](https://github.com/user-attachments/assets/f3897336-aad8-4b4d-842a-7a381dee3f79)
+**[Web site and guides](https://odelitetracker.github.io/)** | **[Getting started](https://odelitetracker.github.io/guide/getting-started/)** | **[Download](https://github.com/WarmedxMints/ODEliteTracker/releases/latest)**
+
+[![The Colony Planner](https://odelitetracker.github.io/img/planner.png)](https://odelitetracker.github.io/guide/colony-planner/)
+
+## What it does
+
+- [Colonisation](https://odelitetracker.github.io/guide/colonisation/) - depot progress, shopping lists and routes for colony bridges
+- [Colony Planner](https://odelitetracker.github.io/guide/colony-planner/) - plan a whole system before hauling anything
+- [System Map](https://odelitetracker.github.io/guide/system-map/) - any system as a map or a 3D orrery
+- [Pirate Massacre Missions](https://odelitetracker.github.io/guide/massacre-missions/)
+- [Trade Missions](https://odelitetracker.github.io/guide/trade-missions/)
+- [Background Simulation](https://odelitetracker.github.io/guide/bgs/)
+- [Powerplay](https://odelitetracker.github.io/guide/powerplay/)
+- [Fleet Carriers](https://odelitetracker.github.io/guide/fleet-carrier/)
+- [Mining](https://odelitetracker.github.io/guide/mining/)
+- [Exploration](https://odelitetracker.github.io/guide/exploration/) - cartography, exobiology, boxel maps and statistics
+- [Engineering](https://odelitetracker.github.io/guide/engineering/) - ship and foot wishlists, and a ship editor
+- [Spansh Routes](https://odelitetracker.github.io/guide/spansh-routes/)
+- [Commander Logs](https://odelitetracker.github.io/guide/commander-logs/) - this session and all those before it
+- [Overlays](https://odelitetracker.github.io/guide/overlays/) - use it over the game, with a [compass and bio radar](https://odelitetracker.github.io/guide/compass-radar/)
+
+It comes in six languages, and you can [help to translate it](https://odelitetracker.github.io/guide/translating/).
 
 OD Elite Tracker is not affiliated with [Frontier Developments](https://www.frontier.co.uk/), the developers of [Elite Dangerous](https://www.elitedangerous.com/).
 

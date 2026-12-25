@@ -224,6 +224,9 @@ namespace ODEliteTracker.Stores
                 cMission.Reward = completed.Reward == 0 ? -completed.Donated : completed.Reward;
                 cMission.ApplyFactionEffects(completed.FactionEffects);
 
+                foreach (var address in cMission.InfluencedSystems)
+                    AddMissionTick(address, completed.Timestamp);
+
                 UpdateMissionIfLive(cMission);
             }
         }
@@ -236,8 +239,19 @@ namespace ODEliteTracker.Stores
                 fMission.CurrentState = MissionState.Failed;
                 fMission.CompletionTime = missionFailed.Timestamp;
                 fMission.Reward = 0;
+                AddMissionTick(fMission.OriginSystemAddress, missionFailed.Timestamp);
                 UpdateMissionIfLive(fMission);
             }
+        }
+
+        /// <summary>
+        /// Lists the system in the tick a mission changed it in, as we can be somewhere else at the time.
+        /// Missions that ran out while the game was closed fail at the next login, wherever that is.
+        /// </summary>
+        private void AddMissionTick(ulong systemAddress, DateTime eventTime)
+        {
+            if (systems.TryGetValue(systemAddress, out var system))
+                system.AddMissionTick(eventTime);
         }
 
         private void HandleMissionAbandoned(MissionAbandonedEvent.MissionAbandonedEventArgs abandoned)
@@ -267,16 +281,13 @@ namespace ODEliteTracker.Stores
             foreach (var failed in missionsEvt.Failed)
             {
                 var failMission = missions.FirstOrDefault(x => x.MissionID == failed.MissionID);
-                if (failMission != null)
+                //The same ones can be listed at every login, so don't move a failure we already know of to a later tick
+                if (failMission != null && failMission.CurrentState <= MissionState.Redirected)
                 {
                     failMission.CurrentState = MissionState.Failed;
                     failMission.CompletionTime = missionsEvt.Timestamp;
                     failMission.Reward = 0;
-
-                    if (systems.TryGetValue(failMission.OriginSystemAddress, out var sys))
-                    {
-                        sys.AddMissionTick(missionsEvt.Timestamp);
-                    }
+                    AddMissionTick(failMission.OriginSystemAddress, missionsEvt.Timestamp);
                 }
             }
 

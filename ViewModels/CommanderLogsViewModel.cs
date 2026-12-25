@@ -11,7 +11,6 @@ using ODEliteTracker.ViewModels.ModelViews.CommanderLogs;
 using ODJournalDatabase.Database.Interfaces;
 using ODMVVM.Commands;
 using ODMVVM.ViewModels;
-using System.Collections.ObjectModel;
 using System.Windows.Input;
 using System.Windows.Threading;
 
@@ -20,6 +19,7 @@ namespace ODEliteTracker.ViewModels
     public enum CommanderLogTab
     {
         Session,
+        History,
         Flight,
         Missions,
         Combat,
@@ -61,6 +61,8 @@ namespace ODEliteTracker.ViewModels
             this.database = (ODEliteTrackerDatabaseProvider)database;
             this.appLog = appLog;
 
+            History = new(appLog);
+            History.PropertyChanged += OnHistoryChanged;
             Flights = new(new(Loc.Get("All"), _ => true),
                           new(Loc.Get("Jumps"), x => x.Event == FlightEvent.Jump),
                           new(Loc.Get("Docked"), x => x.Event == FlightEvent.Docked),
@@ -113,27 +115,8 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
-        private SessionLog? sessionLog;
-        public SessionLog? Session
-        {
-            get => sessionLog;
-            private set
-            {
-                if (!SetProperty(ref sessionLog, value))
-                    return;
-                // Changed in place, so the lists stay where they were scrolled to
-                Kills.MatchTo(value?.Kills ?? [], x => x, x => x, x => x);
-                Thargoids.MatchTo(value?.Thargoids ?? [], x => x, x => x, x => x);
-                Trades.MatchTo(value?.Trades ?? [], x => x, x => x, x => x);
-                SessionGroups = LogGroup.Share(value?.Groups ?? [], 5);
-                OnPropertyChanged(nameof(SessionGroups));
-            }
-        }
-
-        public ObservableCollection<SessionKillRow> Kills { get; } = [];
-        public ObservableCollection<SessionThargoidRow> Thargoids { get; } = [];
-        public ObservableCollection<SessionTradeRow> Trades { get; } = [];
-        public IReadOnlyList<IReadOnlyList<LogGroup>> SessionGroups { get; private set; } = [];
+        public SessionLogVM Session { get; } = new(5);
+        public SessionHistoryVM History { get; }
 
         private IReadOnlyList<IReadOnlyList<LogGroup>> statistics = [];
         /// <summary>The sections, shared out between columns of about the same length.</summary>
@@ -145,7 +128,8 @@ namespace ODEliteTracker.ViewModels
         /// <summary>The open tab has nothing to show yet.</summary>
         public bool IsLoading => SelectedTab switch
         {
-            CommanderLogTab.Session => readingSession && Session is null,
+            CommanderLogTab.Session => readingSession && Session.IsEmpty,
+            CommanderLogTab.History => History.IsLoading,
             CommanderLogTab.Statistics => false,
             _ => loadingLogs
         };
@@ -162,6 +146,9 @@ namespace ODEliteTracker.ViewModels
                 case CommanderLogTab.Session:
                     if (session is null)
                         _ = ReadSessionAsync();
+                    break;
+                case CommanderLogTab.History:
+                    LoadHistory();
                     break;
                 case CommanderLogTab.Statistics:
                     if (Statistics.Count == 0)
@@ -262,7 +249,7 @@ namespace ODEliteTracker.ViewModels
                     if (ct.IsCancellationRequested)
                         return;
                     if (result is not null)
-                        Session = result;
+                        Session.Show(result);
                 }
                 while (sessionChanged);
             }
@@ -282,6 +269,25 @@ namespace ODEliteTracker.ViewModels
                     OnPropertyChanged(nameof(IsLoading));
                 }
             }
+        }
+
+        /// <summary>The session being played is left out until the game closes.</summary>
+        private void LoadHistory()
+        {
+            var entries = historyStore.GetLiveEntries();
+            var last = entries.LastOrDefault();
+            var session = last is null ? null : SessionJournal.GetSession(last.Key.Filename);
+            var isOver = last?.EventType == JournalTypeEnum.Shutdown;
+            // What happened live is only saved when the game starts again. The last event is there for when it ended
+            var unsaved = !isOver ? [] : entries.Where(x => x == last || (x.EventType == JournalTypeEnum.LoadGame && SessionJournal.GetSession(x.Key.Filename) == session))
+                .Select(x => new SessionLogin(session!, x.TimeStamp, last!.TimeStamp, x == last ? string.Empty : x.Json)).ToList();
+            _ = History.LoadAsync(new(database, settingsStore.SelectedCommanderID, sharedData.GetCarrierName), isOver ? null : session, unsaved);
+        }
+
+        private void OnHistoryChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(SessionHistoryVM.IsLoading))
+                OnPropertyChanged(nameof(IsLoading));
         }
 
         private async Task LoadStatisticsAsync()
@@ -337,6 +343,8 @@ namespace ODEliteTracker.ViewModels
 
             if (session is not null)
                 _ = ReadSessionAsync();
+            if (SelectedTab == CommanderLogTab.History)
+                LoadHistory();
             AddWaiting();
         }
 
@@ -420,7 +428,8 @@ namespace ODEliteTracker.ViewModels
             liveKeys.Clear();
             loadingLogs = false;
             readingSession = false;
-            Session = null;
+            Session.Show(null);
+            History.Clear();
             OnPropertyChanged(nameof(IsLoading));
             Statistics = [];
             Flights.Clear();
@@ -438,6 +447,8 @@ namespace ODEliteTracker.ViewModels
             loadCancellation.Cancel();
             liveTimer.Stop();
             minuteTimer.Stop();
+            History.PropertyChanged -= OnHistoryChanged;
+            History.Dispose();
             Flights.Dispose();
             Missions.Dispose();
             Combat.Dispose();

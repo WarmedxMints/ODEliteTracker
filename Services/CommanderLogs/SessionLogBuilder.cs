@@ -8,7 +8,8 @@ using ODEliteTracker.Models.Exploration.Statistics;
 namespace ODEliteTracker.Services.CommanderLogs
 {
     /// <summary>Adds up what a commander has done since starting the game. Events have to be added in the order they happened. Not thread safe.</summary>
-    public sealed class SessionLogBuilder(Func<string, string?> getCarrierName)
+    /// <param name="commander">Leaves out what anyone else did, as the game can change commander without starting again. Null is for everyone.</param>
+    public sealed class SessionLogBuilder(Func<string, string?> getCarrierName, string? commander = null)
     {
         private sealed class Kills
         {
@@ -24,6 +25,14 @@ namespace ODEliteTracker.Services.CommanderLogs
             public long Sold { get; set; }
             public long Earned { get; set; }
             public long Profit { get; set; }
+        }
+
+        private sealed class Delivery
+        {
+            public long Tonnes { get; set; }
+            /// <summary>How many of them were bought or mined in this session, so their cost is known.</summary>
+            public long Priced { get; set; }
+            public long Cost { get; set; }
         }
 
         /// <summary>How much of a mineral there was in the asteroids that had it.</summary>
@@ -51,6 +60,11 @@ namespace ODEliteTracker.Services.CommanderLogs
         private readonly Dictionary<string, int> missionTypes = [];
         private readonly Dictionary<string, int> merits = [];
         private readonly Dictionary<ulong, int> depots = [];
+        private readonly Dictionary<(ulong Depot, string Commodity), Delivery> deliveries = [];
+        private readonly Dictionary<(ulong Depot, string Commodity), long> depotPrices = [];
+        /// <summary>What was bought or mined and not sold or delivered yet. It can be on a carrier.</summary>
+        private readonly Dictionary<string, (long Count, long Cost)> cargo = [];
+        private readonly Dictionary<string, string> commodityNames = [];
         private readonly UnsoldData unsold = new();
         private readonly HashSet<(ulong, string)> bodies = [];
         private readonly HashSet<string> systems = [];
@@ -59,6 +73,8 @@ namespace ODEliteTracker.Services.CommanderLogs
         private DateTime? start;
         private DateTime last;
         private bool onFoot;
+        private bool isOther;
+        private bool isKnown;
         private bool ended;
         private string ship = string.Empty;
         private string mode = string.Empty;
@@ -116,10 +132,27 @@ namespace ODEliteTracker.Services.CommanderLogs
                 return;
 
             time = DateTime.SpecifyKind(time, DateTimeKind.Utc);
+            if (name is ("Commander" or "LoadGame") && !SetCommander(Text(evt, name == "Commander" ? "Name" : "Commander")))
+                return;
+            if (isOther)
+                return;
             start ??= time;
             last = time;
             ended = name == "Shutdown";
             AddEvent(name, time, evt, json);
+        }
+
+        /// <returns>False if it is someone else.</returns>
+        private bool SetCommander(string name)
+        {
+            isOther = commander is not null && !name.Equals(commander, StringComparison.OrdinalIgnoreCase);
+            // The game can be left in the main menu for a long time first
+            if (!isKnown)
+                start = null;
+            if (isOther)
+                ended = !IsEmpty;
+            isKnown |= !isOther;
+            return !isOther;
         }
 
         private static long Number(JObject evt, string name) => (long?)(double?)evt[name] ?? 0;
@@ -205,6 +238,7 @@ namespace ODEliteTracker.Services.CommanderLogs
                 case "Died":
                     unsold.Lose(onFoot);
                     Count(name);
+                    cargo.Clear();
                     break;
                 case "Interdicted":
                 case "EscapeInterdiction":
@@ -225,6 +259,7 @@ namespace ODEliteTracker.Services.CommanderLogs
                     var bought = GetTrade(evt);
                     bought.Bought += Number(evt, "Count");
                     bought.Spent += Number(evt, "TotalCost");
+                    AddCargo(Text(evt, "Type"), Number(evt, "Count"), Number(evt, "TotalCost"));
                     Pay("Trade", 0, Number(evt, "TotalCost"));
                     break;
                 case "MarketSell":
@@ -232,15 +267,26 @@ namespace ODEliteTracker.Services.CommanderLogs
                     sold.Sold += Number(evt, "Count");
                     sold.Earned += Number(evt, "TotalSale");
                     sold.Profit += Number(evt, "TotalSale") - Number(evt, "AvgPricePaid") * Number(evt, "Count");
+                    TakeCargo(Text(evt, "Type"), Number(evt, "Count"));
                     Pay("Trade", Number(evt, "TotalSale"));
+                    break;
+                case "EjectCargo":
+                    TakeCargo(Text(evt, "Type"), Number(evt, "Count"));
                     break;
                 case "SearchAndRescue":
                     Count(name, Number(evt, "Count"));
                     Pay("Search and Rescue", Number(evt, "Reward"));
                     break;
+                case "ColonisationConstructionDepot":
+                    foreach (var resource in (evt["ResourcesRequired"] as JArray ?? []).OfType<JObject>())
+                        depotPrices[GetDepotKey(evt, resource)] = Number(resource, "Payment");
+                    break;
                 case "ColonisationContribution":
-                    var delivered = (int)(evt["Contributions"] as JArray ?? []).Sum(x => (long?)x["Amount"] ?? 0);
+                    var contributions = (evt["Contributions"] as JArray ?? []).OfType<JObject>().ToList();
+                    var delivered = (int)contributions.Sum(x => Number(x, "Amount"));
                     var depot = (ulong?)evt["MarketID"] ?? 0;
+                    foreach (var item in contributions)
+                        AddDelivery(GetDepotKey(evt, item), item);
                     depots[depot] = depots.GetValueOrDefault(depot) + delivered;
                     Count(name, delivered);
                     break;
@@ -307,6 +353,7 @@ namespace ODEliteTracker.Services.CommanderLogs
                 case "MiningRefined":
                     var mineral = LogNames.GetCommodity(Text(evt, "Type"), Text(evt, "Type_Localised"));
                     mined[mineral] = mined.GetValueOrDefault(mineral) + 1;
+                    AddCargo(Text(evt, "Type"), 1, 0);
                     break;
                 case "ProspectedAsteroid":
                     AddAsteroid(evt);
@@ -411,6 +458,57 @@ namespace ODEliteTracker.Services.CommanderLogs
             markets[id] = (station, Text(evt, "StarSystem") is { Length: > 0 } system ? system : systemName);
         }
 
+        /// <summary>The game's name for it, which is written in different ways by different events.</summary>
+        private static string GetCommodityId(string name)
+        {
+            var id = name.ToLowerInvariant().TrimStart('$');
+            return id.EndsWith("_name;", StringComparison.Ordinal) ? id[..^6] : id;
+        }
+
+        private static (ulong, string) GetDepotKey(JObject evt, JObject commodity) => ((ulong?)evt["MarketID"] ?? 0, GetCommodityId(Text(commodity, "Name")));
+
+        private void AddCargo(string name, long count, long cost)
+        {
+            var id = GetCommodityId(name);
+            var now = cargo.GetValueOrDefault(id);
+            cargo[id] = (now.Count + count, now.Cost + cost);
+        }
+
+        /// <returns>How many of them there was a price for, and what those cost on average.</returns>
+        private (long Count, long Cost) TakeCargo(string name, long count)
+        {
+            var id = GetCommodityId(name);
+            var now = cargo.GetValueOrDefault(id);
+            var taken = Math.Min(count, now.Count);
+            if (taken <= 0)
+                return default;
+            var cost = now.Cost * taken / now.Count;
+            cargo[id] = (now.Count - taken, now.Cost - cost);
+            return (taken, cost);
+        }
+
+        private void AddDelivery((ulong Depot, string Commodity) key, JObject item)
+        {
+            if (!deliveries.TryGetValue(key, out var delivery))
+                deliveries[key] = delivery = new();
+            var (count, cost) = TakeCargo(key.Commodity, Number(item, "Amount"));
+            delivery.Tonnes += Number(item, "Amount");
+            delivery.Priced += count;
+            delivery.Cost += cost;
+            commodityNames[key.Commodity] = LogNames.GetCommodity(Text(item, "Name"), Text(item, "Name_Localised"));
+        }
+
+        /// <summary>A delivery doesn't say what was paid, only the depot does, and that can come after it. Cargo from an earlier session has no profit, as its cost isn't known.</summary>
+        private IEnumerable<SessionTradeRow> GetDeliveries()
+        {
+            foreach (var (key, delivery) in deliveries)
+            {
+                if (depotPrices.TryGetValue(key, out var price))
+                    yield return new(key.Depot, commodityNames[key.Commodity], GetDepotName(key.Depot), markets.GetValueOrDefault(key.Depot).System ?? string.Empty,
+                                     0, 0, delivery.Tonnes, delivery.Tonnes * price, delivery.Priced * price - delivery.Cost);
+            }
+        }
+
         private Trade GetTrade(JObject evt)
         {
             var key = (LogNames.GetCommodity(Text(evt, "Type"), Text(evt, "Type_Localised")), (ulong?)evt["MarketID"] ?? 0);
@@ -509,28 +607,32 @@ namespace ODEliteTracker.Services.CommanderLogs
         }
 
         #region Results
-        public SessionLog Build()
+        /// <param name="isOver">The game doesn't write that it has closed if it crashes.</param>
+        public SessionLog Build(bool isOver = false)
         {
             var killRows = GetKills();
             var parents = killRows.Where(x => !x.IsChild).ToList();
             var thargoidKills = thargoids.Values.Sum(x => x.Count);
             var players = parents.Sum(x => x.Players);
+            var delivered = GetDeliveries().ToList();
             var tradeRows = trades.Select(x =>
                 {
                     var (station, system) = markets.GetValueOrDefault(x.Key.Market, (Loc.Get("Unknown"), string.Empty));
                     return new SessionTradeRow(x.Key.Market, x.Key.Commodity, station, system, x.Value.Bought, x.Value.Spent, x.Value.Sold, x.Value.Earned, x.Value.Profit);
                 })
+                .Concat(delivered)
                 .OrderByDescending(x => x.Earned).ThenByDescending(x => x.Spent).ThenBy(x => x.Commodity).ToList();
+            credits["Colonisation"] = (delivered.Sum(x => x.Earned), 0);
             var length = last - (start ?? last);
             var earned = credits.Values.Sum(x => x.In);
             var spent = credits.Values.Sum(x => x.Out);
 
             return new()
             {
-                Summary = GetSummary(),
+                Summary = GetSummary(isOver || ended),
                 Tiles =
                 [
-                    new(Loc.Get("Time Played"), GetLength(length), mode),
+                    new(Loc.Get("Time Played"), SessionHistoryRow.GetDisplayLength(length), mode),
                     new(Loc.Get("Jumps"), Get("Jumps").ToString("N0"), $"{distance:N1} ly"),
                     new(Loc.Get("Kills"), (parents.Sum(x => x.Total) + thargoidKills).ToString("N0"), Loc.Format($"{players:N0} players, {thargoidKills:N0} Thargoids")),
                     new(Loc.Get("Missions Completed"), Get("MissionCompleted").ToString("N0"), Loc.Format($"{Get("MissionAccepted"):N0} accepted, {Get("MissionFailed"):N0} failed")),
@@ -544,12 +646,10 @@ namespace ODEliteTracker.Services.CommanderLogs
             };
         }
 
-        private static string GetLength(TimeSpan length) => Loc.Format($"{(int)length.TotalHours}h {length.Minutes:00}m");
-
-        private string GetSummary()
+        private string GetSummary(bool isOver)
         {
             var started = LogRow.GetDisplayTime(start ?? DateTime.UtcNow);
-            var text = ended ? Loc.Format($"Started {started}, ended {LogRow.GetDisplayTime(last)}") : Loc.Format($"Started {started}");
+            var text = isOver ? Loc.Format($"Started {started}, ended {LogRow.GetDisplayTime(last)}") : Loc.Format($"Started {started}");
             return ship.Length == 0 ? text : $"{text}  |  {ship}";
         }
 
@@ -700,6 +800,7 @@ namespace ODEliteTracker.Services.CommanderLogs
             "Combat Bonds" => Loc.Get("Combat Bonds"),
             "Other Vouchers" => Loc.Get("Other Vouchers"),
             "Trade" => Loc.Get("Trade"),
+            "Colonisation" => Loc.Get("Colonisation"),
             "Search and Rescue" => Loc.Get("Search and Rescue"),
             "Missions" => Loc.Get("Missions"),
             "Community Goals" => Loc.Get("Community Goals"),

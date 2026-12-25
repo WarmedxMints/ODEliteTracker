@@ -1,5 +1,6 @@
 ﻿using EliteJournalReader;
 using EliteJournalReader.Events;
+using ODEliteTracker.Helpers;
 using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.PowerPlay;
 using ODMVVM.Helpers;
@@ -75,7 +76,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.PowerPlay
         public string ControllingPower => data.ControllingPower ?? "";
         public PowerplayState PowerState => data.PowerState;
         public string PowerStateString => data.PowerState.GetText();
-        public string PowerplayStateControlProgress => $"{data.PowerplayStateControlProgress * 100:N2} %";
+        public string PowerplayStateControlProgress => PowerplayHelpers.GetControlProgressText(data.PowerState, data.PowerplayStateControlProgress);
         public string PowerplayStateReinforcement => $"{data.PowerplayStateReinforcement:N0}";
         public string PowerplayStateUndermining => $"{data.PowerplayStateUndermining:N0}";
         public List<PowerPlayItemVM> GoodsCollected { get; } = [];

@@ -8,7 +8,7 @@
 		<UseWPF>true</UseWPF>
 		<ApplicationIcon>Assets\OD.ico</ApplicationIcon>
 		<Configurations>Debug;Release;Install</Configurations>
-		<AssemblyVersion>1.7.4</AssemblyVersion>
+		<AssemblyVersion>2.0.0</AssemblyVersion>
 	</PropertyGroup>
 
 	<!-- The self-contained version needs no installer, so it is zipped next to where the installer goes. -->

@@ -115,6 +115,13 @@
         <Setter Property="Fill"
                 Value="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=Foreground}" />
     </Style>
+    <!--Filled shapes look heavier than the text beside them, so the info columns are dimmed a little-->
+    <Style x:Key="InfoRectangle Style"
+           TargetType="{x:Type appcontrols:DrawnIcon}"
+           BasedOn="{StaticResource Rectangle Style}">
+        <Setter Property="Opacity"
+                Value="0.7" />
+    </Style>
     <!--#endregion-->
 
     <!--#region Rectangles-->

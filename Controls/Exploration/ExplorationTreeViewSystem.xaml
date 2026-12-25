@@ -326,7 +326,7 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Telescope}"
-                                                   Style="{StaticResource Rectangle Style}"
+                                                   Style="{StaticResource InfoRectangle Style}"
                                                    Height="18"
                                                    Width="18"
                                                    DataContext="{Binding Body}"
@@ -343,7 +343,7 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.FlagOnMoon}"
-                                                   Style="{StaticResource Rectangle Style}"
+                                                   Style="{StaticResource InfoRectangle Style}"
                                                    Height="18"
                                                    Width="18"
                                                    DataContext="{Binding Body}"
@@ -360,7 +360,7 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.BootPrint}"
-                                                   Style="{StaticResource Rectangle Style}"
+                                                   Style="{StaticResource InfoRectangle Style}"
                                                    Height="18"
                                                    Width="18"
                                                    DataContext="{Binding Body}"
@@ -377,7 +377,7 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Sprout}"
-                                                   Style="{StaticResource Rectangle Style}"
+                                                   Style="{StaticResource InfoRectangle Style}"
                                                    Height="18"
                                                    Width="18"
                                                    DataContext="{Binding Body}"
@@ -394,7 +394,7 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Rings}"
-                                                   Style="{StaticResource Rectangle Style}"
+                                                   Style="{StaticResource InfoRectangle Style}"
                                                    Visibility="{Binding HasRings, FallbackValue=Collapsed, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}"
                                                    Height="18"
                                                    DataContext="{Binding Body}"
@@ -412,7 +412,7 @@
                             <StackPanel Orientation="Horizontal"
                                         Visibility="{Binding Body.GeoSignals, FallbackValue=Collapsed, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}">
                                 <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Volcano}"
-                                                       Style="{StaticResource Rectangle Style}"
+                                                       Style="{StaticResource InfoRectangle Style}"
                                                        Height="18"
                                                        DataContext="{Binding Body}"
                                                        Width="18" />
@@ -433,7 +433,7 @@
                             <StackPanel Orientation="Horizontal"
                                         Visibility="{Binding Body.BiologicalSignals, FallbackValue=Collapsed, Converter={StaticResource IntToVisibilty}, ConverterParameter=Hidden}">
                                 <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Helix}"
-                                                       Style="{StaticResource Rectangle Style}"
+                                                       Style="{StaticResource InfoRectangle Style}"
                                                        Height="18"
                                                        DataContext="{Binding Body}"
                                                        Width="18" />
@@ -457,7 +457,7 @@
                                     <ColumnDefinition Width="25" />
                                 </Grid.ColumnDefinitions>
                                 <appcontrols:DrawnIcon Icon="{x:Static appcontrols:BodyIcons.Pickaxe}"
-                                                       Style="{StaticResource Rectangle Style}"
+                                                       Style="{StaticResource InfoRectangle Style}"
                                                        Height="18"
                                                        DataContext="{Binding Body}"
                                                        Width="18" />

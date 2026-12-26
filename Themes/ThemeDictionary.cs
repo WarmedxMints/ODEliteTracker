@@ -17,7 +17,8 @@ namespace ODEliteTracker.Themes
         Dosis,
         Jura,
         Sintony,
-        System
+        System,
+        EuroCaps
     }
 
     /// <summary>All the brushes of the app's theme. Use them as dynamic resources, as they are replaced when the theme changes.</summary>

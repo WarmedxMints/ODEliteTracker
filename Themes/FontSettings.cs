@@ -14,6 +14,7 @@ namespace ODEliteTracker.Themes
             new("Dosis", AppFont.Dosis),
             new("Jura", AppFont.Jura),
             new("Sintony", AppFont.Sintony),
+            new("Euro Caps", AppFont.EuroCaps),
             new("System", AppFont.System),
         ];
 
@@ -61,7 +62,7 @@ namespace ODEliteTracker.Themes
         {
             AppFont.Exo2 or AppFont.Jura => new(12, 16, 20, 22),
             AppFont.Dosis => new(14, 16, 18, 20),
-            AppFont.EuroStile => new(14, 18, 22, 24),
+            AppFont.EuroStile or AppFont.EuroCaps => new(14, 18, 22, 24),
             _ => new(12, 16, 18, 20),
         };
     }

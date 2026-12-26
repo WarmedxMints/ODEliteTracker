@@ -85,7 +85,7 @@
         </DataGrid.RowStyleSelector>
         <DataGrid.Columns>
             <!--0-->
-            <DataGridTemplateColumn Width="70">
+            <DataGridTemplateColumn Width="44">
                 <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate>
                         <Grid>
@@ -99,11 +99,17 @@
                                            VerticalAlignment="Center"
                                            Style="{StaticResource CurrentSystemTextBlock}" />
                             </StackPanel>
+                            <!--Gap in the row colour, so the body reads as indented under its system, as in the system tree-->
+                            <Border Width="18"
+                                    Height="22"
+                                    HorizontalAlignment="Left"
+                                    Background="{DynamicResource ViewBackground}"
+                                    Visibility="{Binding IsBody, Converter={StaticResource BoolToVis}}" />
                             <appcontrols:DrawnIcon Style="{StaticResource BodyRectangleRoute}"
                                                    DataContext="{Binding Body}"
                                                    Visibility="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=DataContext.IsBody, Converter={StaticResource BoolToVis}}"
                                                    HorizontalAlignment="Left"
-                                                   Margin="42,0,0,0"
+                                                   Margin="18,0,0,0"
                                                    VerticalAlignment="Center"
                                                    Height="20"
                                                    Width="20" />
@@ -142,19 +148,11 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
-                            <!--Moved across so it reads as part of the system above.
-                            The next two cells are empty for a body, and a canvas lets a long type run over them-->
+                            <!--Starts where the body icon ends. The next cells are empty for a body, and a canvas lets a long type run over them-->
                             <Canvas VerticalAlignment="Center"
                                     Height="20"
                                     Visibility="{Binding IsBody, Converter={StaticResource BoolToVis}}">
-                                <!--Gap in the row colour, so the body reads as indented under its system-->
-                                <Border Canvas.Left="0"
-                                        Canvas.Top="-1"
-                                        Width="18"
-                                        Height="22"
-                                        Background="{DynamicResource ViewBackground}" />
                                 <StackPanel Orientation="Horizontal"
-                                            Canvas.Left="18"
                                             Height="20">
                                     <TextBlock Text="{Binding Body.BodyNameLocal, Mode=OneWay}"
                                                MinWidth="55"

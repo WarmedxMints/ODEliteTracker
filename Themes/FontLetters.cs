@@ -17,6 +17,7 @@ namespace ODEliteTracker.Themes
             AppFont.Dosis => new(baseUri, "./#Dosis"),
             AppFont.Jura => new(baseUri, "./#Jura"),
             AppFont.EuroStile => new(baseUri, "./#Eurostile"),
+            AppFont.EuroCaps => new(baseUri, "./#Euro Caps"),
             // The one Windows uses for its own windows, which is what a browser calls system-ui
             AppFont.System => SystemFonts.MessageFontFamily,
             _ => new(baseUri, "./#Sintony"),

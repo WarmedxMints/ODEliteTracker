@@ -426,6 +426,8 @@ namespace ODEliteTracker.Stores
 
             if (v)
             {
+                //NavRoute isn't replayed from the journal on startup, so read the saved route when the app goes live
+                CheckRoute();
                 if (ParkedShipPin != null) RadarVehiclePinUpdated.Invoke(this, ParkedShipPin);
                 if (ParkedSrvPin != null) RadarVehiclePinUpdated.Invoke(this, ParkedSrvPin);
                 if (ParkedNomadPin != null) RadarVehiclePinUpdated.Invoke(this, ParkedNomadPin);

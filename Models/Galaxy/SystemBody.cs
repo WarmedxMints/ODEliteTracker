@@ -257,7 +257,8 @@ namespace ODEliteTracker.Models.Galaxy
             Reserves = e.ReserveLevel;
             Volcanism = e.Volcanism;
             WasFootfalled = e.WasFootfalled;
-            WasMapped = e.WasMapped;
+            //Once a scan has said it was mapped it stays mapped. The scan straight after the commander maps it says false
+            WasMapped |= e.WasMapped;
             //Account for bubble bodies which show as mapped but not discovered
             WasDiscovered = WasMapped || e.WasDiscovered;
             switch (ScanState)

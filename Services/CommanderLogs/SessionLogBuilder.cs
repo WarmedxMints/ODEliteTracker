@@ -68,6 +68,7 @@ namespace ODEliteTracker.Services.CommanderLogs
         private readonly UnsoldData unsold = new();
         private readonly HashSet<(ulong, string)> bodies = [];
         private readonly HashSet<string> systems = [];
+        private readonly HashSet<(string System, long Body)> walkedOn = [];
         private Pilot? lastTarget;
         private (string Name, DateTime Time) lastPlayer;
         private DateTime? start;
@@ -203,7 +204,7 @@ namespace ODEliteTracker.Services.CommanderLogs
                 case "Disembark":
                     onFoot = true;
                     if (Is(evt, "OnPlanet"))
-                        Count(name);
+                        walkedOn.Add((Text(evt, "SystemAddress"), Number(evt, "BodyID")));
                     break;
                 case "Embark":
                     onFoot = false;
@@ -711,7 +712,7 @@ namespace ODEliteTracker.Services.CommanderLogs
             Line(Loc.Get("Carrier Jumps"), Get("CarrierJump"));
             Line(Loc.Get("Times Docked"), Get("Docked"));
             Line(Loc.Get("Landings"), Get("Touchdown"));
-            Line(Loc.Get("Planets Walked On"), Get("Disembark"));
+            Line(Loc.Get("Planets Walked On"), walkedOn.Count);
             if (fuelUsed > 0)
                 lines.Add(new(Loc.Get("Fuel Used"), $"{fuelUsed:N1} t"));
             if (fuelScooped > 0)

@@ -62,6 +62,7 @@
         @font-face { font-family: 'Jura'; src: url('/fonts/Jura-VariableFont_wght.ttf') format('truetype'); font-weight: 300 700; font-display: swap; }
         @font-face { font-family: 'Dosis'; src: url('/fonts/Dosis-VariableFont_wght.ttf') format('truetype'); font-weight: 200 800; font-display: swap; }
         @font-face { font-family: 'Eurostile'; src: url('/fonts/EUROSTILE.TTF') format('truetype'); font-display: swap; }
+        @font-face { font-family: 'Euro Caps'; src: url('/fonts/EUROCAPS.TTF') format('truetype'); font-display: swap; }
         @font-face { font-family: 'Sintony'; src: url('/fonts/Sintony-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
         @font-face { font-family: 'Sintony'; src: url('/fonts/Sintony-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
         * {
@@ -497,7 +498,7 @@ const tabs = [
 ];
 // Font choices. v is the CSS font-family, which must match an @font-face above (or be a system font).
 // The first entry is the default and must match --font in :root.
-const FONTS = [{v:"system-ui",t:"System"},{v:"'Exo 2 Hinted'",t:"Exo 2 (hinted)"}/* ,{v:"'Exo 2'",t:"Exo 2"} */,{v:"'Jura'",t:"Jura"},{v:"'Dosis'",t:"Dosis"},{v:"'Eurostile'",t:"Eurostile"},{v:"'Sintony'",t:"Sintony"}];
+const FONTS = [{v:"system-ui",t:"System"},{v:"'Exo 2 Hinted'",t:"Exo 2 (hinted)"}/* ,{v:"'Exo 2'",t:"Exo 2"} */,{v:"'Jura'",t:"Jura"},{v:"'Dosis'",t:"Dosis"},{v:"'Eurostile'",t:"Eurostile"},{v:"'Euro Caps'",t:"Euro Caps"},{v:"'Sintony'",t:"Sintony"}];
 const TEXT_SIZES = [{v:"100",t:"Normal"},{v:"115",t:"Large"},{v:"130",t:"Larger"},{v:"150",t:"Largest"}];
 const ui = { tab: load("tab","massacre"), textSize: load("textSize","100"), font: load("font",FONTS[0].v), bgsTick:"", bgsAll:false, hideDone:true, open:new Map(), expandAll: load("expandAll","1")==="1", showPredictions: load("showPredictions","1")==="1" };
 let lastText = {}, timer = null, inflight = false;

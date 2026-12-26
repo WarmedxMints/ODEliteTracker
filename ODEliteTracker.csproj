@@ -11,32 +11,54 @@
 		<AssemblyVersion>2.0.1</AssemblyVersion>
 	</PropertyGroup>
 
-	<!-- The self-contained version needs no installer, so it is zipped next to where the installer goes. -->
+	<!--
+		Publishing with the Install profile makes both downloads: the installer, then the self-contained zip next to it.
+		The zip is a second publish, in a process of its own so that neither one's settings reach the other.
+	-->
+	<PropertyGroup>
+		<PackageDir Condition="'$(PackageDir)' == ''">D:\InnoSetupScript\Output</PackageDir>
+		<InnoScript Condition="'$(InnoScript)' == ''">D:\InnoSetupScript\ODEliteTrackerSetup.iss</InnoScript>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(SelfContained)' == 'true'">
+		<PublishDir Condition="'$(PublishDir)' == ''">$(MSBuildProjectDirectory)\bin\SelfContained\</PublishDir>
+		<PublishSingleFile>true</PublishSingleFile>
+		<PublishReadyToRun>false</PublishReadyToRun>
+		<EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+		<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+		<SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+		<DebugType>none</DebugType>
+		<AllowedReferenceRelatedFileExtensions>.none</AllowedReferenceRelatedFileExtensions>
+	</PropertyGroup>
+
 	<Target Name="ZipSelfContained" AfterTargets="Publish" Condition="'$(SelfContained)' == 'true' And '$(SkipPackaging)' != 'true'">
-		<ZipDirectory SourceDirectory="$(PublishDir)" DestinationFile="D:\InnoSetupScript\Output\ODEliteTracker_v$(AssemblyVersion)_SelfContained.zip" Overwrite="true" />
-		<Exec Command="explorer.exe &quot;D:\InnoSetupScript\Output&quot;" IgnoreExitCode="true" />
+		<ZipDirectory SourceDirectory="$(PublishDir)" DestinationFile="$(PackageDir)\ODEliteTracker_v$(AssemblyVersion)_SelfContained.zip" Overwrite="true" />
 	</Target>
 
 	<Target Name="BuildInnoInstaller" AfterTargets="Publish" Condition="'$(SelfContained)' != 'true' And '$(SkipPackaging)' != 'true'">
 		<PropertyGroup>
-
 			<InnoCompiler Condition="Exists('C:\Program Files (x86)\Inno Setup 6\ISCC.exe')">C:\Program Files (x86)\Inno Setup 6\ISCC.exe</InnoCompiler>
 			<InnoCompiler Condition="'$(InnoCompiler)' == '' And Exists('C:\Program Files\Inno Setup 6\ISCC.exe')">C:\Program Files\Inno Setup 6\ISCC.exe</InnoCompiler>
-			
-			<InnoScript>D:\InnoSetupScript\ODEliteTrackerSetup.iss</InnoScript>
 
 			<FullPublishDir>$([System.IO.Path]::GetFullPath('$(PublishDir)'))</FullPublishDir>
 			<CleanPublishDir>$(FullPublishDir.TrimEnd('\'))</CleanPublishDir>
+			<SelfContainedDir>$(MSBuildProjectDirectory)\bin\SelfContained\</SelfContainedDir>
 		</PropertyGroup>
 
 		<Error Condition="'$(InnoCompiler)' == ''" Text="Inno Setup 6 (ISCC.exe) was not found." />
 		<Message Text="Running Inno Setup compiler on $(CleanPublishDir)..." Importance="high" />
 
-		<Exec Command="&quot;$(InnoCompiler)&quot; /DPublishDir=&quot;$(CleanPublishDir)&quot; &quot;$(InnoScript)&quot;" />
+		<Exec Command="&quot;$(InnoCompiler)&quot; /DPublishDir=&quot;$(CleanPublishDir)&quot; /O&quot;$(PackageDir)&quot; &quot;$(InnoScript)&quot;" />
 
-		<Exec Command="explorer.exe &quot;D:\InnoSetupScript\Output&quot;" IgnoreExitCode="true" />
-	</Target>	
-	
+		<Message Text="Publishing the self-contained version..." Importance="high" />
+
+		<!-- Anything left from last time would end up in the zip -->
+		<RemoveDir Directories="$(SelfContainedDir)" />
+		<Exec Command="&quot;$(MSBuildBinPath)\MSBuild.exe&quot; &quot;$(MSBuildProjectFullPath)&quot; -restore -t:Publish -p:Configuration=Install -p:RuntimeIdentifier=win-x64 -p:SelfContained=true &quot;-p:PackageDir=$(PackageDir)&quot; -v:m -nologo -nodeReuse:false" />
+
+		<Exec Command="explorer.exe &quot;$(PackageDir)&quot;" IgnoreExitCode="true" Condition="'$(OpenPackageDir)' != 'false'" />
+	</Target>
+
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Install|AnyCPU'">
 	  <Optimize>True</Optimize>
 	</PropertyGroup>
@@ -149,6 +171,9 @@
 
 	<ItemGroup>
 		<Resource Include="Assets\Fonts\Dosis-VariableFont_wght.ttf">
+		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+		</Resource>
+		<Resource Include="Assets\Fonts\EUROCAPS.TTF">
 		  <CopyToOutputDirectory>Never</CopyToOutputDirectory>
 		</Resource>
 		<Resource Include="Assets\Fonts\EUROSTILE.TTF">

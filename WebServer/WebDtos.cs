@@ -32,5 +32,5 @@
     public sealed record OrganicDto(string Genus, string Species, string Variant, bool VariantConfirmed, string Range, string Stage, string State, long Value, bool Unconfirmed);
     public sealed record BodyDto(string Name, double DistanceLs, long Value, string State, string Kind, int Bio, int Geo, string BioValueRange, string Status, bool WasMapped, bool HighValueExo, List<OrganicDto> Organics);
     public sealed record ExplorationSystemDto(string Name, ulong Address, int UnsoldBodies, long CartoValue, long ExoValue, bool KnownToApi, List<BodyDto> Bodies);
-    public sealed record ExplorationDto(long CartoTotal, long ExoTotal, ExplorationSystemDto? Current, List<ExplorationSystemDto> Unsold);
+    public sealed record ExplorationDto(long CartoTotal, long CarrierCartoTotal, long ExoTotal, ExplorationSystemDto? Current, List<ExplorationSystemDto> Unsold);
 }

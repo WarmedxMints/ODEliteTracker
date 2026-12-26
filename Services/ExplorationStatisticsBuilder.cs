@@ -105,7 +105,7 @@ namespace ODEliteTracker.Services
         private sealed record BiologyRecord(ulong Address, int BodyId, string Genus, string Species, string Variant, string GenusCodex, string SpeciesCodex, DateTime Time, bool IsFirstLogged, bool WasLogged);
         private sealed record CodexRecord(ulong Address, string SystemName, string Name, string Category, DateTime Time, bool IsNew);
         private sealed record JumpRecord(ulong Address, double Distance, DateTime Time);
-        private sealed record ScannedBody(BodyRecord Record, ScanEvent.ScanEventArgs Scan, StatisticLocation Location, double Gravity)
+        private sealed record ScannedBody(BodyRecord Record, ScanEvent.ScanEventArgs Scan, StatisticLocation Location, double Gravity, long SaleValue)
         {
             public bool IsStar => Scan.StarType != StarType.Unknown;
             public bool IsPlanet => Scan.PlanetClass != PlanetClass.Unknown;
@@ -430,10 +430,10 @@ namespace ODEliteTracker.Services
             };
         }
 
-        /// <summary>What each scanned body is worth, without building the rest.</summary>
+        /// <summary>What each scanned body is likely to sell for, without building the rest.</summary>
         public IEnumerable<(ulong Address, int BodyId, string SystemName, long Value)> GetBodyValues()
             => bodies.Values.Where(x => x.Scan is not null)
-                            .Select(x => (x.Address, x.BodyId, GetSystemName(x.Address), CreateScanned(x).Location.Value));
+                            .Select(x => (x.Address, x.BodyId, GetSystemName(x.Address), CreateScanned(x).SaleValue));
 
         /// <summary>What each biological sample is worth, by the journal's ID of the species.</summary>
         public IEnumerable<(ulong Address, int BodyId, string Species, long Value)> GetOrganicValues()
@@ -470,6 +470,8 @@ namespace ODEliteTracker.Services
                 ? MathsHelpers.GetBodyValue(scan.Timestamp, scan.StarType, PlanetClass.Unknown, scan.StellarMass, null, false, false, false, false, false, false)
                 : MathsHelpers.GetBodyValue(scan.Timestamp, StarType.Unknown, scan.PlanetClass, null, scan.MassEM, !isFirst, wasMapped, IsTerraformable(scan), true, isMapped, isMapped && body.IsEfficient);
 
+            var saleValue = MathsHelpers.GetSaleValue(scan.Timestamp, scan.StarType, isStar ? PlanetClass.Unknown : scan.PlanetClass, scan.StellarMass, scan.MassEM, !isFirst, wasMapped, IsTerraformable(scan), true, isMapped, isMapped && body.IsEfficient, true);
+
             return new(body, scan, new()
             {
                 SystemAddress = body.Address,
@@ -482,7 +484,7 @@ namespace ODEliteTracker.Services
                 IsMapped = isMapped,
                 IsFirstDiscovered = isFirst,
                 IsFirstMapped = isMapped && !wasMapped,
-            }, (scan.SurfaceGravity ?? 0) / StandardGravity);
+            }, (scan.SurfaceGravity ?? 0) / StandardGravity, saleValue);
         }
 
         private static string GetStarDetail(ScanEvent.ScanEventArgs scan)
@@ -551,7 +553,7 @@ namespace ODEliteTracker.Services
                 new(Loc.Get("Biologicals Analysed"), $"{life.Count:N0}", Loc.Format($"{life.Count(x => x.IsFirstLogged):N0} first logged")),
                 new(Loc.Get("Species Found"), $"{biology.Values.Select(x => x.SpeciesCodex).Distinct().Count():N0}", Loc.Format($"{biology.Values.Select(x => x.GenusCodex).Distinct().Count():N0} genera")),
                 new(Loc.Get("Codex Entries"), $"{codex.Count:N0}", Loc.Format($"{codex.Values.Count(x => x.IsNew):N0} new to you")),
-                new(Loc.Get("Estimated Carto Value"), $"{planets.Sum(x => x.Location.Value) + stars.Sum(x => x.Location.Value):N0} cr", Loc.Format($"{cartoSold:N0} cr sold")),
+                new(Loc.Get("Estimated Carto Value"), $"{planets.Sum(x => x.SaleValue) + stars.Sum(x => x.SaleValue):N0} cr", Loc.Format($"{cartoSold:N0} cr sold")),
                 new(Loc.Get("Estimated Exo Value"), $"{life.Sum(x => x.Value):N0} cr", Loc.Format($"{biologySold:N0} cr sold")),
             ];
         }

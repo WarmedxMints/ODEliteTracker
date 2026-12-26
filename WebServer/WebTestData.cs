@@ -197,7 +197,7 @@ namespace ODEliteTracker.WebServer
                 cur,
             ];
 
-            return new ExplorationDto(9_261_000, 24_629_900, cur, unsold);
+            return new ExplorationDto(9_261_000, 6_945_750, 24_629_900, cur, unsold);
         }
     }
 }

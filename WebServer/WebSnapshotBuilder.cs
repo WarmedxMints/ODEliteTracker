@@ -1,6 +1,7 @@
 ﻿using EliteJournalReader;
 using Microsoft.Extensions.DependencyInjection;
 using ODEliteTracker.Database.DTOs;
+using ODEliteTracker.Helpers;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.BGS;
 using ODEliteTracker.Models.Colonisation;
@@ -542,7 +543,7 @@ namespace ODEliteTracker.WebServer
             var unsold = shared.GetUnsoldCartoSystems().OrderBy(x => x.Name)
                                .Select(x => ToDto(x, cartoDate, exoDate, true)).ToList();
 
-            return new ExplorationDto(cartoTotal, exoTotal,
+            return new ExplorationDto(cartoTotal, (long)(cartoTotal * MathsHelpers.CarrierRate), exoTotal,
                 current is null ? null : ToDto(current, cartoDate, exoDate, false), unsold);
         }
     }

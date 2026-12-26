@@ -387,6 +387,24 @@ namespace ODEliteTracker.Models.Galaxy
             return 0;
         }
 
+        /// <summary>What selling this is likely to pay at a station, for totals. <see cref="GetCommanderValue"/> is the most it can be.</summary>
+        internal ulong GetCommanderSaleValue(DateTime dateTime)
+        {
+            if (GetCommanderValue(dateTime) == 0)
+                return 0;
+            if (ScanState != ScanState.Dss)
+                return GetSaleValue(false, true);
+            if (BodyDataState != DataState.SoldFSS)
+                return GetSaleValue(true, true);
+
+            var mapped = GetSaleValue(true, false);
+            var scanned = GetSaleValue(false, false);
+            return mapped > scanned ? mapped - scanned : 0;
+        }
+
+        private uint GetSaleValue(bool mapped, bool withHonkBonus)
+            => MathsHelpers.GetSaleValue(ScanDate, StarType, PlanetClass, StellarMass, MassEM, WasDiscovered, WasMapped, Terraformable, isOdyssey, mapped, mapped && EfficientMapped, withHonkBonus);
+
         internal long GetCommanderExoValue(DateTime dateTime)
         {
             return OrganicScanItems?.Where(x => x.ScanTime >= dateTime
@@ -416,8 +434,11 @@ namespace ODEliteTracker.Models.Galaxy
             }
         }
 
+        private bool isOdyssey;
+
         public void CalcValues(bool odyssey)
         {
+            isOdyssey = odyssey;
             if (IsStar)
             {
                 FssValue = MappedValue = MathsHelpers.GetBodyValue(ScanDate, StarType, PlanetClass.Unknown, StellarMass, null, false, false, false, false, false, false);

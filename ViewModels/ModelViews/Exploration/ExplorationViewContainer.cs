@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Extensions;
+using ODEliteTracker.Helpers;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.EventArgs;
 using ODEliteTracker.Models.Exploration;
@@ -159,6 +160,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
         private ulong baseCartoValue;
         public ulong CartoValue => baseCartoValue + currentSystem?.CommanderCartoValue ?? 0;
+        public ulong CarrierCartoValue => (ulong)(CartoValue * MathsHelpers.CarrierRate);
         private long baseExoValue;
         public long ExoValue => baseExoValue + currentSystem?.UnsoldExoValue ?? 0;
         #endregion
@@ -344,6 +346,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         {
             baseCartoValue = sharedData.GetEstimatedBaseCartoValue();
             OnPropertyChanged(nameof(CartoValue));
+            OnPropertyChanged(nameof(CarrierCartoValue));
         }
 
         internal void SetExoBaseValue()
@@ -371,6 +374,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                     SetCartoBaseValue();
                     SetExoBaseValue();
                     OnPropertyChanged(nameof(CartoValue));
+                    OnPropertyChanged(nameof(CarrierCartoValue));
                     return;
                 }
                 var inRoute = Route.FirstOrDefault(x => x.Address == e.Address);
@@ -460,6 +464,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             {
                 UpdateSystemBodies(CurrentSystem, true);
                 OnPropertyChanged(nameof(CartoValue));
+                OnPropertyChanged(nameof(CarrierCartoValue));
                 return;
             }
 
@@ -487,6 +492,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 ChangeSelectedBody?.Invoke(this, body);
             }
             OnPropertyChanged(nameof(CartoValue));
+            OnPropertyChanged(nameof(CarrierCartoValue));
         }
 
         private void BodyAdded(object? sender, BodyAddedEventArgs e)

@@ -440,7 +440,7 @@ namespace ODEliteTracker.Models.Galaxy
 
         internal ulong GetCommanderCartoValue(DateTime dateTime)
         {
-            return Bodies.Values.Sum(x => x.GetCommanderValue(dateTime));
+            return Bodies.Values.Sum(x => x.GetCommanderSaleValue(dateTime));
         }
 
         internal bool HasBodyScansAfterDate(DateTime ignoredCartoDate)

@@ -161,6 +161,43 @@ namespace ODEliteTracker.Helpers
             return 0;
         }
 
+        /// <summary>How much of what it is worth a fleet carrier pays for exploration data.</summary>
+        public const double CarrierRate = 0.75;
+        // The game pays anything from none to all of the terraforming part, and nothing in the scan says how much.
+        // Over 121 real sales this gets the total closest to what was paid
+        private const double TypicalTerraformingShare = 0.9;
+
+        /// <summary>
+        /// What selling a body is likely to pay at a station, where <see cref="GetBodyValue"/> is the most it can be worth.
+        /// </summary>
+        /// <param name="withHonkBonus">Adds the third of its value that is paid for the main star. That is only paid the first time.</param>
+        public static uint GetSaleValue(DateTime scanDate, StarType starType, PlanetClass planetClass, double? stellarMass, double? massEM, bool wasDiscovered, bool wasMapped, bool terraformable, bool odyssey, bool mapped, bool withEfficiencyBonus, bool withHonkBonus)
+        {
+            if (scanDate < v3_2)
+                return GetBodyValue(scanDate, starType, planetClass, stellarMass, massEM, wasDiscovered, wasMapped, terraformable, odyssey, mapped, withEfficiencyBonus);
+
+            var firstDiscovery = wasDiscovered ? 1 : 2.6;
+
+            if (starType != StarType.Unknown)
+            {
+                var star = GetStarValue_v33(starType, stellarMass ?? 1d) * firstDiscovery;
+                return (uint)Math.Round(withHonkBonus ? star * 4 / 3 : star);
+            }
+
+            if (planetClass == PlanetClass.Unknown)
+                return 0;
+
+            double value = GetPlanetValue_v33(planetClass, massEM ?? 1d, !wasDiscovered, !wasMapped, terraformable, odyssey, mapped, withEfficiencyBonus, TypicalTerraformingShare);
+
+            if (withHonkBonus)
+            {
+                var scanned = GetPlanetValue_v33(planetClass, massEM ?? 1d, false, false, terraformable, odyssey, false, false, TypicalTerraformingShare);
+                value += Math.Max(scanned / 3d, 500) * firstDiscovery;
+            }
+
+            return (uint)Math.Round(value);
+        }
+
         #region v2.2 Values
         private static uint GetStarValue_v22(StarType starType)
         {
@@ -314,7 +351,7 @@ namespace ODEliteTracker.Helpers
             return GetStarValue_v32_v33(k, stellarMass);
         }
 
-        private static uint GetPlanetValue_v33(PlanetClass planetClass, double mass, bool isFirstDiscoverer, bool isFirstMapped, bool terraformable, bool isOdyssey, bool isMapped, bool withEfficientBonus)
+        private static uint GetPlanetValue_v33(PlanetClass planetClass, double mass, bool isFirstDiscoverer, bool isFirstMapped, bool terraformable, bool isOdyssey, bool isMapped, bool withEfficientBonus, double terraformingShare = 1)
         {
             //If a body has been mapped before but is reported to have not been discovered,
             //assume we are mapping a bubble planet and don't apply the ody bonus.
@@ -331,7 +368,7 @@ namespace ODEliteTracker.Helpers
                     k = 21790;
                     if (terraformable)
                     {
-                        k += 65631;
+                        k += 65631 * terraformingShare;
                     }
                     break;
                 case PlanetClass.AmmoniaWorld:
@@ -347,14 +384,14 @@ namespace ODEliteTracker.Helpers
                     k = 9654;
                     if (terraformable)
                     {
-                        k += 100677;
+                        k += 100677 * terraformingShare;
                     }
                     break;
                 case PlanetClass.WaterWorld:
                     k = 64831;
                     if (terraformable)
                     {
-                        k += 116295;
+                        k += 116295 * terraformingShare;
                     }
                     break;
                 case PlanetClass.EarthlikeBody:
@@ -364,7 +401,7 @@ namespace ODEliteTracker.Helpers
                     k = 300;
                     if (terraformable)
                     {
-                        k += 93328;
+                        k += 93328 * terraformingShare;
                     }
                     break;
             }

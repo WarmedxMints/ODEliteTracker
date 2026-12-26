@@ -512,23 +512,33 @@
                             Background="{DynamicResource ViewBackground}"
                             Height="40"
                             BorderThickness="0 4 0 0">
-                        <Grid DataContext="{Binding ExplorationViewContainer}">
+                        <Grid DataContext="{Binding ExplorationViewContainer}"
+                              layout:Stacked.Columns="2*,5*,3*">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition />
                                 <ColumnDefinition />
                                 <ColumnDefinition />
                             </Grid.ColumnDefinitions>
 
-                            <TextBlock Text="{Binding Route.Count, Converter={loc:Format 'Systems In Route : {0:N0}'}}"
+                            <TextBlock layout:Stacked.At="0,0"
+                                       Text="{Binding Route.Count, Converter={loc:Format 'Systems In Route : {0:N0}'}}"
                                        HorizontalAlignment="Left"
                                        VerticalAlignment="Center" />
 
-                            <TextBlock Text="{Binding CartoValue, Converter={loc:Format 'Estimated Carto Value : {0:N0}'}}"
-                                       HorizontalAlignment="Left"
-                                       VerticalAlignment="Center"
-                                       Grid.Column="1" />
+                            <StackPanel layout:Stacked.At="0,1"
+                                        Orientation="Horizontal"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"
+                                        Background="Transparent"
+                                        ToolTip="{loc:Text 'What it is likely to sell for. The game pays between none and all of the terraforming part, so single sales can differ. A carrier pays 75%'}"
+                                        Grid.Column="1">
+                                <TextBlock Text="{Binding CartoValue, Converter={loc:Format 'Estimated Carto Value : {0:N0}'}}" />
+                                <TextBlock Text="{Binding CarrierCartoValue, Converter={loc:Format '({0:N0} on a carrier)'}}"
+                                           Margin="6,0,0,0" />
+                            </StackPanel>
 
-                            <TextBlock Text="{Binding ExoValue, Converter={loc:Format 'Estimated Exo Value : {0:N0}'}}"
+                            <TextBlock layout:Stacked.At="0,2"
+                                       Text="{Binding ExoValue, Converter={loc:Format 'Estimated Exo Value : {0:N0}'}}"
                                        HorizontalAlignment="Left"
                                        VerticalAlignment="Center"
                                        Grid.Column="2" />

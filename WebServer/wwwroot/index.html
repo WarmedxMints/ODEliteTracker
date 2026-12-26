@@ -703,7 +703,7 @@ function renderExploration(d){
           const out = [ h("div",{class:"tools"},
             h("label",null,h("input",{type:"checkbox",checked:ui.showPredictions,onchange:e=>{ui.showPredictions=e.target.checked;save("showPredictions",e.target.checked?"1":"0");refresh(true);}})," Show predictions")),
           h("div",{class:"card"},h("div",{class:"row"},
-            h("span",null,"Cartographic total: ",h("b",null,cr(d.cartoTotal))),
+            h("span",null,"Cartographic total: ",h("b",null,cr(d.cartoTotal))," (",cr(d.carrierCartoTotal)," on a carrier)"),
             h("span",null,"Exobiology total: ",h("b",null,cr(d.exoTotal))),
             h("span",null,"Combined: ",h("b",null,cr(d.cartoTotal+d.exoTotal))))) ];
           if (d.current){

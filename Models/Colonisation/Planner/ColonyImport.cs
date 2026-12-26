@@ -369,6 +369,14 @@ namespace ODEliteTracker.Models.Colonisation.Planner
                 // Whatever has more of its own is less likely to match by chance
                 Narrow(x => x.Asset.UsesBodyEconomies == choices.Any(y => y.Asset.UsesBodyEconomies));
             }
+            else if (build == ColonisationBuild.Unknown && site.IsSurface)
+            {
+                // Only flown past, so there is no more than its name
+                if (GetSettlementEconomy(site.Name) is { } economy)
+                    Narrow(x => x.Asset.Kind == ColonyAssetKind.Settlement && x.Asset.Economy == economy);
+                // The first is what it is shown as, and there are more settlements than anything else
+                choices = [.. choices.OrderByDescending(x => x.Asset.Kind == ColonyAssetKind.Settlement).ThenByDescending(x => x.Asset.Kind == ColonyAssetKind.Hub)];
+            }
 
             return choices;
 
@@ -378,6 +386,39 @@ namespace ODEliteTracker.Models.Colonisation.Planner
                 if (choices.Where(filter).ToList() is { Count: > 0 } left)
                     choices = left;
             }
+        }
+
+        // Words the game uses in the names of settlements, going by 3,100 that were docked at
+        private static readonly Dictionary<ColonyEconomy, string[]> settlementWords = new()
+        {
+            [ColonyEconomy.Agriculture] = ["Agricultural", "Biosphere", "Botanical", "Conservatory", "Horticultural", "Hydroponics", "Nursery", "Nurseries", "Nutrition", "Nutritional", "Plantation", "Plantations"],
+            [ColonyEconomy.Extraction] = ["Drilling", "Excavation", "Extraction", "Metallurgic", "Mineralogic", "Mining"],
+            [ColonyEconomy.HighTech] = ["Analysis", "Analytics", "Astrophysics", "Biochemical", "Biological", "Genetics", "Genomics", "Laboratory", "Pharmacology", "Research"],
+            [ColonyEconomy.Industrial] = ["Chemical", "Engineering", "Silo", "Synthetics", "Syntheticals"],
+            [ColonyEconomy.Military] = ["Armament", "Armoury", "Arms", "Arsenal", "Barracks", "Bastion", "Command", "Defence", "Encampment", "Fort", "Fortification", "Fortress", "Garrison", "Military", "Stockade"],
+            [ColonyEconomy.Tourism] = ["Boarding", "Hospitality", "Hostel", "Resort", "Tourism", "Visitor"],
+        };
+        /// <summary>Ports have these too, but only as the last word.</summary>
+        private static readonly Dictionary<string, ColonyEconomy> sharedWords = new()
+        {
+            ["Cultivation"] = ColonyEconomy.Agriculture,
+            ["Industrial"] = ColonyEconomy.Industrial,
+            ["Manufacturing"] = ColonyEconomy.Industrial,
+        };
+
+        /// <summary>The names of settlements say what they do, such as Research Installation. Null if this one doesn't, or it isn't a settlement.</summary>
+        private static ColonyEconomy? GetSettlementEconomy(string name)
+        {
+            // The first is someone's name
+            var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Skip(1).ToList();
+            foreach (var word in words)
+            {
+                if (settlementWords.FirstOrDefault(x => x.Value.Contains(word)) is { Value: not null } found)
+                    return found.Key;
+                if (word != words[^1] && sharedWords.TryGetValue(word, out var shared))
+                    return shared;
+            }
+            return null;
         }
 
         /// <summary>

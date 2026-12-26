@@ -42,7 +42,7 @@ namespace ODEliteTracker.ViewModels
         private const int MaxOpenLink = 2000;
 
         private static readonly Logger logger = LogManager.GetCurrentClassLogger();
-        private static IReadOnlyList<ColonyKindChoice> Kinds =>
+        internal static IReadOnlyList<ColonyKindChoice> Kinds =>
         [
             new(ColonyAssetKind.Outpost, Loc.Get("Outpost")),
             new(ColonyAssetKind.Starport, Loc.Get("Starport")),

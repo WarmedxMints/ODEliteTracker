@@ -71,6 +71,20 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
             }
         }
 
+        public static IReadOnlyList<ColonyKindChoice> KindChoices => ColonyPlannerViewModel.Kinds;
+
+        /// <summary>The journals can be wrong about any of it, so it can be changed to anything.</summary>
+        public ColonyKindChoice Kind
+        {
+            get => ColonyPlannerViewModel.Kinds.First(x => x.Kind == Asset.Asset.Kind);
+            set
+            {
+                if (value is null || value.Kind == Asset.Asset.Kind)
+                    return;
+                Asset = ColonyAssetCatalogue.All.First(x => x.Asset.Kind == value.Kind);
+            }
+        }
+
         public IReadOnlyList<ColonyAssetInfo> AssetChoices => [.. ColonyAssetCatalogue.All.Where(x => x.Asset.Kind == Asset.Asset.Kind)];
 
         public ColonyStatusChoice Status

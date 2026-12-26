@@ -240,45 +240,53 @@
                                         CellStyle="{StaticResource ExplorationCellLeftContentRightBorder}">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <StackPanel Orientation="Horizontal">
-                                <!--Gap in the row colour, one step per level the body is down-->
+                            <Grid>
+                                <!--Gap in the row colour, one step per level the body is down.
+                                    A pixel over the edges, or a line of the row colour can show when the UI is scaled.
+                                    Not in the panel, as that is clipped to the row when the name doesn't fit-->
                                 <Border Width="{Binding Indent}"
                                         Height="22"
-                                        Background="{DynamicResource ViewBackground}" />
-                                <Grid Width="24"
-                                      Visibility="{Binding Data.BodyDisplayOptions, 
-                                        Source={StaticResource proxy},
-                                        Converter={StaticResource EnumFlagToVisibilty}, 
-                                        ConverterParameter={x:Static models:BodyInfoDisplay.BodyIcon}, Mode=OneWay}">
-                                    <appcontrols:DrawnIcon Style="{DynamicResource BodyRectangle}"
-                                                           DataContext="{Binding Body}"
-                                                           Visibility="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=DataContext.IsBarycentre, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
-                                                           HorizontalAlignment="Left"
-                                                           VerticalAlignment="Center"
-                                                           Height="18"
-                                                           Width="18" />
-                                    <!--Two bodies going round one point-->
-                                    <Path Data="M 9,0 A 9,9 0 1 1 8.99,0 Z M 3,9 A 2.5,2.5 0 1 1 3,9.01 Z M 15,9 A 2.5,2.5 0 1 1 15,9.01 Z"
-                                          Stroke="{DynamicResource Header}"
-                                          Visibility="{Binding IsBarycentre, Converter={StaticResource BoolToVis}}"
-                                          HorizontalAlignment="Left"
-                                          VerticalAlignment="Center"
-                                          Stretch="Uniform"
-                                          Height="16"
-                                          Width="16" />
-                                </Grid>
-                                <TextBlock Text="{Binding Body.BodyNameLocal}"
-                                           Margin="0,0,8,0"
-                                           Visibility="{Binding IsBarycentre, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
-                                           VerticalAlignment="Center" />
-                                <TextBlock Text="{Binding BarycentreName, Mode=OneTime}"
-                                           ToolTip="{Binding BarycentreName, Mode=OneTime}"
-                                           Margin="0,0,8,0"
-                                           MaxWidth="220"
-                                           TextTrimming="CharacterEllipsis"
-                                           Visibility="{Binding IsBarycentre, Converter={StaticResource BoolToVis}}"
-                                           VerticalAlignment="Center" />
-                            </StackPanel>
+                                        HorizontalAlignment="Left">
+                                    <Border Margin="-1,-1,0,-1"
+                                            Background="{DynamicResource ViewBackground}" />
+                                </Border>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="{Binding Indent}" />
+                                    <Grid Width="24"
+                                          Visibility="{Binding Data.BodyDisplayOptions, 
+                                            Source={StaticResource proxy},
+                                            Converter={StaticResource EnumFlagToVisibilty}, 
+                                            ConverterParameter={x:Static models:BodyInfoDisplay.BodyIcon}, Mode=OneWay}">
+                                        <appcontrols:DrawnIcon Style="{DynamicResource BodyRectangle}"
+                                                               DataContext="{Binding Body}"
+                                                               Visibility="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=DataContext.IsBarycentre, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
+                                                               HorizontalAlignment="Left"
+                                                               VerticalAlignment="Center"
+                                                               Height="18"
+                                                               Width="18" />
+                                        <!--Two bodies going round one point-->
+                                        <Path Data="M 9,0 A 9,9 0 1 1 8.99,0 Z M 3,9 A 2.5,2.5 0 1 1 3,9.01 Z M 15,9 A 2.5,2.5 0 1 1 15,9.01 Z"
+                                              Stroke="{DynamicResource Header}"
+                                              Visibility="{Binding IsBarycentre, Converter={StaticResource BoolToVis}}"
+                                              HorizontalAlignment="Left"
+                                              VerticalAlignment="Center"
+                                              Stretch="Uniform"
+                                              Height="16"
+                                              Width="16" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding Body.BodyNameLocal}"
+                                               Margin="0,0,8,0"
+                                               Visibility="{Binding IsBarycentre, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding BarycentreName, Mode=OneTime}"
+                                               ToolTip="{Binding BarycentreName, Mode=OneTime}"
+                                               Margin="0,0,8,0"
+                                               MaxWidth="220"
+                                               TextTrimming="CharacterEllipsis"
+                                               Visibility="{Binding IsBarycentre, Converter={StaticResource BoolToVis}}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>

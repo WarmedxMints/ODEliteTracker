@@ -17,6 +17,7 @@ namespace ODEliteTracker.Controls.Exploration
     {
         private ExplorationViewSettings? viewSettings;
         private BodyFilterOptions? appliedFilters;
+        private (ulong Value, ulong Distance)? appliedWorthMapping;
         public ExplorationCurrentSystemControl()
         {
             InitializeComponent();
@@ -32,6 +33,7 @@ namespace ODEliteTracker.Controls.Exploration
             if (DataContext is IExplorationView vm)
             {
                 vm.ChangeSelectedBody -= OnChangeSelectedBody;
+                vm.ViewSettings.WorthMappingDetailsChanged.Unsubscribe(OnWorthMappingDetailsChanged);
 
                 if (vm is ExplorationViewContainer container)
                     container.PropertyChanged -= Container_PropertyChanged;
@@ -43,6 +45,7 @@ namespace ODEliteTracker.Controls.Exploration
             if (DataContext is IExplorationView vm)
             {
                 vm.ChangeSelectedBody += OnChangeSelectedBody;
+                vm.ViewSettings.WorthMappingDetailsChanged.Subscribe(OnWorthMappingDetailsChanged);
                 //The sorting and filter options may have been changed on another tab
                 ApplyViewSettings();
                 if (vm is ExplorationViewContainer container)
@@ -58,11 +61,16 @@ namespace ODEliteTracker.Controls.Exploration
             viewSettings = vm.ViewSettings;
             SortCurrentSystemBodiesGrid();
 
-            if (appliedFilters == viewSettings.BodyFilters)
+            //The rows can be sorted by whether they are worth mapping
+            var worthMapping = (viewSettings.WorthMappingValue, viewSettings.WorthMappingDistance);
+            if (appliedFilters == viewSettings.BodyFilters && appliedWorthMapping == worthMapping)
                 return;
             appliedFilters = viewSettings.BodyFilters;
+            appliedWorthMapping = worthMapping;
             BodiesGrid.RefreshGrid();
         }
+
+        private void OnWorthMappingDetailsChanged(object? sender, EventArgs e) => ApplyViewSettings();
 
         private void Container_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {

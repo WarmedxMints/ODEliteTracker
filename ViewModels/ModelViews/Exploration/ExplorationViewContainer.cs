@@ -44,6 +44,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             this.sharedData.OnBioDataSold.Subscribe(OnBioSold);
             this.sharedData.CartoDataSold.Subscribe(OnCartoSold);
             this.settings.ExplorationViewSettings.ViewChanged.Subscribe(OnViewChanged);
+            this.settings.ExplorationViewSettings.WorthMappingDetailsChanged.Subscribe(OnWorthMappingDetailsChanged);
 
             ChangeViewLayoutCommand = new ODRelayCommand<ExplorationViewMode>(ChangeViewLayout, (layout) => layout != CurrentMode);
             OpenSpanshCommand = new ODRelayCommand<StarSystemVM>(OpenSpansh, (system) => system != null);
@@ -74,6 +75,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             sharedData.OnBioDataSold.Unsubscribe(OnBioSold);
             sharedData.CartoDataSold.Unsubscribe(OnCartoSold);
             settings.ExplorationViewSettings.ViewChanged.Unsubscribe(OnViewChanged);
+            settings.ExplorationViewSettings.WorthMappingDetailsChanged.Unsubscribe(OnWorthMappingDetailsChanged);
         }
 
         public bool SharedIsLive => IsLive;
@@ -424,6 +426,15 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 });
                 CalcRouteDistances();
             });
+        }
+
+        private void OnWorthMappingDetailsChanged(object? sender, EventArgs e)
+        {
+            CurrentSystem?.UpdateWorthMapping();
+            foreach (var system in Route.ToList())
+                system.UpdateWorthMapping();
+            //Only the valuable bodies are in the route
+            UpdateRouteRows();
         }
 
         private void SystemUpdated(object? sender, SystemUpdatedEventArgs e)

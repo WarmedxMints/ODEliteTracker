@@ -427,6 +427,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
             OnPropertyChanged(string.Empty);
         }
 
+        internal void UpdateWorthMapping()
+        {
+            OnPropertyChanged(nameof(Valuable));
+            OnPropertyChanged(nameof(Status));
+            OnPropertyChanged(nameof(WorthMapping));
+        }
+
         internal void UpdateUnits()
         {
             OnPropertyChanged(nameof(Radius));

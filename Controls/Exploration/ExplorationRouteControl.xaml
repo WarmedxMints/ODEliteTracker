@@ -94,14 +94,17 @@
                                         HorizontalAlignment="Left">
                                 <Border Background="{Binding System.StarType, Converter={StaticResource ScoopColourConverter}, Mode=OneWay}"
                                         Width="5" />
-                                <TextBlock Text="{Binding Path=System.StarClass, Mode=OneWay}"
+                                <!--The style looks for KnownToApi on the system, not on the row-->
+                                <TextBlock DataContext="{Binding System}"
+                                           Text="{Binding Path=StarClass, Mode=OneWay}"
                                            Margin="10,0,0,0"
                                            VerticalAlignment="Center"
                                            Style="{StaticResource CurrentSystemTextBlock}" />
                             </StackPanel>
                             <!--Gap in the row colour, so the body reads as indented under its system, as in the system tree-->
                             <Border Width="18"
-                                    Height="22"
+                                    Height="24"
+                                    Margin="0,-1"
                                     HorizontalAlignment="Left"
                                     Background="{DynamicResource ViewBackground}"
                                     Visibility="{Binding IsBody, Converter={StaticResource BoolToVis}}" />
@@ -131,7 +134,8 @@
                 <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate>
                         <Grid>
-                            <TextBlock Text="{Binding Path=System.Name, Mode=OneWay}"
+                            <TextBlock DataContext="{Binding System}"
+                                       Text="{Binding Path=Name, Mode=OneWay}"
                                        HorizontalAlignment="Left"
                                        VerticalAlignment="Center"
                                        Margin="5,0,0,0">
@@ -139,7 +143,7 @@
                                     <Style TargetType="{x:Type TextBlock}"
                                            BasedOn="{StaticResource CurrentSystemTextBlock}">
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding System.VisitedByCommander}"
+                                            <DataTrigger Binding="{Binding VisitedByCommander}"
                                                          Value="True">
                                                 <Setter Property="Foreground"
                                                         Value="{StaticResource LowGravity}" />

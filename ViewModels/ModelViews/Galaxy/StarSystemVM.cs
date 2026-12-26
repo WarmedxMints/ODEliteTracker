@@ -86,6 +86,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
         }
 
         public bool HasValuableBodies => Bodies.Any(x => x.Valuable);
+        /// <summary>For when the options for what is worth mapping change.</summary>
+        internal void UpdateWorthMapping()
+        {
+            foreach (var body in Bodies.ToList())
+                body.UpdateWorthMapping();
+            OnPropertyChanged(nameof(HasValuableBodies));
+        }
         public string? EdsmUrl { get; internal set; }
         public int DiscoveredBodiesCount => StarSystem.DiscoveredBodyCount;
         public int KnownBodiesCount => StarSystem.KnownBodyCount;

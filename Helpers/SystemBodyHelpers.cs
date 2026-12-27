@@ -46,7 +46,6 @@
 
         public static string FormatMeters(double num)
         {
-            num = MaxThreeSignificantDigits(num);
             if (Math.Abs(num) >= 1000000000)
             {
                 return $"{num / 1000000D:N0} Mm";
@@ -61,15 +60,6 @@
             }
 
             return $"{num:N1} m";
-        }
-
-        private static double MaxThreeSignificantDigits(double x)
-        {
-            if (x == 0)
-                return 0;
-
-            double scale = Math.Pow(10, Math.Floor(Math.Log10(Math.Abs(x))) + 1);
-            return scale * Math.Round(x / scale, 3);
         }
     }
 }

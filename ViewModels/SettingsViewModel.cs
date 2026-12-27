@@ -1,5 +1,6 @@
 ﻿using ODCapi.Services;
 using ODEliteTracker.EDSM;
+using ODEliteTracker.EventServer;
 using ODEliteTracker.Inara;
 using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
@@ -44,6 +45,8 @@ namespace ODEliteTracker.ViewModels
                                  EdsmLogProcessor edsmLogProcessor,
                                  InaraLogProcessor inaraLogProcessor,
                                  InaraApiService inaraApiService,
+                                 EventServerService eventServerService,
+                                 EventServerLogProcessor eventServerLogProcessor,
                                  WebServerService webServer,
                                  NotificationService notificationService)
         {
@@ -60,6 +63,7 @@ namespace ODEliteTracker.ViewModels
             this.inaraLogProcessor = inaraLogProcessor;
             this.inaraApiService = inaraApiService;
             this.webServer = webServer;
+            EventServer = new(eventServerService, eventServerLogProcessor, settings);
             OpenUrlCommand = new ODRelayCommand<string>(OpenUrl);
             MoveAutoCopyUpCommand = new ODRelayCommand<AutoCopySource>(x => MoveAutoCopy(x, -1), x => AutoCopyOrder.IndexOf(x) > 0);
             MoveAutoCopyDownCommand = new ODRelayCommand<AutoCopySource>(x => MoveAutoCopy(x, 1), x => AutoCopyOrder.IndexOf(x) < AutoCopyOrder.Count - 1);
@@ -121,7 +125,10 @@ namespace ODEliteTracker.ViewModels
             this.capiService.StateChange -= OnCAPIStateChange;
             ((JournalManager)journalManager).OnCommanderChanged.Unsubscribe(OnCommanderChanged);
             webServer.StateChanged.Unsubscribe(OnWebServerStateChanged);
+            EventServer.Dispose();
         }
+
+        public EventServerVM EventServer { get; }
 
         #region Auto copy
         public ICommand MoveAutoCopyUpCommand { get; }
@@ -350,6 +357,7 @@ namespace ODEliteTracker.ViewModels
                 ((ODAsyncRelayCommand)SendEdsmCommand).RaiseCanExecuteChanged();
                 ((ODAsyncRelayCommand)SendInaraCommand).RaiseCanExecuteChanged();
                 OnPropertyChanged(nameof(SelectedCommander));
+                EventServer.Commander = value;
             }
         }
 

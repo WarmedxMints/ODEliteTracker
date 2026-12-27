@@ -46,6 +46,7 @@ namespace ODEliteTracker.Stores
                 ExoViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ExoViewSettings)), new ExoViewSettings());
                 BoxelMapSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(BoxelMapSettings)), new BoxelMapSettings());
                 WebServerSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(WebServerSettings)), new WebServerSettings());
+                EventServerSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(EventServerSettings)), new EventServerSettings());
                 ScreenshotSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ScreenshotSettings)), new ScreenshotSettings());
                 HistoryViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(HistoryViewSettings)), new HistoryViewSettings());
                 EngineeringViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(EngineeringViewSettings)), new EngineeringViewSettings());
@@ -105,6 +106,7 @@ namespace ODEliteTracker.Stores
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(ExoViewSettings), ExoViewSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(BoxelMapSettings), BoxelMapSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(WebServerSettings), WebServerSettings),
+                SettingsDTOHelpers.ObjectToJsonStringDto(nameof(EventServerSettings), EventServerSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(ScreenshotSettings), ScreenshotSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(HistoryViewSettings), HistoryViewSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(EngineeringViewSettings), EngineeringViewSettings),

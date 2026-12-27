@@ -6,19 +6,27 @@ using System.Windows.Input;
 
 namespace ODEliteTracker.ViewModels.ModelViews.History
 {
-    /// <summary>The events the user has chosen to see in the history view.</summary>
+    /// <summary>The events the user has chosen, to see in the history view or to send to their own server.</summary>
     public sealed class HistoryEventFilter
     {
-        private readonly HashSet<JournalTypeEnum> hiddenEvents;
+        private readonly HashSet<JournalTypeEnum> saved;
+        private readonly bool savesShown;
+        private readonly IReadOnlyList<JournalTypeEnum> all;
 
         /// <param name="hiddenEvents">The saved set, updated as the user makes changes.</param>
-        public HistoryEventFilter(HashSet<JournalTypeEnum> hiddenEvents)
+        public HistoryEventFilter(HashSet<JournalTypeEnum> hiddenEvents) : this(hiddenEvents, false, HistoryEvents.All, HistoryEvents.Groups) { }
+
+        /// <param name="saved">The saved set, updated as the user makes changes.</param>
+        /// <param name="savesShown">Whether that is the events which are ticked, or those which aren't.</param>
+        public HistoryEventFilter(HashSet<JournalTypeEnum> saved, bool savesShown, IReadOnlyList<JournalTypeEnum> all, IReadOnlyList<HistoryEventGroup> groups)
         {
-            this.hiddenEvents = hiddenEvents;
-            Events = [.. HistoryEvents.All.Select(x => new HistoryEventFilterItem(this, HistoryEvents.GetName(x), [x]))];
-            Groups = [.. HistoryEvents.Groups.Select(x => new HistoryEventFilterItem(this, x.Name, x.Types))];
-            ShowAllCommand = new ODRelayCommand(_ => Set(HistoryEvents.All, true));
-            HideAllCommand = new ODRelayCommand(_ => Set(HistoryEvents.All, false));
+            this.saved = saved;
+            this.savesShown = savesShown;
+            this.all = all;
+            Events = [.. all.Select(x => new HistoryEventFilterItem(this, HistoryEvents.GetName(x), [x]))];
+            Groups = [.. groups.Select(x => new HistoryEventFilterItem(this, x.Name, x.Types))];
+            ShowAllCommand = new ODRelayCommand(_ => Set(all, true));
+            HideAllCommand = new ODRelayCommand(_ => Set(all, false));
             ResetCommand = new ODRelayCommand(_ => Reset());
         }
 
@@ -30,24 +38,27 @@ namespace ODEliteTracker.ViewModels.ModelViews.History
         public ICommand HideAllCommand { get; }
         public ICommand ResetCommand { get; }
 
-        public List<JournalTypeEnum> ShownEvents => [.. HistoryEvents.All.Where(IsShown)];
+        /// <summary>The default is what to hide, so there isn't one when the saved set is what to show.</summary>
+        public bool HasDefault => !savesShown;
 
-        public bool IsShown(JournalTypeEnum type) => !hiddenEvents.Contains(type);
+        public List<JournalTypeEnum> ShownEvents => [.. all.Where(IsShown)];
+
+        public bool IsShown(JournalTypeEnum type) => saved.Contains(type) == savesShown;
 
         internal void Set(IEnumerable<JournalTypeEnum> types, bool shown)
         {
-            if (shown)
-                hiddenEvents.ExceptWith(types);
+            if (shown == savesShown)
+                saved.UnionWith(types);
             else
-                hiddenEvents.UnionWith(types);
+                saved.ExceptWith(types);
 
             OnChanged();
         }
 
         private void Reset()
         {
-            hiddenEvents.Clear();
-            hiddenEvents.UnionWith(HistoryEvents.HiddenByDefault);
+            saved.Clear();
+            saved.UnionWith(HistoryEvents.HiddenByDefault);
             OnChanged();
         }
 

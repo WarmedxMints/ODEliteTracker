@@ -4,6 +4,7 @@ using ODCapi.Services;
 using ODEliteTracker.Database;
 using ODEliteTracker.EDDN;
 using ODEliteTracker.EDSM;
+using ODEliteTracker.EventServer;
 using ODEliteTracker.Helpers;
 using ODEliteTracker.Inara;
 using ODEliteTracker.Models.Colonisation.Builds;
@@ -164,6 +165,7 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton<EddnLogProcessor>();
             services.AddSingleton<EdsmLogProcessor>();
             services.AddSingleton<InaraLogProcessor>();
+            services.AddSingleton<EventServerLogProcessor>();
             services.AddSingleton<ScreenshotLogProcessor>();
             services.AddSingleton<HistoryStore>();
             services.AddSingleton<EngineeringDataStore>();
@@ -389,6 +391,30 @@ namespace ODEliteTracker.Extensions
                 var appLog = sp.GetRequiredService<AppLogService>();
                 var settings = sp.GetRequiredService<SettingsStore>();
                 return new InaraApiService(factory.CreateClient("Inara"), appLog, settings);
+            });
+
+            services.AddHttpClient("EventServer", client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(15);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd($"{appName}/{App.AppVersion}");
+            })
+            // Events only go to the address the user entered
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                UseCookies = false,
+                PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+                ConnectTimeout = TimeSpan.FromSeconds(10),
+            });
+
+            services.AddSingleton<EventServerService>(sp =>
+            {
+                var settings = sp.GetRequiredService<SettingsStore>();
+                return new EventServerService(sp.GetRequiredService<IHttpClientFactory>().CreateClient("EventServer"),
+                                              sp.GetRequiredService<AppLogService>(),
+                                              () => settings.EventServerSettings,
+                                              App.UnsentEventsFile,
+                                              App.AppVersion.ToString());
             });
         }
     }

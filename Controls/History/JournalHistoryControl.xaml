@@ -4,6 +4,7 @@
              xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:history="clr-namespace:ODEliteTracker.Controls.History"
              xmlns:buttons="clr-namespace:ODEliteTracker.Controls.Buttons"
              xmlns:odmvvm="clr-namespace:ODMVVM.Helpers;assembly=ODMVVM"
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
@@ -11,31 +12,6 @@
              d:DataContext="{d:DesignInstance viewmodels:HistoryViewModel}"
              d:DesignHeight="450"
              d:DesignWidth="800">
-    <UserControl.Resources>
-        <!-- Dimmed when only some of a group is shown -->
-        <Style x:Key="FilterCheckBox"
-               TargetType="{x:Type CheckBox}"
-               BasedOn="{StaticResource CheckBoxStyle}">
-            <Setter Property="Foreground"
-                    Value="{DynamicResource PrimaryForeground}" />
-            <Setter Property="HorizontalAlignment"
-                    Value="Left" />
-            <Setter Property="Margin"
-                    Value="5,3" />
-            <Style.Triggers>
-                <Trigger Property="IsChecked"
-                         Value="{x:Null}">
-                    <Setter Property="Opacity"
-                            Value="0.5" />
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-        <DataTemplate x:Key="FilterItem">
-            <CheckBox Content="{Binding Name}"
-                      IsChecked="{Binding IsShown}"
-                      Style="{StaticResource FilterCheckBox}" />
-        </DataTemplate>
-    </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -86,66 +62,7 @@
                                           CloseOnClick="False"
                                           BorderThickness="0">
                 <buttons:ToggleButonWithPopup.PopupContent>
-                    <Grid DataContext="{Binding EventFilter}"
-                          Width="880"
-                          MaxHeight="600"
-                          TextElement.FontSize="{DynamicResource AppFontRegular}"
-                          TextElement.Foreground="{DynamicResource PrimaryForeground}">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition />
-                        </Grid.RowDefinitions>
-
-                        <StackPanel Orientation="Horizontal"
-                                    Margin="5">
-                            <Button Content="{loc:Text 'All'}"
-                                    Command="{Binding ShowAllCommand}"
-                                    Style="{DynamicResource EliteStyleButton}"
-                                    Height="30"
-                                    Width="100" />
-                            <Button Content="{loc:Text 'None'}"
-                                    Command="{Binding HideAllCommand}"
-                                    Style="{DynamicResource EliteStyleButton}"
-                                    Height="30"
-                                    Width="100"
-                                    Margin="5,0" />
-                            <Button Content="{loc:Text 'Default'}"
-                                    Command="{Binding ResetCommand}"
-                                    ToolTip="{loc:Text 'Show everything except the most frequent events'}"
-                                    Style="{DynamicResource EliteStyleButton}"
-                                    Height="30"
-                                    Width="100" />
-                        </StackPanel>
-
-                        <Border Grid.Row="1"
-                                BorderBrush="{DynamicResource PrimaryControlBorder}"
-                                BorderThickness="0,1"
-                                Margin="5"
-                                Padding="0,5">
-                            <ItemsControl ItemsSource="{Binding Groups}"
-                                          ItemTemplate="{StaticResource FilterItem}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <WrapPanel ItemWidth="140" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                            </ItemsControl>
-                        </Border>
-
-                        <ScrollViewer Grid.Row="2"
-                                      VerticalScrollBarVisibility="Auto"
-                                      Margin="5,0">
-                            <ItemsControl ItemsSource="{Binding Events}"
-                                          ItemTemplate="{StaticResource FilterItem}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <UniformGrid Columns="3" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </Grid>
+                    <history:EventFilterControl DataContext="{Binding EventFilter}" />
                 </buttons:ToggleButonWithPopup.PopupContent>
             </buttons:ToggleButonWithPopup>
         </Grid>

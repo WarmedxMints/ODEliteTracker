@@ -1,0 +1,151 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.EventServerControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:buttons="clr-namespace:ODEliteTracker.Controls.Buttons"
+             xmlns:history="clr-namespace:ODEliteTracker.Controls.History"
+             xmlns:layout="clr-namespace:ODEliteTracker.Controls"
+             xmlns:textbox="clr-namespace:ODEliteTracker.Controls.TextBox"
+             xmlns:vms="clr-namespace:ODEliteTracker.ViewModels.ModelViews"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vms:EventServerVM}"
+             d:DesignHeight="100"
+             d:DesignWidth="1300">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50" />
+            <RowDefinition Height="50" />
+        </Grid.RowDefinitions>
+        <!--The same columns as EDSM and Inara above it-->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"
+                                  MinWidth="160" />
+                <ColumnDefinition Width="200*"
+                                  MaxWidth="200"
+                                  MinWidth="90" />
+                <ColumnDefinition Width="Auto"
+                                  MinWidth="90" />
+                <ColumnDefinition Width="280*"
+                                  MaxWidth="280"
+                                  MinWidth="90" />
+                <ColumnDefinition Width="Auto" />
+                <!--They have another button here-->
+                <ColumnDefinition Width="152" />
+                <ColumnDefinition>
+                    <ColumnDefinition.Style>
+                        <Style TargetType="{x:Type ColumnDefinition}">
+                            <Setter Property="Width"
+                                    Value="200*" />
+                            <Style.Triggers>
+                                <Trigger Property="layout:Stacked.IsOn"
+                                         Value="True">
+                                    <Setter Property="Width"
+                                            Value="0" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ColumnDefinition.Style>
+                </ColumnDefinition>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Text="{loc:Text 'Event Server Address'}"
+                       VerticalAlignment="Center"
+                       Margin="0,0,10,0"
+                       Foreground="{DynamicResource Header}"
+                       FontSize="{DynamicResource AppFontSmall}" />
+            <textbox:AutoSelectTextBox Grid.Column="1"
+                                       Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}"
+                                       ToolTip="{loc:Text 'Sends the journal events you choose to a server of your own, such as one run by your squadron. The address has to start with https://, unless the server is on your own network'}"
+                                       VerticalAlignment="Center"
+                                       VerticalContentAlignment="Center"
+                                       Padding="8,0"
+                                       Background="Transparent"
+                                       Style="{DynamicResource EliteTextBox}"
+                                       FontSize="{DynamicResource AppFontRegular}"
+                                       BorderThickness="1"
+                                       Height="40"
+                                       Margin="0,0,10,0" />
+            <TextBlock Text="{loc:Text 'Private Code'}"
+                       Grid.Column="2"
+                       VerticalAlignment="Center"
+                       Margin="0,0,10,0"
+                       Foreground="{DynamicResource Header}"
+                       FontSize="{DynamicResource AppFontSmall}" />
+            <textbox:AutoSelectTextBox Grid.Column="3"
+                                       Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}"
+                                       ToolTip="{loc:Text 'Given to you by whoever runs the server, so it knows who the events are from. Leave it empty if it does not need one'}"
+                                       VerticalAlignment="Center"
+                                       VerticalContentAlignment="Center"
+                                       Padding="8,0"
+                                       Background="Transparent"
+                                       Style="{DynamicResource EliteTextBox}"
+                                       FontSize="{DynamicResource AppFontRegular}"
+                                       BorderThickness="1"
+                                       Height="40"
+                                       Margin="0,0,10,0" />
+            <Button Grid.Column="4"
+                    Content="{loc:Text 'Save and Test'}"
+                    ToolTip="{loc:Text 'Saves the address and code, then sends a message without any events to check they work'}"
+                    Command="{Binding SaveCommand}"
+                    Style="{DynamicResource EliteStyleButton}"
+                    VerticalAlignment="Center"
+                    Height="40"
+                    Width="140"
+                    Margin="0,0,12,0" />
+        </Grid>
+
+        <DockPanel Grid.Row="1">
+            <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
+                      Content="{Binding IsOnText}"
+                      ToolTip="{loc:Text 'Only the events that happen while this is on are sent. Chat, friends, wings and multicrew are never sent'}"
+                      ToolTipService.ShowOnDisabled="True"
+                      VerticalAlignment="Center"
+                      Margin="0,0,20,0"
+                      IsEnabled="{Binding CanSend}"
+                      IsChecked="{Binding IsOn}"
+                      IsThreeState="False" />
+            <buttons:ToggleButonWithPopup x:Name="EventsButton"
+                                          ToggleButtonContent="{loc:Text 'Events'}"
+                                          ToolTip="{loc:Text 'The events to send'}"
+                                          Width="140"
+                                          Height="40"
+                                          Margin="0,0,12,0"
+                                          CloseOnClick="False"
+                                          BorderThickness="0">
+                <buttons:ToggleButonWithPopup.PopupContent>
+                    <history:EventFilterControl DataContext="{Binding Filter}" />
+                </buttons:ToggleButonWithPopup.PopupContent>
+            </buttons:ToggleButonWithPopup>
+            <buttons:ToggleButonWithPopup x:Name="LastSentButton"
+                                          ToggleButtonContent="{loc:Text 'Last Sent'}"
+                                          ToolTip="{loc:Text 'Everything that was in the last message sent'}"
+                                          Width="140"
+                                          Height="40"
+                                          Margin="0,0,12,0"
+                                          CloseOnClick="False"
+                                          BorderThickness="0">
+                <buttons:ToggleButonWithPopup.PopupContent>
+                    <TextBox DataContext="{Binding}"
+                             Text="{Binding LastSent, Mode=OneWay}"
+                             IsReadOnly="True"
+                             Foreground="{DynamicResource PrimaryForeground}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             FontSize="{DynamicResource AppFontRegular}"
+                             Width="700"
+                             MaxHeight="600"
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" />
+                </buttons:ToggleButonWithPopup.PopupContent>
+            </buttons:ToggleButonWithPopup>
+            <TextBlock Text="{Binding Status}"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource PrimaryForeground}" />
+        </DockPanel>
+    </Grid>
+</UserControl>

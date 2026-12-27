@@ -236,6 +236,7 @@
                                 <RowDefinition Height="50" />
                                 <RowDefinition Height="50" />
                                 <RowDefinition Height="50" />
+                                <RowDefinition Height="50" />
                             </Grid.RowDefinitions>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -471,6 +472,10 @@
                                            TextTrimming="CharacterEllipsis" />
                             </Grid>
 
+                            <controls:EventServerControl Grid.Row="4"
+                                                         Grid.RowSpan="2"
+                                                         DataContext="{Binding EventServer}" />
+
                             <Button Content="{loc:Text 'Delete Commander'}"
                                     HorizontalAlignment="Center"
                                     Height="40"
@@ -528,155 +533,190 @@
                 </ScrollViewer>
             </Border>
 
-            <Border layout:Stacked.At="1"
-                    Background="{DynamicResource CardBackground}"
-                    Margin="5"
-                    Padding="5"
-                    Grid.Column="1"
-                    CornerRadius="5">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="10">
-                        <Grid Margin="0 0 0 10">
-                            <TextBlock Text="{loc:Text 'THEME'}"
-                                       VerticalAlignment="Top"
-                                       FontSize="{DynamicResource AppFontLarge}"
-                                       Foreground="{DynamicResource Header}"
+            <Grid layout:Stacked.At="1"
+                  layout:Stacked.Rows="Auto"
+                  layout:Stacked.Columns="*,Auto"
+                  Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Border layout:Stacked.At="0,0"
+                        Background="{DynamicResource CardBackground}"
+                        Margin="5"
+                        Padding="5"
+                        CornerRadius="5">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="10">
+                            <Grid Margin="0 0 0 10">
+                                <TextBlock Text="{loc:Text 'THEME'}"
+                                           VerticalAlignment="Top"
+                                           FontSize="{DynamicResource AppFontLarge}"
+                                           Foreground="{DynamicResource Header}"
+                                           Background="Transparent" />
+
+                                <Button Command="{Binding EditThemesCommand}"
+                                        ToolTip="{loc:Text 'Make your own themes'}"
+                                        Style="{DynamicResource EliteStyleButton}"
+                                        HorizontalAlignment="Right"
+                                        Padding="0"
+                                        Width="40"
+                                        Height="34">
+                                    <controls:DrawnIcon Icon="{x:Static controls:AppIcons.Palette}"
+                                                        Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                                        Width="24"
+                                                        Height="24" />
+                                </Button>
+                            </Grid>
+
+                            <TextBlock Text="{loc:Text 'Palette'}"
                                        Background="Transparent" />
 
-                            <Button Command="{Binding EditThemesCommand}"
-                                    ToolTip="{loc:Text 'Make your own themes'}"
-                                    Style="{DynamicResource EliteStyleButton}"
-                                    HorizontalAlignment="Right"
-                                    Padding="0"
-                                    Width="40"
-                                    Height="34">
-                                <controls:DrawnIcon Icon="{x:Static controls:AppIcons.Palette}"
-                                                    Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                                    Width="24"
-                                                    Height="24" />
-                            </Button>
-                        </Grid>
+                            <ComboBox ItemsSource="{Binding Themes}"
+                                      SelectedItem="{Binding CurrentTheme}"
+                                      Margin="0 5 0 10" />
 
-                        <TextBlock Text="{loc:Text 'Palette'}"
-                                   Background="Transparent" />
-
-                        <ComboBox ItemsSource="{Binding Themes}"
-                                  SelectedItem="{Binding CurrentTheme}"
-                                  Margin="0 5 0 10" />
-
-                        <TextBlock Text="{loc:Text 'Language'}"
-                                   Background="Transparent" />
-
-                        <ComboBox ItemsSource="{Binding Languages}"
-                                  SelectedItem="{Binding CurrentLanguage}"
-                                  Margin="0 5" />
-
-                        <Button Content="{loc:Text 'Help Translate'}"
-                                Command="{Binding OpenUrlCommand}"
-                                CommandParameter="https://odelitetracker.github.io/translations/"
-                                ToolTip="{loc:Text 'Correct a language or add your own, on our web site'}"
-                                Style="{DynamicResource EliteStyleButton}"
-                                Height="30"
-                                Margin="0 0 0 10" />
-
-                        <TextBlock Text="{loc:Text 'Font'}"
-                                   Background="Transparent" />
-
-                        <ComboBox ItemsSource="{Binding FontChoices}"
-                                  SelectedItem="{Binding CurrentFont}"
-                                  MaxDropDownHeight="400"
-                                  Margin="0 5">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <!--The same height for all, as some fonts are very tall-->
-                                    <TextBlock Text="{Binding Name}"
-                                               FontFamily="{Binding Family}"
-                                               FontSize="16"
-                                               Height="22"
-                                               TextTrimming="CharacterEllipsis" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-
-                        <TextBlock Text="{Binding FontNote}"
-                                   FontSize="{DynamicResource AppFontSmall}"
-                                   TextWrapping="Wrap">
-                            <TextBlock.Style>
-                                <Style TargetType="{x:Type TextBlock}"
-                                       BasedOn="{StaticResource {x:Type TextBlock}}">
-                                    <Style.Triggers>
-                                        <Trigger Property="Text"
-                                                 Value="">
-                                            <Setter Property="Visibility"
-                                                    Value="Collapsed" />
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-
-                        <Grid Margin="0 5 0 5">
-                            <TextBlock Text="{loc:Text 'Font Sizes'}"
-                                       VerticalAlignment="Center"
+                            <TextBlock Text="{loc:Text 'Language'}"
                                        Background="Transparent" />
 
-                            <!--Its size is fixed, so it can still be used when the others have been made too large-->
-                            <Button Content="{loc:Text 'Reset'}"
-                                    Command="{Binding ResetFontSizesCommand}"
-                                    ToolTip="{loc:Text 'Put back the usual sizes for this font'}"
-                                    Style="{DynamicResource EliteStyleButton}"
-                                    HorizontalAlignment="Right"
-                                    FontSize="14"
-                                    MinWidth="60"
-                                    Height="26" />
-                        </Grid>
+                            <ComboBox ItemsSource="{Binding Languages}"
+                                      SelectedItem="{Binding CurrentLanguage}"
+                                      Margin="0 5" />
 
-                        <ItemsControl ItemsSource="{Binding TextSizes}"
-                                      Focusable="False">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Margin="0 2">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="34" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <!--In its own size, to show what it changes-->
-                                        <TextBlock Text="{Binding Name.Value}"
-                                                   FontSize="{Binding Size}"
-                                                   VerticalAlignment="Center"
+                            <Button Content="{loc:Text 'Help Translate'}"
+                                    Command="{Binding OpenUrlCommand}"
+                                    CommandParameter="https://odelitetracker.github.io/translations/"
+                                    ToolTip="{loc:Text 'Correct a language or add your own, on our web site'}"
+                                    Style="{DynamicResource EliteStyleButton}"
+                                    Height="30"
+                                    Margin="0 0 0 10" />
+
+                            <TextBlock Text="{loc:Text 'Font'}"
+                                       Background="Transparent" />
+
+                            <ComboBox ItemsSource="{Binding FontChoices}"
+                                      SelectedItem="{Binding CurrentFont}"
+                                      MaxDropDownHeight="400"
+                                      Margin="0 5">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <!--The same height for all, as some fonts are very tall-->
+                                        <TextBlock Text="{Binding Name}"
+                                                   FontFamily="{Binding Family}"
+                                                   FontSize="16"
+                                                   Height="22"
                                                    TextTrimming="CharacterEllipsis" />
-                                        <Button Grid.Column="1"
-                                                Style="{DynamicResource EliteStyleButton}"
-                                                Command="{Binding SmallerCommand}"
-                                                ToolTip="{loc:Text 'Smaller'}"
-                                                Width="26"
-                                                Height="24"
-                                                Padding="0">
-                                            <icons:ODIcon Kind="Remove" />
-                                        </Button>
-                                        <TextBlock Grid.Column="2"
-                                                   Text="{Binding Size}"
-                                                   FontSize="14"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center" />
-                                        <Button Grid.Column="3"
-                                                Style="{DynamicResource EliteStyleButton}"
-                                                Command="{Binding LargerCommand}"
-                                                ToolTip="{loc:Text 'Larger'}"
-                                                Width="26"
-                                                Height="24"
-                                                Padding="0">
-                                            <icons:ODIcon Kind="Add" />
-                                        </Button>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <TextBlock Text="{Binding FontNote}"
+                                       FontSize="{DynamicResource AppFontSmall}"
+                                       TextWrapping="Wrap">
+                                <TextBlock.Style>
+                                    <Style TargetType="{x:Type TextBlock}"
+                                           BasedOn="{StaticResource {x:Type TextBlock}}">
+                                        <Style.Triggers>
+                                            <Trigger Property="Text"
+                                                     Value="">
+                                                <Setter Property="Visibility"
+                                                        Value="Collapsed" />
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <Grid Margin="0 5 0 5">
+                                <TextBlock Text="{loc:Text 'Font Sizes'}"
+                                           VerticalAlignment="Center"
+                                           Background="Transparent" />
+
+                                <!--Its size is fixed, so it can still be used when the others have been made too large-->
+                                <Button Content="{loc:Text 'Reset'}"
+                                        Command="{Binding ResetFontSizesCommand}"
+                                        ToolTip="{loc:Text 'Put back the usual sizes for this font'}"
+                                        Style="{DynamicResource EliteStyleButton}"
+                                        HorizontalAlignment="Right"
+                                        FontSize="14"
+                                        MinWidth="60"
+                                        Height="26" />
+                            </Grid>
+
+                            <ItemsControl ItemsSource="{Binding TextSizes}"
+                                          Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0 2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="34" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <!--In its own size, to show what it changes-->
+                                            <TextBlock Text="{Binding Name.Value}"
+                                                       FontSize="{Binding Size}"
+                                                       VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <Button Grid.Column="1"
+                                                    Style="{DynamicResource EliteStyleButton}"
+                                                    Command="{Binding SmallerCommand}"
+                                                    ToolTip="{loc:Text 'Smaller'}"
+                                                    Width="26"
+                                                    Height="24"
+                                                    Padding="0">
+                                                <icons:ODIcon Kind="Remove" />
+                                            </Button>
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding Size}"
+                                                       FontSize="14"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                            <Button Grid.Column="3"
+                                                    Style="{DynamicResource EliteStyleButton}"
+                                                    Command="{Binding LargerCommand}"
+                                                    ToolTip="{loc:Text 'Larger'}"
+                                                    Width="26"
+                                                    Height="24"
+                                                    Padding="0">
+                                                <icons:ODIcon Kind="Add" />
+                                            </Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <Border layout:Stacked.At="0,1"
+                        Background="{DynamicResource CardBackground}"
+                        Margin="5"
+                        Padding="15"
+                        MinWidth="250"
+                        Grid.Row="1"
+                        CornerRadius="5">
+                    <StackPanel>
+                        <TextBlock Text="CAPI"
+                                   FontSize="{DynamicResource AppFontLarge}"
+                                   HorizontalAlignment="Left"
+                                   Foreground="{DynamicResource Header}"
+                                   Background="Transparent" />
+
+                        <TextBlock Text="{Binding CAPIStatus}"
+                                   Margin="0,10"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center" />
+                        <Button Content="{Binding CAPIButtonText}"
+                                Style="{DynamicResource EliteStyleButton}"
+                                Command="{Binding CAPIButtonCommand}"
+                                HorizontalAlignment="Center"
+                                MinWidth="130"
+                                Height="40" />
                     </StackPanel>
-                </ScrollViewer>
-            </Border>
+                </Border>
+            </Grid>
         </Grid>
 
         <ScrollViewer layout:Stacked.At="1"
@@ -684,9 +724,8 @@
                       HorizontalScrollBarVisibility="Auto"
                       VerticalScrollBarVisibility="Auto">
             <Grid layout:Stacked.Rows="Auto,Auto"
-                  layout:Stacked.Columns="Auto,Auto,Auto">
+                  layout:Stacked.Columns="Auto,Auto">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
@@ -756,48 +795,9 @@
                 <Border layout:Stacked.At="0,1"
                         Background="{DynamicResource CardBackground}"
                         HorizontalAlignment="Left"
-                        Width="210"
                         Margin="5"
                         Padding="5"
                         Grid.Column="1"
-                        CornerRadius="5">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition />
-                        </Grid.RowDefinitions>
-                        <TextBlock Text="CAPI"
-                                   FontSize="{DynamicResource AppFontLarge}"
-                                   HorizontalAlignment="Left"
-                                   Foreground="{DynamicResource Header}"
-                                   Background="Transparent" />
-
-                        <TextBlock Text="{Binding CAPIStatus}"
-                                   Margin="5,20,5,10"
-                                   Grid.Row="1"
-                                   TextWrapping="Wrap"
-                                   TextAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   Grid.Column="1" />
-                        <Button Content="{Binding CAPIButtonText}"
-                                Style="{DynamicResource EliteStyleButton}"
-                                Command="{Binding CAPIButtonCommand}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Grid.Row="2"
-                                Margin="5,5,5,10"
-                                Width="130"
-                                Height="40" />
-                    </Grid>
-                </Border>
-
-                <Border layout:Stacked.At="0,2"
-                        Background="{DynamicResource CardBackground}"
-                        HorizontalAlignment="Left"
-                        Margin="5"
-                        Padding="5"
-                        Grid.Column="2"
                         CornerRadius="5">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -909,7 +909,7 @@
                         HorizontalAlignment="Left"
                         Margin="5"
                         Padding="5"
-                        Grid.Column="3"
+                        Grid.Column="2"
                         CornerRadius="5">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -1003,12 +1003,12 @@
                     </Grid>
                 </Border>
 
-                <Border layout:Stacked.At="1,1,2"
+                <Border layout:Stacked.At="1,1"
                         Background="{DynamicResource CardBackground}"
                         HorizontalAlignment="Left"
                         Margin="5"
                         Padding="5"
-                        Grid.Column="4"
+                        Grid.Column="3"
                         CornerRadius="5">
                     <Grid>
                         <Grid.RowDefinitions>

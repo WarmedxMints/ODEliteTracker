@@ -39,9 +39,12 @@ namespace ODEliteTracker
 
 #if DEBUG
         private const string database = "ODEliteTracker - Debug.db";
+        private const string unsentEvents = "UnsentEvents - Debug.json";
 #else
         private const string database = "ODEliteTracker.db";
+        private const string unsentEvents = "UnsentEvents.json";
 #endif
+        internal static readonly string UnsentEventsFile = Path.Combine(BaseDirectory, unsentEvents);
         private static readonly string connectionString = $"DataSource={Path.Combine(BaseDirectory, database)};Default Timeout=5;";
 
         private static readonly string CAPIAppName = $"OD Elite Tracker v{AppVersion}";

@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Hosting;
 using ODEliteTracker.EDDN;
 using ODEliteTracker.EDSM;
+using ODEliteTracker.EventServer;
 using ODEliteTracker.Inara;
 using ODEliteTracker.Stores;
 
@@ -17,6 +18,7 @@ namespace ODEliteTracker.Services
             typeof(EddnLogProcessor),
             typeof(EdsmLogProcessor),
             typeof(InaraLogProcessor),
+            typeof(EventServerLogProcessor),
             typeof(ScreenshotLogProcessor),
             typeof(SharedDataStore),
             typeof(HistoryStore),

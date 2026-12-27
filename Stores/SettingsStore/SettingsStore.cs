@@ -57,6 +57,7 @@ namespace ODEliteTracker.Stores
         public BoxelMapSettings BoxelMapSettings { get; set; } = new();
         public ScreenshotSettings ScreenshotSettings { get; set; } = new();
         public WebServerSettings WebServerSettings { get; set; } = new();
+        public EventServerSettings EventServerSettings { get; set; } = new();
         public HistoryViewSettings HistoryViewSettings { get; set; } = new();
         public EngineeringViewSettings EngineeringViewSettings { get; set; } = new();
         public ToolsViewSettings ToolsViewSettings { get; set; } = new();

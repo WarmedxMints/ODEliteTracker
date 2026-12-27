@@ -1,0 +1,98 @@
+<UserControl x:Class="ODEliteTracker.Controls.History.EventFilterControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vms="clr-namespace:ODEliteTracker.ViewModels.ModelViews.History"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vms:HistoryEventFilter}"
+             d:DesignHeight="600"
+             d:DesignWidth="880">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BVC" />
+        <!-- Dimmed when only some of a group is shown -->
+        <Style x:Key="FilterCheckBox"
+               TargetType="{x:Type CheckBox}"
+               BasedOn="{StaticResource CheckBoxStyle}">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource PrimaryForeground}" />
+            <Setter Property="HorizontalAlignment"
+                    Value="Left" />
+            <Setter Property="Margin"
+                    Value="5,3" />
+            <Style.Triggers>
+                <Trigger Property="IsChecked"
+                         Value="{x:Null}">
+                    <Setter Property="Opacity"
+                            Value="0.5" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <DataTemplate x:Key="FilterItem">
+            <CheckBox Content="{Binding Name}"
+                      IsChecked="{Binding IsShown}"
+                      Style="{StaticResource FilterCheckBox}" />
+        </DataTemplate>
+    </UserControl.Resources>
+    <Grid Width="880"
+          MaxHeight="600"
+          TextElement.FontSize="{DynamicResource AppFontRegular}"
+          TextElement.Foreground="{DynamicResource PrimaryForeground}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal"
+                    Margin="5">
+            <Button Content="{loc:Text 'All'}"
+                    Command="{Binding ShowAllCommand}"
+                    Style="{DynamicResource EliteStyleButton}"
+                    Height="30"
+                    Width="100" />
+            <Button Content="{loc:Text 'None'}"
+                    Command="{Binding HideAllCommand}"
+                    Style="{DynamicResource EliteStyleButton}"
+                    Height="30"
+                    Width="100"
+                    Margin="5,0" />
+            <Button Content="{loc:Text 'Default'}"
+                    Visibility="{Binding HasDefault, Converter={StaticResource BVC}}"
+                    Command="{Binding ResetCommand}"
+                    ToolTip="{loc:Text 'Show everything except the most frequent events'}"
+                    Style="{DynamicResource EliteStyleButton}"
+                    Height="30"
+                    Width="100" />
+        </StackPanel>
+
+        <Border Grid.Row="1"
+                BorderBrush="{DynamicResource PrimaryControlBorder}"
+                BorderThickness="0,1"
+                Margin="5"
+                Padding="0,5">
+            <ItemsControl ItemsSource="{Binding Groups}"
+                          ItemTemplate="{StaticResource FilterItem}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel ItemWidth="140" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </Border>
+
+        <ScrollViewer Grid.Row="2"
+                      VerticalScrollBarVisibility="Auto"
+                      Margin="5,0">
+            <ItemsControl ItemsSource="{Binding Events}"
+                          ItemTemplate="{StaticResource FilterItem}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="3" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -27,6 +27,7 @@ namespace ODEliteTracker.ViewModels
     {
         private readonly EngineeringDataStore engineeringStore;
         private readonly EngineeringWishlistStore wishlistStore;
+        private readonly FootEngineeringDataStore footStore;
         private readonly SharedDataStore sharedData;
         private readonly SettingsStore settingsStore;
         private readonly NotificationService notification;
@@ -38,6 +39,7 @@ namespace ODEliteTracker.ViewModels
 
         public EngineeringViewModel(EngineeringDataStore engineeringStore,
                                     EngineeringWishlistStore wishlistStore,
+                                    FootEngineeringDataStore footStore,
                                     SharedDataStore sharedData,
                                     SettingsStore settingsStore,
                                     NotificationService notification,
@@ -46,6 +48,7 @@ namespace ODEliteTracker.ViewModels
             Foot = foot;
             this.engineeringStore = engineeringStore;
             this.wishlistStore = wishlistStore;
+            this.footStore = footStore;
             this.sharedData = sharedData;
             this.settingsStore = settingsStore;
             this.notification = notification;
@@ -62,15 +65,18 @@ namespace ODEliteTracker.ViewModels
 
             CurrentShipCommand = new ODRelayCommand(_ => SelectCurrentShip(), _ => this.sharedData.CurrentShipInfo is { } ship && ship.ShipId != SelectedList.ShipId);
 
-            Engineers = [.. EngineeringRecipes.Engineers.OrderBy(x => x.Name, StringComparer.CurrentCulture).Select(x => new EngineerVM(x, this.notification.SetClipboard))];
+            engineers = [.. EngineeringRecipes.Engineers.Select(x => new EngineerVM(x, this.notification.SetClipboard))];
+            Engineers = new(engineers, () => this.settingsStore.EngineeringViewSettings.EngineerList);
 
             ShipMaterials = new(this.notification.SetClipboard);
+            Lookup = new(this.engineeringStore.GetMaterialCount, this.footStore.GetLockerCount, () => this.engineeringStore.MercCoins, this.engineeringStore.GetEngineer, AddFromLookup);
             ShipEditor = new(this.wishlistStore, this.sharedData, this.settingsStore, AddFromEditor);
 
             this.engineeringStore.StoreLive += OnStoreLive;
             this.engineeringStore.MaterialsUpdated += OnMaterialsUpdated;
             this.engineeringStore.MercCoinsUpdated += OnMaterialsUpdated;
             this.engineeringStore.EngineersUpdated += OnEngineersUpdated;
+            this.footStore.LockerUpdated += OnLockerUpdated;
             this.sharedData.CurrentSystemChanged += OnCurrentSystemChanged;
             this.sharedData.ShipChangedEvent += OnShipChanged;
             this.sharedData.StoreLive += OnSharedDataLive;
@@ -87,6 +93,8 @@ namespace ODEliteTracker.ViewModels
         public FootEngineeringViewModel Foot { get; }
         /// <summary>The ship editor tab.</summary>
         public ShipEditorViewModel ShipEditor { get; }
+        /// <summary>The modifications tab.</summary>
+        public EngineeringLookupVM Lookup { get; }
         /// <summary>The ship materials tab.</summary>
         public ShipMaterialsVM ShipMaterials { get; }
         public GridSize GridSize => settingsStore.EngineeringViewSettings.GridSize;
@@ -270,6 +278,12 @@ namespace ODEliteTracker.ViewModels
             list.Name = GetUnusedName(list.Name);
             AddList(list);
             SelectedTab = 0;
+        }
+
+        private string AddFromLookup(EngineeringSearchResult result, int grade)
+        {
+            Add(result, grade);
+            return SelectedList.Name;
         }
 
         private string GetUnusedName(string name)
@@ -577,6 +591,7 @@ namespace ODEliteTracker.ViewModels
 
             UpdateShown();
             UpdateRoute(progress, ship);
+            Lookup.Update();
 
             ShipMaterials.UpdateTraders(raw, manufactured, encoded, position);
             ShipMaterials.UpdateMaterials(engineeringStore.GetMaterialCount, MaterialNeed.Combine(wishlists.Lists.Select(x =>
@@ -657,19 +672,18 @@ namespace ODEliteTracker.ViewModels
 
         #region Engineers
         /// <summary>Every ship engineer, unlocked or not.</summary>
-        public IReadOnlyList<EngineerVM> Engineers { get; }
-        public string EngineerSummary { get; private set; } = string.Empty;
+        private readonly IReadOnlyList<EngineerVM> engineers;
+        public EngineerListVM Engineers { get; }
 
         private void UpdateEngineers()
         {
-            var position = sharedData.CurrentSystem?.Position;
-
-            foreach (var engineer in Engineers)
-                engineer.Update(engineeringStore.GetEngineer(engineer.Name), position);
-
-            EngineerSummary = Loc.Format($"{Engineers.Count(x => x.IsUnlocked)} of {Engineers.Count} ship engineers unlocked");
-            OnPropertyChanged(nameof(EngineerSummary));
+            var unlocked = engineers.Count(x => engineeringStore.GetEngineer(x.Name)?.IsUnlocked == true);
+            Engineers.Update(engineeringStore.GetEngineer, sharedData.CurrentSystem?.Position, Loc.Format($"{unlocked} of {engineers.Count} ship engineers unlocked"), HasPermit);
         }
+
+        //The journal doesn't list permits, but nobody gets to the system without one
+        private bool? HasPermit(EngineerVM engineer) =>
+            sharedData.VisitTimestamps.ContainsKey((ulong)engineer.Engineer.System.Address) ? true : engineeringStore.HasRankFor(engineer.Permit);
         #endregion
 
         private void OnStoreLive(object? sender, bool live)
@@ -686,6 +700,8 @@ namespace ODEliteTracker.ViewModels
         }
 
         private void OnMaterialsUpdated(object? sender, EventArgs e) => RunOnUi(UpdateMaterials);
+
+        private void OnLockerUpdated(object? sender, EventArgs e) => RunOnUi(Lookup.Update);
 
         private void OnEngineersUpdated(object? sender, EventArgs e) => RunOnUi(() =>
         {
@@ -720,6 +736,7 @@ namespace ODEliteTracker.ViewModels
             engineeringStore.MaterialsUpdated -= OnMaterialsUpdated;
             engineeringStore.MercCoinsUpdated -= OnMaterialsUpdated;
             engineeringStore.EngineersUpdated -= OnEngineersUpdated;
+            footStore.LockerUpdated -= OnLockerUpdated;
             sharedData.CurrentSystemChanged -= OnCurrentSystemChanged;
             sharedData.ShipChangedEvent -= OnShipChanged;
             sharedData.StoreLive -= OnSharedDataLive;

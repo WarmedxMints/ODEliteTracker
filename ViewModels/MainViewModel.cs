@@ -258,13 +258,7 @@ namespace ODEliteTracker.ViewModels
             if (journalManager is JournalManager manager)
             {
                 await manager.UpdateCommanders();
-                var cmdrs = manager.Commanders.Select(x => new JournalCommanderVM(x));
-
-                JournalCommanders.ClearCollection();
-                JournalCommanders.AddRange(cmdrs.Where(x => x.MigratedTo < 0));
-                SelectedCommander = JournalCommanders.FirstOrDefault(x => x.Id == settings.SelectedCommanderID);
-                OnPropertyChanged(nameof(JournalCommanders));
-                OnPropertyChanged(nameof(SelectedCommander));
+                ShowCommanders(manager);
                 await Task.Delay(500);
                 await ChangeCommander().ConfigureAwait(true);
             }
@@ -389,6 +383,31 @@ namespace ODEliteTracker.ViewModels
             OnPropertyChanged(nameof(CurrentBody_Station));
         }
 
+        /// <summary>Reads the journals in a folder. OnStoreLive goes back to the last open view once everything has loaded.</summary>
+        public async Task ReadNewDirectory(string path)
+        {
+            popOutService.CloseViews(settings.SelectedCommanderID);
+            additionalWindowService.CloseWindows();
+            UiEnabled = false;
+            OnPropertyChanged(nameof(CurrentSystemName));
+            navigationService.NavigateTo<LoadingViewModel>();
+
+            try
+            {
+                await Task.Run(() => journalManager.ReadNewDirectory(path)).ConfigureAwait(true);
+            }
+            finally
+            {
+                //There may still be no commander to load
+                if (!journalManager.IsLive)
+                {
+                    navigationService.CanChangeViews = true;
+                    navigationService.NavigateTo<SettingsViewModel>();
+                    UiEnabled = true;
+                }
+            }
+        }
+
         private void OnStoreLive(object? sender, bool e)
         {
             if (e && journalManager.IsResettingDatabase)
@@ -401,18 +420,13 @@ namespace ODEliteTracker.ViewModels
                     if (journalManager.IsResettingDatabase)
                         return;
 
-                    var cmdrs = manager.Commanders.Select(x => new JournalCommanderVM(x));
-
-                    JournalCommanders.ClearCollection();
-                    JournalCommanders.AddRange(cmdrs.Where(x => x.MigratedTo < 0));
-                    SelectedCommander = JournalCommanders.FirstOrDefault(x => x.Id == settings.SelectedCommanderID);
-                    popOutService.OpenSavedViews(settings.SelectedCommanderID);
-                    OnPropertyChanged(nameof(JournalCommanders));
-                    OnPropertyChanged(nameof(SelectedCommander));
+                    ShowCommanders(manager);
                     OnPropertyChanged(nameof(CurrentSystemName));
                     OnPropertyChanged(nameof(CurrentBody_Station));
                     OnPropertyChanged(nameof(CurrentRegion));
                     OnPropertyChanged(nameof(CurrentShipName));
+
+                    popOutService.OpenSavedViews(settings.SelectedCommanderID);
 
                     if (navigationService.CurrentView is LoadingViewModel)
                     {
@@ -425,7 +439,26 @@ namespace ODEliteTracker.ViewModels
 
         private void OnCommandersUpdated(object? sender, EventArgs e)
         {
-            OnStoreLive(null, true);
+            if (journalManager is not JournalManager manager)
+                return;
+
+            //Only the list. This also happens when saving the settings, with the overlays open, and before the journals have loaded
+            Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                if (!journalManager.IsResettingDatabase)
+                    ShowCommanders(manager);
+            }, DispatcherPriority.DataBind);
+        }
+
+        private void ShowCommanders(JournalManager manager)
+        {
+            var cmdrs = manager.Commanders.Select(x => new JournalCommanderVM(x));
+
+            JournalCommanders.ClearCollection();
+            JournalCommanders.AddRange(cmdrs.Where(x => x.MigratedTo < 0));
+            SelectedCommander = JournalCommanders.FirstOrDefault(x => x.Id == settings.SelectedCommanderID);
+            OnPropertyChanged(nameof(JournalCommanders));
+            OnPropertyChanged(nameof(SelectedCommander));
         }
 
         private void OnCurrentSystemChanged(object? sender, StarSystem? e)

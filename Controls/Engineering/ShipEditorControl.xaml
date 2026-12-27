@@ -340,10 +340,17 @@
                                 <ColumnDefinition />
                             </Grid.ColumnDefinitions>
                             <ComboBox ItemsSource="{Binding Blueprints}"
-                                      DisplayMemberPath="Name"
+                                      ItemTemplate="{StaticResource StatOption}"
+                                      TextSearch.TextPath="Name"
                                       SelectedItem="{Binding Blueprint, Mode=TwoWay}"
-                                      ToolTip="{Binding Blueprint.Name}"
-                                      Visibility="{Binding HasBlueprints, Converter={StaticResource BoolToVis}}" />
+                                      ToolTipService.IsEnabled="{Binding Blueprint.HasTable}"
+                                      ToolTipService.ShowDuration="60000"
+                                      Visibility="{Binding HasBlueprints, Converter={StaticResource BoolToVis}}">
+                                <ComboBox.ToolTip>
+                                    <ToolTip Content="{Binding Blueprint.Table}"
+                                             Style="{StaticResource StatTip}" />
+                                </ComboBox.ToolTip>
+                            </ComboBox>
                             <ItemsControl Grid.Column="1"
                                           ItemsSource="{Binding Grades}"
                                           ItemsPanel="{StaticResource Horizontal}"
@@ -353,10 +360,17 @@
                                           Focusable="False" />
                             <ComboBox Grid.Column="2"
                                       ItemsSource="{Binding Effects}"
-                                      DisplayMemberPath="Name"
+                                      ItemTemplate="{StaticResource StatOption}"
+                                      TextSearch.TextPath="Name"
                                       SelectedItem="{Binding Effect, Mode=TwoWay}"
-                                      ToolTip="{Binding Effect.Name}"
-                                      Visibility="{Binding HasEffects, Converter={StaticResource BoolToVis}}" />
+                                      ToolTipService.IsEnabled="{Binding Effect.HasTable}"
+                                      ToolTipService.ShowDuration="60000"
+                                      Visibility="{Binding HasEffects, Converter={StaticResource BoolToVis}}">
+                                <ComboBox.ToolTip>
+                                    <ToolTip Content="{Binding Effect.Table}"
+                                             Style="{StaticResource StatTip}" />
+                                </ComboBox.ToolTip>
+                            </ComboBox>
                         </Grid>
                     </Grid>
                 </Border>

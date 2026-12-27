@@ -264,8 +264,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
 
             //Nothing else can go on a merc coin module, and its upgrade can't go on anything else
             Blueprints = module.Lock != ModuleLock.None || module.IsEmpty ? []
-                : isMerc ? [new(CurrentBlueprint!.FDEVName, WishlistItemVM.GetBlueprintName(CurrentBlueprint))]
-                : [new(string.Empty, Loc.Get("No modification")), .. EngineeringRecipes.BlueprintsFor(type).Where(x => !x.IsMercModule).OrderBy(x => x.Name).Select(x => new BlueprintOption(x.FDEVName, WishlistItemVM.GetBlueprintName(x)))];
+                : isMerc ? [new(CurrentBlueprint!.FDEVName, WishlistItemVM.GetBlueprintName(CurrentBlueprint), type)]
+                : [new(string.Empty, Loc.Get("No modification"), type), .. EngineeringRecipes.BlueprintsFor(type).Where(x => !x.IsMercModule).OrderBy(x => x.Name).Select(x => new BlueprintOption(x.FDEVName, WishlistItemVM.GetBlueprintName(x), type))];
 
             Effects = [];
 
@@ -277,7 +277,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
                 if (module.Original.Effect is { } original)
                     effects = effects.Append(original).Distinct();
 
-                Effects = [new(null, Loc.Get("No experimental")), .. effects.Select(x => new EffectOption(x, GetEffectName(x)!)).OrderBy(x => x.Name)];
+                Effects = [new(null, Loc.Get("No experimental"), type), .. effects.Select(x => new EffectOption(x, GetEffectName(x)!, type)).OrderBy(x => x.Name)];
             }
         }
 

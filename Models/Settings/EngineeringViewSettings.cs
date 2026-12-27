@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using Newtonsoft.Json;
+using System.Windows;
 
 namespace ODEliteTracker.Models.Settings
 {
@@ -38,15 +39,36 @@ namespace ODEliteTracker.Models.Settings
         AutoHide
     }
 
+    /// <summary>What order to list the engineers in.</summary>
+    public enum EngineerSort
+    {
+        Rank,
+        Name,
+        Distance
+    }
+
+    public sealed class EngineerListSettings
+    {
+        public EngineerSort Sort { get; set; }
+        /// <summary>Lowest rank, last name or furthest away first.</summary>
+        public bool Reversed { get; set; }
+    }
+
     public sealed class EngineeringViewSettings
     {
         public GridSize GridSize { get; set; } = GetDefaultGridSize();
+        [JsonProperty("Tab")]
         public int SelectedTab { get; set; }
+        //Where it was saved before the modifications tab was added after the first two. Only ever read
+        [JsonProperty("SelectedTab")]
+        private int OldSelectedTab { set => SelectedTab = value > 1 ? value + 1 : value; }
         public FootMaterialFilter FootMaterialFilter { get; set; }
         /// <summary>Whether importing a ship or build also lists the modules that have no engineering.</summary>
         public bool ImportUnmodified { get; set; }
         /// <summary>Whether Windows opens build links with this app. Null until the user has chosen.</summary>
         public bool? OpenBuildLinks { get; set; }
+        public EngineerListSettings EngineerList { get; set; } = new();
+        public EngineerListSettings FootEngineerList { get; set; } = new();
         public bool HideDoneModules { get; set; }
         public bool HideReadyMaterials { get; set; }
         public bool HideDoneFootGear { get; set; }

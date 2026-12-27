@@ -524,10 +524,18 @@ namespace ODEliteTracker.ViewModels
 
             if (result == MessageBoxResult.OK)
             {
+                var commanderId = SelectedCommander.Id;
                 navigationService.NavigateTo<LoadingViewModel>();
-                await Task.Factory.StartNew(() => databaseProvider.DeleteCommander(SelectedCommander.Id)).ConfigureAwait(true);
-                await journalManager.UpdateCommanders();
-                navigationService.NavigateTo<SettingsViewModel>();
+                try
+                {
+                    await Task.Run(() => databaseProvider.DeleteCommander(commanderId)).ConfigureAwait(true);
+                    await journalManager.UpdateCommanders();
+                    await LoadCommanders();
+                }
+                finally
+                {
+                    navigationService.NavigateTo<SettingsViewModel>();
+                }
             }
         }
 
@@ -537,9 +545,7 @@ namespace ODEliteTracker.ViewModels
 
             if (string.IsNullOrEmpty(directory) == false)
             {
-                navigationService.NavigateTo<LoadingViewModel>();
-                await journalManager.ReadNewDirectory(directory);
-                navigationService.NavigateTo<SettingsViewModel>();
+                await mainViewModel.ReadNewDirectory(directory);
             }
         }
 

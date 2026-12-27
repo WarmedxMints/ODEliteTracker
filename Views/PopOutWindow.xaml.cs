@@ -56,6 +56,9 @@ namespace ODEliteTracker.Views
             SetRect();
         }
 
+        //False once closed. The timer and anything after a delay can still run then
+        private bool IsOnScreen => PresentationSource.FromVisual(this) != null;
+
         private Rect windowRect = new();
         private readonly System.Timers.Timer checkForMouseTimer;
         private readonly PopOutViewModel viewModel;
@@ -64,8 +67,11 @@ namespace ODEliteTracker.Views
         {
             if (_forceClosed)
                 return;
-            Application.Current.Dispatcher.Invoke(() =>
+            Application.Current?.Dispatcher.Invoke(() =>
             {
+                if (!IsOnScreen)
+                    return;
+
                 if (viewModel.PauseWindowListener)
                 {
                     viewModel.OnMouseEnter_Leave(true);
@@ -126,6 +132,9 @@ namespace ODEliteTracker.Views
 
         private void SetRect()
         {
+            if (!IsOnScreen)
+                return;
+
             //PointToScreen and the mouse position are in device pixels, so the size is taken in device pixels too.
             //Width and Height are device-independent, which is smaller than the screen area at scales above 100%
             windowRect = ScreenRectOf(this);
@@ -139,7 +148,8 @@ namespace ODEliteTracker.Views
         /// </summary>
         private static Rect GetPopupRect(Popup popup)
         {
-            if (popup.IsOpen == false || popup.Child is not FrameworkElement child || child.IsVisible == false)
+            if (popup.IsOpen == false || popup.Child is not FrameworkElement child || child.IsVisible == false
+                || PresentationSource.FromVisual(child) == null)
                 return Rect.Empty;
 
             var rect = ScreenRectOf(child);
@@ -156,7 +166,8 @@ namespace ODEliteTracker.Views
             //The other overlays can have popups open too
             if (Mouse.Captured is not FrameworkElement captured
                 || LogicalTreeHelper.GetParent(captured) is not Popup popup
-                || GetWindow(popup) != this)
+                || GetWindow(popup) != this
+                || PresentationSource.FromVisual(captured) == null)
                 return false;
 
             var rect = ScreenRectOf(captured);
@@ -177,6 +188,9 @@ namespace ODEliteTracker.Views
                 return;
 
             await Task.Delay(100);
+            if (!IsOnScreen)
+                return;
+
             SetRect();
             AdjustPopout();
         }

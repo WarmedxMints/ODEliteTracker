@@ -71,6 +71,7 @@ namespace ODEliteTracker.Stores
             IsLive = false;
             materials = NewMaterials();
             engineers = NewEngineers();
+            ranks = null;
             MercCoins = null;
             inOperation = false;
         }

@@ -22,6 +22,8 @@ namespace ODEliteTracker.Stores
             { JournalTypeEnum.EngineerProgress, true },
             { JournalTypeEnum.ModuleBuy, true },
             { JournalTypeEnum.Statistics, true },
+            { JournalTypeEnum.Rank, true },
+            { JournalTypeEnum.Promotion, true },
         };
         public override Dictionary<JournalTypeEnum, bool> EventsToParse => _eventsToParse;
 
@@ -71,6 +73,12 @@ namespace ODEliteTracker.Stores
                     MercCoins = statistics.Bank_Account.MercCoins_Current;
                     if (IsLive)
                         MercCoinsUpdated.Invoke(this, EventArgs.Empty);
+                    break;
+                case RankEvent.RankEventArgs rank:
+                    UpdateRanks(rank);
+                    break;
+                case PromotionEvent.PromotionEventArgs promotion:
+                    UpdateRanks(promotion);
                     break;
                 case EngineerProgressEvent.EngineerProgressEventArgs progress:
                     UpdateEngineers(progress);

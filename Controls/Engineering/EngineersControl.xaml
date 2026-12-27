@@ -4,166 +4,497 @@
              xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:ODEliteTracker.Controls.Engineering"
+             xmlns:layout="clr-namespace:ODEliteTracker.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
+             xmlns:engineering="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Engineering"
              mc:Ignorable="d"
-             d:DataContext="{d:DesignInstance viewmodels:EngineeringViewModel}"
+             d:DataContext="{d:DesignInstance engineering:EngineerListVM}"
              d:DesignHeight="1080"
              d:DesignWidth="1920">
     <UserControl.Resources>
-        <ResourceDictionary Source="/ODEliteTracker;component/Controls/Engineering/EngineeringStyles.xaml" />
-    </UserControl.Resources>
-    <DockPanel>
-        <TextBlock DockPanel.Dock="Top"
-                   Margin="8,6,0,4"
-                   Text="{Binding EngineerSummary}" />
-        <ScrollViewer VerticalScrollBarVisibility="Auto"
-                      Focusable="False">
-            <ItemsControl ItemsSource="{Binding Engineers}"
-                          Focusable="False">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border Width="300"
-                                Margin="5"
-                                Padding="10"
-                                CornerRadius="5"
-                                Background="{DynamicResource CardBackground}">
-                            <Border.Style>
-                                <Style TargetType="{x:Type Border}">
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ODEliteTracker;component/Controls/Engineering/EngineeringStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="DetailHeader"
+                   TargetType="{x:Type TextBlock}">
+                <Setter Property="Foreground"
+                        Value="{DynamicResource Header}" />
+                <Setter Property="FontSize"
+                        Value="{DynamicResource AppFontLarge}" />
+                <Setter Property="Margin"
+                        Value="0,0,0,6" />
+            </Style>
+            <Style x:Key="Part"
+                   TargetType="{x:Type Border}">
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource RowAlternationColour}" />
+                <Setter Property="BorderThickness"
+                        Value="0,1,0,0" />
+                <Setter Property="Margin"
+                        Value="0,12,0,0" />
+                <Setter Property="Padding"
+                        Value="0,10,0,0" />
+            </Style>
+            <Style x:Key="EngineerItem"
+                   TargetType="{x:Type ListBoxItem}">
+                <Setter Property="HorizontalContentAlignment"
+                        Value="Stretch" />
+                <Setter Property="Cursor"
+                        Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                            <Border x:Name="Box"
+                                    Background="Transparent"
+                                    BorderBrush="{DynamicResource RowAlternationColour}"
+                                    BorderThickness="0,0,0,1">
+                                <DockPanel>
+                                    <Border x:Name="Mark"
+                                            DockPanel.Dock="Left"
+                                            Width="4"
+                                            Background="{DynamicResource PrimaryForeground}"
+                                            Visibility="Hidden" />
+                                    <ContentPresenter Margin="8,6" />
+                                </DockPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver"
+                                         Value="True">
+                                    <Setter TargetName="Box"
+                                            Property="Background"
+                                            Value="{DynamicResource RowAlternationColour}" />
+                                </Trigger>
+                                <Trigger Property="IsSelected"
+                                         Value="True">
+                                    <Setter TargetName="Box"
+                                            Property="Background"
+                                            Value="{DynamicResource RowAlternationColour}" />
+                                    <Setter TargetName="Mark"
+                                            Property="Visibility"
+                                            Value="Visible" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!--An engineer in the list-->
+            <DataTemplate x:Key="EngineerRow">
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="{x:Type StackPanel}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsUnlocked}"
+                                             Value="False">
+                                    <Setter Property="Opacity"
+                                            Value="0.6" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <DockPanel>
+                        <controls:EngineerRankIcons DockPanel.Dock="Right"
+                                                    Rank="{Binding Rank, FallbackValue=0, TargetNullValue=0}"
+                                                    Fill="{DynamicResource PrimaryForeground}"
+                                                    Height="16"
+                                                    Margin="8,0,0,0"
+                                                    VerticalAlignment="Center"
+                                                    ToolTip="{Binding Status}"
+                                                    Visibility="{Binding Rank, Converter={StaticResource NullToVis}, ConverterParameter=Collapsed}" />
+                        <TextBlock DockPanel.Dock="Right"
+                                   Text="{Binding Status}"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="{x:Type TextBlock}">
+                                    <Setter Property="Visibility"
+                                            Value="Collapsed" />
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsUnlocked}"
-                                                     Value="False">
-                                            <Setter Property="Opacity"
-                                                    Value="0.6" />
+                                        <DataTrigger Binding="{Binding Rank}"
+                                                     Value="{x:Null}">
+                                            <Setter Property="Visibility"
+                                                    Value="Visible" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
-                            </Border.Style>
-                            <StackPanel>
-                                <DockPanel>
-                                    <TextBlock DockPanel.Dock="Right"
-                                               Text="{Binding Status}"
-                                               Margin="8,0,0,0"
-                                               VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding Name}"
-                                               Foreground="{DynamicResource Header}"
-                                               VerticalAlignment="Center"
-                                               TextTrimming="CharacterEllipsis"
-                                               ToolTip="{Binding Name}" />
-                                </DockPanel>
-                                <ProgressBar Maximum="5"
-                                             Value="{Binding Progress, Mode=OneWay}"
-                                             Height="6"
-                                             Margin="0,6"
-                                             ToolTip="{loc:Text 'Progress towards the next rank is from your last login'}"
-                                             Visibility="{Binding HasRanks, Converter={StaticResource BoolToVis}}"
-                                             Style="{StaticResource ThinBar}" />
-                                <DockPanel>
-                                    <Button DockPanel.Dock="Right"
-                                            FontSize="12"
-                                            Width="24"
-                                            Height="24"
-                                            Margin="8,0,0,0"
-                                            VerticalAlignment="Top"
-                                            ToolTip="{loc:Text 'Copy the system name'}"
-                                            Command="{Binding CopyCommand}"
-                                            Style="{DynamicResource EliteStyleButton}">
-                                        <icons:ODIcon Kind="Copy" />
-                                    </Button>
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Place}"
-                                                   TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding Distance}"
-                                                   FontSize="{DynamicResource AppFontSmall}"
-                                                   Margin="0,2,0,0">
-                                            <TextBlock.Style>
-                                                <Style TargetType="{x:Type TextBlock}">
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsHere}"
-                                                                     Value="True">
-                                                            <Setter Property="Foreground"
-                                                                    Value="{DynamicResource StatusGood}" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
-                                    </StackPanel>
-                                </DockPanel>
-                                <ItemsControl ItemsSource="{Binding Sections}"
-                                              Focusable="False">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border BorderBrush="{DynamicResource RowAlternationColour}"
-                                                    BorderThickness="0,1,0,0"
-                                                    Margin="0,8,0,0"
-                                                    Padding="0,6,0,0">
-                                                <StackPanel>
-                                                    <TextBlock Text="{Binding Name}"
-                                                               Foreground="{DynamicResource Header}"
-                                                               Margin="0,0,0,2" />
-                                                    <ItemsControl ItemsSource="{Binding Modules}"
-                                                                  Focusable="False">
-                                                        <ItemsControl.ItemTemplate>
-                                                            <DataTemplate>
-                                                                <DockPanel>
-                                                                    <TextBlock DockPanel.Dock="Left"
-                                                                               Width="20"
-                                                                               Text="{Binding Grade}">
-                                                                        <TextBlock.Style>
-                                                                            <Style TargetType="{x:Type TextBlock}">
-                                                                                <Style.Triggers>
-                                                                                    <DataTrigger Binding="{Binding Grade}"
-                                                                                                 Value="{x:Null}">
-                                                                                        <Setter Property="Visibility"
-                                                                                                Value="Collapsed" />
-                                                                                    </DataTrigger>
-                                                                                </Style.Triggers>
-                                                                            </Style>
-                                                                        </TextBlock.Style>
-                                                                    </TextBlock>
-                                                                    <TextBlock Text="{Binding Name}"
-                                                                               TextWrapping="Wrap" />
-                                                                </DockPanel>
-                                                            </DataTemplate>
-                                                        </ItemsControl.ItemTemplate>
-                                                    </ItemsControl>
-                                                </StackPanel>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <Border BorderBrush="{DynamicResource RowAlternationColour}"
-                                        BorderThickness="0,1,0,0"
-                                        Margin="0,8,0,0"
-                                        Padding="0,6,0,0"
-                                        Visibility="{Binding HasSteps, Converter={StaticResource BoolToVis}}">
-                                    <StackPanel>
-                                        <TextBlock Text="{loc:Text 'To unlock'}"
-                                                   Foreground="{DynamicResource Header}"
-                                                   Margin="0,0,0,2" />
-                                        <ItemsControl ItemsSource="{Binding Steps}"
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="{Binding Name}"
+                                   Foreground="{DynamicResource Header}"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <DockPanel Margin="0,2,0,0">
+                        <TextBlock DockPanel.Dock="Right"
+                                   Text="{Binding Distance}"
+                                   FontSize="{DynamicResource AppFontSmall}"
+                                   VerticalAlignment="Center"
+                                   Margin="8,0,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="{x:Type TextBlock}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsHere}"
+                                                     Value="True">
+                                            <Setter Property="Foreground"
+                                                    Value="{DynamicResource StatusGood}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="{Binding Specialities}"
+                                   FontSize="{DynamicResource AppFontSmall}"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                </StackPanel>
+            </DataTemplate>
+
+            <!--Everything about the chosen engineer-->
+            <DataTemplate DataType="{x:Type engineering:EngineerVM}">
+                <StackPanel>
+                    <DockPanel>
+                        <controls:EngineerRankIcons DockPanel.Dock="Right"
+                                                    Rank="{Binding Rank, FallbackValue=0, TargetNullValue=0}"
+                                                    Fill="{DynamicResource PrimaryForeground}"
+                                                    Height="26"
+                                                    Margin="12,0,0,0"
+                                                    VerticalAlignment="Center"
+                                                    ToolTip="{Binding Status}"
+                                                    Visibility="{Binding Rank, Converter={StaticResource NullToVis}, ConverterParameter=Collapsed}" />
+                        <TextBlock DockPanel.Dock="Right"
+                                   Text="{Binding TowardsNextRank}"
+                                   Margin="12,0,-4,0"
+                                   VerticalAlignment="Center"
+                                   ToolTip="{loc:Text 'Progress towards the next rank is from your last login'}" />
+                        <TextBlock DockPanel.Dock="Right"
+                                   Text="{Binding Status}"
+                                   Margin="12,0,0,0"
+                                   VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="{x:Type TextBlock}">
+                                    <Setter Property="Visibility"
+                                            Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Rank}"
+                                                     Value="{x:Null}">
+                                            <Setter Property="Visibility"
+                                                    Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="{Binding Name}"
+                                   Foreground="{DynamicResource Header}"
+                                   FontSize="{DynamicResource AppFontLarge}"
+                                   VerticalAlignment="Center"
+                                   TextWrapping="Wrap" />
+                    </DockPanel>
+                    <ProgressBar Maximum="5"
+                                 Value="{Binding Progress, Mode=OneWay}"
+                                 Height="6"
+                                 Margin="0,10,0,0"
+                                 ToolTip="{loc:Text 'Progress towards the next rank is from your last login'}"
+                                 Visibility="{Binding HasRanks, Converter={StaticResource BoolToVis}}"
+                                 Style="{StaticResource ThinBar}" />
+                    <StackPanel Orientation="Horizontal"
+                            Margin="0,10,0,0">
+                        <Button Margin="0,0,8,0"
+                                FontSize="12"
+                                Focusable="False"
+                                ToolTip="{loc:Text 'Copy the system name'}"
+                                Command="{Binding CopyCommand}"
+                                Style="{StaticResource SmallButton}">
+                            <icons:ODIcon Kind="Copy" />
+                        </Button>
+                        <TextBlock Text="{Binding Place}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Distance}"
+                                   VerticalAlignment="Center"
+                                   Margin="16,0,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="{x:Type TextBlock}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsHere}"
+                                                     Value="True">
+                                            <Setter Property="Foreground"
+                                                    Value="{DynamicResource StatusGood}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="{Binding PermitNote}"
+                                   VerticalAlignment="Center"
+                                   Margin="16,0,0,0"
+                                   Visibility="{Binding PermitNote, Converter={StaticResource NullToVis}, ConverterParameter=Collapsed}">
+                            <TextBlock.Style>
+                                <Style TargetType="{x:Type TextBlock}">
+                                    <Setter Property="Foreground"
+                                            Value="{DynamicResource StatusWarning}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsPermitMissing}"
+                                                     Value="True">
+                                            <Setter Property="Foreground"
+                                                    Value="{DynamicResource StatusBad}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                    <Border Style="{StaticResource Part}">
+                        <StackPanel>
+                            <TextBlock Text="{loc:Text 'To unlock'}"
+                                       Style="{StaticResource DetailHeader}" />
+                            <ItemsControl ItemsSource="{Binding Steps}"
+                                          Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,0,0,5">
+                                            <Path x:Name="Box"
+                                                  DockPanel.Dock="Left"
+                                                  Data="{x:Static layout:AppIcons.Unticked}"
+                                                  Width="16"
+                                                  Height="16"
+                                                  Margin="0,0,8,0"
+                                                  Style="{StaticResource GradeIcon}" />
+                                            <TextBlock Text="{Binding Text}"
+                                                       TextWrapping="Wrap"
+                                                       VerticalAlignment="Center" />
+                                        </DockPanel>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsDone}"
+                                                         Value="True">
+                                                <Setter TargetName="Box"
+                                                        Property="Data"
+                                                        Value="{x:Static layout:AppIcons.Ticked}" />
+                                                <Setter TargetName="Box"
+                                                        Property="Fill"
+                                                        Value="{DynamicResource StatusGood}" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Part}"
+                            Visibility="{Binding RaiseRank, Converter={StaticResource NullToVis}, ConverterParameter=Collapsed}">
+                        <StackPanel>
+                            <TextBlock Text="{loc:Text 'To reach the next rank'}"
+                                       Style="{StaticResource DetailHeader}" />
+                            <TextBlock Text="{Binding RaiseRank}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Part}">
+                        <ItemsControl ItemsSource="{Binding Sections}"
+                                      Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Width="300"
+                                                Margin="0,0,16,12">
+                                        <TextBlock Text="{Binding Name}"
+                                                   Style="{StaticResource DetailHeader}" />
+                                        <ItemsControl ItemsSource="{Binding Modules}"
                                                       Focusable="False">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <TextBlock Text="{Binding Mode=OneWay}"
-                                                               Margin="0,0,0,3"
-                                                               TextWrapping="Wrap" />
+                                                    <DockPanel Margin="0,0,0,3">
+                                                        <TextBlock x:Name="Grade"
+                                                                   DockPanel.Dock="Left"
+                                                                   Width="22"
+                                                                   Text="{Binding Grade}"
+                                                                   Foreground="{DynamicResource Header}"
+                                                                   ToolTip="{loc:Text 'Highest grade'}" />
+                                                        <TextBlock Text="{Binding Name}"
+                                                                   TextWrapping="Wrap" />
+                                                    </DockPanel>
+                                                    <DataTemplate.Triggers>
+                                                        <DataTrigger Binding="{Binding Grade}"
+                                                                     Value="{x:Null}">
+                                                            <Setter TargetName="Grade"
+                                                                    Property="Visibility"
+                                                                    Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </DataTemplate.Triggers>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                     </StackPanel>
-                                </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                    <Border Style="{StaticResource Part}"
+                            Margin="0"
+                            Visibility="{Binding HasMercModifications, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="{loc:Text 'Merc coin modifications'}"
+                                       Style="{StaticResource DetailHeader}" />
+                            <ItemsControl ItemsSource="{Binding MercModifications}"
+                                          Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Mode=OneWay}"
+                                                   Margin="0,0,0,3"
+                                                   TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </DataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid layout:Stacked.Rows="2*,3*">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="480" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Border layout:Stacked.At="0"
+                Style="{StaticResource Card}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top"
+                           Margin="0,0,0,8"
+                           TextWrapping="Wrap"
+                           Text="{Binding Summary}" />
+                <DockPanel DockPanel.Dock="Top"
+                           Margin="0,0,0,8">
+                    <ToggleButton DockPanel.Dock="Right"
+                                  IsChecked="{Binding IsReversed}"
+                                  Margin="5,0,0,0"
+                                  VerticalAlignment="Stretch"
+                                  ToolTip="{loc:Text 'Change the direction'}"
+                                  Style="{StaticResource FilterButton}">
+                        <Path Width="14"
+                              Height="14"
+                              Stretch="Uniform"
+                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type ToggleButton}}}">
+                            <Path.Style>
+                                <Style TargetType="{x:Type Path}">
+                                    <Setter Property="Data"
+                                            Value="{x:Static layout:AppIcons.ArrowDown}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsReversed}"
+                                                     Value="True">
+                                            <Setter Property="Data"
+                                                    Value="{x:Static layout:AppIcons.ArrowUp}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                    </ToggleButton>
+                    <ComboBox DockPanel.Dock="Right"
+                              ItemsSource="{Binding Sorts}"
+                              DisplayMemberPath="Name"
+                              SelectedItem="{Binding SelectedSort, Mode=TwoWay}"
+                              MinWidth="170"
+                              Margin="5,0,0,0"
+                              ToolTip="{loc:Text 'Sort by'}" />
+                    <Grid>
+                        <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 FontSize="{DynamicResource AppFontRegular}"
+                                 Style="{DynamicResource EliteTextBox}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Escape"
+                                            Command="{Binding ClearSearchCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <TextBlock Text="{loc:Text 'Search'}"
+                                   IsHitTestVisible="False"
+                                   Opacity="0.6"
+                                   Margin="8,0"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center"
+                                   Visibility="{Binding IsSearching, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}" />
+                        <Button HorizontalAlignment="Right"
+                                Margin="0,0,5,0"
+                                FontSize="10"
+                                Focusable="False"
+                                ToolTip="{loc:Text 'Clear the search'}"
+                                Command="{Binding ClearSearchCommand}"
+                                Visibility="{Binding IsSearching, Converter={StaticResource BoolToVis}}"
+                                Style="{StaticResource SmallButton}">
+                            <icons:ODIcon Kind="Clear" />
+                        </Button>
+                    </Grid>
+                </DockPanel>
+                <ToggleButton DockPanel.Dock="Bottom"
+                              Content="{loc:Text 'Engineer help'}"
+                              IsChecked="{Binding IsHelpOpen}"
+                              HorizontalAlignment="Left"
+                              Margin="0,8,0,0"
+                              Style="{StaticResource FilterButton}" />
+                <TextBlock DockPanel.Dock="Top"
+                           Text="{loc:Text 'Nothing found'}"
+                           HorizontalAlignment="Center"
+                           Margin="6,20"
+                           Visibility="{Binding NothingFound, Converter={StaticResource BoolToVis}}" />
+                <ListBox ItemsSource="{Binding Items}"
+                         SelectedItem="{Binding Selected, Mode=TwoWay}"
+                         ItemTemplate="{StaticResource EngineerRow}"
+                         ItemContainerStyle="{StaticResource EngineerItem}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         HorizontalContentAlignment="Stretch"
+                         Background="Transparent"
+                         Foreground="{DynamicResource PrimaryForeground}"
+                         BorderThickness="0" />
+            </DockPanel>
+        </Border>
+        <Border layout:Stacked.At="1"
+                Grid.Column="1"
+                Style="{StaticResource Card}">
+            <Grid>
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              Focusable="False"
+                              Visibility="{Binding IsHelpOpen, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}">
+                    <ContentControl Content="{Binding Selected}"
+                                    Focusable="False"
+                                    Margin="6" />
+                </ScrollViewer>
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              Focusable="False"
+                              Visibility="{Binding IsHelpOpen, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Margin="6"
+                                MaxWidth="900"
+                                HorizontalAlignment="Left">
+                        <TextBlock Text="{loc:Text 'Finding engineers'}"
+                                   Style="{StaticResource DetailHeader}" />
+                        <TextBlock Text="{loc:Text 'Some engineers are known to everyone. The others are introduced by an engineer you already work with. Those you have not unlocked are faded in the list, and choosing one shows what they ask for.'}"
+                                   TextWrapping="Wrap" />
+                        <Border Style="{StaticResource Part}">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Text 'Invitations'}"
+                                           Style="{StaticResource DetailHeader}" />
+                                <TextBlock Text="{loc:Text 'Do what an engineer asks for and they invite you to their base. Ship engineers then want a contribution before they start work.'}"
+                                           TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
-    </DockPanel>
+                        <Border Style="{StaticResource Part}">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Text 'Access levels'}"
+                                           Style="{StaticResource DetailHeader}" />
+                                <TextBlock Text="{loc:Text 'A ship engineer has ranks from 1 to 5, and does modifications up to the grade of your rank with them. Modifying modules raises it, and most of them also count what you sell or hand in at their base. An on foot engineer does everything they offer as soon as they are unlocked.'}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
 </UserControl>

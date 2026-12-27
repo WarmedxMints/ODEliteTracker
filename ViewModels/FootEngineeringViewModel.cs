@@ -65,7 +65,8 @@ namespace ODEliteTracker.ViewModels
 
             AllMaterials = new(settingsStore, x => allSteps.Any(step => Mentions(step, x)));
 
-            Engineers = [.. FootEngineering.Engineers.OrderBy(x => x.Name, StringComparer.CurrentCulture).Select(x => new EngineerVM(x, this.notification.SetClipboard))];
+            engineers = [.. FootEngineering.Engineers.Select(x => new EngineerVM(x, this.notification.SetClipboard))];
+            Engineers = new(engineers, () => this.settingsStore.EngineeringViewSettings.FootEngineerList);
 
             this.footStore.StoreLive += OnStoreLive;
             this.footStore.LockerUpdated += OnDataUpdated;
@@ -518,18 +519,13 @@ namespace ODEliteTracker.ViewModels
 
         #region Engineers
         /// <summary>Every on foot engineer, unlocked or not.</summary>
-        public IReadOnlyList<EngineerVM> Engineers { get; }
-        public string EngineerSummary { get; private set; } = string.Empty;
+        private readonly IReadOnlyList<EngineerVM> engineers;
+        public EngineerListVM Engineers { get; }
 
         private void UpdateEngineers()
         {
-            var position = sharedData.CurrentSystem?.Position;
-
-            foreach (var engineer in Engineers)
-                engineer.Update(engineeringStore.GetEngineer(engineer.Name), position);
-
-            EngineerSummary = Loc.Format($"{Engineers.Count(x => x.IsUnlocked)} of {Engineers.Count} on foot engineers unlocked");
-            OnPropertyChanged(nameof(EngineerSummary));
+            var unlocked = engineers.Count(x => engineeringStore.GetEngineer(x.Name)?.IsUnlocked == true);
+            Engineers.Update(engineeringStore.GetEngineer, sharedData.CurrentSystem?.Position, Loc.Format($"{unlocked} of {engineers.Count} on foot engineers unlocked"));
         }
         #endregion
 

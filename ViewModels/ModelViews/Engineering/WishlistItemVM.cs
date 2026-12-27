@@ -10,10 +10,26 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
     /// <summary>A grade button. Every grade up to the chosen one is included.</summary>
     public sealed record GradeOption(int Grade, bool IsIncluded, ICommand Command);
 
-    public sealed record EffectOption(string? FDEVName, string Name);
+    /// <param name="Module">What it goes on.</param>
+    public sealed record EffectOption(string? FDEVName, string Name, EngineeringModule Module)
+    {
+        /// <summary>For the tooltip. Null for no effect.</summary>
+        public StatTableVM? Table => StatTableVM.Create(Module, FDEVName);
+        public bool HasTable => FDEVName != null;
+        //Screen readers read this out
+        public override string ToString() => Name;
+    }
 
     /// <param name="FDEVName">Empty for no modification.</param>
-    public sealed record BlueprintOption(string FDEVName, string Name);
+    /// <param name="Module">What it goes on.</param>
+    public sealed record BlueprintOption(string FDEVName, string Name, EngineeringModule Module)
+    {
+        /// <summary>For the tooltip. Null for no modification.</summary>
+        public StatTableVM? Table => StatTableVM.Create(Module, FDEVName);
+        public bool HasTable => FDEVName.Length > 0;
+        //Screen readers read this out
+        public override string ToString() => Name;
+    }
 
     /// <summary>A row in the search results.</summary>
     public sealed class SearchResultVM
@@ -31,6 +47,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
         public string Name => Result.Option.Blueprint is { } blueprint ? WishlistItemVM.GetBlueprintName(blueprint) : Result.Effect?.Name ?? string.Empty;
         public string? EffectName => IsEffectOnly ? Loc.Get("(experimental only)") : Result.Effect is { } effect ? $"+ {effect.Name}" : null;
         public IReadOnlyList<GradeOption> Grades { get; }
+        /// <summary>For the tooltip.</summary>
+        public StatTableVM? Table => StatTableVM.Create(Result.Option.Module, Result.Option.Blueprint?.FDEVName ?? Result.Effect?.FDEVName);
         public ICommand AddCommand { get; }
     }
 
@@ -53,9 +71,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
                 item.Effect = null;
 
             //Nothing else can go on a merc coin module, and its upgrade can't go on anything else
-            Blueprints = blueprint?.IsMercModule == true ? [new(blueprint.FDEVName, GetBlueprintName(blueprint))]
-                : [new(string.Empty, Loc.Get("No modification")), .. EngineeringRecipes.BlueprintsFor(item.Module).Where(x => !x.IsMercModule).OrderBy(x => x.Name).Select(x => new BlueprintOption(x.FDEVName, GetBlueprintName(x)))];
-            Effects = [new(null, Loc.Get("No experimental")), .. (blueprint == null ? EngineeringRecipes.EffectsFor(item.Module) : EngineeringRecipes.EffectsFor(item.Module, blueprint)).OrderBy(x => x.Name).Select(x => new EffectOption(x.FDEVName, x.Name))];
+            Blueprints = blueprint?.IsMercModule == true ? [new(blueprint.FDEVName, GetBlueprintName(blueprint), item.Module)]
+                : [new(string.Empty, Loc.Get("No modification"), item.Module), .. EngineeringRecipes.BlueprintsFor(item.Module).Where(x => !x.IsMercModule).OrderBy(x => x.Name).Select(x => new BlueprintOption(x.FDEVName, GetBlueprintName(x), item.Module))];
+            Effects = [new(null, Loc.Get("No experimental"), item.Module), .. (blueprint == null ? EngineeringRecipes.EffectsFor(item.Module) : EngineeringRecipes.EffectsFor(item.Module, blueprint)).OrderBy(x => x.Name).Select(x => new EffectOption(x.FDEVName, x.Name, item.Module))];
             RemoveCommand = new ODRelayCommand(_ => remove(this));
             MoreCommand = new ODRelayCommand(_ => Count++);
             FewerCommand = new ODRelayCommand(_ => Count--, _ => Count > 1);

@@ -28,7 +28,7 @@ namespace ODEliteTracker.Services
             this.capiService = cAPIService;
             this.appLog = appLog;
             this.eventParser.OnJournalEventReceived += EventParser_OnJournalEventReceived;
-            this.eventParser.LiveStatusChange += async (sender, e) => await EventParser_LiveStatusChange(sender, e);
+            this.eventParser.LiveStatusChange += async (sender, e) => await (historyLoad = EventParser_LiveStatusChange(sender, e));
             this.eventParser.StatusUpdated += EventParser_StatusUpdated;
             this.eventParser.OnInfo += (_, msg) => appLog.Activity(appLogName, msg);
             this.capiService.ErrorException += OnCAPIErrorException;
@@ -49,6 +49,8 @@ namespace ODEliteTracker.Services
         private readonly List<IWatchStatus> statusWatchers = [];
         private bool managerLive { get; set; }
         private bool Processing { get; set; }
+        //The parser doesn't wait for this when it goes live
+        private Task historyLoad = Task.CompletedTask;
         public bool IsResettingDatabase { get; private set; }
         public bool CanCallCAPI
         {
@@ -351,13 +353,17 @@ namespace ODEliteTracker.Services
             await ReadSelectedCommander();
         }
 
+        /// <summary>Saves the journals in a folder, then loads the selected commander again. Finishes once that is live.</summary>
         public async Task ReadNewDirectory(string path)
         {
             IsLive = false;
             var commander = new JournalCommander(-1, "Reading History", path, "", false, false, -1, -1);
 
-            await eventParser.StartWatchingAsync(commander, false).ConfigureAwait(true);
+            await eventParser.StartWatchingAsync(commander, false, false).ConfigureAwait(true);
             await UpdateCommanders();
+            //The parser was left watching the new folder, which may not be where the selected commander's journals are
+            await ChangeCommander();
+            await historyLoad;
         }
 
         public NavigationRoute? ReadNavRouteJson(int commanderId)

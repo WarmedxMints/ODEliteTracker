@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
                     xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
                     xmlns:engineering="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Engineering">
     <!--Shared by the engineering view and its controls-->
@@ -284,6 +285,106 @@
     <ItemsPanelTemplate x:Key="Horizontal">
         <StackPanel Orientation="Horizontal" />
     </ItemsPanelTemplate>
+    <!--What a modification does to a stat-->
+    <Style x:Key="StatText"
+           TargetType="{x:Type TextBlock}">
+        <Setter Property="TextAlignment"
+                Value="Right" />
+        <Setter Property="Margin"
+                Value="12,0,0,0" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsBetter}"
+                         Value="True">
+                <Setter Property="Foreground"
+                        Value="{DynamicResource StatusGood}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsBetter}"
+                         Value="False">
+                <Setter Property="Foreground"
+                        Value="{DynamicResource StatusBad}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <DataTemplate x:Key="StatLine">
+        <DockPanel Margin="0,1">
+            <TextBlock DockPanel.Dock="Right"
+                       Text="{Binding Text}"
+                       Style="{StaticResource StatText}" />
+            <TextBlock Text="{Binding Name}"
+                       TextWrapping="Wrap" />
+        </DockPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="StatCell">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"
+                                  SharedSizeGroup="{Binding Column}" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding Text}"
+                       Style="{StaticResource StatText}" />
+        </Grid>
+    </DataTemplate>
+    <!--The content is a StatTableVM-->
+    <DataTemplate x:Key="StatTable">
+        <StackPanel Margin="4"
+                    Grid.IsSharedSizeScope="True">
+            <TextBlock Text="{Binding Name}"
+                       FontSize="{DynamicResource AppFontLarge}"
+                       Foreground="{DynamicResource Header}" />
+            <TextBlock Text="{Binding Note}"
+                       MaxWidth="380"
+                       HorizontalAlignment="Left"
+                       TextWrapping="Wrap"
+                       Margin="0,2,0,4"
+                       Visibility="{Binding Note, Converter={StaticResource NullToVis}, ConverterParameter=Collapsed}" />
+            <DockPanel Margin="0,4,0,2"
+                       Visibility="{Binding HasGrades, Converter={StaticResource BoolToVis}}">
+                <ItemsControl DockPanel.Dock="Right"
+                              ItemsSource="{Binding Headers}"
+                              ItemsPanel="{StaticResource Horizontal}"
+                              ItemTemplate="{StaticResource StatCell}" />
+                <TextBlock Text="{loc:Text 'Grade'}"
+                           Foreground="{DynamicResource Header}" />
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="0,1">
+                            <ItemsControl DockPanel.Dock="Right"
+                                          ItemsSource="{Binding Cells}"
+                                          ItemsPanel="{StaticResource Horizontal}"
+                                          ItemTemplate="{StaticResource StatCell}" />
+                            <TextBlock Text="{Binding Name}"
+                                       Margin="0,0,12,0" />
+                        </DockPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl ItemsSource="{Binding Fixed}"
+                          ItemTemplate="{StaticResource StatLine}" />
+        </StackPanel>
+    </DataTemplate>
+    <Style x:Key="StatTip"
+           TargetType="{x:Type ToolTip}"
+           BasedOn="{StaticResource {x:Type ToolTip}}">
+        <Setter Property="ContentTemplate"
+                Value="{StaticResource StatTable}" />
+        <Setter Property="MinWidth"
+                Value="240" />
+    </Style>
+    <!--A modification or an effect in a combo box-->
+    <DataTemplate x:Key="StatOption">
+        <Border Background="Transparent"
+                ToolTipService.IsEnabled="{Binding HasTable}"
+                ToolTipService.InitialShowDelay="250"
+                ToolTipService.ShowDuration="60000">
+            <Border.ToolTip>
+                <ToolTip Content="{Binding Table}"
+                         Style="{StaticResource StatTip}" />
+            </Border.ToolTip>
+            <TextBlock Text="{Binding Name}" />
+        </Border>
+    </DataTemplate>
     <DataTemplate DataType="{x:Type engineering:GradeOption}">
         <Button Content="{Binding Grade}"
                 Command="{Binding Command}"

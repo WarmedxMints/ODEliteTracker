@@ -1,0 +1,361 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.Engineering.EngineeringLookupControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
+             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:ODEliteTracker.Controls.Engineering"
+             xmlns:engineering="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Engineering"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance engineering:EngineeringLookupVM}"
+             d:DesignHeight="1080"
+             d:DesignWidth="1920"
+             Background="Transparent">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ODEliteTracker;component/Controls/Engineering/EngineeringStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <ItemsPanelTemplate x:Key="Wrapped">
+                <WrapPanel />
+            </ItemsPanelTemplate>
+            <ItemsPanelTemplate x:Key="Tiles">
+                <controls:TilePanel MinTileWidth="340" />
+            </ItemsPanelTemplate>
+
+            <DataTemplate x:Key="Choice">
+                <RadioButton Content="{Binding Name}"
+                             IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                             Style="{StaticResource FilterButton}" />
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type engineering:LookupCostVM}">
+                <DockPanel Margin="0,1"
+                           Background="Transparent"
+                           ToolTipService.IsEnabled="{Binding HasSources}"
+                           ToolTipService.ShowDuration="60000">
+                    <DockPanel.ToolTip>
+                        <ToolTip MaxWidth="430">
+                            <StackPanel Margin="4">
+                                <TextBlock Text="{Binding Name}"
+                                           FontSize="{DynamicResource AppFontLarge}"
+                                           Foreground="{DynamicResource Header}" />
+                                <TextBlock Text="{loc:Text 'Where to find'}"
+                                           Style="{StaticResource TipHeader}" />
+                                <ItemsControl ItemsSource="{Binding Sources}"
+                                              Style="{StaticResource TipList}" />
+                            </StackPanel>
+                        </ToolTip>
+                    </DockPanel.ToolTip>
+                    <TextBlock DockPanel.Dock="Right"
+                               Text="{Binding Owned}"
+                               ToolTip="{loc:Text 'How many you have'}"
+                               Margin="8,0,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Setter Property="Foreground"
+                                        Value="{DynamicResource StatusGood}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsShort}"
+                                                 Value="True">
+                                        <Setter Property="Foreground"
+                                                Value="{DynamicResource StatusBad}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <Path DockPanel.Dock="Left"
+                          Data="{Binding Icon}"
+                          Width="18"
+                          Height="16"
+                          Margin="0,0,8,0"
+                          Visibility="{Binding Icon, Converter={StaticResource NullToVis}, ConverterParameter=Collapsed}"
+                          Style="{StaticResource GradeIcon}" />
+                    <TextBlock DockPanel.Dock="Left"
+                               Text="{Binding Count}"
+                               MinWidth="22"
+                               Margin="0,0,6,0" />
+                    <TextBlock Text="{Binding Name}"
+                               TextWrapping="Wrap" />
+                </DockPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type engineering:LookupEngineerVM}">
+                <DockPanel Margin="0,1"
+                           Background="Transparent"
+                           ToolTip="{Binding Place}">
+                    <controls:EngineerRankIcons DockPanel.Dock="Right"
+                                                Rank="{Binding Rank, FallbackValue=0, TargetNullValue=0}"
+                                                Fill="{DynamicResource PrimaryForeground}"
+                                                Height="16"
+                                                Margin="8,0,0,0"
+                                                VerticalAlignment="Center"
+                                                ToolTip="{Binding Status}"
+                                                Visibility="{Binding Rank, Converter={StaticResource NullToVis}, ConverterParameter=Collapsed}" />
+                    <TextBlock DockPanel.Dock="Right"
+                               Text="{Binding Status}"
+                               Margin="8,0,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Setter Property="Visibility"
+                                        Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Rank}"
+                                                 Value="{x:Null}">
+                                        <Setter Property="Visibility"
+                                                Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Text="{Binding Name}"
+                               TextTrimming="CharacterEllipsis" />
+                    <DockPanel.Style>
+                        <Style TargetType="{x:Type DockPanel}">
+                            <Setter Property="Opacity"
+                                    Value="0.6" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsReady}"
+                                             Value="True">
+                                    <Setter Property="Opacity"
+                                            Value="1" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DockPanel.Style>
+                </DockPanel>
+            </DataTemplate>
+
+            <!--A grade or an experimental effect-->
+            <DataTemplate DataType="{x:Type engineering:LookupCardVM}">
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Bottom"
+                                Content="{loc:Text 'Add To Wishlist'}"
+                                HorizontalAlignment="Right"
+                                Padding="8,2"
+                                Margin="0,10,0,0"
+                                Focusable="False"
+                                ToolTip="{Binding AddTip}"
+                                Command="{Binding AddCommand}"
+                                Visibility="{Binding CanAdd, Converter={StaticResource BoolToVis}}"
+                                Style="{DynamicResource EliteStyleButton}" />
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,4">
+                                <TextBlock DockPanel.Dock="Right"
+                                           Text="{Binding Rolls}"
+                                           VerticalAlignment="Bottom" />
+                                <TextBlock Text="{Binding Title}"
+                                           FontSize="{DynamicResource AppFontLarge}"
+                                           Foreground="{DynamicResource Header}"
+                                           TextWrapping="Wrap" />
+                            </DockPanel>
+                            <TextBlock Text="{Binding Note}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,4"
+                                       Visibility="{Binding Note, Converter={StaticResource NullToVis}, ConverterParameter=Collapsed}" />
+                            <ItemsControl ItemsSource="{Binding Stats}"
+                                          ItemTemplate="{StaticResource StatLine}"
+                                          Focusable="False" />
+                            <StackPanel Visibility="{Binding HasCosts, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding CostTitle}"
+                                           Style="{StaticResource TipHeader}" />
+                                <ItemsControl ItemsSource="{Binding Costs}"
+                                              Focusable="False" />
+                            </StackPanel>
+                            <StackPanel Visibility="{Binding HasEngineers, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{loc:Text 'Engineers'}"
+                                           Style="{StaticResource TipHeader}" />
+                                <ItemsControl ItemsSource="{Binding Engineers}"
+                                              Focusable="False" />
+                            </StackPanel>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </DataTemplate>
+
+            <!--A kind of module in the list-->
+            <DataTemplate DataType="{x:Type engineering:LookupGroupVM}">
+                <Border Style="{StaticResource Card}"
+                        Margin="5,0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Name}"
+                                   FontSize="{DynamicResource AppFontLarge}"
+                                   Foreground="{DynamicResource Header}"
+                                   Margin="6,0,0,4" />
+                        <ItemsControl ItemsSource="{Binding Modifications}"
+                                      Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Row}"
+                                            Cursor="Hand"
+                                            ToolTipService.IsEnabled="{Binding HasTable}"
+                                            ToolTipService.InitialShowDelay="250"
+                                            ToolTipService.ShowDuration="60000">
+                                        <Border.ToolTip>
+                                            <ToolTip Content="{Binding Table}"
+                                                     Style="{StaticResource StatTip}" />
+                                        </Border.ToolTip>
+                                        <Border.InputBindings>
+                                            <MouseBinding MouseAction="LeftClick"
+                                                          Command="{Binding OpenCommand}"
+                                                          CommandParameter="{Binding}" />
+                                        </Border.InputBindings>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right"
+                                                       Text="{loc:Text 'Merc coins'}"
+                                                       Foreground="{DynamicResource StatusNote}"
+                                                       FontSize="{DynamicResource AppFontSmall}"
+                                                       VerticalAlignment="Center"
+                                                       Margin="8,0,0,0"
+                                                       Visibility="{Binding IsMercModule, Converter={StaticResource BoolToVis}}" />
+                                            <TextBlock Text="{Binding Name}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </DataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid>
+        <!--Every modification-->
+        <DockPanel Visibility="{Binding IsPageOpen, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}">
+            <Border DockPanel.Dock="Top"
+                    Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10"
+                          MaxWidth="700"
+                          HorizontalAlignment="Stretch">
+                        <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 FontSize="{DynamicResource AppFontRegular}"
+                                 Style="{DynamicResource EliteTextBox}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Escape"
+                                            Command="{Binding ClearSearchCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <TextBlock Text="{loc:Text 'Find a modification or an experimental effect, such as &quot;fsd range&quot; or &quot;corrosive&quot;'}"
+                                   IsHitTestVisible="False"
+                                   Opacity="0.6"
+                                   Margin="8,0"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="{x:Type TextBlock}">
+                                    <Setter Property="Visibility"
+                                            Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SearchText}"
+                                                     Value="">
+                                            <Setter Property="Visibility"
+                                                    Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Button HorizontalAlignment="Right"
+                                Margin="0,0,5,0"
+                                FontSize="10"
+                                Focusable="False"
+                                ToolTip="{loc:Text 'Clear the search'}"
+                                Command="{Binding ClearSearchCommand}"
+                                Visibility="{Binding IsSearching, Converter={StaticResource BoolToVis}}"
+                                Style="{StaticResource SmallButton}">
+                            <icons:ODIcon Kind="Clear" />
+                        </Button>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Categories}"
+                                  ItemsPanel="{StaticResource Wrapped}"
+                                  ItemTemplate="{StaticResource Choice}"
+                                  HorizontalAlignment="Center"
+                                  Focusable="False" />
+                </StackPanel>
+            </Border>
+            <TextBlock DockPanel.Dock="Top"
+                       Text="{loc:Text 'Nothing found'}"
+                       HorizontalAlignment="Center"
+                       Margin="6,20"
+                       Visibility="{Binding NothingFound, Converter={StaticResource BoolToVis}}" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          Focusable="False">
+                <ItemsControl ItemsSource="{Binding Groups}"
+                              Margin="0,5"
+                              Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <controls:CardPanel MinColumnWidth="400"
+                                                MaxColumns="4"
+                                                Gap="10" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemContainerStyle>
+                        <Style TargetType="{x:Type ContentPresenter}">
+                            <Setter Property="controls:CardPanel.Places"
+                                    Value="{Binding Places}" />
+                        </Style>
+                    </ItemsControl.ItemContainerStyle>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+
+        <!--One modification-->
+        <DockPanel Visibility="{Binding IsPageOpen, Converter={StaticResource BoolToVis}}">
+            <Border DockPanel.Dock="Top"
+                    Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Left"
+                                Content="{loc:Text 'Back'}"
+                                Padding="12,2"
+                                Margin="0,0,14,0"
+                                Focusable="False"
+                                Command="{Binding BackCommand}"
+                                Style="{DynamicResource EliteStyleButton}" />
+                        <TextBlock Text="{Binding Page.Title}"
+                                   FontSize="{DynamicResource AppFontLarge}"
+                                   Foreground="{DynamicResource Header}"
+                                   VerticalAlignment="Center" />
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Page.Modifications}"
+                                  ItemsPanel="{StaticResource Wrapped}"
+                                  ItemTemplate="{StaticResource Choice}"
+                                  Focusable="False" />
+                    <TextBlock Text="{Binding Page.Notes}"
+                               TextWrapping="Wrap"
+                               Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding Added}"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource StatusGood}"
+                               Margin="0,4,0,0"
+                               Visibility="{Binding Added, Converter={StaticResource NullToVis}, ConverterParameter=Collapsed}" />
+                </StackPanel>
+            </Border>
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          Focusable="False">
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding Page.Grades}"
+                                  ItemsPanel="{StaticResource Tiles}"
+                                  Focusable="False" />
+                    <StackPanel Visibility="{Binding Page.HasEffects, FallbackValue=Collapsed, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{loc:Text 'Experimental Effects'}"
+                                   FontSize="{DynamicResource AppFontLarge}"
+                                   Foreground="{DynamicResource Header}"
+                                   Margin="15,12,0,2" />
+                        <ItemsControl ItemsSource="{Binding Page.Effects}"
+                                      ItemsPanel="{StaticResource Tiles}"
+                                      Focusable="False" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</UserControl>

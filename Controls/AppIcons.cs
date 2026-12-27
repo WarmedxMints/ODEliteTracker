@@ -124,6 +124,20 @@ namespace ODEliteTracker.Controls
             CreateFrozen("F0 M17.04,1.63 L22.08,9.74 L17.04,17.85 L6.96,17.85 L1.91,9.74 L6.96,1.63 Z M17.95,0 L6.05,0 L0.53,8.87 L0,9.73 L0.53,10.58 L5.58,18.7 L6.05,19.48 L17.95,19.48 L23.47,10.59 L24,9.73 L23.47,8.87 L18.42,0.76 Z M6.22,4.35 L6.86,9.53 L10.41,11.87 L9.41,5.49 Z M5.13,13.54 L10.26,14.53 L13.57,11.87 L7.2,10.86 Z M13.53,17.42 L16.06,12.84 L14.56,8.87 L11.62,14.62 Z M19.82,10.62 L16.25,6.8 L12.01,7 L16.57,11.57 Z M15.3,2.54 L10.56,4.76 L9.44,8.86 L15.2,5.93 Z"),
         ];
 
+        public static Geometry ArrowDown { get; } = CreateFrozen("M9,2 H15 V12 H21 L12,22 L3,12 H9 Z");
+
+        public static Geometry ArrowUp { get; } = CreateFrozen("M9,22 H15 V12 H21 L12,2 L3,12 H9 Z");
+
+        public static Geometry Ticked { get; } = CreateFrozen(
+            "F0 M2,2 H22 V22 H2 Z M4,4 V20 H20 V4 Z M6.2,12.4 L7.9,10.7 L10.7,13.5 L16.4,7.4 L18.1,9.1 L10.7,16.9 Z");
+
+        public static Geometry Unticked { get; } = CreateFrozen(
+            "F0 M2,2 H22 V22 H2 Z M4,4 V20 H20 V4 Z");
+
+        /// <summary>A rank with an engineer. Also from the fan made icon on edassets.org.</summary>
+        public static Geometry EngineerRank { get; } = CreateFrozen(
+            "F0 M12,0 L22.4,6 V18 L12,24 L1.6,18 V6 Z M12,1.35 L21.2,6.65 V17.35 L12,22.65 L2.8,17.35 V6.65 Z M7.55,12 A4.45,4.45 0 1 1 16.45,12 A4.45,4.45 0 1 1 7.55,12 Z M9.15,12 A2.85,2.85 0 1 1 14.85,12 A2.85,2.85 0 1 1 9.15,12 Z");
+
         /// <summary>Null for anything other than grades 1 to 5.</summary>
         public static Geometry? GetMaterialGrade(int grade) => grade >= 1 && grade <= materialGrades.Length ? materialGrades[grade - 1] : null;
 

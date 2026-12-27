@@ -70,6 +70,8 @@ namespace ODEliteTracker.Services.CommanderLogs
         private readonly HashSet<string> systems = [];
         private readonly HashSet<(string System, long Body)> walkedOn = [];
         private Pilot? lastTarget;
+        // Ships whose faction is known and that haven't been matched to a bond, the last one targeted at the end
+        private readonly List<Pilot> scannedTargets = [];
         private (string Name, DateTime Time) lastPlayer;
         private DateTime? start;
         private DateTime last;
@@ -211,11 +213,15 @@ namespace ODEliteTracker.Services.CommanderLogs
                     break;
 
                 // Combat
+                case "SupercruiseEntry":
+                    scannedTargets.Clear();
+                    break;
                 case "ShipTargeted":
                     if (Is(evt, "TargetLocked") && Text(evt, "PilotName") is { Length: > 0 } pilot)
                     {
                         lastTarget = new(LogNames.GetTarget(Text(evt, "Ship"), Text(evt, "Ship_Localised")), Text(evt, "PilotRank"), Text(evt, "Faction"));
                         scanned[pilot] = lastTarget;
+                        AddScannedTarget(lastTarget);
                     }
                     break;
                 case "Bounty":
@@ -584,6 +590,19 @@ namespace ODEliteTracker.Services.CommanderLogs
             AddKill(LogNames.GetTarget(Text(evt, "Target"), Text(evt, "Target_Localised")), rank, isPlayer, reward);
         }
 
+        /// <summary>Ships in a conflict zone share their names, so one targeted again before its scan finishes is found by its type and rank.</summary>
+        private void AddScannedTarget(Pilot target)
+        {
+            var index = scannedTargets.FindLastIndex(x => x.Ship == target.Ship && x.Rank == target.Rank && (target.Faction.Length == 0 || x.Faction == target.Faction));
+            if (index >= 0)
+            {
+                target = scannedTargets[index];
+                scannedTargets.RemoveAt(index);
+            }
+            if (target.Faction.Length > 0)
+                scannedTargets.Add(target);
+        }
+
         private void AddBond(DateTime time, JObject evt)
         {
             var reward = Number(evt, "Reward");
@@ -597,10 +616,13 @@ namespace ODEliteTracker.Services.CommanderLogs
             }
             Tally(factions, GetVictimFaction(evt));
 
-            // Bonds don't say what was destroyed, but it is most likely what was being shot at
-            if (!onFoot && lastTarget is { } target && target.Faction.Length > 0 && target.Faction == Text(evt, "VictimFaction"))
+            // Bonds don't say what was destroyed, but it is most likely what was being shot at.
+            // The faction is only there once the scan has finished, so if the last ship wasn't scanned it is more likely the one before it
+            var target = lastTarget is { Faction.Length: 0 } ? scannedTargets.LastOrDefault(x => x.Faction == Text(evt, "VictimFaction")) : lastTarget;
+            if (!onFoot && target is { Faction.Length: > 0 } && target.Faction == Text(evt, "VictimFaction"))
             {
                 lastTarget = null;
+                scannedTargets.Remove(target);
                 AddKill(target.Ship, CommanderLogBuilder.GetRank(target.Rank), false, reward);
                 return;
             }

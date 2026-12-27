@@ -8,6 +8,9 @@ namespace ODEliteTracker.Models.Settings
 
         public bool ShowNames { get; set; } = true;
 
+        /// <summary>Shows the whole system again whenever a body is added.</summary>
+        public bool AutoFit { get; set; } = true;
+
         public GridSize GridSize { get; set; } = new()
         {
             GridLengths =

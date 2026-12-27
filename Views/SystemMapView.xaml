@@ -76,6 +76,7 @@
                                        SelectedBodyId="{Binding SelectedBodyId}"
                                        CompareBodyId="{Binding CompareBodyId}"
                                        ShowNames="{Binding ShowNames}"
+                                       AutoFit="{Binding AutoFit}"
                                        Time="{Binding OrreryTime.Time}"
                                        IsPlaying="{Binding OrreryTime.IsPlaying}"
                                        Speed="{Binding OrreryTime.Speed}"
@@ -88,6 +89,7 @@
                                           Bodies="{Binding MapBodies}"
                                           SelectedBodyId="{Binding SelectedBodyId}"
                                           ShowNames="{Binding ShowNames}"
+                                          AutoFit="{Binding AutoFit}"
                                           ViewPadding="68,34,8,8"
                                           SelectionBrush="White" />
                     <!--Kept on top of the map so that it stays the same size whichever is shown-->
@@ -120,6 +122,12 @@
                             <Path Data="{x:Static appcontrols:AppIcons.FitToView}"
                                   Style="{DynamicResource MapIcon}" />
                         </Button>
+                        <ToggleButton IsChecked="{Binding AutoFit}"
+                                      ToolTip="{loc:Text 'Show the whole system whenever a body is added'}"
+                                      Style="{DynamicResource MapButton}">
+                            <Path Data="{x:Static appcontrols:AppIcons.AutoFit}"
+                                  Style="{DynamicResource MapIcon}" />
+                        </ToggleButton>
                     </StackPanel>
                     <StackPanel IsHitTestVisible="False"
                                 HorizontalAlignment="Right"

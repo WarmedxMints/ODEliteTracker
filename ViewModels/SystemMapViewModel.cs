@@ -68,6 +68,16 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
+        public bool AutoFit
+        {
+            get => settingsStore.SystemMapSettings.AutoFit;
+            set
+            {
+                settingsStore.SystemMapSettings.AutoFit = value;
+                OnPropertyChanged();
+            }
+        }
+
         private string surfaceSlots = string.Empty;
         public string SurfaceSlots { get => surfaceSlots; private set => SetProperty(ref surfaceSlots, value); }
 

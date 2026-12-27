@@ -178,6 +178,10 @@ namespace ODEliteTracker.Controls
         public static Geometry FitToView { get; } = CreateFrozen(
             "F1 M1.5,1.5 H8 V3.5 H3.5 V8 H1.5 Z M16,1.5 H22.5 V8 H20.5 V3.5 H16 Z M1.5,16 H3.5 V20.5 H8 V22.5 H1.5 Z M20.5,16 H22.5 V22.5 H16 V20.5 H20.5 Z M8.4,12 A3.6,3.6 0 1 1 15.6,12 A3.6,3.6 0 1 1 8.4,12 Z");
 
+        /// <summary>The same with a plus, for when something is added.</summary>
+        public static Geometry AutoFit { get; } = CreateFrozen(
+            "F1 M1.5,1.5 H8 V3.5 H3.5 V8 H1.5 Z M16,1.5 H22.5 V8 H20.5 V3.5 H16 Z M1.5,16 H3.5 V20.5 H8 V22.5 H1.5 Z M20.5,16 H22.5 V22.5 H16 V20.5 H20.5 Z M11,7.5 H13 V11 H16.5 V13 H13 V16.5 H11 V13 H7.5 V11 H11 Z");
+
         /// <summary>Makes an image of an icon, for places which only take an image.</summary>
         public static ImageSource ToImage(Geometry geometry)
         {

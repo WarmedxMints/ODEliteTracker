@@ -189,6 +189,7 @@ namespace ODEliteTracker.Database
             await context.WatchedMarkets.Where(x => x.CommanderID == commanderID).ExecuteDeleteAsync().ConfigureAwait(true);
             await context.ColonyPlans.Where(x => x.CommanderID == commanderID).ExecuteDeleteAsync().ConfigureAwait(true);
             await context.RouteBucketSystems.Where(x => x.CommanderID == commanderID).ExecuteDeleteAsync().ConfigureAwait(true);
+            await context.MarkedOrganics.Where(x => x.CommanderID == commanderID).ExecuteDeleteAsync().ConfigureAwait(true);
 
             context.JournalCommanders.Remove(cmdr);
 
@@ -203,6 +204,7 @@ namespace ODEliteTracker.Database
                 await context.WatchedMarkets.Where(x => x.CommanderID == migratedCommander.Id).ExecuteDeleteAsync().ConfigureAwait(true);
                 await context.ColonyPlans.Where(x => x.CommanderID == migratedCommander.Id).ExecuteDeleteAsync().ConfigureAwait(true);
                 await context.RouteBucketSystems.Where(x => x.CommanderID == migratedCommander.Id).ExecuteDeleteAsync().ConfigureAwait(true);
+                await context.MarkedOrganics.Where(x => x.CommanderID == migratedCommander.Id).ExecuteDeleteAsync().ConfigureAwait(true);
             }
             await context.SaveChangesAsync(true);
         }
@@ -224,7 +226,8 @@ namespace ODEliteTracker.Database
                 UPDATE SpanshRoutes SET CommanderID = {newCommander.Id} WHERE CommanderID = {oldCommander.Id};
                 UPDATE WatchedMarkets SET CommanderID = {newCommander.Id} WHERE CommanderID = {oldCommander.Id};
                 UPDATE OR IGNORE ColonyPlans SET CommanderID = {newCommander.Id} WHERE CommanderID = {oldCommander.Id};
-                UPDATE OR IGNORE RouteBucketSystems SET CommanderID = {newCommander.Id} WHERE CommanderID = {oldCommander.Id};").ConfigureAwait(true);
+                UPDATE OR IGNORE RouteBucketSystems SET CommanderID = {newCommander.Id} WHERE CommanderID = {oldCommander.Id};
+                UPDATE OR IGNORE MarkedOrganics SET CommanderID = {newCommander.Id} WHERE CommanderID = {oldCommander.Id};").ConfigureAwait(true);
 
             oldCommander.MigratedTo = newCommander.Id;
 
@@ -1144,6 +1147,22 @@ namespace ODEliteTracker.Database
             context.RouteBucketSystems.AddRange(systems);
             context.SaveChanges();
             transaction.Commit();
+        }
+
+        public List<MarkedOrganicDTO> GetMarkedOrganics(int commanderId)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            return [.. context.MarkedOrganics.AsNoTracking().Where(x => x.CommanderID == commanderId)];
+        }
+
+        public void UpdateMarkedOrganics(IReadOnlyCollection<MarkedOrganicDTO> added, IReadOnlyCollection<MarkedOrganicDTO> removed)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            context.MarkedOrganics.AddRange(added);
+            context.MarkedOrganics.RemoveRange(removed);
+            context.SaveChanges();
         }
 
         /// <summary>The systems the commander has a plan for.</summary>

@@ -300,6 +300,22 @@ namespace ODEliteTracker.Migrations
                     b.ToTable("InactiveDepots");
                 });
 
+            modelBuilder.Entity("ODEliteTracker.Database.DTOs.MarkedOrganicDTO", b =>
+                {
+                    b.Property<int>("CommanderID")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Region")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Codex")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("CommanderID", "Region", "Codex");
+
+                    b.ToTable("MarkedOrganics");
+                });
+
             modelBuilder.Entity("ODEliteTracker.Database.DTOs.RouteBucketSystemDTO", b =>
                 {
                     b.Property<int>("CommanderID")

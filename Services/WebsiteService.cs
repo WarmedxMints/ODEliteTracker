@@ -39,5 +39,13 @@
         {
             ODMVVM.Helpers.OperatingSystem.OpenUrl(url);
         }
+
+        /// <param name="name">A species, or one of its colours such as Clypeus Lacrimam - Amethyst</param>
+        public static void OpenBioforge(string name)
+        {
+            ODMVVM.Helpers.OperatingSystem.OpenUrl(GetBioforgeUrl(name));
+        }
+
+        public static string GetBioforgeUrl(string name) => $"https://bioforge.canonn.tech/?entryid={Uri.EscapeDataString(name)}";
     }
 }

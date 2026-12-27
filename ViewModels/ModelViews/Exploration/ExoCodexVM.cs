@@ -3,6 +3,7 @@ using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Models.Settings;
+using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODExobiology;
 using ODExobiology.Horizons;
@@ -42,11 +43,14 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             SpeciesView = new ListCollectionView(species) { Filter = x => x is ExoCodexSpeciesVM item && IsMatch(item) };
             SpeciesView.GroupDescriptions.Add(new PropertyGroupDescription(nameof(ExoCodexSpeciesVM.Genus)));
             ClearSearchCommand = new ODRelayCommand(_ => SearchText = string.Empty);
+            OpenBioforgeCommand = new ODRelayCommand<string>(OpenBioforge);
             Selected = species.FirstOrDefault();
         }
 
         public ICollectionView SpeciesView { get; }
         public ICommand ClearSearchCommand { get; }
+        public ICommand OpenBioforgeCommand { get; }
+        public string OpenBioforgeText { get; } = Loc.Format($"Open on {"Bioforge"}");
 
         private string searchText = string.Empty;
         public string SearchText
@@ -112,6 +116,12 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             OnPropertyChanged(nameof(Page));
         }
 
+        private void OpenBioforge(string? name)
+        {
+            if (string.IsNullOrEmpty(name) == false)
+                WebsiteService.OpenBioforge(name);
+        }
+
         private bool IsMatch(ExoCodexSpeciesVM item) =>
             searchText.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(x => item.SearchName.Contains(x, StringComparison.OrdinalIgnoreCase));
     }
@@ -126,7 +136,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         public string FullName { get; } = species.FullName;
         public string SearchName { get; } = $"{genus.Genus} {species.SpeciesName}";
         public OrganicChecklistItem? Found { get; } = found;
-        public bool IsFound => State >= OrganicScanState.Discovered;
+        public bool IsFound => State >= OrganicScanState.Marked;
         public string StateText => IsFound ? State.GetText() : string.Empty;
 
         /// <summary>The best of any region</summary>
@@ -144,7 +154,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
     /// <summary>One set of conditions the species grows in</summary>
     public sealed record ExoCodexCondition(string Atmosphere, string Temperature, string Pressure, string Other);
 
-    public sealed record ExoCodexVariant(string Name, string Needs, string State, bool IsFound);
+    public sealed record ExoCodexVariant(string Name, string FullName, string Needs, string State, bool IsFound);
 
     /// <summary>Everything about the chosen species</summary>
     public sealed class ExoCodexPage
@@ -173,7 +183,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                          : Regions.Count == 1 ? Loc.Get("Found in one region")
                          : Loc.Format($"Found in {Regions.Count:N0} regions");
             RegionNames = isEveryRegion ? null : Join(Regions.Select(x => x.GetText()).Order());
-            FoundRegionNames = item.Found is null ? null : Join(item.Found.Region.Where(x => x.Value >= OrganicScanState.Discovered).Select(x => x.Key.GetText()).Order());
+            FoundRegionNames = item.Found is null ? null : Join(item.Found.Region.Where(x => x.Key != GalacticRegions.Unknown && x.Value >= OrganicScanState.Marked).Select(x => x.Key.GetText()).Order());
         }
 
         public string Name { get; }
@@ -309,9 +319,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 needs.Add(variant.Material.GetText());
 
             var state = found?.Variants.Values.SelectMany(x => x).Where(x => x.VariantCodex == variant.Codex).Select(x => x.State).DefaultIfEmpty().Max() ?? OrganicScanState.None;
-            var isFound = state >= OrganicScanState.Discovered;
+            var isFound = state >= OrganicScanState.Marked;
 
-            return new(variant.Colour.ToString(), string.Join(", ", needs), isFound ? state.GetText() : string.Empty, isFound);
+            return new(variant.Colour.ToString(), $"{species.FullName} - {variant.Colour}", string.Join(", ", needs), isFound ? state.GetText() : string.Empty, isFound);
         }
 
         /// <param name="max">0 for no limit</param>

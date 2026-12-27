@@ -39,6 +39,17 @@ namespace ODEliteTracker.Controls.Exploration
         public static readonly DependencyProperty SelectedItemProperty =
             DependencyProperty.Register("SelectedItem", typeof(OrganicCheckListItemViewModel), typeof(OrganicChecklistTable), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
+        /// <summary>Shows a box on each species for ticking it as found</summary>
+        public bool IsMarking
+        {
+            get { return (bool)GetValue(IsMarkingProperty); }
+            set { SetValue(IsMarkingProperty, value); }
+        }
+        public static readonly DependencyProperty IsMarkingProperty =
+            DependencyProperty.Register(nameof(IsMarking), typeof(bool), typeof(OrganicChecklistTable), new PropertyMetadata(false, OnIsMarkingChanged));
+
+        private static void OnIsMarkingChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+            ((OrganicChecklistTable)d).MarkColumn.Visibility = e.NewValue is true ? Visibility.Visible : Visibility.Collapsed;
 
         public OrganicChecklistTable()
         {

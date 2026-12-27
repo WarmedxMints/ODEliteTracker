@@ -24,12 +24,8 @@ namespace ODEliteTracker.Stores
 
                     foreach (var region in regions)
                     {
-                        if (region is GalacticRegions.Unknown)
-                        {
-                            continue;
-                        }
-
-                        var available = value.Regions.Contains(region);
+                        //Unknown is for those marked as found without saying where
+                        var available = region is GalacticRegions.Unknown || value.Regions.Contains(region);
                         species.AddRegion(region, available ? OrganicScanState.None : OrganicScanState.Unavailable);
 
                         if (available == false)

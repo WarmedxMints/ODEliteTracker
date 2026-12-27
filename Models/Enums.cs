@@ -390,6 +390,8 @@ namespace ODEliteTracker.Models
     {
         Unavailable = -1,
         None = 0,
+        /// <summary>The commander says they have found it, but the journals don't have it</summary>
+        Marked = 1,
         Discovered = 2,
         Analysed = 3,
         Sold = 4

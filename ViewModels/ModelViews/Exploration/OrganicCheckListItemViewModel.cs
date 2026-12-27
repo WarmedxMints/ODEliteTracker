@@ -8,7 +8,7 @@ using System.Collections.ObjectModel;
 
 namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 {
-    public class OrganicCheckListItemViewModel(OrganicChecklistItem model, IEnumerable<OrganicCheckListVariantViewModel> variants) : ODObservableObject
+    public class OrganicCheckListItemViewModel(OrganicChecklistItem model, IEnumerable<OrganicCheckListVariantViewModel> variants, Action<bool> setMarked) : ODObservableObject
     {
         public OrganicChecklistItem Model { get; } = model;
         public string CodexValue { get; } = model.SpeciesCodex;
@@ -26,10 +26,24 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                     state = value;
                     OnPropertyChanged(nameof(State));
                     OnPropertyChanged(nameof(StateString));
+                    OnPropertyChanged(nameof(IsFound));
+                    OnPropertyChanged(nameof(CanMark));
                 }
             }
         }
         public string StateString => State.GetText();
+
+        /// <summary>Ticking it is for a find that the journals don't have</summary>
+        public bool IsFound
+        {
+            get => State >= OrganicScanState.Marked;
+            set
+            {
+                if (IsFound != value && CanMark)
+                    setMarked(value);
+            }
+        }
+        public bool CanMark => State is OrganicScanState.None or OrganicScanState.Marked;
         private bool isAvailableInRegion = true;
         public bool IsAvailableInRegion
         {
@@ -115,7 +129,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                     if (vVm.IsVisible)
                     {
                         totalVariants++;
-                        if (best >= OrganicScanState.Discovered)
+                        if (best >= OrganicScanState.Marked)
                             discoveredVariants++;
                     }
                 }
@@ -141,7 +155,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                     {
                         vVm.State = match.State;
                         vVm.IsVisible = true;
-                        if (match.State >= OrganicScanState.Discovered)
+                        if (match.State >= OrganicScanState.Marked)
                             discoveredVariants++;
                         continue;
                     }

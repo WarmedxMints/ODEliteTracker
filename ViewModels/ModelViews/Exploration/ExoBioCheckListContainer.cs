@@ -63,6 +63,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 SelectedRegionText = Loc.Format($"{SelectedRegion.GetText()} Selected");
                 OnPropertyChanged(nameof(SelectedRegionList));
                 OnPropertyChanged(nameof(SelectedRegionText));
+                OnPropertyChanged(nameof(MarkingText));
                 UpdateAllGenera(value);
                 RecalculateRegionTotals();
             }
@@ -98,6 +99,26 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         }
 
         public List<GalacticRegions> SelectedRegionList { get; private set; }
+
+        private bool isMarking;
+        /// <summary>Shows the boxes for ticking finds that the journals don't have</summary>
+        public bool IsMarking
+        {
+            get => isMarking;
+            set
+            {
+                if (isMarking == value)
+                    return;
+                isMarking = value;
+                OnPropertyChanged(nameof(IsMarking));
+            }
+        }
+
+        public string MarkingText => SelectedRegion == GalacticRegions.Unknown
+            ? Loc.Get("Tick what you have found, or choose a region first to say where")
+            : Loc.Format($"Tick what you have found in {SelectedRegion.GetText()}");
+
+        private void SetMarked(string species, string? variant, bool isMarked) => codexStore.SetMarked(species, variant, SelectedRegion, isMarked);
 
         /// <summary>Null until the checklist has loaded</summary>
         public ExoCodexVM? Codex { get; private set; }
@@ -203,10 +224,10 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                             .SelectMany(v => v)
                             .DistinctBy(v => v.LocalName)
                             .OrderBy(v => v.LocalName, StringComparer.Ordinal)
-                            .Select(v => new OrganicCheckListVariantViewModel(v))
+                            .Select(v => new OrganicCheckListVariantViewModel(v, x => SetMarked(item.SpeciesCodex, v.VariantCodex, x)))
                             .ToList();
 
-                        var vm = new OrganicCheckListItemViewModel(item, distinctVariants);
+                        var vm = new OrganicCheckListItemViewModel(item, distinctVariants, x => SetMarked(item.SpeciesCodex, null, x));
 
                         // Compute initial region state while still on the background thread
                         vm.RefreshForRegion(initialRegion);
@@ -214,7 +235,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                         if (vm.IsAvailableInRegion)
                         {
                             availableSpecies++;
-                            if (vm.State >= OrganicScanState.Discovered)
+                            if (vm.State >= OrganicScanState.Marked)
                                 discoveredSpecies++;
 
                             discoveredVariants += vm.VariantCount;
@@ -325,7 +346,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 if (vm.IsAvailableInRegion)
                 {
                     availableSpecies++;
-                    if (vm.State >= OrganicScanState.Discovered)
+                    if (vm.State >= OrganicScanState.Marked)
                         discoveredSpecies++;
 
                     discoveredVariants += vm.VariantCount;

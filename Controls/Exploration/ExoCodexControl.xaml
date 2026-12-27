@@ -210,6 +210,15 @@
                             Command="{Binding DataContext.CodexBackCommand, RelativeSource={RelativeSource AncestorType=views:ExplorationView}}"
                             Visibility="{Binding DataContext.CanGoBackFromCodex, RelativeSource={RelativeSource AncestorType=views:ExplorationView}, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
                             Style="{DynamicResource EliteStyleButton}" />
+                    <Button DockPanel.Dock="Right"
+                            Content="Bioforge"
+                            Padding="12,2"
+                            Margin="14,0,0,0"
+                            Focusable="False"
+                            ToolTip="{Binding OpenBioforgeText}"
+                            Command="{Binding OpenBioforgeCommand}"
+                            CommandParameter="{Binding Page.Name}"
+                            Style="{DynamicResource EliteStyleButton}" />
                     <TextBlock DockPanel.Dock="Right"
                                Text="{Binding Page.StateText}"
                                Margin="12,0,0,0"
@@ -312,8 +321,32 @@
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Name}"
-                                                           Style="{StaticResource Cell}" />
+                                                <!--Opens the colour on Bioforge-->
+                                                <Button HorizontalAlignment="Left"
+                                                        Command="{Binding DataContext.OpenBioforgeCommand, RelativeSource={RelativeSource AncestorType=local:ExoCodexControl}}"
+                                                        CommandParameter="{Binding FullName}"
+                                                        Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        ToolTip="{Binding DataContext.OpenBioforgeText, RelativeSource={RelativeSource AncestorType=local:ExoCodexControl}}"
+                                                        Focusable="False"
+                                                        Cursor="Hand">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="{x:Type Button}">
+                                                            <Border Background="Transparent">
+                                                                <TextBlock x:Name="Colour"
+                                                                           Text="{Binding Name}"
+                                                                           Style="{StaticResource Cell}" />
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver"
+                                                                         Value="True">
+                                                                    <Setter TargetName="Colour"
+                                                                            Property="TextDecorations"
+                                                                            Value="Underline" />
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
                                                 <TextBlock Grid.Column="1"
                                                            Text="{Binding Needs}"
                                                            Style="{StaticResource Cell}" />

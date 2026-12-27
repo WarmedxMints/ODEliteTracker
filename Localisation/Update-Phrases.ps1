@@ -10,7 +10,7 @@ $mvvm = Join-Path $repos 'ODMVVM'
 $journal = Join-Path $repos 'EliteJournalReader\EliteJournalReader'
 
 # Enums shown by name. Any in the app with a [Description] are found without being listed.
-$enums = 'StarType', 'PlanetClass', 'AtmosphereClass', 'PowerplayState', 'OrganicScanStage', 'Volcanism', 'TerraformState',
+$enums = 'StarType', 'PlanetClass', 'AtmosphereClass', 'PowerplayState', 'OrganicScanStage', 'OrganicScanState', 'Volcanism', 'TerraformState',
          'CrewStatus', 'StarLuminosity', 'Temperature', 'Pressure', 'Distance', 'CodexEntryHistory', 'LandingPadSize', 'Theme', 'NotificationTheme', 'BuildItemSorting', 'CarrierCommoditySorting'
 
 $phrases = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)

@@ -11,6 +11,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         public string VariantCodex { get; }
         public string LocalName { get; }
 
+        private readonly Action<bool> setMarked;
         private OrganicScanState state;
         public OrganicScanState State
         {
@@ -22,6 +23,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                     state = value;
                     OnPropertyChanged();
                     OnPropertyChanged(nameof(StateString));
+                    OnPropertyChanged(nameof(IsFound));
+                    OnPropertyChanged(nameof(CanMark));
                 }
             }
         }
@@ -35,6 +38,18 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 return state.GetText();
             }
         }
+
+        /// <summary>Ticking it is for a find that the journals don't have</summary>
+        public bool IsFound
+        {
+            get => State >= OrganicScanState.Marked;
+            set
+            {
+                if (IsFound != value && CanMark)
+                    setMarked(value);
+            }
+        }
+        public bool CanMark => State is OrganicScanState.None or OrganicScanState.Marked;
 
         private bool isVisible = true;
         public bool IsVisible
@@ -50,8 +65,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             }
         }
 
-        public OrganicCheckListVariantViewModel(OrganicCheckListItemVariant model)
+        public OrganicCheckListVariantViewModel(OrganicCheckListItemVariant model, Action<bool> setMarked)
         {
+            this.setMarked = setMarked;
             VariantCodex = model.VariantCodex;
             LocalName = model.LocalName;
             state = model.State;

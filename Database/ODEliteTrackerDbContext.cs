@@ -21,6 +21,7 @@ namespace ODEliteTracker.Database
         public DbSet<SpanshBoxelCacheDTO> SpanshBoxelCache => Set<SpanshBoxelCacheDTO>();
         public DbSet<ColonyPlanDTO> ColonyPlans => Set<ColonyPlanDTO>();
         public DbSet<RouteBucketSystemDTO> RouteBucketSystems => Set<RouteBucketSystemDTO>();
+        public DbSet<MarkedOrganicDTO> MarkedOrganics => Set<MarkedOrganicDTO>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder

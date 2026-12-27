@@ -88,6 +88,15 @@
                                     Value="Normal" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding State}"
+                                     Value="Marked">
+                            <Setter Property="Background"
+                                    Value="Transparent" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource PrimaryForeground}" />
+                            <Setter Property="FontWeight"
+                                    Value="Normal" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding State}"
                                      Value="Discovered">
                             <Setter Property="Background"
                                     Value="Transparent" />
@@ -146,6 +155,17 @@
                 </Style>
             </DataGrid.CellStyle>
             <DataGrid.Columns>
+                <DataGridTemplateColumn x:Name="MarkColumn"
+                                        Visibility="Collapsed"
+                                        Width="Auto">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox IsChecked="{Binding IsFound, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      IsEnabled="{Binding CanMark}"
+                                      Style="{DynamicResource ChecklistTick}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
                 <DataGridTextColumn Binding="{Binding Name}"
                                     Width="*">
                     <DataGridTextColumn.ElementStyle>
@@ -159,8 +179,8 @@
                 </DataGridTextColumn>
                 <DataGridTextColumn Binding="{Binding StateString}"
                                     Width="SizeToCells"
-                                    MinWidth="68"
-                                    MaxWidth="80" />
+                                    MinWidth="86"
+                                    MaxWidth="110" />
                 <DataGridTextColumn Binding="{Binding VariantCount}"
                                     ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                     Width="25" />

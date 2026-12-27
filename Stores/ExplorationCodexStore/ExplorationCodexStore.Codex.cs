@@ -22,6 +22,9 @@ namespace ODEliteTracker.Stores
 
         public bool IsNewCodex(string codexValue)
         {
+            if (IsMarked(codexValue))
+                return false;
+
             switch (settings.ExoViewSettings.CodexEntryHistory)
             {
                 case CodexEntryHistory.Global:
@@ -66,6 +69,9 @@ namespace ODEliteTracker.Stores
 
         public bool IsNewSpecies(string codexValue)
         {
+            if (IsMarked(codexValue))
+                return false;
+
             switch (settings.ExoViewSettings.CodexEntryHistory)
             {
                 case CodexEntryHistory.Global:

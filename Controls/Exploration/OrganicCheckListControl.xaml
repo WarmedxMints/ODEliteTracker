@@ -52,6 +52,22 @@
             <TextBlock Text="{Binding SelectedRegionVariantCount}"
                        VerticalAlignment="Center" />
         </StackPanel>
+        <DockPanel Grid.Column="2">
+            <ToggleButton DockPanel.Dock="Right"
+                          Content="{loc:Text 'Mark Finds'}"
+                          Padding="10,2"
+                          VerticalAlignment="Center"
+                          Focusable="False"
+                          IsChecked="{Binding IsMarking}"
+                          ToolTip="{loc:Text 'Tick finds that are missing here, such as those from before a change of PC'}"
+                          Style="{DynamicResource EliteStyleToggleButton}" />
+            <TextBlock Text="{Binding MarkingText}"
+                       Visibility="{Binding IsMarking, Converter={StaticResource BoolToVis}}"
+                       TextWrapping="Wrap"
+                       TextAlignment="Right"
+                       VerticalAlignment="Center"
+                       Margin="0,0,12,0" />
+        </DockPanel>
         <ScrollViewer x:Name="MainScrollBar"
                       HorizontalScrollBarVisibility="Disabled"
                       Grid.Row="1">
@@ -64,67 +80,88 @@
                 <WrapPanel.Children>
                     <local:OrganicChecklistTable Title="Aleoida"
                                                  Species="{Binding Aleoida}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Bacterium"
                                                  Species="{Binding Bacterium}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Cactoida"
                                                  Species="{Binding Cactoida}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Clypeus"
                                                  Species="{Binding Clypeus}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Concha"
                                                  Species="{Binding Concha}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Electricae"
                                                  Species="{Binding Electricae}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Fonticulua"
                                                  Species="{Binding Fonticulua}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Frutexa"
                                                  Species="{Binding Frutexa}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Fumerola"
                                                  Species="{Binding Fumerola}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Fungoida"
                                                  Species="{Binding Fungoida}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Osseus"
                                                  Species="{Binding Osseus}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Radicoida"
                                                  Species="{Binding Radicoida}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Recepta"
                                                  Species="{Binding Recepta}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Stratum"
                                                  Species="{Binding Stratum}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Tubus"
                                                  Species="{Binding Tubus}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Tussock"
                                                  Species="{Binding Tussock}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Anemones"
                                                  Species="{Binding Anemones}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Brain Trees"
                                                  Species="{Binding BrainTrees}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Sinuous Tubers"
                                                  Species="{Binding SinuousTubers}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="{loc:Text 'Other Horizons Species'}"
                                                  Species="{Binding OtherHorizons}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="{loc:Text 'Other'}"
                                                  Visibility="{Binding OthersVisibility}"
                                                  Species="{Binding Other}"
+                                                 IsMarking="{Binding IsMarking}"
                                                  SelectedItem="{Binding SelectedItem}" />
                 </WrapPanel.Children>
             </WrapPanel>
@@ -166,11 +203,23 @@
                       HeadersVisibility="Column"
                       IsReadOnly="True">
                 <DataGrid.Columns>
+                    <DataGridTemplateColumn x:Name="MarkColumn"
+                                            Visibility="Collapsed"
+                                            Width="Auto">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsFound, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                          IsEnabled="{Binding CanMark}"
+                                          Style="{DynamicResource ChecklistTick}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn Header="{loc:Text 'Name'}"
                                         Width="*"
                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                         Binding="{Binding LocalName}" />
                     <DataGridTextColumn Header="{loc:Text 'State'}"
+                                        MinWidth="110"
                                         HeaderStyle="{DynamicResource DataGridHeaderLeft}"
                                         Binding="{Binding StateString}" />
                 </DataGrid.Columns>

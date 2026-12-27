@@ -52,6 +52,10 @@ namespace ODEliteTracker.ViewModels
         public ICommand AddIgnoredSystemCommand { get; }
         public ICommand RestoreIgnoredSystemCommand { get; }
         public ExoBioCheckListContainer ExoBioCheckListContainer => exoCheckList;
+        /// <summary>Goes to a species in the codex tab</summary>
+        public ICommand OpenCodexCommand { get; }
+        /// <summary>Returns to the tab the species was clicked in</summary>
+        public ICommand CodexBackCommand { get; }
         public ExplorationViewModel(SharedDataStore sharedData,
                                     SettingsStore settings,
                                     NotificationService notificationService,
@@ -80,6 +84,9 @@ namespace ODEliteTracker.ViewModels
             SetBodyFilterOptionsCommand = new ODRelayCommand<BodyFilterOptions>(SetBodyFilterOptions);
             SetBodyNotificationsCommand = new ODRelayCommand<BodyNotification>(SetBodyNotifications);
             SetExoNotificationsCommand = new ODRelayCommand<ExoNotificationOptions>(SetExoNotifications);
+
+            OpenCodexCommand = new ODRelayCommand<string>(OpenCodex);
+            CodexBackCommand = new ODRelayCommand(_ => GoBackFromCodex());
 
             AddIgnoredSystemCommand = new ODRelayCommand<StarSystemVM>(AddIgnoredSystem, system => system != null);
             RestoreIgnoredSystemCommand = new ODRelayCommand<IgnoredSystemVM>(RestoreIgnoredSystem, system => system != null);
@@ -327,6 +334,7 @@ namespace ODEliteTracker.ViewModels
                     explorationViewContainer.CurrentSystem?.RefreshBios();
                 }
                 settings.ExplorationViewSettings.SelectedTab = value;
+                ForgetCodexBack();
                 OnPropertyChanged(nameof(SelectedTab));
                 LoadSelectedTab();
             }
@@ -368,6 +376,7 @@ namespace ODEliteTracker.ViewModels
             {
                 ViewSettings.TemperatureDisplay = value;
                 explorationViewContainer.SelectedBody?.UpdateUnits();
+                exoCheckList.Codex?.Refresh();
                 OnPropertyChanged(nameof(Temperature));
             }
         }
@@ -385,6 +394,7 @@ namespace ODEliteTracker.ViewModels
             {
                 ViewSettings.DistanceUnit = value;
                 explorationViewContainer.SelectedBody?.UpdateUnits();
+                exoCheckList.Codex?.Refresh();
                 OnPropertyChanged(nameof(Distance));
             }
         }
@@ -396,6 +406,7 @@ namespace ODEliteTracker.ViewModels
             {
                 ViewSettings.PressureUnit = value;
                 explorationViewContainer.SelectedBody?.UpdateUnits();
+                exoCheckList.Codex?.Refresh();
                 OnPropertyChanged(nameof(Pressure));
             }
         }
@@ -445,8 +456,42 @@ namespace ODEliteTracker.ViewModels
             set
             {
                 ViewSettings.ExoDtaSelectedTab = value;
+                ForgetCodexBack();
                 OnPropertyChanged(nameof(ExoDataSelectedTab));
             }
+        }
+
+        private const int CodexTab = 4;
+        private (ExplorationSelectedTab Tab, int ExoTab)? codexBack;
+        public bool CanGoBackFromCodex => codexBack is not null;
+
+        private void OpenCodex(string? codex)
+        {
+            if (exoCheckList.Codex?.Open(codex) != true)
+                return;
+
+            var from = (SelectedTab, ExoDataSelectedTab);
+            ExoDataSelectedTab = CodexTab;
+            SelectedTab = ExplorationSelectedTab.ExoData;
+            codexBack = from;
+            OnPropertyChanged(nameof(CanGoBackFromCodex));
+        }
+
+        private void GoBackFromCodex()
+        {
+            if (codexBack is not { } from)
+                return;
+
+            ExoDataSelectedTab = from.ExoTab;
+            SelectedTab = from.Tab;
+        }
+
+        private void ForgetCodexBack()
+        {
+            if (codexBack is null)
+                return;
+            codexBack = null;
+            OnPropertyChanged(nameof(CanGoBackFromCodex));
         }
 
         public bool FilterUnconfirmedExo

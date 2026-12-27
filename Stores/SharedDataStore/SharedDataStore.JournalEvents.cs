@@ -18,6 +18,7 @@ using ODEliteTracker.Models.Spansh;
 using ODEliteTracker.Notifications;
 using ODEliteTracker.Notifications.ScanNotification;
 using ODEliteTracker.Services;
+using ODExobiology;
 using ODEliteTracker.ViewModels.ModelViews.Colonisation;
 using ODEliteTracker.ViewModels.ModelViews.Exploration;
 using ODEliteTracker.ViewModels.ModelViews.Galaxy;
@@ -689,8 +690,15 @@ namespace ODEliteTracker.Stores
             {
                 fssAllSystem.DiscoveredBodyCount = fssAll.Count;
                 fssAllSystem.AllBodiesFound = true;
-                if (IsLive)
-                    SystemUpdated?.Invoke(this, new(JournalTypeEnum.FSSAllBodiesFound, fssAllSystem));
+                if (!IsLive)
+                    return;
+
+                foreach (var body in fssAllSystem.Bodies.Values)
+                {
+                    if (body.RecheckExoPredictions(fssAll.Timestamp, codexStore))
+                        FireBodyUpdated(JournalTypeEnum.FSSAllBodiesFound, body);
+                }
+                SystemUpdated?.Invoke(this, new(JournalTypeEnum.FSSAllBodiesFound, fssAllSystem));
             }
         }
 
@@ -867,42 +875,48 @@ namespace ODEliteTracker.Stores
 
             if (codexBody.OrganicScanItems is not null)
             {
-                var genusArray = codexEntry.Name.Split('_').Take(3);
-                var genus = string.Join('_', genusArray);
-                var knownBios = codexBody.OrganicScanItems.Where(x => x.GenusCodex.StartsWith(genus));
+                //The Horizons species don't start with the name of their genus, so go by the full names when they are known
+                var names = ExoData.GetNames(codexEntry.Name);
+                var genus = names?.GenusCodex ?? string.Join('_', codexEntry.Name.Split('_').Take(3));
+                var knownBios = codexBody.OrganicScanItems.Where(x => x.GenusCodex.StartsWith(genus, StringComparison.InvariantCultureIgnoreCase)).ToList();
 
-                if (knownBios != null && knownBios.Count() > 1)
+                if (knownBios.Count > 1)
                 {
-                    var speciesArray = codexEntry.Name.Split('_').Take(4);
-                    var species = string.Join('_', speciesArray);
+                    var species = names?.SpeciesCodex ?? string.Join('_', codexEntry.Name.Split('_').Take(4));
+                    var found = false;
                     foreach (var bio in knownBios)
                     {
                         if (bio.SpeciesCodex.StartsWith(species, StringComparison.InvariantCultureIgnoreCase))
                         {
                             if (bio.UpdateFromCodex(codexEntry))
                                 TriggerBioUpdatedIfLive(bio, true);
+                            found = true;
                             continue;
                         }
                         bio.ScanStage = OrganicScanStage.Prediction;
                         OnBioDataUpdated?.Invoke(this, bio);
                     }
+                    //Must be something not predicted
+                    if (found == false)
+                    {
+                        var newBio = new OrganicScanItem(codexEntry, codexBody);
+                        codexBody.OrganicScanItems.Add(newBio);
+                        TriggerBioUpdatedIfLive(newBio, true);
+                    }
                     codexBody.UpdateBioMinMaxValue();
                     return;
                 }
 
-                if (knownBios != null && knownBios.Count() == 1)
+                if (knownBios.Count == 1)
                 {
-                    var bio = knownBios.First();
-                    if (bio.GenusCodex.StartsWith(genus, StringComparison.InvariantCultureIgnoreCase))
-                    {
-                        if (bio.UpdateFromCodex(codexEntry))
-                            TriggerBioUpdatedIfLive(bio, true);
-                        return;
-                    }
+                    if (knownBios[0].UpdateFromCodex(codexEntry))
+                        TriggerBioUpdatedIfLive(knownBios[0], true);
+                    return;
                 }
 
                 //Fall back when it wasn't predicted but was found by the DSS
-                var knownBio = codexBody.OrganicScanItems.FirstOrDefault(x => codexEntry.Name_Localised.StartsWith(x.GenusLocalised, StringComparison.InvariantCultureIgnoreCase));
+                var knownBio = codexBody.OrganicScanItems.FirstOrDefault(x => !string.IsNullOrEmpty(x.GenusLocalised)
+                                                                                    && codexEntry.Name_Localised?.StartsWith(x.GenusLocalised, StringComparison.InvariantCultureIgnoreCase) == true);
 
                 if (knownBio is not null)
                 {
@@ -920,6 +934,7 @@ namespace ODEliteTracker.Stores
                 }
 
                 knownBio = new(codexEntry, codexBody);
+                codexBody.OrganicScanItems.Add(knownBio);
                 TriggerBioUpdatedIfLive(knownBio, true);
                 return;
             }
@@ -969,6 +984,7 @@ namespace ODEliteTracker.Stores
                     if (found == false)
                     {
                         var newBody_Bio = new OrganicScanItem(scanOrganic, organicBody, scanOrganic.Longitude, scanOrganic.Latitude);
+                        organicBody.OrganicScanItems.Add(newBody_Bio);
                         TriggerBioUpdatedIfLive(newBody_Bio);
                     }
                     return;

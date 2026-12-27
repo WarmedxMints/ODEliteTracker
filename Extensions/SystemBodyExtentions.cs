@@ -111,6 +111,8 @@ namespace ODEliteTracker.Extensions
 
         public static bool ValidStar(this SystemBody body)
                 => body.StarType.NormalizeStarType() != StarType.Unknown;
+        private static bool IsCarbonStar(this StarType star) => star is StarType.C or StarType.CS or StarType.CN or StarType.CJ or StarType.CH or StarType.CHd;
+
         public static StarType NormalizeStarType(this StarType star) => star switch
         {
             // Main sequence & brown dwarfs
@@ -257,43 +259,7 @@ namespace ODEliteTracker.Extensions
 
             body.CheckedForPredictions = true;
 
-            var isInsideNebula = false;
-
-            //Electricae Radialem are found on icy bodies and need to be in a nebula
-            if (body.PlanetClass == PlanetClass.IcyBody)
-            {
-                isInsideNebula = NebulaLookUp.IsInsideNebula(body.Owner.Position.X, body.Owner.Position.Y, body.Owner.Position.Z);
-            }
-
-            List<StarType> stars = body.GetGoverningStar();
-
-            if (stars.Count == 0)
-            {
-                stars = [.. body.Owner.Bodies.Values.Where(x => x.IsStar).Select(x => x.StarType)];
-            }
-
-            var parentStars = body.GetParentStars();
-
-            var planet = new ExoPlanet(body.PlanetClass,
-                                        body.Atmosphere,
-                                        body.AtmosphereType,
-                                        body.AtmosphereComposition ?? [],
-                                        body.Volcanism,
-                                        body.SurfaceGravity,
-                                        body.SurfaceTemp,
-                                        body.SurfacePressure / 101325, //convert to atm
-                                        body.DistanceFromArrivalLs,
-                                        body.OrbitalPeriod,
-                                        body.Materials,
-                                        stars,
-                                        parentStars,
-                                        (GalacticRegions)body.Owner.Region.Id,
-                                        timeStamp,
-                                        isInsideNebula,
-                                        body.BioSignalCount,
-                                        body.Owner.Address);
-
-            var predictions = ExoData.GetPredictions(planet);
+            var predictions = ExoData.GetPredictions(body.GetExoPlanet(timeStamp));
             var hasPredictions = predictions.Count > 0;
 
             if (!hasPredictions)
@@ -310,6 +276,89 @@ namespace ODEliteTracker.Extensions
             }
             ProcessPredictions(body, predictions, ref newCodexEntries, ref newSpeciesEntries, codexStore);
             return (true, newCodexEntries, newSpeciesEntries);
+        }
+
+        /// <summary>
+        /// Predicts again now that every body in the system has been found, as some species need a certain star or planet in the system.
+        /// Only when nothing has been confirmed on the body yet
+        /// </summary>
+        /// <returns>True if the predictions changed</returns>
+        public static bool RecheckExoPredictions(this SystemBody body, DateTime timeStamp, ExplorationCodexStore codexStore)
+        {
+            if (!body.CheckedForPredictions || body.BioSignalCount == 0 || body.ScanState >= ScanState.Dss
+                || body.OrganicScanItems is not { Count: > 0 } items || items.Any(x => x.ScanStage != OrganicScanStage.Prediction))
+                return false;
+
+            var before = items.SelectMany(x => x.Variants).Select(x => x.VariantCodex).ToHashSet();
+            var after = ExoData.GetPredictions(body.GetExoPlanet(timeStamp)).Values
+                               .SelectMany(x => x).SelectMany(x => x.Variants).Select(x => x.VariantCodex).ToHashSet();
+
+            if (before.SetEquals(after))
+                return false;
+
+            body.OrganicScanItems = null;
+            body.GetExoPredictions(timeStamp, codexStore, true);
+            return true;
+        }
+
+        private static ExoPlanet GetExoPlanet(this SystemBody body, DateTime timeStamp)
+        {
+            var isInsideNebula = false;
+
+            //Electricae Radialem are found on icy bodies and need to be in a nebula, as do Bark Mounds which need volcanism
+            if (body.PlanetClass == PlanetClass.IcyBody
+                || body.Volcanism != Volcanism.None)
+            {
+                isInsideNebula = NebulaLookUp.IsInsideNebula(body.Owner.Position.X, body.Owner.Position.Y, body.Owner.Position.Z);
+            }
+
+            List<StarType> stars = body.GetGoverningStar();
+
+            if (stars.Count == 0)
+            {
+                stars = [.. body.Owner.Bodies.Values.Where(x => x.IsStar).Select(x => x.StarType)];
+            }
+
+            var parentStars = body.GetParentStars();
+            var systemStars = new HashSet<SystemStar>();
+            var systemPlanets = new HashSet<PlanetClass>();
+            var found = 0;
+
+            foreach (var known in body.Owner.Bodies.Values)
+            {
+                if (known.IsStar)
+                    systemStars.Add(new(known.StarType.IsCarbonStar() ? StarType.C : known.StarType == StarType.H ? StarType.H : known.StarType.NormalizeStarType(), known.StarLuminosity));
+                else if (known.IsPlanet && known.PlanetClass != PlanetClass.Unknown)
+                    systemPlanets.Add(known.PlanetClass);
+                else
+                    continue;
+                found++;
+            }
+
+            var allBodiesKnown = body.Owner.AllBodiesFound || (body.Owner.DiscoveredBodyCount > 0 && found >= body.Owner.DiscoveredBodyCount);
+
+            return new ExoPlanet(body.PlanetClass,
+                                        body.Atmosphere,
+                                        body.AtmosphereType,
+                                        body.AtmosphereComposition ?? [],
+                                        body.Volcanism,
+                                        body.SurfaceGravity,
+                                        body.SurfaceTemp,
+                                        body.SurfacePressure / 101325, //convert to atm
+                                        body.DistanceFromArrivalLs,
+                                        body.OrbitalPeriod,
+                                        body.Materials,
+                                        stars,
+                                        parentStars,
+                                        (GalacticRegions)body.Owner.Region.Id,
+                                        timeStamp,
+                                        isInsideNebula,
+                                        body.BioSignalCount,
+                                        body.Owner.Address,
+                                        systemStars,
+                                        systemPlanets,
+                                        allBodiesKnown,
+                                        new(body.Owner.Position.X, body.Owner.Position.Y, body.Owner.Position.Z));
         }
 
         private static void ProcessPredictions(SystemBody body, Dictionary<string, List<ExoPrediction>> predictions, ref Dictionary<string, bool> newCodexEntries, ref Dictionary<string, bool> newSpeciesEntries, ExplorationCodexStore codexStore)
@@ -330,7 +379,7 @@ namespace ODEliteTracker.Extensions
 
                     if (pred.IsNewSpecies)
                     {
-                        newSpeciesEntries.TryAdd($"{pred.GenusEnglishName} {pred.SpeciesEnglishName}", false);
+                        newSpeciesEntries.TryAdd(pred.FullName, false);
                     }
 
                     foreach (var variant in pred.Variants)
@@ -395,7 +444,7 @@ namespace ODEliteTracker.Extensions
 
                     if (pred.IsNewSpecies)
                     {
-                        newSpeciesEntries.TryAdd($"{pred.GenusEnglishName} {pred.SpeciesEnglishName}", false);
+                        newSpeciesEntries.TryAdd(pred.FullName, false);
                     }
 
                     foreach (var variant in pred.Variants)

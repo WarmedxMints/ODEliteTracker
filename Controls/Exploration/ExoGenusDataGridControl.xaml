@@ -6,6 +6,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
+             xmlns:views="clr-namespace:ODEliteTracker.Views"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              xmlns:scm="clr-namespace:System.ComponentModel;assembly=WindowsBase"
              mc:Ignorable="d" 
@@ -63,9 +64,32 @@
                                                    Visibility="{Binding NewSpecies, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Normal}"
                                                    ToolTip="{loc:Text 'Possible new species'}"
                                                    Fill="{DynamicResource Header}" />
-                            <TextBlock Text="{Binding SpeciesEnglish, Mode=OneWay}"
-                                       Margin="5,0,0,0"
-                                       VerticalAlignment="Center" />
+                            <!--Opens the codex-->
+                            <Button Command="{Binding DataContext.OpenCodexCommand, RelativeSource={RelativeSource AncestorType=views:ExplorationView}}"
+                                    CommandParameter="{Binding CodexPage, Mode=OneWay}"
+                                    Margin="5,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Focusable="False"
+                                    Cursor="Hand"
+                                    ToolTip="{loc:Text 'Show In Codex'}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="{x:Type Button}">
+                                        <Border Background="Transparent">
+                                            <TextBlock x:Name="Name"
+                                                       Text="{Binding SpeciesEnglish, Mode=OneWay}"
+                                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridRow}}" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver"
+                                                     Value="True">
+                                                <Setter TargetName="Name"
+                                                        Property="TextDecorations"
+                                                        Value="Underline" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
                         </StackPanel>
                     </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>

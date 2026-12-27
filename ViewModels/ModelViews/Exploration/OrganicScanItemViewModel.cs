@@ -55,6 +55,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         public string BodyName => Item.Body.BodyName;
         public string ScanStage => Item.ScanStage.GetText();
         public string SpeciesCodex => item.SpeciesCodex;
+        /// <summary>What to open in the codex. Only the genus is known for some of them</summary>
+        public string CodexPage => string.IsNullOrEmpty(SpeciesCodex) ? GenusCodex : SpeciesCodex;
         public bool WasLogged => Item.WasLogged;
         public DataState DataState => item.DataState;
         public OrganicScanStage ScanStageEnum
@@ -176,6 +178,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             OnPropertyChanged(nameof(UnConfirmed));
             OnPropertyChanged(nameof(GenusEnglish));
             OnPropertyChanged(nameof(SpeciesEnglish));
+            OnPropertyChanged(nameof(CodexPage));
             OnPropertyChanged(nameof(ScanStageEnum));
             OnPropertyChanged(nameof(Variants));
             OnPropertyChanged(nameof(AlternationIndex));

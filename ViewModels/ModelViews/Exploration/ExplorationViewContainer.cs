@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Extensions;
+﻿using EliteJournalReader;
+using ODEliteTracker.Extensions;
 using ODEliteTracker.Helpers;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.EventArgs;
@@ -486,7 +487,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
             var (bodyUpdated, body) = system.UpdateBody(e);
             //Only change the select body from a scan when it's an FSS scan update
-            if (bodyUpdated && body != null &&
+            if (bodyUpdated && body != null && e.EventType != JournalTypeEnum.FSSAllBodiesFound &&
                 body.ScanState == ScanState.Fss && body != selectedBody)
             {
                 ChangeSelectedBody?.Invoke(this, body);

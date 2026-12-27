@@ -1,0 +1,367 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.Exploration.ExoCodexControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
+             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:layout="clr-namespace:ODEliteTracker.Controls"
+             xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
+             xmlns:views="clr-namespace:ODEliteTracker.Views"
+             xmlns:explore="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Exploration"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance explore:ExoCodexVM}"
+             d:DesignHeight="900"
+             d:DesignWidth="1900"
+             Background="Transparent">
+    <UserControl.Resources>
+        <Style x:Key="Card"
+               TargetType="{x:Type Border}">
+            <Setter Property="Background"
+                    Value="{DynamicResource CardBackground}" />
+            <Setter Property="Margin"
+                    Value="5" />
+            <Setter Property="Padding"
+                    Value="10" />
+            <Setter Property="CornerRadius"
+                    Value="5" />
+        </Style>
+        <Style x:Key="PartHeader"
+               TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource Header}" />
+            <Setter Property="FontSize"
+                    Value="{DynamicResource AppFontLarge}" />
+            <Setter Property="Margin"
+                    Value="0,18,0,6" />
+        </Style>
+        <Style x:Key="ColumnHeader"
+               TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource Header}" />
+            <Setter Property="TextWrapping"
+                    Value="Wrap" />
+            <Setter Property="Margin"
+                    Value="6,0,10,4" />
+        </Style>
+        <Style x:Key="Cell"
+               TargetType="{x:Type TextBlock}">
+            <Setter Property="TextWrapping"
+                    Value="Wrap" />
+            <Setter Property="Margin"
+                    Value="6,5,10,5" />
+        </Style>
+        <Style x:Key="Line"
+               TargetType="{x:Type Border}">
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource RowAlternationColour}" />
+            <Setter Property="BorderThickness"
+                    Value="0,1,0,0" />
+        </Style>
+        <Style x:Key="FoundText"
+               TargetType="{x:Type TextBlock}">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource StatusGood}" />
+            <Setter Property="VerticalAlignment"
+                    Value="Center" />
+        </Style>
+        <Style x:Key="SpeciesItem"
+               TargetType="{x:Type ListBoxItem}">
+            <Setter Property="HorizontalContentAlignment"
+                    Value="Stretch" />
+            <Setter Property="Cursor"
+                    Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                        <Border x:Name="Box"
+                                Background="Transparent">
+                            <DockPanel>
+                                <Border x:Name="Mark"
+                                        DockPanel.Dock="Left"
+                                        Width="4"
+                                        Background="{DynamicResource PrimaryForeground}"
+                                        Visibility="Hidden" />
+                                <ContentPresenter Margin="8,3" />
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+                                <Setter TargetName="Box"
+                                        Property="Background"
+                                        Value="{DynamicResource RowAlternationColour}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected"
+                                     Value="True">
+                                <Setter TargetName="Box"
+                                        Property="Background"
+                                        Value="{DynamicResource RowAlternationColour}" />
+                                <Setter TargetName="Mark"
+                                        Property="Visibility"
+                                        Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Grid layout:Stacked.Columns="300,*"
+          layout:Stacked.Rows="*,480">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="330" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="520" />
+        </Grid.ColumnDefinitions>
+
+        <!--Every species-->
+        <Border layout:Stacked.At="0,0,1,2"
+                Style="{StaticResource Card}">
+            <DockPanel>
+                <Grid DockPanel.Dock="Top"
+                      Margin="0,0,0,8">
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             FontSize="{DynamicResource AppFontRegular}"
+                             Style="{DynamicResource EliteTextBox}">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Escape"
+                                        Command="{Binding ClearSearchCommand}" />
+                        </TextBox.InputBindings>
+                    </TextBox>
+                    <TextBlock Text="{loc:Text 'Search'}"
+                               IsHitTestVisible="False"
+                               Opacity="0.6"
+                               Margin="8,0"
+                               VerticalAlignment="Center"
+                               Visibility="{Binding IsSearching, Converter={StaticResource InvertibleBoolToVis}, ConverterParameter=Inverted}" />
+                    <Button HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Margin="0,0,5,0"
+                            Width="24"
+                            Height="24"
+                            FontSize="10"
+                            Focusable="False"
+                            ToolTip="{loc:Text 'Clear the search'}"
+                            Command="{Binding ClearSearchCommand}"
+                            Visibility="{Binding IsSearching, Converter={StaticResource BoolToVis}}"
+                            Style="{DynamicResource EliteStyleButton}">
+                        <icons:ODIcon Kind="Clear" />
+                    </Button>
+                </Grid>
+                <TextBlock DockPanel.Dock="Top"
+                           Text="{loc:Text 'Nothing found'}"
+                           HorizontalAlignment="Center"
+                           Margin="6,20"
+                           Visibility="{Binding NothingFound, Converter={StaticResource BoolToVis}}" />
+                <ListBox x:Name="SpeciesList"
+                         ItemsSource="{Binding SpeciesView}"
+                         SelectedItem="{Binding Selected}"
+                         IsSynchronizedWithCurrentItem="False"
+                         ItemContainerStyle="{StaticResource SpeciesItem}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.CanContentScroll="False"
+                         Foreground="{DynamicResource PrimaryForeground}"
+                         Background="Transparent"
+                         BorderThickness="0">
+                    <ListBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}"
+                                               Foreground="{DynamicResource Header}"
+                                               FontSize="{DynamicResource AppFontLarge}"
+                                               Margin="4,10,0,3" />
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListBox.GroupStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right"
+                                           Text="{Binding StateText}"
+                                           FontSize="{DynamicResource AppFontSmall}"
+                                           Margin="8,0,0,0"
+                                           Style="{StaticResource FoundText}" />
+                                <TextBlock Text="{Binding Name}"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!--The chosen one-->
+        <Border Grid.Column="1"
+                layout:Stacked.At="0,1"
+                Style="{StaticResource Card}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top"
+                           Margin="0,0,0,10">
+                    <Button x:Name="BackButton"
+                            DockPanel.Dock="Left"
+                            Content="{loc:Text 'Back'}"
+                            Padding="12,2"
+                            Margin="0,0,14,0"
+                            Focusable="False"
+                            Command="{Binding DataContext.CodexBackCommand, RelativeSource={RelativeSource AncestorType=views:ExplorationView}}"
+                            Visibility="{Binding DataContext.CanGoBackFromCodex, RelativeSource={RelativeSource AncestorType=views:ExplorationView}, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
+                            Style="{DynamicResource EliteStyleButton}" />
+                    <TextBlock DockPanel.Dock="Right"
+                               Text="{Binding Page.StateText}"
+                               Margin="12,0,0,0"
+                               Style="{StaticResource FoundText}" />
+                    <TextBlock Text="{Binding Page.Name}"
+                               FontSize="{DynamicResource AppFontExLarge}"
+                               Foreground="{DynamicResource Header}"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+                </DockPanel>
+                <ScrollViewer x:Name="PageScroll"
+                              VerticalScrollBarVisibility="Auto"
+                              Focusable="False">
+                    <StackPanel Margin="0,0,10,0">
+                        <ItemsControl ItemsSource="{Binding Page.Facts}"
+                                      Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Line}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="180" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Name}"
+                                                       Foreground="{DynamicResource Header}"
+                                                       Style="{StaticResource Cell}" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding Value}"
+                                                       Style="{StaticResource Cell}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="{loc:Text 'Conditions'}"
+                                   ToolTip="{loc:Text 'A body only has to match one of these'}"
+                                   Style="{StaticResource PartHeader}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.3*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="1.3*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Text 'Atmosphere'}"
+                                       Style="{StaticResource ColumnHeader}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{loc:Text 'Temperature'}"
+                                       Style="{StaticResource ColumnHeader}" />
+                            <TextBlock Grid.Column="2"
+                                       Text="{loc:Text 'Pressure'}"
+                                       Style="{StaticResource ColumnHeader}" />
+                            <TextBlock Grid.Column="3"
+                                       Text="{loc:Text 'Also Needs'}"
+                                       Style="{StaticResource ColumnHeader}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Page.Conditions}"
+                                      Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Line}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="1.3*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="1.3*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Atmosphere}"
+                                                       Style="{StaticResource Cell}" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding Temperature}"
+                                                       Style="{StaticResource Cell}" />
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding Pressure}"
+                                                       Style="{StaticResource Cell}" />
+                                            <TextBlock Grid.Column="3"
+                                                       Text="{Binding Other}"
+                                                       Style="{StaticResource Cell}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <StackPanel Visibility="{Binding Page.HasVariants, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                            <TextBlock Text="{loc:Text 'Variants'}"
+                                       ToolTip="{loc:Text 'The star that lights the body, or a material found on it, decides the variant'}"
+                                       Style="{StaticResource PartHeader}" />
+                            <ItemsControl ItemsSource="{Binding Page.Variants}"
+                                          Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Line}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="180" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Name}"
+                                                           Style="{StaticResource Cell}" />
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding Needs}"
+                                                           Style="{StaticResource Cell}" />
+                                                <TextBlock Grid.Column="2"
+                                                           Text="{Binding State}"
+                                                           Margin="0,0,6,0"
+                                                           Style="{StaticResource FoundText}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!--Where it is-->
+        <Border Grid.Column="2"
+                layout:Stacked.At="1,1"
+                Style="{StaticResource Card}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top"
+                           Text="{Binding Page.RegionsTitle}"
+                           Margin="0,0,0,6"
+                           Style="{StaticResource PartHeader}" />
+                <ScrollViewer DockPanel.Dock="Bottom"
+                              MaxHeight="260"
+                              VerticalScrollBarVisibility="Auto"
+                              Focusable="False">
+                    <StackPanel Margin="0,8,10,0">
+                        <StackPanel Visibility="{Binding Page.FoundRegionNames, Converter={StaticResource NullToVis}, ConverterParameter=Collapsed, FallbackValue=Collapsed}"
+                                    Margin="0,0,0,8">
+                            <TextBlock Text="{loc:Text 'You have found it in'}"
+                                       Foreground="{DynamicResource Header}" />
+                            <TextBlock Text="{Binding Page.FoundRegionNames}"
+                                       Foreground="{DynamicResource StatusGood}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Page.RegionNames}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </ScrollViewer>
+                <local:RegionMapDisplay Regions="{Binding Page.Regions, Mode=OneWay}"
+                                        VerticalAlignment="Top"
+                                        HorizontalAlignment="Center" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

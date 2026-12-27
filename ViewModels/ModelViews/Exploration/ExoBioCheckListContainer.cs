@@ -84,7 +84,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                     var names = ExoData.GetNamesFromSpecies(selectedItem.CodexValue);
 
                     SelectedRegionText = regions == null ? string.Empty :
-                        names is not null ? Loc.Format($"{$"{names.Genus} {names.Species}"} Is Found In Highlighted Regions") : Loc.Format($"{selectedItem.Name} Is Found In Highlighted Regions");
+                        names is not null ? Loc.Format($"{names.FullName} Is Found In Highlighted Regions") : Loc.Format($"{selectedItem.Name} Is Found In Highlighted Regions");
                     OnPropertyChanged(nameof(SelectedRegionList));
                     OnPropertyChanged(nameof(SelectedRegionText));
                     return;
@@ -98,6 +98,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         }
 
         public List<GalacticRegions> SelectedRegionList { get; private set; }
+
+        /// <summary>Null until the checklist has loaded</summary>
+        public ExoCodexVM? Codex { get; private set; }
 
         public IReadOnlyList<OrganicCheckListItemViewModel> Aleoida => GetGenus("$Codex_Ent_Aleoids_Genus_Name;");
         public IReadOnlyList<OrganicCheckListItemViewModel> Bacterium => GetGenus("$Codex_Ent_Bacterial_Genus_Name;");
@@ -114,6 +117,12 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         public IReadOnlyList<OrganicCheckListItemViewModel> Stratum => GetGenus("$Codex_Ent_Stratum_Genus_Name;");
         public IReadOnlyList<OrganicCheckListItemViewModel> Tubus => GetGenus("$Codex_Ent_Tubus_Genus_Name;");
         public IReadOnlyList<OrganicCheckListItemViewModel> Tussock => GetGenus("$Codex_Ent_Tussocks_Genus_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> Radicoida => GetGenus("$Codex_Ent_Ingensradices_Genus_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> BrainTrees => GetGenus("$Codex_Ent_Brancae_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> SinuousTubers => GetGenus("$Codex_Ent_Tube_Name;");
+        public IReadOnlyList<OrganicCheckListItemViewModel> Anemones => GetGenus("$Codex_Ent_Sphere_Name;");
+        /// <summary>The Horizons ones with a single species each</summary>
+        public List<OrganicCheckListItemViewModel> OtherHorizons { get; private set; } = [];
         public IReadOnlyList<OrganicCheckListItemViewModel> Other => GetGenus("Other");
 
         public string SelectedRegionText { get; private set; } = string.Empty;
@@ -233,6 +242,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             foreach (var kvp in builtCache)
                 genusCache[kvp.Key] = kvp.Value;
 
+            OtherHorizons =
+            [
+                .. GetGenus("$Codex_Ent_Vents_Name;"),
+                .. GetGenus("$Codex_Ent_Cone_Name;"),
+                .. GetGenus("$Codex_Ent_Ground_Struct_Ice_Name;"),
+            ];
+
             genusCounts.Clear();
             foreach (var kvp in builtCounts)
                 genusCounts[kvp.Key] = kvp.Value;
@@ -240,6 +256,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             SelectedRegionSpeciesCount = speciesText;
             SelectedRegionVariantCount = variantText;
 
+            Codex = new(codexStore, settingsStore);
             IsLive = true;
 
             OnPropertyChanged(string.Empty);
@@ -273,12 +290,14 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             // Whatever region it was in, as All shows every region and data can be sold in a different one
             UpdateSingleGenus(genusData.genusCodex, SelectedRegion);
             RecalculateRegionTotals();
+            Codex?.Refresh();
         }
 
         private void CheckListDataStore_OnOrganicScanDetailsUpdated(object? sender, EventArgs e)
         {
             UpdateAllGenera(SelectedRegion);
             RecalculateRegionTotals();
+            Codex?.Refresh();
         }
 
         private void UpdateAllGenera(GalacticRegions region)

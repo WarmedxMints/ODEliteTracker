@@ -54,7 +54,7 @@
                         </appcontrols:DrawnIcon.Style>
                     </appcontrols:DrawnIcon>
                     
-                    <TextBlock Text="{Binding Colour}"
+                    <TextBlock Text="{Binding ColourText, Mode=OneWay}"
                                Margin="5,0" />
                     <TextBlock Text="| "
                                Margin="5,0"

@@ -204,7 +204,7 @@ namespace ODEliteTracker.Models.Colonisation.Builds
 
         private static readonly List<AssetStats> SettlementIndustrialMedium =
             [
-                new("Industrial Settlement [Medium]", [ new("Meteope", 1, 0, 1), new("Minthe", 0, 1), new("Palici", 0, 0, 1) ], LandingPadSize.Large, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.Industrial, 1, 1, 0, 0, 0, 0, 6, 2, AssetFilter.Settlement)
+                new("Industrial Settlement [Medium]", [ new("Metope", 1, 0, 1), new("Minthe", 0, 1), new("Palici", 0, 0, 1) ], LandingPadSize.Large, 1, 0, PointTier.None, 1, PointTier.Tier2, AssetEconomy.Industrial, 1, 1, 0, 0, 0, 0, 6, 2, AssetFilter.Settlement)
             ];
 
         private static readonly List<AssetStats> SettlementIndustrialLarge =

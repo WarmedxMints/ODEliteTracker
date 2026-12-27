@@ -147,9 +147,20 @@
             </DataGrid.CellStyle>
             <DataGrid.Columns>
                 <DataGridTextColumn Binding="{Binding Name}"
-                                    Width="*" />
+                                    Width="*">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="{x:Type TextBlock}">
+                            <Setter Property="TextTrimming"
+                                    Value="CharacterEllipsis" />
+                            <Setter Property="ToolTip"
+                                    Value="{Binding Name}" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
                 <DataGridTextColumn Binding="{Binding StateString}"
-                                    Width="80" />
+                                    Width="SizeToCells"
+                                    MinWidth="68"
+                                    MaxWidth="80" />
                 <DataGridTextColumn Binding="{Binding VariantCount}"
                                     ElementStyle="{DynamicResource DataGridElementRightMargin}"
                                     Width="25" />

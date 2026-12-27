@@ -14,6 +14,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         public string EnglishName => Variant.EnglishName;
         public string LocalName => Variant.LocalName;
         public VariantColours Colour => Variant.Colour;
+        /// <summary>Empty for the Horizons species, which don't have colours</summary>
+        public string ColourText => Variant.Colour == VariantColours.Unknown ? string.Empty : Variant.Colour.ToString();
         public PlanetMaterial Material => Variant.Material;
         public StarType StarType => Variant.StarType;
         public bool NewCodexEntry => Variant.NewCodexEntry;

@@ -5,6 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Controls.Exploration"
+             xmlns:views="clr-namespace:ODEliteTracker.Views"
              xmlns:explore="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Exploration"
              d:DataContext="{d:DesignInstance explore:ExoBioCheckListContainer}"
              mc:Ignorable="d"
@@ -94,6 +95,9 @@
                     <local:OrganicChecklistTable Title="Osseus"
                                                  Species="{Binding Osseus}"
                                                  SelectedItem="{Binding SelectedItem}" />
+                    <local:OrganicChecklistTable Title="Radicoida"
+                                                 Species="{Binding Radicoida}"
+                                                 SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Recepta"
                                                  Species="{Binding Recepta}"
                                                  SelectedItem="{Binding SelectedItem}" />
@@ -105,6 +109,18 @@
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="Tussock"
                                                  Species="{Binding Tussock}"
+                                                 SelectedItem="{Binding SelectedItem}" />
+                    <local:OrganicChecklistTable Title="Anemones"
+                                                 Species="{Binding Anemones}"
+                                                 SelectedItem="{Binding SelectedItem}" />
+                    <local:OrganicChecklistTable Title="Brain Trees"
+                                                 Species="{Binding BrainTrees}"
+                                                 SelectedItem="{Binding SelectedItem}" />
+                    <local:OrganicChecklistTable Title="Sinuous Tubers"
+                                                 Species="{Binding SinuousTubers}"
+                                                 SelectedItem="{Binding SelectedItem}" />
+                    <local:OrganicChecklistTable Title="{loc:Text 'Other Horizons Species'}"
+                                                 Species="{Binding OtherHorizons}"
                                                  SelectedItem="{Binding SelectedItem}" />
                     <local:OrganicChecklistTable Title="{loc:Text 'Other'}"
                                                  Visibility="{Binding OthersVisibility}"
@@ -125,9 +141,20 @@
                 <RowDefinition Height="30" />
             </Grid.RowDefinitions>
 
-            <TextBlock Text="{loc:Text 'Variants'}"
-                       FontWeight="Bold"
-                       FontSize="{DynamicResource AppFontLarge}" />
+            <DockPanel>
+                <Button DockPanel.Dock="Right"
+                        Content="{loc:Text 'Show In Codex'}"
+                        Padding="10,0"
+                        Margin="0,0,0,4"
+                        Focusable="False"
+                        Command="{Binding DataContext.OpenCodexCommand, RelativeSource={RelativeSource AncestorType=views:ExplorationView}}"
+                        CommandParameter="{Binding SelectedItem.CodexValue}"
+                        Visibility="{Binding DataContext.ExoBioCheckListContainer.SelectedItem, RelativeSource={RelativeSource AncestorType=views:ExplorationView}, Converter={StaticResource NullToVis}, ConverterParameter=Collapsed, FallbackValue=Collapsed}"
+                        Style="{DynamicResource EliteStyleButton}" />
+                <TextBlock Text="{loc:Text 'Variants'}"
+                           FontWeight="Bold"
+                           FontSize="{DynamicResource AppFontLarge}" />
+            </DockPanel>
             <DataGrid ItemsSource="{Binding SelectedItem.Variants}"
                       Style="{DynamicResource BaseDataGridStyle}"
                       Grid.Row="1"

@@ -373,6 +373,10 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
         {
             switch (e.EventType)
             {
+                case JournalTypeEnum.FSSAllBodiesFound:
+                    //The predictions were made again
+                    OrganicScanItems?.RemoveRange(OrganicScanItems.Where(x => body.OrganicScanItems?.Contains(x.Item) != true).ToList());
+                    goto case JournalTypeEnum.SAASignalsFound;
                 case JournalTypeEnum.FSSBodySignals:
                 case JournalTypeEnum.SAASignalsFound:
                     OnPropertyChanged(nameof(GeoSignals));

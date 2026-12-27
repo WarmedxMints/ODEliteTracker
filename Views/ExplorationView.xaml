@@ -668,6 +668,9 @@
                     <TabItem Header="{loc:Text 'Checklist'}">
                         <exploration:OrganicCheckListControl DataContext="{Binding ExoBioCheckListContainer}" />
                     </TabItem>
+                    <TabItem Header="{loc:Text 'Codex'}">
+                        <exploration:ExoCodexControl DataContext="{Binding ExoBioCheckListContainer.Codex}" />
+                    </TabItem>
                 </TabControl>
             </TabItem>
             <TabItem Header="{loc:Text 'Carto Options'}"

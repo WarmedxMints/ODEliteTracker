@@ -105,7 +105,8 @@ namespace ODEliteTracker.Models.Exploration
                 GenusEnglish = names.Genus;
                 SpeciesEnglish = names.Species;
                 SpeciesCodex = names.SpeciesCodex;
-                Variants.Add(new OrganicVariant(names.VariantCodex, names.Variant));
+                if (Variants.Exists(x => x.VariantCodex == names.VariantCodex) == false)
+                    Variants.Add(new OrganicVariant(names.VariantCodex, names.Variant));
                 return;
             }
 
@@ -134,7 +135,8 @@ namespace ODEliteTracker.Models.Exploration
                 GenusEnglish = names.Genus;
                 SpeciesCodex = names.SpeciesCodex;
                 SpeciesEnglish = names.Species;
-                Variants.Add(new OrganicVariant(names.VariantCodex, names.Variant));
+                if (Variants.Exists(x => x.VariantCodex == names.VariantCodex) == false)
+                    Variants.Add(new OrganicVariant(names.VariantCodex, names.Variant));
                 return;
             }
 

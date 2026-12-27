@@ -38,6 +38,11 @@ namespace ODEliteTracker.ViewModels
             applyTimer = new(DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(50) };
             applyTimer.Tick += (_, _) => ApplyNow();
 
+            foreach (var theme in settings.GetThemes())
+                Themes.Add(new(theme));
+            selectedTheme = Themes.First(x => x.Choice == settings.GetCurrentTheme());
+            palette = original = selectedTheme.Choice.Palette;
+
             CopyCommand = new ODRelayCommand((_) => AddTheme(palette, IsCustom ? ThemeName : $"My {ThemeName}"));
             DeleteCommand = new ODRelayCommand(OnDelete, (_) => IsCustom);
             UndoCommand = new ODRelayCommand((_) => SetPalette(original), (_) => IsCustom && !palette.IsSameAs(original));
@@ -45,10 +50,6 @@ namespace ODEliteTracker.ViewModels
             ImportCommand = new ODRelayCommand(OnImport, (_) => !string.IsNullOrWhiteSpace(ImportText));
             CloseCommand = new ODRelayCommand((_) => navigationService.NavigateTo<SettingsViewModel>());
 
-            foreach (var theme in settings.GetThemes())
-                Themes.Add(new(theme));
-            selectedTheme = Themes.First(x => x.Choice == settings.GetCurrentTheme());
-            palette = original = selectedTheme.Choice.Palette;
             ShowPalette();
         }
 

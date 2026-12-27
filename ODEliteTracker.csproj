@@ -8,7 +8,16 @@
 		<UseWPF>true</UseWPF>
 		<ApplicationIcon>Assets\OD.ico</ApplicationIcon>
 		<Configurations>Debug;Release;Install</Configurations>
-		<AssemblyVersion>2.0.1</AssemblyVersion>
+		<AssemblyVersion>2.1.0</AssemblyVersion>
+		<!-- Shown in the file's properties. Only AssemblyVersion needs changing for a release -->
+		<Version>$(AssemblyVersion)</Version>
+		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+		<Company>WarmedxMints</Company>
+		<Product>OD Elite Tracker</Product>
+		<AssemblyTitle>OD Elite Tracker</AssemblyTitle>
+		<Copyright>Copyright © WarmedxMints</Copyright>
+		<!-- ReferenceTrimmer asking for a documentation file, which this doesn't need -->
+		<NoWarn>$(NoWarn);RT0000</NoWarn>
 	</PropertyGroup>
 
 	<!--

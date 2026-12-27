@@ -181,7 +181,7 @@ namespace ODEliteTracker.WebServer
                 if (web is null)
                 {
                     var last = Math.Min(savedPort + PortFallbackAttempts, 65535);
-                    string? GetProblem() => Loc.Format($"Ports {savedPort}-{last} are in use or blocked");
+                    string GetProblem() => Loc.Format($"Ports {savedPort}-{last} are in use or blocked");
                     LastError = GetProblem();
                     getStatus = () => Loc.Format($"Failed to Start: {GetProblem()}");
                     log.Error("Web Server", $"Web server failed to start: {Loc.InEnglish(GetProblem)}", bindError);

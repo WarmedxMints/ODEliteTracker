@@ -160,10 +160,10 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         }
 
         private ulong baseCartoValue;
-        public ulong CartoValue => baseCartoValue + currentSystem?.CommanderCartoValue ?? 0;
+        public ulong CartoValue => baseCartoValue + (currentSystem?.CommanderCartoValue ?? 0);
         public ulong CarrierCartoValue => (ulong)(CartoValue * MathsHelpers.CarrierRate);
         private long baseExoValue;
-        public long ExoValue => baseExoValue + currentSystem?.UnsoldExoValue ?? 0;
+        public long ExoValue => baseExoValue + (currentSystem?.UnsoldExoValue ?? 0);
         #endregion
 
         #region Commands
@@ -390,6 +390,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                         Route.RemoveAt(0);
                     }
                     UpdateRouteRows();
+                    //The system just left has to be added to the totals
+                    SetCartoBaseValue();
+                    SetExoBaseValue();
                     return;
                 }
                 CurrentSystem = new(e, settings, false);

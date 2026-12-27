@@ -208,7 +208,8 @@ namespace ODEliteTracker.Models.Exploration
             SpeciesCodex = scanOrganic.Species;
             GenusLocalised = scanOrganic.Genus_Localised;
             SpeciesLocalised = scanOrganic.Species_Localised;
-            if (WasLogged == false)
+            //Before the first sample it is only a guess from someone having walked on the body, who may not have scanned this
+            if (WasLogged == false || ScanStage <= OrganicScanStage.Codex)
             {
                 WasLogged = scanOrganic.WasLogged;
             }

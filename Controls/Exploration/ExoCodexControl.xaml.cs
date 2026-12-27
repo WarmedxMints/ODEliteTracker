@@ -1,6 +1,8 @@
 ﻿using ODEliteTracker.ViewModels.ModelViews.Exploration;
 using System.ComponentModel;
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
 
@@ -50,6 +52,33 @@ namespace ODEliteTracker.Controls.Exploration
             if (codex?.Selected is { } selected)
                 SpeciesList.ScrollIntoView(selected);
         }, DispatcherPriority.Loaded);
+
+        private void Bioforge_Click(object sender, RoutedEventArgs e)
+        {
+            if (codex?.Page is not { } page)
+                return;
+
+            if (page.Variants.Count < 2)
+            {
+                codex.OpenBioforgeCommand.Execute(page.HasVariants ? page.Variants[0].FullName : page.Name);
+                return;
+            }
+
+            var menu = CreateBioforgeMenu(codex, page);
+            menu.PlacementTarget = (Button)sender;
+            menu.Placement = PlacementMode.Bottom;
+            menu.IsOpen = true;
+        }
+
+        // Bioforge has a page for each colour, and only shows them one after another when given a species
+        private static ContextMenu CreateBioforgeMenu(ExoCodexVM codex, ExoCodexPage page)
+        {
+            var menu = new ContextMenu();
+
+            foreach (var variant in page.Variants)
+                menu.Items.Add(new MenuItem { Header = variant.Name, Command = codex.OpenBioforgeCommand, CommandParameter = variant.FullName });
+            return menu;
+        }
 
         // The back button on the side of a mouse returns to where the species was clicked
         protected override void OnPreviewMouseUp(MouseButtonEventArgs e)

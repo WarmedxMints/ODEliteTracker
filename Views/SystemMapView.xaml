@@ -102,6 +102,99 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!--The buttons on the map go down the side, or along the top in a portrait window, where there is more height than width-->
+        <Style x:Key="ViewButtons"
+               TargetType="{x:Type StackPanel}">
+            <Setter Property="Width"
+                    Value="40" />
+            <Style.Triggers>
+                <Trigger Property="layout:Stacked.IsOn"
+                         Value="True">
+                    <Setter Property="Orientation"
+                            Value="Horizontal" />
+                    <Setter Property="Width"
+                            Value="Auto" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ViewButton"
+               TargetType="{x:Type RadioButton}"
+               BasedOn="{StaticResource MapViewButton}">
+            <Style.Triggers>
+                <Trigger Property="layout:Stacked.IsOn"
+                         Value="True">
+                    <Setter Property="Margin"
+                            Value="-6,0,14,0" />
+                    <Setter Property="ToolTipService.Placement"
+                            Value="Bottom" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="OptionButton"
+               TargetType="{x:Type ButtonBase}"
+               BasedOn="{StaticResource MapButton}">
+            <Style.Triggers>
+                <Trigger Property="layout:Stacked.IsOn"
+                         Value="True">
+                    <Setter Property="Margin"
+                            Value="0,0,8,0" />
+                    <Setter Property="ToolTipService.Placement"
+                            Value="Bottom" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ViewButtonLine"
+               TargetType="{x:Type Rectangle}"
+               BasedOn="{StaticResource MapButtonLine}">
+            <Style.Triggers>
+                <Trigger Property="layout:Stacked.IsOn"
+                         Value="True">
+                    <Setter Property="Width"
+                            Value="2" />
+                    <Setter Property="Height"
+                            Value="40" />
+                    <Setter Property="Margin"
+                            Value="0,0,8,0" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="MapStatus"
+               TargetType="{x:Type StackPanel}">
+            <Setter Property="Margin"
+                    Value="70,8,10,0" />
+            <Style.Triggers>
+                <Trigger Property="layout:Stacked.IsOn"
+                         Value="True">
+                    <Setter Property="Margin"
+                            Value="395,8,10,0" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="OrreryRoom"
+               TargetType="{x:Type map:OrreryControl}">
+            <Setter Property="ViewPadding"
+                    Value="68,34,8,64" />
+            <Style.Triggers>
+                <Trigger Property="layout:Stacked.IsOn"
+                         Value="True">
+                    <Setter Property="ViewPadding"
+                            Value="8,68,8,64" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="MapRoom"
+               TargetType="{x:Type map:SystemMapControl}">
+            <Setter Property="ViewPadding"
+                    Value="68,34,8,8" />
+            <Style.Triggers>
+                <Trigger Property="layout:Stacked.IsOn"
+                         Value="True">
+                    <Setter Property="ViewPadding"
+                            Value="8,68,8,8" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
     </UserControl.Resources>
     <Grid layout:Stacked.Rows="5*,Auto,2*"
           layout:Stacked.Key="SystemMap">
@@ -114,6 +207,7 @@
         </Grid.ColumnDefinitions>
 
         <Border layout:Stacked.At="0"
+                layout:Stacked.Fill="{Binding HideDetails}"
                 Background="{DynamicResource CardBackground}"
                 CornerRadius="5"
                 Margin="5"
@@ -198,7 +292,7 @@
                                        Time="{Binding OrreryTime.Time}"
                                        IsPlaying="{Binding OrreryTime.IsPlaying}"
                                        Speed="{Binding OrreryTime.Speed}"
-                                       ViewPadding="68,34,8,64"
+                                       Style="{StaticResource OrreryRoom}"
                                        SelectionBrush="White" />
                     <map:SystemMapControl x:Name="Map"
                                           Visibility="{Binding ShowMap, Converter={StaticResource BoolToVis}}"
@@ -208,48 +302,54 @@
                                           SelectedBodyId="{Binding SelectedBodyId}"
                                           ShowNames="{Binding ShowNames}"
                                           AutoFit="{Binding AutoFit}"
-                                          ViewPadding="68,34,8,8"
+                                          Style="{StaticResource MapRoom}"
                                           SelectionBrush="White" />
                     <!--Kept on top of the map so that it stays the same size whichever is shown-->
                     <StackPanel HorizontalAlignment="Left"
                                 VerticalAlignment="Top"
                                 Margin="18,12,0,0"
-                                Width="40">
+                                Style="{StaticResource ViewButtons}">
                         <RadioButton IsChecked="{Binding ShowMap}"
                                      ToolTip="{loc:Text 'Map'}"
-                                     Style="{DynamicResource MapViewButton}">
+                                     Style="{StaticResource ViewButton}">
                             <Path Data="{x:Static appcontrols:AppIcons.BodyMap}"
                                   Style="{DynamicResource MapIcon}" />
                         </RadioButton>
                         <RadioButton IsChecked="{Binding ShowOrrery}"
                                      ToolTip="{loc:Text 'Orrery'}"
-                                     Style="{DynamicResource MapViewButton}">
+                                     Style="{StaticResource ViewButton}">
                             <Path Data="{x:Static appcontrols:AppIcons.Orrery}"
                                   Style="{DynamicResource MapIcon}" />
                         </RadioButton>
-                        <Rectangle Style="{DynamicResource MapButtonLine}" />
+                        <Rectangle Style="{StaticResource ViewButtonLine}" />
                         <ToggleButton IsChecked="{Binding ShowNames}"
                                       ToolTip="{loc:Text 'Names'}"
-                                      Style="{DynamicResource MapButton}">
+                                      Style="{StaticResource OptionButton}">
                             <Path Data="{x:Static appcontrols:AppIcons.BodyNames}"
                                   Style="{DynamicResource MapIcon}" />
                         </ToggleButton>
                         <Button Click="FitToView_Click"
                                 ToolTip="{loc:Text 'Show the whole system'}"
-                                Style="{DynamicResource MapButton}">
+                                Style="{StaticResource OptionButton}">
                             <Path Data="{x:Static appcontrols:AppIcons.FitToView}"
                                   Style="{DynamicResource MapIcon}" />
                         </Button>
                         <ToggleButton IsChecked="{Binding AutoFit}"
                                       ToolTip="{loc:Text 'Show the whole system whenever a body is added'}"
-                                      Style="{DynamicResource MapButton}">
+                                      Style="{StaticResource OptionButton}">
                             <Path Data="{x:Static appcontrols:AppIcons.AutoFit}"
+                                  Style="{DynamicResource MapIcon}" />
+                        </ToggleButton>
+                        <ToggleButton IsChecked="{Binding ShowDetails}"
+                                      ToolTip="{loc:Text 'Show the details panel'}"
+                                      Style="{StaticResource OptionButton}">
+                            <Path Data="{x:Static appcontrols:AppIcons.SidePanel}"
                                   Style="{DynamicResource MapIcon}" />
                         </ToggleButton>
                         <ToggleButton IsChecked="{Binding ShowDistanceRings}"
                                       Visibility="{Binding Visibility, ElementName=Orrery}"
                                       ToolTip="{loc:Text 'Rings showing the distance from the main star, or from the body you are following'}"
-                                      Style="{DynamicResource MapButton}">
+                                      Style="{StaticResource OptionButton}">
                             <Path Data="{x:Static appcontrols:AppIcons.DistanceRings}"
                                   Style="{DynamicResource MapIcon}" />
                         </ToggleButton>
@@ -258,7 +358,7 @@
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Top"
                                 TextElement.Foreground="{DynamicResource MapText}"
-                                Margin="70,8,10,0">
+                                Style="{StaticResource MapStatus}">
                         <TextBlock Text="{Binding Status}"
                                    TextTrimming="CharacterEllipsis"
                                    HorizontalAlignment="Right" />

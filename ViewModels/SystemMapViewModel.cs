@@ -105,6 +105,19 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
+        public bool ShowDetails
+        {
+            get => settingsStore.SystemMapSettings.ShowDetails;
+            set
+            {
+                settingsStore.SystemMapSettings.ShowDetails = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(HideDetails));
+            }
+        }
+
+        public bool HideDetails => !ShowDetails;
+
         private IReadOnlyList<MapSummaryItem> summary = [];
         /// <summary>What there is left to do in the system.</summary>
         public IReadOnlyList<MapSummaryItem> Summary { get => summary; private set => SetProperty(ref summary, value); }

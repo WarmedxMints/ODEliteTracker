@@ -199,6 +199,10 @@ namespace ODEliteTracker.Controls
         public static Geometry DistanceRings { get; } = CreateFrozen(
             "F0 M1,12 A11,11 0 1 1 23,12 A11,11 0 1 1 1,12 Z M2.5,12 A9.5,9.5 0 1 0 21.5,12 A9.5,9.5 0 1 0 2.5,12 Z M5.2,12 A6.8,6.8 0 1 1 18.8,12 A6.8,6.8 0 1 1 5.2,12 Z M6.7,12 A5.3,5.3 0 1 0 17.3,12 A5.3,5.3 0 1 0 6.7,12 Z M9.7,12 A2.3,2.3 0 1 1 14.3,12 A2.3,2.3 0 1 1 9.7,12 Z");
 
+        /// <summary>A window with a panel on its right.</summary>
+        public static Geometry SidePanel { get; } = CreateFrozen(
+            "F0 M1,3 H23 V21 H1 Z M3,5 V19 H13.5 V5 Z M15.5,5 V19 H21 V5 Z M16.8,7 H19.7 V8.6 H16.8 Z M16.8,10.4 H19.7 V12 H16.8 Z M16.8,13.8 H19.7 V15.4 H16.8 Z");
+
         /// <summary>Makes an image of an icon, for places which only take an image.</summary>
         public static ImageSource ToImage(Geometry geometry)
         {

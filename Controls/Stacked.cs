@@ -1,6 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Threading;
 
 namespace ODEliteTracker.Controls
 {
@@ -14,6 +15,7 @@ namespace ODEliteTracker.Controls
     /// <para>Rows and Columns go on a grid, and are the ones to use while portrait. With only one of them given, the grid keeps
     /// its own for the other and every child spans all of them, which leaves any sizes bound to the settings alone.</para>
     /// <para>At goes on the grid's children, as "row, column, column span, row span". Only the row is needed.</para>
+    /// <para>Fill goes on one of the grid's children, to give it all of the space and hide the others. It works in any window.</para>
     /// <para>Key remembers where the splitters were dragged to.</para>
     /// </remarks>
     public static class Stacked
@@ -59,6 +61,15 @@ namespace ODEliteTracker.Controls
             DependencyProperty.RegisterAttached("Key", typeof(string), typeof(Stacked), new PropertyMetadata(null));
         public static string? GetKey(DependencyObject obj) => (string?)obj.GetValue(KeyProperty);
         public static void SetKey(DependencyObject obj, string? value) => obj.SetValue(KeyProperty, value);
+
+        public static readonly DependencyProperty FillProperty =
+            DependencyProperty.RegisterAttached("Fill", typeof(bool), typeof(Stacked), new PropertyMetadata(false, OnFillChanged));
+        public static bool GetFill(DependencyObject obj) => (bool)obj.GetValue(FillProperty);
+        public static void SetFill(DependencyObject obj, bool value) => obj.SetValue(FillProperty, value);
+
+        /// <summary>What to put back when nothing fills the grid any more. Null while nothing does</summary>
+        private static readonly DependencyProperty BeforeFillProperty =
+            DependencyProperty.RegisterAttached("BeforeFill", typeof(Before), typeof(Stacked), new PropertyMetadata(null));
 
         /// <summary>What to put back when the window is landscape again. Null while it is</summary>
         private static readonly DependencyProperty BeforeProperty =
@@ -115,17 +126,56 @@ namespace ODEliteTracker.Controls
                 Update(grid);
         }
 
-        private static void Update(Grid grid)
+        private static void OnFillChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            var before = (Before?)grid.GetValue(BeforeProperty);
-
-            if (GetIsOn(grid) == before is not null)
+            if (d is not FrameworkElement { Parent: Grid { IsLoaded: true } grid })
                 return;
 
-            if (before is null)
-                Stack(grid);
-            else
-                Unstack(grid, before);
+            // This also changes as the view is taken away, when the grid can't be changed
+            grid.Dispatcher.InvokeAsync(() =>
+            {
+                if (grid.IsLoaded)
+                    Update(grid);
+            }, DispatcherPriority.Loaded);
+        }
+
+        private static void Update(Grid grid)
+        {
+            // Filling goes on top of the layout for the window, so it comes off first and goes back last
+            if (grid.GetValue(BeforeFillProperty) is Before beforeFill)
+            {
+                PutBack(grid, beforeFill);
+                grid.ClearValue(BeforeFillProperty);
+            }
+
+            var before = (Before?)grid.GetValue(BeforeProperty);
+
+            if (GetIsOn(grid) != before is not null)
+            {
+                if (before is null)
+                    Stack(grid);
+                else
+                    Unstack(grid, before);
+            }
+
+            if (grid.Children.OfType<UIElement>().FirstOrDefault(GetFill) is { } child)
+                Fill(grid, child);
+        }
+
+        private static void Fill(Grid grid, UIElement child)
+        {
+            var before = new Before { Rows = [.. grid.RowDefinitions], Columns = [.. grid.ColumnDefinitions] };
+
+            grid.RowDefinitions.Clear();
+            grid.ColumnDefinitions.Clear();
+
+            foreach (UIElement other in grid.Children)
+            {
+                if (other != child)
+                    before.Set(other, UIElement.VisibilityProperty, Visibility.Collapsed);
+            }
+
+            grid.SetValue(BeforeFillProperty, before);
         }
 
         private static void Stack(Grid grid)
@@ -201,6 +251,12 @@ namespace ODEliteTracker.Controls
 
         private static void Unstack(Grid grid, Before before)
         {
+            PutBack(grid, before);
+            grid.ClearValue(BeforeProperty);
+        }
+
+        private static void PutBack(Grid grid, Before before)
+        {
             if (before.Rows is not null)
             {
                 grid.RowDefinitions.Clear();
@@ -220,8 +276,6 @@ namespace ODEliteTracker.Controls
                 else
                     element.SetValue(property, value);
             }
-
-            grid.ClearValue(BeforeProperty);
         }
 
         private static void Grid_DragCompleted(object sender, DragCompletedEventArgs e)

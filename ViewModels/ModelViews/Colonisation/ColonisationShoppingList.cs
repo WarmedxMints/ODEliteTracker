@@ -14,7 +14,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
         public List<ConstructionResourceVM> Resources { get; set; } = [];
 
         public string TotalRemaining => Loc.Format($"Total {Resources.Sum(x => x.RemainingCount):N0} t");
-        public void AddDepots(IEnumerable<ConstructionDepotVM> depots, Models.FleetCarrier.FleetCarrier? e, Dictionary<ODMVVM.Helpers.Commodity, List<CommodityPurchase>> purchases)
+        public void AddDepots(IEnumerable<ConstructionDepotVM> depots, Models.FleetCarrier.FleetCarrier? e, IReadOnlyDictionary<ODMVVM.Helpers.Commodity, IReadOnlyList<CommodityPurchase>> purchases)
         {
             Depots.ClearCollection();
             Depots.AddRange(depots);
@@ -23,7 +23,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
             OnPropertyChanged(nameof(TotalRemaining));
         }
 
-        public void AddDepot(ConstructionDepotVM depot, Models.FleetCarrier.FleetCarrier? e, Dictionary<ODMVVM.Helpers.Commodity, List<CommodityPurchase>> purchases)
+        public void AddDepot(ConstructionDepotVM depot, Models.FleetCarrier.FleetCarrier? e, IReadOnlyDictionary<ODMVVM.Helpers.Commodity, IReadOnlyList<CommodityPurchase>> purchases)
         {
             Depots.AddItem(depot);
             PopulateResources(e, purchases);
@@ -31,7 +31,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
             OnPropertyChanged(nameof(TotalRemaining));
         }
 
-        public void RemoveDepot(ConstructionDepotVM depot, Models.FleetCarrier.FleetCarrier? e, Dictionary<ODMVVM.Helpers.Commodity, List<CommodityPurchase>> purchases)
+        public void RemoveDepot(ConstructionDepotVM depot, Models.FleetCarrier.FleetCarrier? e, IReadOnlyDictionary<ODMVVM.Helpers.Commodity, IReadOnlyList<CommodityPurchase>> purchases)
         {
             if (Depots.RemoveItem(depot))
             {
@@ -41,7 +41,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
             }
         }
 
-        public void PopulateResources(Models.FleetCarrier.FleetCarrier? e, Dictionary<ODMVVM.Helpers.Commodity, List<CommodityPurchase>>? purchases)
+        public void PopulateResources(Models.FleetCarrier.FleetCarrier? e, IReadOnlyDictionary<ODMVVM.Helpers.Commodity, IReadOnlyList<CommodityPurchase>>? purchases)
         {
             //A new list so anything bound directly to it refreshes
             Resources = [];
@@ -92,7 +92,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
             }
         }
 
-        internal void UpdateMostRecentPurchase(Dictionary<ODMVVM.Helpers.Commodity, List<CommodityPurchase>> purchases)
+        internal void UpdateMostRecentPurchase(IReadOnlyDictionary<ODMVVM.Helpers.Commodity, IReadOnlyList<CommodityPurchase>> purchases)
         {
             foreach (var item in purchases)
             {

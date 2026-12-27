@@ -503,22 +503,11 @@ namespace ODEliteTracker.Stores
 
             var purchase = new CommodityPurchase(commodity, currentStation, marketBuy.BuyPrice, marketBuy.Timestamp);
 
-            if (marketPurchases.TryGetValue(commodity, out var list))
-            {
-                var knownCommodity = list.FirstOrDefault(x => x.Commodity == commodity && x.Station.MarketID == currentStation.MarketID);
+            //Without the older entry for this station
+            marketPurchases[commodity] = marketPurchases.TryGetValue(commodity, out var list)
+                ? [.. list.Where(x => x.Station.MarketID != currentStation.MarketID), purchase]
+                : [purchase];
 
-                if (knownCommodity != null)
-                {
-                    //Remove the older entry
-                    list.Remove(knownCommodity);
-                }
-                list.Add(purchase);
-                if (IsLive)
-                    PurchasesUpdated?.Invoke(this, purchase);
-                return;
-            }
-
-            marketPurchases.TryAdd(commodity, [purchase]);
             if (IsLive)
                 PurchasesUpdated?.Invoke(this, purchase);
         }

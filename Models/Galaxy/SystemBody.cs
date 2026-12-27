@@ -363,6 +363,10 @@ namespace ODEliteTracker.Models.Galaxy
 
                     OrganicScanItems.Add(scanItem);
                 }
+
+                //Every genus is known now, so there is nothing left for these to stand for
+                if (e.Genuses.Count > 0)
+                    OrganicScanItems.RemoveAll(x => x.GenusCodex == OrganicScanItem.NotPredictedCodex && x.ScanStage == OrganicScanStage.Prediction);
             }
             if (!setScanState)
                 return;

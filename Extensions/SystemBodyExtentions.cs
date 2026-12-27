@@ -289,9 +289,9 @@ namespace ODEliteTracker.Extensions
                 || body.OrganicScanItems is not { Count: > 0 } items || items.Any(x => x.ScanStage != OrganicScanStage.Prediction))
                 return false;
 
-            var before = items.SelectMany(x => x.Variants).Select(x => x.VariantCodex).ToHashSet();
+            var before = items.SelectMany(x => x.Variants).Select(x => (x.VariantCodex, x.Chance)).ToHashSet();
             var after = ExoData.GetPredictions(body.GetExoPlanet(timeStamp)).Values
-                               .SelectMany(x => x).SelectMany(x => x.Variants).Select(x => x.VariantCodex).ToHashSet();
+                               .SelectMany(x => x).SelectMany(x => x.Variants).Select(x => (x.VariantCodex, x.Chance)).ToHashSet();
 
             if (before.SetEquals(after))
                 return false;
@@ -377,7 +377,7 @@ namespace ODEliteTracker.Extensions
                 {
                     pred.IsNewSpecies = codexStore.IsNewSpecies(pred.SpeciesCodex);
 
-                    if (pred.IsNewSpecies)
+                    if (pred.IsNewSpecies && pred.IsUnlikely == false)
                     {
                         newSpeciesEntries.TryAdd(pred.FullName, false);
                     }
@@ -386,7 +386,7 @@ namespace ODEliteTracker.Extensions
                     {
                         variant.NewCodexEntry = codexStore.IsNewCodex(variant.VariantCodex);
 
-                        if (variant.NewCodexEntry)
+                        if (variant.NewCodexEntry && variant.Chance != VariantChance.Unlikely)
                         {
                             newCodexEntries.TryAdd($"{variant.EnglishName}", pred.IsNewSpecies);
                         }
@@ -442,7 +442,7 @@ namespace ODEliteTracker.Extensions
                 {
                     pred.IsNewSpecies = codexStore.IsNewSpecies(pred.SpeciesCodex);
 
-                    if (pred.IsNewSpecies)
+                    if (pred.IsNewSpecies && pred.IsUnlikely == false)
                     {
                         newSpeciesEntries.TryAdd(pred.FullName, false);
                     }
@@ -451,7 +451,7 @@ namespace ODEliteTracker.Extensions
                     {
                         variant.NewCodexEntry = codexStore.IsNewCodex(variant.VariantCodex);
 
-                        if (variant.NewCodexEntry)
+                        if (variant.NewCodexEntry && variant.Chance != VariantChance.Unlikely)
                         {
                             newCodexEntries.TryAdd($"{variant.EnglishName}", pred.IsNewSpecies);
                         }
@@ -467,10 +467,13 @@ namespace ODEliteTracker.Extensions
                 }
             }
 
-            if (predictions.Values.Count < body.BioSignalCount)
+            //The unlikely ones aren't shown, so they don't stand for a signal
+            var shown = predictions.Values.Count(x => x.Any(y => y.IsUnlikely == false));
+
+            if (shown < body.BioSignalCount)
             {
                 //Add Not Predicted
-                for (int i = predictions.Values.Count; i < body.BioSignalCount; i++)
+                for (int i = shown; i < body.BioSignalCount; i++)
                 {
                     body.OrganicScanItems.Add(new(body));
                 }
@@ -486,7 +489,7 @@ namespace ODEliteTracker.Extensions
                 return;
 
             var genusGroups = body.OrganicScanItems
-                .Where(x => x.ScanStage != OrganicScanStage.None)
+                .Where(x => x.ScanStage != OrganicScanStage.None && x.IsHidden == false && x.IsLessLikely == false)
                 .GroupBy(x => x.GenusCodex)
                 .Select(g =>
                 {

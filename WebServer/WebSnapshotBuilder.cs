@@ -409,8 +409,8 @@ namespace ODEliteTracker.WebServer
 
             return new OrganicDto(o.GenusEnglish, o.SpeciesEnglish, variant, confirmed is not null, range,
                 o.ScanStage.ToString(), o.DataState.ToString(), o.TotalValue,
-                // Same rule as OrganicScanItemViewModel.UnConfirmed
-                o.ScanStage == OrganicScanStage.Prediction && body.ScanState == ScanState.Dss);
+                // Same rules as OrganicScanItemViewModel.UnConfirmed and IsLessLikely, which are both greyed
+                o.IsLessLikely || o.ScanStage == OrganicScanStage.Prediction && body.ScanState == ScanState.Dss);
         }
 
         // Same rules as SystemBodyVM.Value / Valuable / Status / WasMapped / IsHighValueExo.
@@ -523,7 +523,7 @@ namespace ODEliteTracker.WebServer
                     b.BodyDataState.GetEnumDescription(), BodyKind(b), b.BioSignalCount, b.GeoSignalCount,
                     BioValueRange(b), BodyStatus(b), BodyWasMapped(b),
                     b.MinExoValue > settings.ExoViewSettings.ExoValuableBodyValue,
-                    [.. (b.OrganicScanItems ?? []).OrderBy(o => o.GenusEnglish).ThenBy(o => o.SpeciesEnglish).Select(o => ToDto(o, b))]))
+                    [.. (b.OrganicScanItems ?? []).Where(o => !o.IsHidden).OrderBy(o => o.GenusEnglish).ThenBy(o => o.SpeciesEnglish).Select(o => ToDto(o, b))]))
                 .ToList();
 
             return new ExplorationSystemDto(s.Name, s.Address, s.UnsoldCount,

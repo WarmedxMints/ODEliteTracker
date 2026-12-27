@@ -9,6 +9,9 @@ namespace ODEliteTracker.Models.Exploration
 {
     public sealed class OrganicScanItem
     {
+        /// <summary>The genus of an item for a signal nothing was predicted for</summary>
+        public const string NotPredictedCodex = "NotPredicted";
+
         public SystemBody Body { get; }
         public OrganicInfo? Info { get; set; }
         public DateTime ScanTime { get; set; }
@@ -42,6 +45,13 @@ namespace ODEliteTracker.Models.Exploration
         public long TotalValue => Info is null ? 0 : (long)Info.Value + Bonus;
         public SnapshotList<OrganicScanDetails> ScanLocations { get; } = [];
         public ScanNotificationState NotificationState { get; set; }
+        /// <summary>None of its colours go with the star lighting the body, only with another star it orbits. Hardly any of these are really there</summary>
+        public bool IsUnlikely => Variants.Count > 0 && Variants.Exists(x => x.Confirmed || x.Chance != VariantChance.Unlikely) == false;
+        /// <summary>Not worth showing until the genus is known to be on the body</summary>
+        public bool IsHidden => ScanStage == OrganicScanStage.Prediction && IsUnlikely;
+        /// <summary>The genus is on the body, but another species of it is more likely</summary>
+        public bool IsLessLikely => ScanStage != OrganicScanStage.Prediction && IsUnlikely
+            && Body.OrganicScanItems?.Exists(x => x.GenusCodex == GenusCodex && x.ScanStage != OrganicScanStage.Prediction && x.IsUnlikely == false) == true;
 
         public OrganicScanItem(SAAGenus genus, SystemBody body, DateTime timeStamp)
         {
@@ -57,7 +67,7 @@ namespace ODEliteTracker.Models.Exploration
         public OrganicScanItem(SystemBody body)
         {
             Body = body;
-            GenusCodex = "NotPredicted";
+            GenusCodex = NotPredictedCodex;
             GenusLocalised = GenusEnglish = "Not Predicted";
             SpeciesCodex = SpeciesLocalised = SpeciesEnglish = string.Empty;
             ScanStage = OrganicScanStage.Prediction;

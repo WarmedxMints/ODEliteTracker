@@ -88,7 +88,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Colonisation
             OnPropertyChanged(nameof(TotalRemaining));
         }
 
-        internal void UpdateMostRecentPurchase(Dictionary<Commodity, List<CommodityPurchase>> purchases)
+        internal void UpdateMostRecentPurchase(IReadOnlyDictionary<Commodity, IReadOnlyList<CommodityPurchase>> purchases)
         {
             foreach (var item in purchases)
             {

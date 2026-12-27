@@ -110,6 +110,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         public long Bonus => Item.Body.WasMapped ? 0 : Item.ScanTime < OrganicValues.NewPriceDate ? Value : Value * 4;
         public string EstimatedValue => Item.TotalValue == 0 ? string.Empty : Item.TotalValue.ToString("N0");
         public OrganicInfoViewModel? Info => Item.Info is null ? null : new(Item.Info);
+        public bool IsLessLikely => Item.IsLessLikely;
+        /// <summary>Null when there is nothing to say</summary>
+        public string? LessLikelyText => IsLessLikely
+            ? Loc.Format($"Less likely here, as it needs to be lit by: {string.Join(", ", Item.Variants.Select(x => x.StarType.GetText()).Distinct())}")
+            : null;
         public bool UnConfirmed => Item.ScanStage == OrganicScanStage.Prediction && Item.Body.ScanState == Models.Galaxy.ScanState.Dss;
         public bool Filter
         {
@@ -117,6 +122,9 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             {
                 if (ScanStageEnum >= OrganicScanStage.Log)
                     return false;
+
+                if (Item.IsHidden)
+                    return true;
 
                 if (UnConfirmed && store.ExoViewSettings.FilterUnconfirmed)
                     return true;
@@ -195,6 +203,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         internal void Refresh()
         {
             OnPropertyChanged(nameof(UnConfirmed));
+            OnPropertyChanged(nameof(IsLessLikely));
+            OnPropertyChanged(nameof(LessLikelyText));
             OnPropertyChanged(nameof(Filter));
         }
     }

@@ -976,6 +976,16 @@
                 <Setter Property="BorderBrush"
                         Value="Transparent" />
             </DataTrigger>
+            <!--The genus is there but another species of it is more likely-->
+            <DataTrigger Binding="{Binding IsLessLikely}"
+                         Value="True">
+                <Setter Property="Foreground"
+                        Value="{DynamicResource PrimaryForegroundDisabled}" />
+                <Setter Property="FontStyle"
+                        Value="Italic" />
+                <Setter Property="ToolTip"
+                        Value="{Binding LessLikelyText}" />
+            </DataTrigger>
             <DataTrigger Binding="{Binding ScanStageEnum}"
                          Value="{x:Static ejr:OrganicScanStage.Analyse}">
                 <Setter Property="Foreground"
@@ -1024,6 +1034,14 @@
                         Value="{DynamicResource Overlay_ForegroundBrush}" />
                 <Setter Property="BorderBrush"
                         Value="Transparent" />
+            </DataTrigger>
+            <!--The genus is there but another species of it is more likely-->
+            <DataTrigger Binding="{Binding IsLessLikely}"
+                         Value="True">
+                <Setter Property="Foreground"
+                        Value="{DynamicResource PrimaryForegroundDisabled}" />
+                <Setter Property="FontStyle"
+                        Value="Italic" />
             </DataTrigger>
             <DataTrigger Binding="{Binding ScanStageEnum}"
                          Value="{x:Static ejr:OrganicScanStage.Analyse}">

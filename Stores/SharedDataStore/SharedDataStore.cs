@@ -74,7 +74,8 @@ namespace ODEliteTracker.Stores
         private string? commanderPower;
         private readonly BountiesManager bountiesManager;
         private readonly MaterialTraderService materialTraderService;
-        private readonly Dictionary<ODMVVM.Helpers.Commodity, List<CommodityPurchase>> marketPurchases = [];
+        //The views read this while the journals add to it. The lists are replaced and never changed
+        private readonly ConcurrentDictionary<ODMVVM.Helpers.Commodity, IReadOnlyList<CommodityPurchase>> marketPurchases = [];
         private Station? currentStation;
         private readonly Dictionary<ColonisationBuild, int> colonisationWishList = [];
         private int currentCommanderId = -1;
@@ -173,7 +174,7 @@ namespace ODEliteTracker.Stores
         public ulong CurrentMarketID { get; private set; } = 0;
         public ShipInfo? CurrentShipInfo { get; private set; }
         public IEnumerable<ShipCargo>? CurrentShipCargo => CurrentShipInfo?.Cargo;
-        public Dictionary<ODMVVM.Helpers.Commodity, List<CommodityPurchase>> MarketPurchases => marketPurchases;
+        public IReadOnlyDictionary<ODMVVM.Helpers.Commodity, IReadOnlyList<CommodityPurchase>> MarketPurchases => marketPurchases;
         public DateTime LastLoginTime { get; private set; }
         public Dictionary<ColonisationBuild, int> ColonisationWishList => colonisationWishList;
         public ConcurrentDictionary<ulong, StarSystem> Systems => systems;
@@ -266,7 +267,7 @@ namespace ODEliteTracker.Stores
             MarketEvent?.Invoke(this, null);
             ShipChangedEvent?.Invoke(this, null);
             ShipCargoUpdatedEvent?.Invoke(this, null);
-            MarketPurchases.Clear();
+            marketPurchases.Clear();
             LastLoginTime = DateTime.MinValue;
             marketController.ClearData();
             commandersShips.Clear();

@@ -111,6 +111,7 @@ namespace ODEliteTracker.Stores
                     ShipStatsUpdated?.Invoke(this, CurrentShipInfo);
             }
             CurrentBody = null;
+            ClearVisitedBodies(fsdJump.SystemAddress);
             UpdateCurrentSystem(new(fsdJump));
             UpdateCurrentBody_Station(null);
             AddFactions(fsdJump.Factions);
@@ -220,6 +221,11 @@ namespace ODEliteTracker.Stores
             location.StationName = CheckForCarrierNames(location.StationType, location.StationName, location.MarketID);
             UpdateCurrentSystem(new(location));
             string? bodyStation = null;
+            //Logging back in keeps where they had been
+            if (location.SystemAddress != visitedSystem)
+                ClearVisitedBodies(location.SystemAddress);
+            if (location.BodyType == BodyType.Planet)
+                AddVisitedBody(location.SystemAddress, location.BodyID);
             if (string.IsNullOrEmpty(location.Body) == false)
             {
                 bodyStation = location.Body;
@@ -328,14 +334,31 @@ namespace ODEliteTracker.Stores
             stationTypes.Clear();
             CurrentBioItem = null;
             CurrentBody = null;
+            ClearVisitedBodies(supercruiseEntry.SystemAddress);
             //Keep what we have if it's a known system
             SetCurrentSystem(systems.GetOrAdd(supercruiseEntry.SystemAddress, _ => new StarSystem(supercruiseEntry)));
             UpdateCurrentBody_Station(null);
         }
 
+        private void ClearVisitedBodies(ulong address)
+        {
+            visitedSystem = address;
+            visitedBodies = [];
+        }
+
+        private void AddVisitedBody(ulong address, int bodyId)
+        {
+            if (address != visitedSystem)
+                ClearVisitedBodies(address);
+            //Replaced rather than added to, as the views read it on another thread
+            if (visitedBodies.Count == 0 || visitedBodies[^1] != bodyId)
+                visitedBodies = [.. visitedBodies, bodyId];
+        }
+
         private void HandleApproachBody(ApproachBodyEvent.ApproachBodyEventArgs approachBody)
         {
             CurrentBody = CurrentSystem?.Bodies.FirstOrDefault(x => x.Key == approachBody.BodyID).Value;
+            AddVisitedBody(approachBody.SystemAddress, (int)approachBody.BodyID);
 
             if (CurrentBody != null)
                 CurrentBody.Landable = true;
@@ -788,6 +811,9 @@ namespace ODEliteTracker.Stores
             if (systems.TryGetValue(saaScan.SystemAddress, out var saaSystem))
             {
                 var (body, updated, added) = saaSystem.AddBody(saaScan);
+                //Gas giants have no approach event
+                if (body.IsPlanet && saaSystem == CurrentSystem)
+                    AddVisitedBody(saaScan.SystemAddress, body.BodyId);
 
                 if (!IsLive)
                     return;

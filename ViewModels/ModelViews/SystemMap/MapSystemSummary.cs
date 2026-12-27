@@ -17,6 +17,12 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
     public sealed record MapWorthwhileBody(int Id, string Name, string Type, double Distance, uint MappedValue, string? Mapping, string? Biology)
     {
         public string DistanceText => $"{Distance:N0} ls";
+        /// <summary>Its number in the route, or null if it isn't in one.</summary>
+        public string? Stop { get; init; }
+        /// <summary>Where the route comes from to get here.</summary>
+        public string? From { get; init; }
+        /// <summary>How far that is, and how long it takes.</summary>
+        public string? Leg { get; init; }
     }
 
     /// <summary>What there is left to do in a system, and what scanning it is worth.</summary>

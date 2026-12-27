@@ -17,6 +17,9 @@ namespace ODEliteTracker.Models.Settings
         /// <summary>Only on the orrery.</summary>
         public bool ShowDistanceRings { get; set; } = true;
 
+        /// <summary>Puts the bodies worth going to in a quick order to fly between.</summary>
+        public bool PlanRoute { get; set; }
+
         /// <summary>Next to the map: the details, or the bodies worth going to.</summary>
         public int SelectedTab { get; set; }
 

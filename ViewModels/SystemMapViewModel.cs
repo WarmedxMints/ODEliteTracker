@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Helpers;
+﻿using ODEliteTracker.Extensions;
+using ODEliteTracker.Helpers;
 using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Colonisation;
 using ODEliteTracker.Models.Exploration;
@@ -8,6 +9,7 @@ using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.SystemMap;
 using ODMVVM.SystemMap;
+using System.Collections.ObjectModel;
 using System.Windows.Threading;
 
 namespace ODEliteTracker.ViewModels
@@ -18,6 +20,7 @@ namespace ODEliteTracker.ViewModels
         private readonly SharedDataStore sharedData;
         private readonly SettingsStore settingsStore;
         private readonly DispatcherTimer distanceTimer;
+        private readonly DispatcherTimer routeTimer;
 
         private SystemOrbits orbits = SystemOrbits.Empty;
         private bool isCalculating;
@@ -31,6 +34,13 @@ namespace ODEliteTracker.ViewModels
             distanceTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
             distanceTimer.Tick += (_, _) => UpdateDistance();
 
+            // Everything is on the move, though not quickly enough to matter for a while
+            routeTimer = new() { Interval = TimeSpan.FromMinutes(3) };
+            routeTimer.Tick += (_, _) => UpdateSummary();
+            if (PlanRoute)
+                routeTimer.Start();
+
+            sharedData.CurrentBody_StationChanged += OnCurrentBodyChanged;
             sharedData.CartoDataSold += OnSummaryChanged;
             sharedData.OnBioDataSold += OnSummaryChanged;
             sharedData.OnBioDataUpdated += OnBioDataUpdated;
@@ -99,20 +109,8 @@ namespace ODEliteTracker.ViewModels
         /// <summary>What there is left to do in the system.</summary>
         public IReadOnlyList<MapSummaryItem> Summary { get => summary; private set => SetProperty(ref summary, value); }
 
-        private IReadOnlyList<MapWorthwhileBody> worthwhile = [];
         /// <summary>The bodies there is something left to do at.</summary>
-        public IReadOnlyList<MapWorthwhileBody> Worthwhile
-        {
-            get => worthwhile;
-            private set
-            {
-                if (!SetProperty(ref worthwhile, value))
-                    return;
-
-                OnPropertyChanged(nameof(NothingWorthwhile));
-                OnPropertyChanged(nameof(SelectedWorthwhile));
-            }
-        }
+        public ObservableCollection<MapWorthwhileBody> Worthwhile { get; } = [];
 
         public bool NothingWorthwhile => Worthwhile.Count == 0;
 
@@ -126,6 +124,33 @@ namespace ODEliteTracker.ViewModels
                     SelectedBodyId = value.Id;
             }
         }
+
+        /// <summary>Off, they are in order of distance from the main star.</summary>
+        public bool PlanRoute
+        {
+            get => settingsStore.SystemMapSettings.PlanRoute;
+            set
+            {
+                settingsStore.SystemMapSettings.PlanRoute = value;
+                OnPropertyChanged();
+                UpdateSummary();
+                if (value)
+                    routeTimer.Start();
+                else
+                    routeTimer.Stop();
+            }
+        }
+
+        private IReadOnlyList<int> route = [];
+        /// <summary>The bodies to fly between, starting with where the user is.</summary>
+        public IReadOnlyList<int> Route { get => route; private set => SetProperty(ref route, value); }
+
+        private IReadOnlyList<int> flownRoute = [];
+        /// <summary>Where the user has been since jumping in, starting with the main star.</summary>
+        public IReadOnlyList<int> FlownRoute { get => flownRoute; private set => SetProperty(ref flownRoute, value); }
+
+        private string routeTotal = string.Empty;
+        public string RouteTotal { get => routeTotal; private set => SetProperty(ref routeTotal, value); }
 
         public int SelectedTab
         {
@@ -218,17 +243,37 @@ namespace ODEliteTracker.ViewModels
         // These can come from the thread reading the journal
         private void OnSummaryChanged(object? sender, EventArgs e) => OnUi(UpdateSummary);
         private void OnBioDataUpdated(object? sender, OrganicScanItem e) => OnUi(UpdateSummary);
+        private void OnCurrentBodyChanged(object? sender, string? e)
+        {
+            if (PlanRoute)
+                OnUi(UpdateSummary);
+        }
 
         private void UpdateSummary()
         {
             if (IsDisposed)
                 return;
 
+            var isCurrent = SystemKey == sharedData.CurrentSystem?.Address;
             var found = MapSystemSummary.GetWorthwhile(Bodies, settingsStore.ExplorationViewSettings);
-            if (!found.SequenceEqual(Worthwhile))
-                Worthwhile = found;
+            var items = MapSystemSummary.Create(CurrentSystem, Bodies, found, isCurrent, settingsStore.ExplorationViewSettings);
 
-            var items = MapSystemSummary.Create(CurrentSystem, Bodies, found, SystemKey == sharedData.CurrentSystem?.Address, settingsStore.ExplorationViewSettings);
+            var visited = isCurrent ? sharedData.GetVisitedBodies(SystemKey) : [];
+            var planned = PlanRoute ? MapRoute.Create(found, orbits, visited.Count > 0 ? visited[^1] : null, SystemName, DateTime.UtcNow) : new(found, [], string.Empty);
+            if (!planned.Bodies.SequenceEqual(Worthwhile))
+            {
+                Worthwhile.MatchTo(planned.Bodies, x => x, x => x, x => x);
+                OnPropertyChanged(nameof(NothingWorthwhile));
+                OnPropertyChanged(nameof(SelectedWorthwhile));
+            }
+            if (!planned.Stops.SequenceEqual(Route))
+                Route = planned.Stops;
+            RouteTotal = planned.Total;
+
+            IReadOnlyList<int> flown = PlanRoute && visited.Count > 0 && orbits.FindMainStar() is { } star ? [star.Body.Id, .. visited] : [];
+            if (!flown.SequenceEqual(FlownRoute))
+                FlownRoute = flown;
+
             // Another list with the same in it would close a tooltip being read
             if (!items.SequenceEqual(Summary))
                 Summary = items;
@@ -323,6 +368,8 @@ namespace ODEliteTracker.ViewModels
         public override void Dispose()
         {
             base.Dispose();
+            routeTimer.Stop();
+            sharedData.CurrentBody_StationChanged -= OnCurrentBodyChanged;
             sharedData.CartoDataSold -= OnSummaryChanged;
             sharedData.OnBioDataSold -= OnSummaryChanged;
             sharedData.OnBioDataUpdated -= OnBioDataUpdated;

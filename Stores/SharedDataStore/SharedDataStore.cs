@@ -163,6 +163,10 @@ namespace ODEliteTracker.Stores
         public Dictionary<string, FactionData> Factions => factions;
         public StarSystem? CurrentSystem { get; private set; }
         public SystemBody? CurrentBody { get; private set; }
+        /// <summary>Where the user has been since jumping in to the system, in order. The last is where they are, or the last place they were known to be.</summary>
+        public IReadOnlyList<int> GetVisitedBodies(ulong address) => address == visitedSystem ? visitedBodies : [];
+        private IReadOnlyList<int> visitedBodies = [];
+        private ulong visitedSystem;
         public StationMarket? CurrentMarket { get; private set; }
         public List<WatchedMarket> WatchedMarkets { get; private set; } = [];
         public string? CurrentBody_Station { get; private set; }
@@ -254,6 +258,7 @@ namespace ODEliteTracker.Stores
             CurrentShipInfo = null;
             commanderPower = null;
             CurrentBody_Station = null;
+            ClearVisitedBodies(0);
             ClearAllVehiclePins();
             latitude = 0;
             longitude = 0;

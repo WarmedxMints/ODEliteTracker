@@ -193,6 +193,8 @@
                                        ShowNames="{Binding ShowNames}"
                                        AutoFit="{Binding AutoFit}"
                                        ShowDistanceRings="{Binding ShowDistanceRings}"
+                                       Route="{Binding Route}"
+                                       FlownRoute="{Binding FlownRoute}"
                                        Time="{Binding OrreryTime.Time}"
                                        IsPlaying="{Binding OrreryTime.IsPlaying}"
                                        Speed="{Binding OrreryTime.Speed}"
@@ -495,6 +497,33 @@
                                    Visibility="{Binding NothingWorthwhile, Converter={StaticResource BoolToVis}}"
                                    TextWrapping="Wrap"
                                    Margin="0,0,0,8" />
+                        <StackPanel DockPanel.Dock="Top"
+                                    Margin="0,0,0,10">
+                            <CheckBox Content="{loc:Text 'Plan a Route'}"
+                                      IsChecked="{Binding PlanRoute}"
+                                      ToolTip="{loc:Text 'Puts these in a quick order to fly between from where you are, and shows it on the orrery'}"
+                                      Style="{DynamicResource EliteStyleCheckBox}"
+                                      HorizontalAlignment="Left" />
+                            <StackPanel Margin="0,6,0,0">
+                                <StackPanel.Style>
+                                    <Style TargetType="{x:Type StackPanel}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding RouteTotal}"
+                                                         Value="">
+                                                <Setter Property="Visibility"
+                                                        Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Text="{Binding RouteTotal}"
+                                           Foreground="{DynamicResource Header}"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Text="{loc:Text 'Times are a rough guide for normal supercruise. SCO is quicker, and time spent at each body is not included.'}"
+                                           Foreground="{DynamicResource PrimaryForegroundDisabled}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </StackPanel>
                         <TextBlock DockPanel.Dock="Bottom"
                                    Text="{loc:Text 'Click a body to select it, or double click to go to it. What is worth mapping is set in the Exploration options.'}"
                                    Foreground="{DynamicResource PrimaryForegroundDisabled}"
@@ -516,11 +545,22 @@
                                             <TextBlock DockPanel.Dock="Right"
                                                        Text="{Binding DistanceText}"
                                                        Margin="8,0,0,0" />
+                                            <TextBlock x:Name="StopNumber"
+                                                       Text="{Binding Stop}"
+                                                       MinWidth="22"
+                                                       Margin="0,0,4,0" />
                                             <TextBlock TextTrimming="CharacterEllipsis">
                                                 <Run Text="{Binding Name, Mode=OneTime}"
                                                      Foreground="{DynamicResource Header}" />
                                                 <Run Text="{Binding Type, Mode=OneTime}" />
                                             </TextBlock>
+                                        </DockPanel>
+                                        <DockPanel x:Name="RouteRow">
+                                            <TextBlock DockPanel.Dock="Right"
+                                                       Text="{Binding Leg}"
+                                                       Margin="8,0,0,0" />
+                                            <TextBlock Text="{Binding From}"
+                                                       TextTrimming="CharacterEllipsis" />
                                         </DockPanel>
                                         <DockPanel x:Name="MappingRow">
                                             <TextBlock DockPanel.Dock="Right"
@@ -538,6 +578,18 @@
                                         </DockPanel>
                                     </StackPanel>
                                     <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Stop}"
+                                                     Value="{x:Null}">
+                                            <Setter TargetName="StopNumber"
+                                                    Property="Visibility"
+                                                    Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding From}"
+                                                     Value="{x:Null}">
+                                            <Setter TargetName="RouteRow"
+                                                    Property="Visibility"
+                                                    Value="Collapsed" />
+                                        </DataTrigger>
                                         <DataTrigger Binding="{Binding Mapping}"
                                                      Value="{x:Null}">
                                             <Setter TargetName="MappingRow"

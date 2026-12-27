@@ -402,6 +402,24 @@ namespace ODEliteTracker.Models.Galaxy
             return mapped > scanned ? mapped - scanned : 0;
         }
 
+        /// <summary>What there is to earn from this in all: scanned, mapped efficiently and not sold yet. Someone else has been there if it is only known from a website.</summary>
+        internal ulong GetPossibleSaleValue()
+        {
+            if (BodyDataState == DataState.SoldDSS)
+                return 0;
+            if (ScanState < ScanState.Fss)
+                return MathsHelpers.GetSaleValue(DateTime.UtcNow, StarType, PlanetClass, StellarMass, MassEM, true, true, Terraformable, true, IsPlanet, IsPlanet, true);
+
+            var efficient = IsPlanet && (ScanState != ScanState.Dss || EfficientMapped);
+            var isSold = BodyDataState == DataState.SoldFSS;
+            var value = MathsHelpers.GetSaleValue(ScanDate, StarType, PlanetClass, StellarMass, MassEM, WasDiscovered, WasMapped, Terraformable, isOdyssey, IsPlanet, efficient, !isSold);
+            if (!isSold)
+                return value;
+
+            var sold = GetSaleValue(false, false);
+            return value > sold ? value - sold : 0;
+        }
+
         private uint GetSaleValue(bool mapped, bool withHonkBonus)
             => MathsHelpers.GetSaleValue(ScanDate, StarType, PlanetClass, StellarMass, MassEM, WasDiscovered, WasMapped, Terraformable, isOdyssey, mapped, mapped && EfficientMapped, withHonkBonus);
 

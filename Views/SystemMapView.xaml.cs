@@ -1,5 +1,7 @@
-﻿using System.Windows;
+﻿using ODEliteTracker.ViewModels.ModelViews.SystemMap;
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace ODEliteTracker.Views
 {
@@ -20,5 +22,20 @@ namespace ODEliteTracker.Views
             else
                 Map.FitToView();
         }
+
+        private void Worthwhile_DoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            // The scroll bar is part of the list too
+            if (e.ChangedButton != MouseButton.Left || GetContext(e.OriginalSource) is not MapWorthwhileBody body)
+                return;
+
+            if (Orrery.IsVisible)
+                Orrery.Follow(body.Id);
+            else
+                Map.GoTo(body.Id);
+        }
+
+        /// <summary>Part of a line of text isn't a FrameworkElement.</summary>
+        private static object? GetContext(object source) => (source as FrameworkElement)?.DataContext ?? (source as FrameworkContentElement)?.DataContext;
     }
 }

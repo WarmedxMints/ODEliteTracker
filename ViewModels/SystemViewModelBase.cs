@@ -73,6 +73,7 @@ namespace ODEliteTracker.ViewModels
             sharedData.BodyAdded += OnBodyAdded;
             sharedData.BodyUpdated += OnBodyUpdated;
             sharedData.SystemBodiesUpdated += OnSystemBodiesUpdated;
+            sharedData.SystemUpdated += OnSystemUpdated;
             spanshClient.OnError += OnSpanshError;
 
             if (sharedData.IsLive)
@@ -555,6 +556,8 @@ namespace ODEliteTracker.ViewModels
         private void OnBodyAdded(object? sender, BodyAddedEventArgs e) => QueueUpdate();
         private void OnBodyUpdated(object? sender, BodyUpdatedEventArgs e) => QueueUpdate();
         private void OnSystemBodiesUpdated(object? sender, StarSystem e) => QueueUpdate();
+        /// <summary>The discovery scan, which gives the number of bodies.</summary>
+        private void OnSystemUpdated(object? sender, SystemUpdatedEventArgs e) => QueueUpdate();
 
         private void QueueUpdate()
         {
@@ -591,6 +594,7 @@ namespace ODEliteTracker.ViewModels
             sharedData.BodyAdded -= OnBodyAdded;
             sharedData.BodyUpdated -= OnBodyUpdated;
             sharedData.SystemBodiesUpdated -= OnSystemBodiesUpdated;
+            sharedData.SystemUpdated -= OnSystemUpdated;
             spanshClient.OnError -= OnSpanshError;
         }
     }

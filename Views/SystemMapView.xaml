@@ -67,6 +67,41 @@
             <Setter Property="ToolTipService.Placement"
                     Value="Top" />
         </Style>
+
+        <Style x:Key="WorthwhileItem"
+               TargetType="{x:Type ListBoxItem}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                        <Border x:Name="Border"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="3,0,0,0"
+                                Padding="8,5"
+                                Margin="0,0,4,4">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+                                <Setter TargetName="Border"
+                                        Property="Background"
+                                        Value="{DynamicResource CardBackgroundMouseOver}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected"
+                                     Value="True">
+                                <Setter TargetName="Border"
+                                        Property="BorderBrush"
+                                        Value="{DynamicResource Header}" />
+                                <Setter TargetName="Border"
+                                        Property="Background"
+                                        Value="{DynamicResource CardBackgroundMouseOver}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
     <Grid layout:Stacked.Rows="5*,Auto,2*"
           layout:Stacked.Key="SystemMap">
@@ -87,6 +122,66 @@
                 <systemmap:SystemSearchBar DockPanel.Dock="Top"
                                            Margin="0,0,0,8" />
 
+                <!--What there is left to do here-->
+                <ItemsControl DockPanel.Dock="Top"
+                              ItemsSource="{Binding Summary}"
+                              Focusable="False"
+                              Margin="0,0,0,6">
+                    <ItemsControl.Style>
+                        <Style TargetType="{x:Type ItemsControl}">
+                            <Style.Triggers>
+                                <Trigger Property="HasItems"
+                                         Value="False">
+                                    <Setter Property="Visibility"
+                                            Value="Collapsed" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ItemsControl.Style>
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal"
+                                        Background="Transparent"
+                                        ToolTip="{Binding ToolTip}"
+                                        Margin="0,0,20,2">
+                                <Path x:Name="Mark"
+                                      Data="M0.8,5.5 L4,9 L10.2,1.5"
+                                      Stroke="{Binding Foreground, ElementName=Label}"
+                                      StrokeThickness="1.6"
+                                      Width="12"
+                                      Height="11"
+                                      VerticalAlignment="Center"
+                                      Margin="0,0,6,0" />
+                                <TextBlock x:Name="Label"
+                                           Text="{Binding Text}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsDone}"
+                                             Value="False">
+                                    <Setter TargetName="Mark"
+                                            Property="Data"
+                                            Value="M1.2,5.5 A4.3,4.3 0 1 1 9.8,5.5 A4.3,4.3 0 1 1 1.2,5.5 Z" />
+                                    <Setter TargetName="Label"
+                                            Property="Foreground"
+                                            Value="{DynamicResource Header}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsDone}"
+                                             Value="{x:Null}">
+                                    <Setter TargetName="Mark"
+                                            Property="Visibility"
+                                            Value="Collapsed" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
                 <Grid>
                     <map:OrreryControl x:Name="Orrery"
                                        Visibility="{Binding ShowOrrery, Converter={StaticResource BoolToVis}}"
@@ -97,6 +192,7 @@
                                        CompareBodyId="{Binding CompareBodyId}"
                                        ShowNames="{Binding ShowNames}"
                                        AutoFit="{Binding AutoFit}"
+                                       ShowDistanceRings="{Binding ShowDistanceRings}"
                                        Time="{Binding OrreryTime.Time}"
                                        IsPlaying="{Binding OrreryTime.IsPlaying}"
                                        Speed="{Binding OrreryTime.Speed}"
@@ -146,6 +242,13 @@
                                       ToolTip="{loc:Text 'Show the whole system whenever a body is added'}"
                                       Style="{DynamicResource MapButton}">
                             <Path Data="{x:Static appcontrols:AppIcons.AutoFit}"
+                                  Style="{DynamicResource MapIcon}" />
+                        </ToggleButton>
+                        <ToggleButton IsChecked="{Binding ShowDistanceRings}"
+                                      Visibility="{Binding Visibility, ElementName=Orrery}"
+                                      ToolTip="{loc:Text 'Rings showing the distance from the main star, or from the body you are following'}"
+                                      Style="{DynamicResource MapButton}">
+                            <Path Data="{x:Static appcontrols:AppIcons.DistanceRings}"
                                   Style="{DynamicResource MapIcon}" />
                         </ToggleButton>
                     </StackPanel>
@@ -266,119 +369,194 @@
                 CornerRadius="5"
                 Margin="5"
                 Padding="10">
-            <Grid>
-                <!--Nothing selected-->
-                <StackPanel>
-                    <StackPanel.Style>
-                        <Style TargetType="{x:Type StackPanel}">
-                            <Setter Property="Visibility"
-                                    Value="Collapsed" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Details}"
-                                             Value="{x:Null}">
-                                    <Setter Property="Visibility"
-                                            Value="Visible" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </StackPanel.Style>
-                    <TextBlock Text="{loc:Text 'System'}"
-                               FontSize="{DynamicResource AppFontLarge}"
-                               Foreground="{DynamicResource Header}"
-                               Margin="0,0,0,8" />
-                    <TextBlock Text="{Binding Region}"
-                               TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding SurfaceSlots}"
-                               TextWrapping="Wrap"
-                               Margin="0,4,0,0" />
-                    <TextBlock Text="{loc:Text 'Click a body for its details, then Ctrl and click another for the distance between them.'}"
-                               Foreground="{DynamicResource PrimaryForegroundDisabled}"
-                               TextWrapping="Wrap"
-                               Margin="0,16,0,0" />
-                    <TextBlock Text="{loc:Text 'Double click a body to go to it. Drag to move and scroll to zoom.'}"
-                               Visibility="{Binding Visibility, ElementName=Map}"
-                               Foreground="{DynamicResource PrimaryForegroundDisabled}"
-                               TextWrapping="Wrap"
-                               Margin="0,8,0,0" />
-                    <TextBlock Text="{loc:Text 'Double click a body to follow it, or empty space to see everything. Drag to turn, right drag to move and scroll to zoom. A + means there is more to see when you zoom in.'}"
-                               Visibility="{Binding Visibility, ElementName=Orrery}"
-                               Foreground="{DynamicResource PrimaryForegroundDisabled}"
-                               TextWrapping="Wrap"
-                               Margin="0,8,0,0" />
-                </StackPanel>
-
-                <DockPanel DataContext="{Binding Details}">
-                    <DockPanel.Style>
-                        <Style TargetType="{x:Type DockPanel}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding}"
-                                             Value="{x:Null}">
+            <TabControl SelectedIndex="{Binding SelectedTab, Mode=TwoWay}">
+                <TabItem Header="{loc:Text 'Details'}"
+                         Style="{DynamicResource HeaderStyleTabItem}">
+                    <Grid Margin="0,10,0,0">
+                        <!--Nothing selected-->
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="{x:Type StackPanel}">
                                     <Setter Property="Visibility"
                                             Value="Collapsed" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DockPanel.Style>
-                    <StackPanel DockPanel.Dock="Top"
-                                Margin="0,0,0,8">
-                        <TextBlock Text="{Binding Name}"
-                                   FontSize="{DynamicResource AppFontLarge}"
-                                   Foreground="{DynamicResource Header}"
-                                   TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding Type}"
-                                   TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding Source}"
-                                   Foreground="{DynamicResource PrimaryForegroundDisabled}" />
-                    </StackPanel>
-                    <!--Distance to another body-->
-                    <StackPanel DockPanel.Dock="Top"
-                                DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                Margin="0,0,8,12">
-                        <StackPanel.Style>
-                            <Style TargetType="{x:Type StackPanel}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding CompareChoices.Count}"
-                                                 Value="0">
-                                        <Setter Property="Visibility"
-                                                Value="Collapsed" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </StackPanel.Style>
-                        <DockPanel Margin="0,0,0,4">
-                            <TextBlock Text="{loc:Text 'Distance to'}"
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Details}"
+                                                     Value="{x:Null}">
+                                            <Setter Property="Visibility"
+                                                    Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBlock Text="{loc:Text 'System'}"
+                                       FontSize="{DynamicResource AppFontLarge}"
                                        Foreground="{DynamicResource Header}"
-                                       VerticalAlignment="Center"
-                                       Margin="0,0,10,0" />
-                            <ComboBox ItemsSource="{Binding CompareChoices}"
-                                      SelectedItem="{Binding SelectedCompare, Mode=TwoWay}"
-                                      DisplayMemberPath="Name"
-                                      ToolTip="{loc:Text 'Or Ctrl and click a body'}" />
+                                       Margin="0,0,0,8" />
+                            <TextBlock Text="{Binding Region}"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding SurfaceSlots}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,4,0,0" />
+                            <TextBlock Text="{loc:Text 'Click a body for its details, then Ctrl and click another for the distance between them.'}"
+                                       Foreground="{DynamicResource PrimaryForegroundDisabled}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,16,0,0" />
+                            <TextBlock Text="{loc:Text 'Double click a body to go to it. Drag to move and scroll to zoom.'}"
+                                       Visibility="{Binding Visibility, ElementName=Map}"
+                                       Foreground="{DynamicResource PrimaryForegroundDisabled}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,8,0,0" />
+                            <TextBlock Text="{loc:Text 'Double click a body to follow it, or empty space to see everything. Drag to turn, right drag to move and scroll to zoom. A + means there is more to see when you zoom in.'}"
+                                       Visibility="{Binding Visibility, ElementName=Orrery}"
+                                       Foreground="{DynamicResource PrimaryForegroundDisabled}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,8,0,0" />
+                        </StackPanel>
+
+                        <DockPanel DataContext="{Binding Details}">
+                            <DockPanel.Style>
+                                <Style TargetType="{x:Type DockPanel}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding}"
+                                                     Value="{x:Null}">
+                                            <Setter Property="Visibility"
+                                                    Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DockPanel.Style>
+                            <StackPanel DockPanel.Dock="Top"
+                                        Margin="0,0,0,8">
+                                <TextBlock Text="{Binding Name}"
+                                           FontSize="{DynamicResource AppFontLarge}"
+                                           Foreground="{DynamicResource Header}"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Type}"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Source}"
+                                           Foreground="{DynamicResource PrimaryForegroundDisabled}" />
+                            </StackPanel>
+                            <!--Distance to another body-->
+                            <StackPanel DockPanel.Dock="Top"
+                                        DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        Margin="0,0,8,12">
+                                <StackPanel.Style>
+                                    <Style TargetType="{x:Type StackPanel}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CompareChoices.Count}"
+                                                         Value="0">
+                                                <Setter Property="Visibility"
+                                                        Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock Text="{loc:Text 'Distance to'}"
+                                               Foreground="{DynamicResource Header}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,10,0" />
+                                    <ComboBox ItemsSource="{Binding CompareChoices}"
+                                              SelectedItem="{Binding SelectedCompare, Mode=TwoWay}"
+                                              DisplayMemberPath="Name"
+                                              ToolTip="{loc:Text 'Or Ctrl and click a body'}" />
+                                </DockPanel>
+                                <ItemsControl ItemsSource="{Binding Distance.Details}"
+                                              ItemTemplate="{StaticResource DetailRow}"
+                                              Focusable="False" />
+                            </StackPanel>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled">
+                                <ItemsControl ItemsSource="{Binding Groups}"
+                                              Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,0,8,12">
+                                                <TextBlock Text="{Binding Title}"
+                                                           Foreground="{DynamicResource Header}"
+                                                           Margin="0,0,0,3" />
+                                                <ItemsControl ItemsSource="{Binding Details}"
+                                                              ItemTemplate="{StaticResource DetailRow}"
+                                                              Focusable="False" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
                         </DockPanel>
-                        <ItemsControl ItemsSource="{Binding Distance.Details}"
-                                      ItemTemplate="{StaticResource DetailRow}"
-                                      Focusable="False" />
-                    </StackPanel>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto"
-                                  HorizontalScrollBarVisibility="Disabled">
-                        <ItemsControl ItemsSource="{Binding Groups}"
-                                      Focusable="False">
-                            <ItemsControl.ItemTemplate>
+                    </Grid>
+                </TabItem>
+                <!--Bodies with something left to do-->
+                <TabItem Header="{loc:Text 'Worth Visiting'}"
+                         Style="{DynamicResource HeaderStyleTabItem}">
+                    <DockPanel Margin="0,10,0,0">
+                        <TextBlock DockPanel.Dock="Top"
+                                   Text="{loc:Text 'Nothing left here to map or sample'}"
+                                   Visibility="{Binding NothingWorthwhile, Converter={StaticResource BoolToVis}}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,8" />
+                        <TextBlock DockPanel.Dock="Bottom"
+                                   Text="{loc:Text 'Click a body to select it, or double click to go to it. What is worth mapping is set in the Exploration options.'}"
+                                   Foreground="{DynamicResource PrimaryForegroundDisabled}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,8,0,0" />
+                        <ListBox ItemsSource="{Binding Worthwhile}"
+                                 SelectedItem="{Binding SelectedWorthwhile, Mode=TwoWay}"
+                                 ItemContainerStyle="{StaticResource WorthwhileItem}"
+                                 MouseDoubleClick="Worthwhile_DoubleClick"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 Background="Transparent"
+                                 Foreground="{DynamicResource PrimaryForeground}"
+                                 BorderThickness="0">
+                            <ListBox.ItemTemplate>
                                 <DataTemplate>
-                                    <StackPanel Margin="0,0,8,12">
-                                        <TextBlock Text="{Binding Title}"
-                                                   Foreground="{DynamicResource Header}"
-                                                   Margin="0,0,0,3" />
-                                        <ItemsControl ItemsSource="{Binding Details}"
-                                                      ItemTemplate="{StaticResource DetailRow}"
-                                                      Focusable="False" />
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right"
+                                                       Text="{Binding DistanceText}"
+                                                       Margin="8,0,0,0" />
+                                            <TextBlock TextTrimming="CharacterEllipsis">
+                                                <Run Text="{Binding Name, Mode=OneTime}"
+                                                     Foreground="{DynamicResource Header}" />
+                                                <Run Text="{Binding Type, Mode=OneTime}" />
+                                            </TextBlock>
+                                        </DockPanel>
+                                        <DockPanel x:Name="MappingRow">
+                                            <TextBlock DockPanel.Dock="Right"
+                                                       Text="{Binding Mapping}"
+                                                       Margin="8,0,0,0" />
+                                            <TextBlock Text="{loc:Text 'Worth Mapping'}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                        <DockPanel x:Name="BiologyRow">
+                                            <TextBlock DockPanel.Dock="Right"
+                                                       Text="{Binding Biology}"
+                                                       Margin="8,0,0,0" />
+                                            <TextBlock Text="{loc:Text 'Biology'}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
                                     </StackPanel>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Mapping}"
+                                                     Value="{x:Null}">
+                                            <Setter TargetName="MappingRow"
+                                                    Property="Visibility"
+                                                    Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Biology}"
+                                                     Value="{x:Null}">
+                                            <Setter TargetName="BiologyRow"
+                                                    Property="Visibility"
+                                                    Value="Collapsed" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
                                 </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
-                </DockPanel>
-            </Grid>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </TabItem>
+            </TabControl>
         </Border>
     </Grid>
 </UserControl>

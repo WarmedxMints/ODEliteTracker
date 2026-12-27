@@ -84,7 +84,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
             return body.ScanState != ScanState.SpanshDumpApi ? Loc.Get("From your scan") : body.IsFromEdsm ? Loc.Get("From EDSM") : Loc.Get("From Spansh");
         }
 
-        private static string GetType(SystemBody body)
+        internal static string GetType(SystemBody body)
         {
             if (body.IsStar)
                 return body.StarType.GetText();

@@ -1,6 +1,8 @@
 ﻿using ODEliteTracker.Helpers;
 using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Colonisation;
+using ODEliteTracker.Models.Exploration;
+using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
@@ -13,6 +15,7 @@ namespace ODEliteTracker.ViewModels
     /// <summary>The system map of where the user is, or of any system they search for.</summary>
     public sealed class SystemMapViewModel : SystemViewModelBase
     {
+        private readonly SharedDataStore sharedData;
         private readonly SettingsStore settingsStore;
         private readonly DispatcherTimer distanceTimer;
 
@@ -22,11 +25,15 @@ namespace ODEliteTracker.ViewModels
         public SystemMapViewModel(SharedDataStore sharedData, SettingsStore settingsStore, SpanshClient spanshClient, EdsmSystemSearch edsm, NotificationService notificationService)
             : base(sharedData, spanshClient, edsm, notificationService)
         {
+            this.sharedData = sharedData;
             this.settingsStore = settingsStore;
 
             distanceTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
             distanceTimer.Tick += (_, _) => UpdateDistance();
 
+            sharedData.CartoDataSold += OnSummaryChanged;
+            sharedData.OnBioDataSold += OnSummaryChanged;
+            sharedData.OnBioDataUpdated += OnBioDataUpdated;
             Start();
         }
 
@@ -78,6 +85,58 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
+        public bool ShowDistanceRings
+        {
+            get => settingsStore.SystemMapSettings.ShowDistanceRings;
+            set
+            {
+                settingsStore.SystemMapSettings.ShowDistanceRings = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private IReadOnlyList<MapSummaryItem> summary = [];
+        /// <summary>What there is left to do in the system.</summary>
+        public IReadOnlyList<MapSummaryItem> Summary { get => summary; private set => SetProperty(ref summary, value); }
+
+        private IReadOnlyList<MapWorthwhileBody> worthwhile = [];
+        /// <summary>The bodies there is something left to do at.</summary>
+        public IReadOnlyList<MapWorthwhileBody> Worthwhile
+        {
+            get => worthwhile;
+            private set
+            {
+                if (!SetProperty(ref worthwhile, value))
+                    return;
+
+                OnPropertyChanged(nameof(NothingWorthwhile));
+                OnPropertyChanged(nameof(SelectedWorthwhile));
+            }
+        }
+
+        public bool NothingWorthwhile => Worthwhile.Count == 0;
+
+        public MapWorthwhileBody? SelectedWorthwhile
+        {
+            get => Worthwhile.FirstOrDefault(x => x.Id == SelectedBodyId);
+            set
+            {
+                // Null when the list is being replaced
+                if (value is not null)
+                    SelectedBodyId = value.Id;
+            }
+        }
+
+        public int SelectedTab
+        {
+            get => settingsStore.SystemMapSettings.SelectedTab;
+            set
+            {
+                settingsStore.SystemMapSettings.SelectedTab = value;
+                OnPropertyChanged();
+            }
+        }
+
         private string surfaceSlots = string.Empty;
         public string SurfaceSlots { get => surfaceSlots; private set => SetProperty(ref surfaceSlots, value); }
 
@@ -92,6 +151,7 @@ namespace ODEliteTracker.ViewModels
 
                 if (value == CompareBodyId)
                     compareBodyId = null;
+                OnPropertyChanged(nameof(SelectedWorthwhile));
                 UpdateDetails();
                 UpdateCompare();
             }
@@ -149,9 +209,31 @@ namespace ODEliteTracker.ViewModels
             var slots = MapBodies.Sum(x => x.SurfaceSlots);
             SurfaceSlots = ClosedSystems.Contains(SystemKey) ? Loc.Format($"{ClosedSystems.GetDescription(SystemKey)}, so nothing can be built here")
                 : MapBodies.Count == 0 ? string.Empty : Loc.Format($"Surface build slots: {slots} (estimated)");
+            UpdateSummary();
             UpdateDetails();
             UpdateCompare();
         }
+
+        #region Summary
+        // These can come from the thread reading the journal
+        private void OnSummaryChanged(object? sender, EventArgs e) => OnUi(UpdateSummary);
+        private void OnBioDataUpdated(object? sender, OrganicScanItem e) => OnUi(UpdateSummary);
+
+        private void UpdateSummary()
+        {
+            if (IsDisposed)
+                return;
+
+            var found = MapSystemSummary.GetWorthwhile(Bodies, settingsStore.ExplorationViewSettings);
+            if (!found.SequenceEqual(Worthwhile))
+                Worthwhile = found;
+
+            var items = MapSystemSummary.Create(CurrentSystem, Bodies, found, SystemKey == sharedData.CurrentSystem?.Address, settingsStore.ExplorationViewSettings);
+            // Another list with the same in it would close a tooltip being read
+            if (!items.SequenceEqual(Summary))
+                Summary = items;
+        }
+        #endregion
 
         #region Details
         private void UpdateDetails()
@@ -241,6 +323,9 @@ namespace ODEliteTracker.ViewModels
         public override void Dispose()
         {
             base.Dispose();
+            sharedData.CartoDataSold -= OnSummaryChanged;
+            sharedData.OnBioDataSold -= OnSummaryChanged;
+            sharedData.OnBioDataUpdated -= OnBioDataUpdated;
             distanceTimer.Stop();
         }
 

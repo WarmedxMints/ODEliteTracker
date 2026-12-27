@@ -14,6 +14,12 @@ namespace ODEliteTracker.Models.Settings
         /// <summary>Shows the whole system again whenever a body is added.</summary>
         public bool AutoFit { get; set; } = true;
 
+        /// <summary>Only on the orrery.</summary>
+        public bool ShowDistanceRings { get; set; } = true;
+
+        /// <summary>Next to the map: the details, or the bodies worth going to.</summary>
+        public int SelectedTab { get; set; }
+
         public GridSize GridSize { get; set; } = new()
         {
             GridLengths =

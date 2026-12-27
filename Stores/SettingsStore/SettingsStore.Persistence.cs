@@ -51,6 +51,7 @@ namespace ODEliteTracker.Stores
                 EngineeringViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(EngineeringViewSettings)), new EngineeringViewSettings());
                 ToolsViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ToolsViewSettings)), new ToolsViewSettings());
                 SystemMapSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(SystemMapSettings)), new SystemMapSettings());
+                SystemMapSettings.UpdateDefaults();
                 Controls.Stacked.Sizes = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO("StackedSizes"), new Dictionary<string, List<System.Windows.GridLength>>());
                 MenuButtons = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(MenuButtons)), new List<Type>());
                 MinimizeToTray = SettingsDTOHelpers.SettingsDtoToBool(settings.GetSettingDTO(nameof(MinimizeToTray)), false);

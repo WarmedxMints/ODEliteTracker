@@ -13,7 +13,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
 {
     /// <param name="Points">Shows the icon of those construction points after the value.</param>
     /// <param name="Change">Colours the value as good or bad. Null for the normal colour.</param>
-    public sealed record MapDetail(string Label, string Value, ColonyPointType Points = ColonyPointType.None, int? Change = null);
+    public sealed record MapDetail(string Label, string Value, ColonyPointType Points = ColonyPointType.None, int? Change = null)
+    {
+        /// <summary>Goes underneath, with the full width to itself.</summary>
+        public string? Note { get; init; }
+    }
 
     public sealed record MapDetailGroup(string Title, IReadOnlyList<MapDetail> Details, string? Note = null);
 

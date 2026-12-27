@@ -27,6 +27,10 @@
                     <ColumnDefinition Width="2*" />
                     <ColumnDefinition Width="3*" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
                 <TextBlock Text="{Binding Label}"
                            TextWrapping="Wrap"
                            Margin="0,0,6,0" />
@@ -34,7 +38,23 @@
                            Text="{Binding Value}"
                            TextWrapping="Wrap"
                            TextAlignment="Right" />
+                <!--Across both, as it would wrap on and off as the time goes by-->
+                <Border x:Name="NoteRow"
+                        Grid.Row="1"
+                        Grid.ColumnSpan="2">
+                    <TextBlock Text="{Binding Note}"
+                               TextWrapping="Wrap"
+                               TextAlignment="Right" />
+                </Border>
             </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Note}"
+                             Value="{x:Null}">
+                    <Setter TargetName="NoteRow"
+                            Property="Visibility"
+                            Value="Collapsed" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
 
         <Style x:Key="TimeButton"

@@ -14,6 +14,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
 
         private BodyDistance? distance;
         private DateTime calculatedFor;
+        private MapDetail? nextClosest;
+        private MapDetail? nextFurthest;
 
         public BodyOrbit First { get; } = first;
         public BodyOrbit Second { get; } = second;
@@ -46,18 +48,28 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
             {
                 ret.Add(new(Loc.Get("Closest possible"), Format(distance.Closest)));
                 ret.Add(new(Loc.Get("Furthest possible"), Format(distance.Furthest)));
-                AddNext(Loc.Get("Next closest"), distance.NextClosest);
-                AddNext(Loc.Get("Next furthest"), distance.NextFurthest);
+                nextClosest = GetNext(Loc.Get("Next closest"), distance.NextClosest, nextClosest);
+                nextFurthest = GetNext(Loc.Get("Next furthest"), distance.NextFurthest, nextFurthest);
+                if (nextClosest is not null)
+                    ret.Add(nextClosest);
+                if (nextFurthest is not null)
+                    ret.Add(nextFurthest);
             }
 
             ret.Add(new(Loc.Format($"{GetName(Second)} from {GetName(First)}"), FormatSize(Second, now)));
             ret.Add(new(Loc.Format($"{GetName(First)} from {GetName(Second)}"), FormatSize(First, now)));
             Details = ret;
 
-            void AddNext(string label, DistanceAtTime? next)
+            // One that has gone by stays as it was until the next is worked out, or everything below would jump up and back down
+            MapDetail? GetNext(string label, DistanceAtTime? next, MapDetail? shown)
             {
-                if (next is { } known && known.Time >= time)
-                    ret.Add(new(label, $"{Format(known.Metres)}\n{OrreryTimeVM.FormatDate(known.Time)} ({FormatWait(known.Time - time)})"));
+                if (next is not { } known)
+                    return null;
+                if (known.Time < time && shown is not null)
+                    return shown;
+
+                var wait = known.Time > time ? known.Time - time : TimeSpan.Zero;
+                return new(label, Format(known.Metres)) { Note = $"{OrreryTimeVM.FormatDate(known.Time)} ({FormatWait(wait)})" };
             }
         }
 

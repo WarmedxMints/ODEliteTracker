@@ -4,6 +4,9 @@ namespace ODEliteTracker.Models.Settings
 {
     public sealed class SystemMapSettings
     {
+        private const double DetailsWidth = 440;
+        private const double OldDetailsWidth = 360;
+
         public bool ShowOrrery { get; set; }
 
         public bool ShowNames { get; set; } = true;
@@ -18,9 +21,16 @@ namespace ODEliteTracker.Models.Settings
                 //Map - 0
                 new(1, GridUnitType.Star),
                 //Details - 1
-                new(360, GridUnitType.Pixel),
+                new(DetailsWidth, GridUnitType.Pixel),
             ]
         };
+
+        /// <summary>The details were narrower up to 2.0.1. Dragging the splitter doesn't leave them at exactly that, so this is only for those who never have.</summary>
+        public void UpdateDefaults()
+        {
+            if (GridSize.GridLengths is { Count: > 1 } lengths && lengths[1] == new GridLength(OldDetailsWidth, GridUnitType.Pixel))
+                lengths[1] = new(DetailsWidth, GridUnitType.Pixel);
+        }
 
         public GridSize PlannerGridSize { get; set; } = new()
         {

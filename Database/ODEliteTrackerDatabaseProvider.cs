@@ -6,12 +6,14 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NLog.Config;
 using ODEliteTracker.Database.DTOs;
+using ODEliteTracker.Extensions;
 using ODEliteTracker.Models.Bookmarks;
 using ODEliteTracker.Models.Colonisation;
 using ODEliteTracker.Models.Colonisation.Planner;
 using ODEliteTracker.Models.CommanderLogs;
 using ODEliteTracker.Models.Exploration;
 using ODEliteTracker.Models.Spansh;
+using ODMVVM.Models.Influence;
 using ODEliteTracker.Services;
 using ODEliteTracker.ViewModels.ModelViews.Bookmarks;
 using ODEliteTracker.ViewModels.ModelViews.Colonisation;
@@ -1197,6 +1199,35 @@ namespace ODEliteTracker.Database
             known.SystemName = plan.SystemName;
             known.Json = JsonConvert.SerializeObject(plan);
             context.SaveChanges();
+        }
+
+        /// <summary>The factions in a system each time any commander arrived there. Legacy ones are left out, as that galaxy has its own</summary>
+        public async Task<List<FactionVisit>> GetFactionVisits(ulong systemAddress, CancellationToken token)
+        {
+            const int location = (int)JournalTypeEnum.Location;
+            const int jump = (int)JournalTypeEnum.FSDJump;
+            const int carrierJump = (int)JournalTypeEnum.CarrierJump;
+
+            var address = $"%\"SystemAddress\":{systemAddress},%";
+
+            await using var context = _contextFactory.CreateDbContext();
+            var commanders = (await context.JournalCommanders.AsNoTracking().Select(x => new { x.Id, x.Name }).ToListAsync(token))
+                                .Where(x => x.Name.EndsWith("(Legacy)") == false)
+                                .Select(x => x.Id)
+                                .ToHashSet();
+            var entries = await context.JournalEntries.AsNoTracking()
+                                                      .Where(x => (x.EventTypeId == location || x.EventTypeId == jump || x.EventTypeId == carrierJump) && EF.Functions.Like(x.EventData, address))
+                                                      .Select(x => new { x.CommanderID, x.TimeStamp, x.EventData })
+                                                      .ToListAsync(token);
+
+            var ret = new List<FactionVisit>();
+            foreach (var entry in entries.Where(x => commanders.Contains(x.CommanderID)))
+            {
+                token.ThrowIfCancellationRequested();
+                if (JObject.Parse(entry.EventData)["Factions"]?.ToObject<List<Faction>>() is { Count: > 0 } factions)
+                    ret.Add(factions.ToVisit(entry.TimeStamp));
+            }
+            return ret;
         }
 
         /// <summary>

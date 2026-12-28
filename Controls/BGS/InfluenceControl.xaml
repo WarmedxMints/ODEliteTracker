@@ -1,0 +1,148 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.BGS.InfluenceControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
+             xmlns:layout="clr-namespace:ODEliteTracker.Controls"
+             xmlns:charts="clr-namespace:ODMVVM.Controls.Charts;assembly=ODMVVM"
+             xmlns:bgs="clr-namespace:ODEliteTracker.ViewModels.ModelViews.BGS"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance bgs:InfluenceVM}"
+             d:DesignHeight="450"
+             d:DesignWidth="800">
+    <Grid Margin="5">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        <DockPanel Margin="5,3">
+            <StackPanel DockPanel.Dock="Right"
+                        Orientation="Horizontal">
+                <RadioButton Content="{loc:Text '30 Days'}"
+                             GroupName="InfluenceDays"
+                             Margin="0"
+                             VerticalAlignment="Center"
+                             Style="{DynamicResource EliteStyleRadioButton}"
+                             Command="{Binding SetDaysCommand}"
+                             CommandParameter="30"
+                             IsChecked="{Binding Is30Days, Mode=OneWay}" />
+                <RadioButton Content="{loc:Text '90 Days'}"
+                             GroupName="InfluenceDays"
+                             Margin="20,0"
+                             VerticalAlignment="Center"
+                             Style="{DynamicResource EliteStyleRadioButton}"
+                             Command="{Binding SetDaysCommand}"
+                             CommandParameter="90"
+                             IsChecked="{Binding Is90Days, Mode=OneWay}" />
+                <RadioButton Content="{loc:Text 'All'}"
+                             GroupName="InfluenceDays"
+                             Margin="0"
+                             VerticalAlignment="Center"
+                             Style="{DynamicResource EliteStyleRadioButton}"
+                             Command="{Binding SetDaysCommand}"
+                             CommandParameter="0"
+                             IsChecked="{Binding IsAllDays, Mode=OneWay}" />
+            </StackPanel>
+            <TextBlock Text="{Binding Message}"
+                       VerticalAlignment="Center"
+                       TextWrapping="Wrap"
+                       Margin="0,0,20,0" />
+        </DockPanel>
+        <Grid Grid.Row="1"
+              layout:Stacked.Rows="2*,3*"
+              Visibility="{Binding HasChart, Converter={StaticResource BoolToVis}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="400" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <ScrollViewer layout:Stacked.At="0"
+                          VerticalScrollBarVisibility="Auto"
+                          Margin="0,5,5,0">
+                <ItemsControl ItemsSource="{Binding Factions}"
+                              AlternationCount="2"
+                              Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border x:Name="Row"
+                                    Background="Transparent"
+                                    Padding="6,3"
+                                    Cursor="Hand"
+                                    ToolTip="{loc:Text 'Click to hide or show its line'}"
+                                    MouseLeftButtonUp="Row_Click">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="24" />
+                                        <ColumnDefinition />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto"
+                                                          MinWidth="60" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <charts:LineChartSwatch Width="14"
+                                                           Height="14"
+                                                           HorizontalAlignment="Left"
+                                                           Index="{Binding Colour}"
+                                                           IsFilled="{Binding IsShown}"
+                                                           Surface="{DynamicResource CardBackground}" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Name}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding Change}"
+                                               ToolTip="{loc:Text 'Change since the start of the chart'}"
+                                               FontSize="{DynamicResource AppFontSmall}"
+                                               VerticalAlignment="Center"
+                                               Margin="8,0,0,0" />
+                                    <TextBlock Grid.Column="3"
+                                               Text="{Binding Influence}"
+                                               Foreground="{DynamicResource Header}"
+                                               HorizontalAlignment="Right"
+                                               Margin="8,0,0,0" />
+                                    <TextBlock Grid.Row="1"
+                                               Grid.Column="1"
+                                               Grid.ColumnSpan="3"
+                                               Text="{Binding Details}"
+                                               FontSize="{DynamicResource AppFontSmall}"
+                                               TextWrapping="Wrap" />
+                                </Grid>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <Trigger Property="ItemsControl.AlternationIndex"
+                                         Value="1">
+                                    <Setter TargetName="Row"
+                                            Property="Background"
+                                            Value="{DynamicResource RowAlternationColour}" />
+                                </Trigger>
+                                <DataTrigger Binding="{Binding IsShown}"
+                                             Value="False">
+                                    <Setter TargetName="Row"
+                                            Property="Opacity"
+                                            Value="0.5" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <charts:LineChart layout:Stacked.At="1"
+                                  Grid.Column="1"
+                                  Data="{Binding Chart}"
+                                  Unit="%"
+                                  Highest="100"
+                                  AddYears="1286"
+                                  Margin="0,5,0,0"
+                                  MinHeight="120"
+                                  FontFamily="{DynamicResource AppFont}"
+                                  FontSize="{DynamicResource AppFontRegular}"
+                                  Foreground="{DynamicResource PrimaryForeground}"
+                                  BorderBrush="{DynamicResource PrimaryControlBorder}"
+                                  Surface="{DynamicResource CardBackground}"
+                                  TipBackground="{DynamicResource ViewBackground}"
+                                  ToolTipService.IsEnabled="False" />
+        </Grid>
+    </Grid>
+</UserControl>

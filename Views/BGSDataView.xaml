@@ -9,6 +9,7 @@
              xmlns:controls="clr-namespace:ODEliteTracker.Controls"
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
              xmlns:wpfconverters="clr-namespace:ODMVVM.WpfConverters;assembly=ODMVVM"
+             xmlns:bgs="clr-namespace:ODEliteTracker.Controls.BGS"
              xmlns:bounties="clr-namespace:ODEliteTracker.Controls.Bounties"
              xmlns:materialtraders="clr-namespace:ODEliteTracker.Controls.MaterialTraders"
              xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
@@ -782,6 +783,11 @@
                             </DataTemplate>
                         </DataGrid.RowDetailsTemplate>
                     </DataGrid>
+                </TabItem>
+                <!--Last, as the open tab is saved by its place-->
+                <TabItem Header="{loc:Text 'Influence'}"
+                         Style="{DynamicResource HeaderStyleTabItem}">
+                    <bgs:InfluenceControl DataContext="{Binding Influence}" />
                 </TabItem>
             </TabControl>
 

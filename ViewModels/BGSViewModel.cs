@@ -28,6 +28,7 @@ namespace ODEliteTracker.ViewModels
                             SettingsStore settings,
                             NotificationService notification,
                             PopOutService popOutService,
+                            InfluenceHistoryService influenceHistory,
                             AppLogService appLogger)
         {
             this.dataStore = dataStore;
@@ -65,6 +66,8 @@ namespace ODEliteTracker.ViewModels
             bountyManager.TopFaction = settings.BGSViewSettings.TopMostBountyFaction;
 
             materialTraders = new(this.notification);
+            Influence = new(influenceHistory, settings, this.appLogger);
+            Influence.SetShown(SelectedTab == InfluenceTab);
 
             if (this.dataStore.IsLive)
                 OnStoreLive(null, true);
@@ -86,6 +89,7 @@ namespace ODEliteTracker.ViewModels
             this.dataStore.SettlementActivityUpdated -= DataStore_SettlementActivityUpdated;
 
             missionExpiryUpdateTimer.Dispose();
+            Influence.Dispose();
             bountyManager.TopFactionSet -= OnTopFactionSet;
             bountyManager.Dispose();
             this.sharedDataStore.StoreLive -= OnSharedDataLive;
@@ -111,6 +115,9 @@ namespace ODEliteTracker.ViewModels
         public ICommand OpenPopOut { get; }
         public ICommand SetClipboardCommand { get; }
 
+        private const int InfluenceTab = 7;
+        public InfluenceVM Influence { get; }
+
         public bool HideSystemsWithoutBGSData
         {
             get => settings.BGSViewSettings.HideSystemsWithoutData;
@@ -128,6 +135,7 @@ namespace ODEliteTracker.ViewModels
             set
             {
                 settings.BGSViewSettings.SelectedTab = value;
+                Influence.SetShown(value == InfluenceTab);
                 OnPropertyChanged(nameof(SelectedTab));
             }
         }
@@ -140,6 +148,7 @@ namespace ODEliteTracker.ViewModels
             {
                 selectedSystem = value;
                 bountyManager.OnSelectedSystemChanged();
+                Influence.SetSystem(value is null ? null : dataStore.Systems.FirstOrDefault(x => x.Address == value.Address));
                 OnPropertyChanged(nameof(SelectedSystem));
                 OnPropertyChanged(nameof(ConflictCounts));
             }

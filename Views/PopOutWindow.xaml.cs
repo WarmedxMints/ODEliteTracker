@@ -1,4 +1,6 @@
-﻿using ODEliteTracker.ViewModels.PopOuts;
+﻿using ODEliteTracker.Helpers;
+using ODEliteTracker.Stores;
+using ODEliteTracker.ViewModels.PopOuts;
 using ODMVVM.Helpers;
 using ODMVVM.Views;
 using System.Timers;
@@ -15,8 +17,9 @@ namespace ODEliteTracker.Views
     /// </summary>
     public partial class PopOutWindow : ODWindowBase
     {
-        public PopOutWindow(PopOutViewModel model)
+        public PopOutWindow(PopOutViewModel model, SettingsStore settings)
         {
+            this.settings = settings;
             DataContext = model;
             viewModel = model;
             checkForMouseTimer = new(250);
@@ -26,8 +29,10 @@ namespace ODEliteTracker.Views
             Closing += PopOutWindow_Closing;
             SetAsToolWindow();
             InitializeComponent();
+            ClickThroughButton.ToolTip = settings.OverlaySettings.GetClickThroughText();
         }
 
+        private readonly SettingsStore settings;
         private bool _isTransparent;
         private bool _forceClosed;
 
@@ -108,6 +113,10 @@ namespace ODEliteTracker.Views
             });
         }
 
+        //The key can be changed while the overlay is open
+        private void ClickThrough_ToolTipOpening(object sender, ToolTipEventArgs e)
+            => ((FrameworkElement)sender).ToolTip = settings.OverlaySettings.GetClickThroughText();
+
         private void DealWithClickThrough(bool isMouseOver)
         {
             if (isMouseOver == false)
@@ -122,7 +131,7 @@ namespace ODEliteTracker.Views
                 return;
             }
 
-            if (_isTransparent == false || !Keyboard.IsKeyDown(Key.LeftShift))
+            if (_isTransparent == false || !KeyHelper.IsHeld(settings.OverlaySettings.ClickThroughKey))
                 return;
 
             this.SetWindowNormal();

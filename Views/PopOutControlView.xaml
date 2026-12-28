@@ -7,6 +7,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
              xmlns:controls="clr-namespace:ODEliteTracker.Controls"
+             xmlns:buttons="clr-namespace:ODEliteTracker.Controls.Buttons"
              xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
              xmlns:overlay="clr-namespace:ODEliteTracker.Themes.Overlay"
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
@@ -634,6 +635,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
 
@@ -691,6 +693,19 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
+
+                    <StackPanel Grid.Row="2"
+                                Margin="5">
+                        <TextBlock Text="{loc:Text 'Click Through Key'}"
+                                   FontSize="{DynamicResource AppFontLarge}"
+                                   Foreground="{DynamicResource Header}" />
+                        <buttons:KeyButton Style="{DynamicResource EliteStyleButton}"
+                                           SelectedKey="{Binding ClickThroughKey}"
+                                           ToolTip="{loc:Text 'Select this, then press the key you want to hold. Esc keeps the current one.'}"
+                                           FontSize="{DynamicResource AppFontLarge}"
+                                           Padding="15,8"
+                                           Margin="0,5,0,0" />
+                    </StackPanel>
                 </Grid>
             </Border>
 
@@ -988,7 +1003,7 @@
                                 </Rectangle>
                             </Border>
 
-                            <TextBlock Text="{loc:Text 'Click Through&#10;When activated, the window is made transparent to the mouse cursor.&#10;Hold Left Shift when the cursor is over the window to re-activate'}"
+                            <TextBlock Text="{Binding ClickThroughText}"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
                                        FontSize="{DynamicResource AppFontLarge}"

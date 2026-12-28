@@ -46,6 +46,19 @@ namespace ODEliteTracker.ViewModels
 
         public OverlaySettings Settings => settings.OverlaySettings;
 
+        public Key ClickThroughKey
+        {
+            get => Settings.ClickThroughKey;
+            set
+            {
+                Settings.ClickThroughKey = value;
+                OnPropertyChanged(nameof(ClickThroughKey));
+                OnPropertyChanged(nameof(ClickThroughText));
+            }
+        }
+
+        public string ClickThroughText => Settings.GetClickThroughText();
+
         private void OnPopOutsUpdated(object? sender, EventArgs e)
         {
             OnPropertyChanged(nameof(ActiveViews));

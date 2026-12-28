@@ -135,7 +135,8 @@
                                       IsChecked="{Binding ClickThrough}"
                                       HorizontalAlignment="Center"
                                       VerticalAlignment="Center"
-                                      ToolTip="{loc:Text 'Click Through&#10;When activated, the window is made transparent to the mouse cursor.&#10;Hold Left Shift when the cursor is over the window to re-activate'}"
+                                      x:Name="ClickThroughButton"
+                                      ToolTipOpening="ClickThrough_ToolTipOpening"
                                       Margin="10,10"
                                       Width="25"
                                       Height="25">

@@ -24,6 +24,10 @@ namespace ODEliteTracker.EventServer
         private const int MostInMessage = 100;
         private const int MostCharacters = 1_000_000;
         private static readonly TimeSpan LongestWait = TimeSpan.FromMinutes(5);
+        /// <summary>Sent when nothing new has come for this long, so that things sold one after another go together.</summary>
+        private static readonly TimeSpan QuietTime = TimeSpan.FromSeconds(5);
+        /// <summary>Sent after this long even if there is always something new.</summary>
+        private static readonly TimeSpan LongestHold = TimeSpan.FromSeconds(30);
 
         /// <summary>A copy, as the settings are changed by the user while events arrive.</summary>
         private sealed record Choices(Uri? Address, string Code, HashSet<string> Commanders, HashSet<JournalTypeEnum> Events)
@@ -49,6 +53,9 @@ namespace ODEliteTracker.EventServer
         private DateTime retryAfterUtc;
         private int failures;
         private int mostInMessage = MostInMessage;
+        // Milliseconds since Windows started, as the clock can be changed. Those from the last run are sent straight away
+        private long firstAdded;
+        private long lastAdded;
 
         /// <param name="httpClient">Should not follow redirects, or events could end up at an address the user didn't enter.</param>
         /// <param name="waitingFile">Where to keep what was not sent when the app is closed.</param>
@@ -59,8 +66,7 @@ namespace ODEliteTracker.EventServer
             this.getSettings = getSettings;
             this.waitingFile = waitingFile;
             this.appVersion = appVersion;
-            // Long enough that events written together are sent together
-            timer = new Timer(_ => _ = SendWaitingAsync(CancellationToken.None), null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
+            timer = new Timer(_ => _ = SendWaitingAsync(CancellationToken.None), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
         }
 
         /// <summary>Can be raised on any thread.</summary>
@@ -150,19 +156,33 @@ namespace ODEliteTracker.EventServer
 
                 if (waiting.Count >= MostWaiting)
                     waiting.RemoveAt(0);
+                lastAdded = Environment.TickCount64;
+                if (waiting.Count == 0)
+                    firstAdded = lastAdded;
                 waiting.Add(item);
+            }
+        }
+
+        /// <summary>Whether there is something to send, and no reason to wait for more to go with it.</summary>
+        private bool IsTimeToSend()
+        {
+            lock (dataLock)
+            {
+                var now = Environment.TickCount64;
+                return waiting.Count > 0
+                    && (waiting.Count >= mostInMessage || now - lastAdded >= QuietTime.TotalMilliseconds || now - firstAdded >= LongestHold.TotalMilliseconds);
             }
         }
 
         #region Sending
         private async Task SendWaitingAsync(CancellationToken ct)
         {
-            if (WaitingCount == 0 || DateTime.UtcNow < retryAfterUtc || !await sendLock.WaitAsync(0, CancellationToken.None))
+            if (!IsTimeToSend() || DateTime.UtcNow < retryAfterUtc || !await sendLock.WaitAsync(0, CancellationToken.None))
                 return;
 
             try
             {
-                while (await SendNextAsync(ct)) { }
+                while (IsTimeToSend() && await SendNextAsync(ct)) { }
             }
             catch (Exception ex)
             {
@@ -309,7 +329,11 @@ namespace ODEliteTracker.EventServer
             // By reference, as two events can be the same
             var items = new HashSet<EventServerItem>(sent, ReferenceEqualityComparer.Instance);
             lock (dataLock)
+            {
                 waiting.RemoveAll(items.Contains);
+                // The rest came while those were being sent, or there were too many for one message
+                firstAdded = lastAdded;
+            }
         }
 
         private void SetStatus(string status)

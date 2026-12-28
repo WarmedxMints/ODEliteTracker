@@ -14,12 +14,13 @@ namespace ODEliteTracker.Stores
 
     public sealed class TickDataStore
     {
-        public TickDataStore(IODDatabaseProvider databaseProvider, SettingsStore settings, EliteBGSApiService eliteBGS, TickInformacerApiService tickInformacerApi)
+        public TickDataStore(IODDatabaseProvider databaseProvider, SettingsStore settings, EliteBGSApiService eliteBGS, TickInformacerApiService tickInformacerApi, AppLogService appLog)
         {
             this.databaseProvider = (ODEliteTrackerDatabaseProvider)databaseProvider;
             this.settings = settings;
             this.eliteBGS = eliteBGS;
             this.tickInformacerApi = tickInformacerApi;
+            this.appLog = appLog;
         }
 
         private List<BGSTickData> tickData = [];
@@ -27,31 +28,43 @@ namespace ODEliteTracker.Stores
         private readonly SettingsStore settings;
         private readonly EliteBGSApiService eliteBGS;
         private readonly TickInformacerApiService tickInformacerApi;
+        private readonly AppLogService appLog;
 
         public List<BGSTickData> BGSTickData => tickData;
         public TickSource TickSource { get; private set; } = TickSource.TichInformancer;
         public ODEventHandler NewTick = new();
 
-        public async Task Initialise()
-        {
-            await CheckForNewTick(false);
-        }
+        //The check at start up can still be waiting for an answer when docking asks for another
+        private readonly SemaphoreSlim checkLock = new(1, 1);
 
-        public async Task CheckForNewTick(bool fireEvent = true)
+        /// <summary>Safe to leave running. NewTick is raised if there is one, however long the answer takes.</summary>
+        public async Task CheckForNewTick()
         {
             bool newTick = false;
 
-            switch (TickSource)
+            await checkLock.WaitAsync().ConfigureAwait(false);
+            try
             {
-                case TickSource.TichInformancer:
-                    newTick = await CheckForNewTickInformancer();
-                    break;
-                case TickSource.EliteBGS:
-                    newTick = await CheckForNewTicksEliteBGS();
-                    break;
+                switch (TickSource)
+                {
+                    case TickSource.TichInformancer:
+                        newTick = await CheckForNewTickInformancer().ConfigureAwait(false);
+                        break;
+                    case TickSource.EliteBGS:
+                        newTick = await CheckForNewTicksEliteBGS().ConfigureAwait(false);
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                appLog.Error("BGS Tick", "Failed to check for a new tick", ex);
+            }
+            finally
+            {
+                checkLock.Release();
             }
 
-            if (newTick && fireEvent)
+            if (newTick)
                 NewTick?.Invoke(this, EventArgs.Empty);
         }
 

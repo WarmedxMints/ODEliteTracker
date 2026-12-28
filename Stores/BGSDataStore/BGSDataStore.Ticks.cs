@@ -25,6 +25,11 @@ namespace ODEliteTracker.Stores
         private void OnNewTick(object? sender, EventArgs e)
         {
             tickContainer = new(tickDataStore.BGSTickData);
+
+            //Still reading the history. Everything is worked out from the new list once that is done
+            if (IsLive == false)
+                return;
+
             CheckCurrentSystemVisited();
             OnNewTickDetected?.Invoke(this, EventArgs.Empty);
         }

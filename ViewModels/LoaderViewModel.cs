@@ -45,7 +45,13 @@ namespace ODEliteTracker.ViewModels
 
             try
             {
-                var updateInfo = await Json.GetJsonFromUrlAndDeserialise<UpdateInfo>("https://raw.githubusercontent.com", "/WarmedxMints/ODUpdates/main/ODEliteTrackerUpdate.json");
+                var updateInfo = await GetUpdateInfo();
+
+                if (updateInfo.Version is null)
+                {
+                    StatusText = Loc.Get("Unable to check for updates\nCheck your internet connection and firewall");
+                    await Task.Delay(3000);
+                }
 
                 if (updateInfo.Version > App.AppVersion)
                 {
@@ -155,6 +161,22 @@ namespace ODEliteTracker.ViewModels
             }
 
             InitialiseComplete?.Invoke(this, true);
+        }
+
+        /// <summary>There is no version when the site could not be reached.</summary>
+        private static async Task<UpdateInfo> GetUpdateInfo()
+        {
+            try
+            {
+                //A firewall can leave this without an answer, so don't hold up the app for long
+                return await Json.GetJsonFromUrlAndDeserialise<UpdateInfo>("https://raw.githubusercontent.com", "/WarmedxMints/ODUpdates/main/ODEliteTrackerUpdate.json")
+                    .WaitAsync(TimeSpan.FromSeconds(10));
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn($"Unable to check for updates: {ex.Message}");
+                return default;
+            }
         }
     }
 }

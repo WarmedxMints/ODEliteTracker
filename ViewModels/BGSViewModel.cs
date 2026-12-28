@@ -408,6 +408,12 @@ namespace ODEliteTracker.ViewModels
 
         private void OnNewTick(object? sender, EventArgs e)
         {
+            //Raised from the background, and can arrive while the view is still being filled
+            Application.Current?.Dispatcher.BeginInvoke(ShowNewTick);
+        }
+
+        private void ShowNewTick()
+        {
             var ticks = dataStore.TickData.OrderByDescending(x => x.Time).Select(x => new TickDataVM(x));
             Ticks.ClearCollection();
             Ticks.AddRange(ticks);

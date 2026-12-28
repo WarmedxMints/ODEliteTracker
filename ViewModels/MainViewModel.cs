@@ -11,6 +11,7 @@ using ODJournalDatabase.JournalManagement;
 using ODMVVM.Commands;
 using ODMVVM.Events;
 using ODMVVM.Extensions;
+using ODMVVM.Services.MessageBox;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
 using System.Windows;
@@ -355,17 +356,18 @@ namespace ODEliteTracker.ViewModels
             navigationService.AddButtons(settings.MenuButtons);
             //navigationService.SwitchToLoadingAndReleaseInstance();
             navigationService.NavigateTo<LoadingViewModel>();
-            await tickDataStore.Initialise().ConfigureAwait(true);
+            //Not waited for, as it can take a long time to fail. The BGS view updates itself when a new tick arrives
+            _ = Task.Run(tickDataStore.CheckForNewTick);
             if (navigationService.CurrentView is LoadingViewModel)
             {
                 var started = await journalManager.Initialise().ConfigureAwait(true);
 
                 if (started == false)
                 {
-                    await Task.Delay(3000);
                     navigationService.CanChangeViews = true;
                     navigationService.NavigateTo<SettingsViewModel>();
                     UiEnabled = true;
+                    ShowNoLogsMessage(window, JournalManager.SelectedCommander?.JournalPath);
                 }
                 return;
             }
@@ -404,8 +406,26 @@ namespace ODEliteTracker.ViewModels
                     navigationService.CanChangeViews = true;
                     navigationService.NavigateTo<SettingsViewModel>();
                     UiEnabled = true;
+                    ShowNoLogsMessage(Application.Current.MainWindow, JournalManager.Commanders.Count == 0 ? path : JournalManager.SelectedCommander?.JournalPath);
                 }
             }
+        }
+
+        /// <summary>Says why Settings has opened, and what to do there.</summary>
+        private void ShowNoLogsMessage(Window? window, string? path)
+        {
+            if (string.IsNullOrEmpty(path))
+                path = JournalPath.GetJournalPath();
+
+            if (JournalManager.Commanders.Count == 0)
+            {
+                ODDialogService.ShowWithOwnerNonBlocking(window, Loc.Get("No Commanders Found"),
+                    Loc.Format($"No commanders were found in this folder:\n{path}\n\nIf your journal files are somewhere else, select Scan Directory in Settings and choose the folder they are in."));
+                return;
+            }
+
+            ODDialogService.ShowWithOwnerNonBlocking(window, Loc.Get("No Journal Logs Found"),
+                Loc.Format($"No journal files were found in this folder:\n{path}\n\nChoose another commander, or select Scan Directory in Settings and choose the folder your journal files are in."));
         }
 
         private void OnStoreLive(object? sender, bool e)

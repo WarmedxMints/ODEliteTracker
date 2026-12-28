@@ -12,7 +12,7 @@ using System.Windows;
 namespace ODEliteTracker.Services
 {
     /// <summary>Adds builds from links on websites to the ship editor, a wishlist or both, and colony plans to the planner. Any website can have one, so it always asks first.</summary>
-    public sealed class BuildLinkService(MainViewModel main, NavigationService navigation, ISharedInstancePool pool)
+    public sealed class BuildLinkService(MainViewModel main, NavigationService navigation, ISharedInstancePool pool, ShortLinkService shortLinks)
     {
         private static string Title => Loc.Get("Import Build");
         private static string PlanTitle => Loc.Get("Import Colony Plan");
@@ -58,12 +58,33 @@ namespace ODEliteTracker.Services
             });
         }
 
-        private void Import(string newLink)
+        private async void Import(string newLink)
         {
             isBusy = true;
+            string? waiting = null;
 
             try
             {
+                if (ShortLinkService.HasLink(newLink))
+                {
+                    var (full, linkError) = await shortLinks.ExpandAsync(newLink);
+
+                    if (full == null)
+                    {
+                        Show(linkError!);
+                        return;
+                    }
+
+                    newLink = full;
+
+                    //The commander was changed while it was fetched
+                    if (!main.UiEnabled)
+                    {
+                        waiting = newLink;
+                        return;
+                    }
+                }
+
                 if (ColonyShare.IsLink(newLink))
                 {
                     ImportPlan(newLink);
@@ -93,6 +114,9 @@ namespace ODEliteTracker.Services
             finally
             {
                 isBusy = false;
+
+                if (waiting != null)
+                    Open(waiting);
             }
         }
 

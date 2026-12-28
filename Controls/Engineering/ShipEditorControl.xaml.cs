@@ -47,8 +47,9 @@ namespace ODEliteTracker.Controls.Engineering
 
             shareMenu = new() { PlacementTarget = (Button)sender, Placement = PlacementMode.Bottom };
             shareMenu.Items.Add(new MenuItem { Header = Loc.Get("Copy Share Code"), Command = viewModel.ShareCommand });
-            shareMenu.Items.Add(new MenuItem { Header = Loc.Get("Copy Link"), Command = viewModel.CopyLinkCommand });
+            shareMenu.Items.Add(new MenuItem { Header = Loc.Get("Copy Link"), Command = viewModel.CopyLinkCommand, ToolTip = Loc.Get("A short link. What you share is kept on our server") });
             shareMenu.Items.Add(new MenuItem { Header = Loc.Get("Open Link"), Command = viewModel.OpenLinkCommand });
+            shareMenu.Items.Add(new MenuItem { Header = Loc.Get("Copy Long Link"), Command = viewModel.CopyLongLinkCommand, ToolTip = Loc.Get("Everything is in the link itself, so nothing is sent to our server") });
             shareMenu.IsOpen = true;
         }
 

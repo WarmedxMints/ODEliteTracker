@@ -43,8 +43,9 @@ namespace ODEliteTracker.Controls.SystemMap
         {
             var menu = new ContextMenu();
             AddItem(menu, Loc.Get("Copy Share Code"), () => planner.CopyCodeCommand.Execute(null));
-            AddItem(menu, Loc.Get("Copy Link"), () => planner.CopyLinkCommand.Execute(null));
+            AddItem(menu, Loc.Get("Copy Link"), () => planner.CopyLinkCommand.Execute(null)).ToolTip = Loc.Get("A short link. What you share is kept on our server");
             AddItem(menu, Loc.Get("Open Link"), () => planner.OpenLinkCommand.Execute(null));
+            AddItem(menu, Loc.Get("Copy Long Link"), () => planner.CopyLongLinkCommand.Execute(null)).ToolTip = Loc.Get("Everything is in the link itself, so nothing is sent to our server");
             AddItem(menu, Loc.Get("Export to File"), () => planner.ExportCommand.Execute(null));
             return menu;
         }

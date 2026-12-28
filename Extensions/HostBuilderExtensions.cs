@@ -27,6 +27,7 @@ using ODEliteTracker.WebServer;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.SharedInstance;
+using ODMVVM.Services;
 using Polly;
 using System.Net;
 using System.Net.Http;
@@ -138,6 +139,8 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton<WebCommanderLogs>();
             services.AddSingleton<WebServerService>();
             services.AddSingleton<BuildLinkService>();
+            services.AddSingleton(_ => new ShareLinkClient($"ODEliteTracker/{App.AppVersion}"));
+            services.AddSingleton<ShortLinkService>();
         }
 
         public static void AddODControllers(this IServiceCollection services)

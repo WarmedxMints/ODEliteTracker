@@ -1,6 +1,7 @@
 ﻿using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Colonisation;
 using ODEliteTracker.Models.Colonisation.Planner;
+using ODEliteTracker.Services;
 using ODEliteTracker.ViewModels.ModelViews.SystemMap;
 using ODMVVM.Colonisation;
 using ODMVVM.Services.MessageBox;
@@ -18,14 +19,17 @@ namespace ODEliteTracker.Views.Dialogs
     {
         private const int MaxFileLength = 1024 * 1024;
 
+        private readonly Func<string?, Task<(string? Text, string? Error)>> expand;
         private readonly Func<ulong, int> getOwnBuilds;
         private readonly Func<bool, bool> setOpensLinks;
 
         /// <param name="link">What the app was opened with, or null to ask for a code or file.</param>
+        /// <param name="expand">Gets what a short link is for.</param>
         /// <param name="getOwnBuilds">How many builds the user has planned in a system.</param>
         /// <param name="setOpensLinks">Returns what it is afterwards.</param>
-        public ColonyPlanImportDialog(string? link, Func<ulong, int> getOwnBuilds, bool opensLinks, Func<bool, bool> setOpensLinks)
+        public ColonyPlanImportDialog(string? link, Func<string?, Task<(string? Text, string? Error)>> expand, Func<ulong, int> getOwnBuilds, bool opensLinks, Func<bool, bool> setOpensLinks)
         {
+            this.expand = expand;
             this.getOwnBuilds = getOwnBuilds;
             this.setOpensLinks = setOpensLinks;
             InitializeComponent();
@@ -101,7 +105,36 @@ namespace ODEliteTracker.Views.Dialogs
             return $"{number}. {(build.Name.Length > 0 ? $"{build.Name}, {build.Type}" : build.Type)}, {body}";
         }
 
-        private void Code_TextChanged(object sender, TextChangedEventArgs e) => Read(Code.Text);
+        private async void Code_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            var text = Code.Text;
+
+            if (!ShortLinkService.HasLink(text))
+            {
+                Read(text);
+                return;
+            }
+
+            ShowMessage(Loc.Get("Opening the link…"));
+            var (full, error) = await expand(text);
+
+            // Something else was pasted, or a file was opened, while it was fetched
+            if (Code.Text != text)
+                return;
+
+            if (error is null)
+                Read(full);
+            else
+                ShowMessage(error);
+        }
+
+        /// <summary>In place of a plan.</summary>
+        private void ShowMessage(string message)
+        {
+            Read(null);
+            Message.Text = message;
+            Message.Visibility = Visibility.Visible;
+        }
 
         private void OpenFile_Click(object sender, RoutedEventArgs e)
         {
@@ -122,9 +155,7 @@ namespace ODEliteTracker.Views.Dialogs
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                Read(null);
-                Message.Text = Loc.Get("That file could not be read.");
-                Message.Visibility = Visibility.Visible;
+                ShowMessage(Loc.Get("That file could not be read."));
             }
         }
 

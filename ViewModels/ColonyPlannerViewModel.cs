@@ -16,6 +16,7 @@ using ODJournalDatabase.Database.Interfaces;
 using ODMVVM.Colonisation;
 using ODMVVM.Commands;
 using ODMVVM.Helpers;
+using ODMVVM.Services;
 using ODMVVM.Services.MessageBox;
 using ODMVVM.SystemMap;
 using System.Collections.ObjectModel;
@@ -56,6 +57,7 @@ namespace ODEliteTracker.ViewModels
         private readonly ColonisationStore colonisationStore;
         private readonly ODEliteTrackerDatabaseProvider databaseProvider;
         private readonly BuildStatsHelper buildStats;
+        private readonly ShortLinkService shortLinks;
         private readonly DispatcherTimer saveTimer;
 
         private ColonyPlan plan = new();
@@ -70,13 +72,15 @@ namespace ODEliteTracker.ViewModels
                                       NotificationService notificationService,
                                       ColonisationStore colonisationStore,
                                       IODDatabaseProvider databaseProvider,
-                                      BuildStatsHelper buildStats)
+                                      BuildStatsHelper buildStats,
+                                      ShortLinkService shortLinks)
             : base(sharedData, spanshClient, edsm, notificationService)
         {
             this.settingsStore = settingsStore;
             this.colonisationStore = colonisationStore;
             this.databaseProvider = (ODEliteTrackerDatabaseProvider)databaseProvider;
             this.buildStats = buildStats;
+            this.shortLinks = shortLinks;
 
             // Typing a name changes the plan with every key
             saveTimer = new() { Interval = TimeSpan.FromMilliseconds(800) };
@@ -90,6 +94,7 @@ namespace ODEliteTracker.ViewModels
             ImportCommand = new ODRelayCommand(_ => _ = ImportAsync(), _ => !IsImporting && MapBodies.Count > 0 && !IsClosed);
             CopyCodeCommand = new ODRelayCommand(_ => CopyCode(), _ => CanShare);
             CopyLinkCommand = new ODRelayCommand(_ => CopyLink(), _ => CanShare);
+            CopyLongLinkCommand = new ODRelayCommand(_ => CopyLongLink(), _ => CanShare);
             OpenLinkCommand = new ODRelayCommand(_ => OpenLink(), _ => CanShare);
             ExportCommand = new ODRelayCommand(_ => Export(), _ => CanShare);
             ImportPlanCommand = new ODRelayCommand(_ => ImportPlan(null), _ => IsLive && !IsImporting);
@@ -123,6 +128,7 @@ namespace ODEliteTracker.ViewModels
         public ICommand ImportCommand { get; }
         public ICommand CopyCodeCommand { get; }
         public ICommand CopyLinkCommand { get; }
+        public ICommand CopyLongLinkCommand { get; }
         public ICommand OpenLinkCommand { get; }
         public ICommand ExportCommand { get; }
         public ICommand ImportPlanCommand { get; }
@@ -533,16 +539,53 @@ namespace ODEliteTracker.ViewModels
             Copy(code, Loc.Get("Share code"), code.Length > MaxMessage ? Loc.Get(". It is long, so some chats will turn it into a file") : string.Empty);
         }
 
-        private void CopyLink()
+        private bool isMakingLink;
+
+        /// <summary>The short link, which has room for everything. Null if the server can't be reached.</summary>
+        private async Task<string?> GetShortLink()
         {
-            var link = ColonyShare.GetLink(plan, MapBodies, GetReserves(), out var hasBodies);
-            Copy(link, Loc.Get("Link"), hasBodies ? string.Empty : Loc.Get(". The system's bodies didn't fit, so use a share code or file if nobody has sent them to Spansh or EDSM"));
+            isMakingLink = true;
+            ImportStatus = Loc.Get("Making the link…");
+
+            try
+            {
+                return await shortLinks.CreateAsync(ShareLinkKind.Plan, ColonyShare.GetData(plan, MapBodies, GetReserves()));
+            }
+            finally
+            {
+                isMakingLink = false;
+            }
+        }
+
+        private async void CopyLink()
+        {
+            if (isMakingLink)
+                return;
+
+            // First, as another system could be chosen while the server is asked
+            var longLink = ColonyShare.GetLink(plan, MapBodies, GetReserves(), out var hasBodies);
+
+            if (await GetShortLink() is { } link)
+                Copy(link, Loc.Get("Link"), string.Empty);
+            else
+                CopyLongLink(longLink, hasBodies, Loc.Get(". It is a long one, as the server for short links can't be reached"));
+        }
+
+        private void CopyLongLink() => CopyLongLink(ColonyShare.GetLink(plan, MapBodies, GetReserves(), out var hasBodies), hasBodies, string.Empty);
+
+        private void CopyLongLink(string link, bool hasBodies, string note)
+        {
+            Copy(link, Loc.Get("Link"), hasBodies ? note : note + Loc.Get(". The system's bodies didn't fit, so use a share code or file if nobody has sent them to Spansh or EDSM"));
         }
 
         /// <summary>Shows the plan's web page, as others will see it.</summary>
-        private void OpenLink()
+        private async void OpenLink()
         {
-            var link = ColonyShare.GetLink(plan, MapBodies, GetReserves(), out _);
+            if (isMakingLink)
+                return;
+
+            var longLink = ColonyShare.GetLink(plan, MapBodies, GetReserves(), out _);
+            var link = await GetShortLink() ?? longLink;
             if (link.Length > MaxOpenLink)
             {
                 ImportStatus = Loc.Get("The link is too long for Windows to open. Use Copy Link, then paste it in your browser.");
@@ -594,6 +637,7 @@ namespace ODEliteTracker.ViewModels
             Save();
             var commander = settingsStore.SelectedCommanderID;
             var dialog = new ColonyPlanImportDialog(link,
+                                                    shortLinks.ExpandAsync,
                                                     x => databaseProvider.GetColonyPlan(commander, x)?.Builds.Count ?? 0,
                                                     settingsStore.EngineeringViewSettings.OpenBuildLinks == true,
                                                     SetOpensLinks) { Owner = Application.Current.MainWindow };

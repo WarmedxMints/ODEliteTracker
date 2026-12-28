@@ -114,6 +114,9 @@ namespace ODEliteTracker.Models.Colonisation.Planner
             return $"{CodeStart}{Version}-{Convert.ToBase64String(Pack(plan, bodies, reserves, true)).TrimEnd('=')};";
         }
 
+        /// <summary>What our server keeps for a short link, which has room for everything.</summary>
+        public static string GetData(ColonyPlan plan, IReadOnlyList<MapBody> bodies, ColonyReserves? reserves) => Base64Url.EncodeToString(Pack(plan, bodies, reserves, true));
+
         /// <param name="hasBodies">False if they had to be left out.</param>
         public static string GetLink(ColonyPlan plan, IReadOnlyList<MapBody> bodies, ColonyReserves? reserves, out bool hasBodies)
         {

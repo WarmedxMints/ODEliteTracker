@@ -31,6 +31,7 @@ namespace ODEliteTracker.ViewModels
         private readonly SharedDataStore sharedData;
         private readonly SettingsStore settingsStore;
         private readonly NotificationService notification;
+        private readonly ShortLinkService shortLinks;
 
         private EngineeringWishlists wishlists = new() { Lists = [new() { Name = "Wishlist" }] };
         //Null until a commander's lists are loaded, so that the empty one above is never saved over them
@@ -43,7 +44,8 @@ namespace ODEliteTracker.ViewModels
                                     SharedDataStore sharedData,
                                     SettingsStore settingsStore,
                                     NotificationService notification,
-                                    FootEngineeringViewModel foot)
+                                    FootEngineeringViewModel foot,
+                                    ShortLinkService shortLinks)
         {
             Foot = foot;
             this.engineeringStore = engineeringStore;
@@ -52,6 +54,7 @@ namespace ODEliteTracker.ViewModels
             this.sharedData = sharedData;
             this.settingsStore = settingsStore;
             this.notification = notification;
+            this.shortLinks = shortLinks;
 
             AddFirstCommand = new ODRelayCommand(_ => AddFirst());
             ClearSearchCommand = new ODRelayCommand(_ => SearchText = string.Empty);
@@ -70,7 +73,7 @@ namespace ODEliteTracker.ViewModels
 
             ShipMaterials = new(this.notification.SetClipboard);
             Lookup = new(this.engineeringStore.GetMaterialCount, this.footStore.GetLockerCount, () => this.engineeringStore.MercCoins, this.engineeringStore.GetEngineer, AddFromLookup);
-            ShipEditor = new(this.wishlistStore, this.sharedData, this.settingsStore, AddFromEditor);
+            ShipEditor = new(this.wishlistStore, this.sharedData, this.settingsStore, shortLinks, AddFromEditor);
 
             this.engineeringStore.StoreLive += OnStoreLive;
             this.engineeringStore.MaterialsUpdated += OnMaterialsUpdated;
@@ -433,7 +436,7 @@ namespace ODEliteTracker.ViewModels
             ReplaceChoices(nameof(Ships), nameof(SelectedShip), () => Ships = ships);
         }
 
-        private void ImportFromClipboard()
+        private async void ImportFromClipboard()
         {
             string? text = null;
 
@@ -446,7 +449,8 @@ namespace ODEliteTracker.ViewModels
                 //Another program has the clipboard open
             }
 
-            ShowImportMessage(Import(text));
+            var (full, error) = await shortLinks.ExpandAsync(text);
+            ShowImportMessage(error ?? Import(full));
         }
 
         private static void ShowImportMessage(string? message)

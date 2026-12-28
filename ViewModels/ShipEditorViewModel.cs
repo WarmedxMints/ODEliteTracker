@@ -4,11 +4,13 @@ using ODEliteTracker.Models.Engineering;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Models.Ship;
+using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.Engineering;
 using ODMVVM.Commands;
 using ODMVVM.Helpers;
 using ODMVVM.Helpers.ShipModules;
+using ODMVVM.Services;
 using ODMVVM.Services.MessageBox;
 using ODMVVM.ViewModels;
 using System.Windows;
@@ -57,6 +59,7 @@ namespace ODEliteTracker.ViewModels
         private readonly EngineeringWishlistStore store;
         private readonly SharedDataStore sharedData;
         private readonly SettingsStore settings;
+        private readonly ShortLinkService shortLinks;
 
         private static readonly NLog.Logger logger = NLog.LogManager.GetCurrentClassLogger();
         //Windows doesn't open longer ones
@@ -72,11 +75,12 @@ namespace ODEliteTracker.ViewModels
         private bool isPeeking;
 
         /// <param name="addToWishlist">Starts a wishlist.</param>
-        public ShipEditorViewModel(EngineeringWishlistStore store, SharedDataStore sharedData, SettingsStore settings, Action<EngineeringWishlist> addToWishlist)
+        public ShipEditorViewModel(EngineeringWishlistStore store, SharedDataStore sharedData, SettingsStore settings, ShortLinkService shortLinks, Action<EngineeringWishlist> addToWishlist)
         {
             this.store = store;
             this.sharedData = sharedData;
             this.settings = settings;
+            this.shortLinks = shortLinks;
 
             Pips = new(UpdateStats);
             StatLines = [.. Enum.GetValues<ShipStatLines>().Where(x => x != ShipStatLines.None).Select(x => new ShipStatLineVM(x, () => Settings.ShipStatLines.HasFlag(x), y => ShowLine(x, y)))];
@@ -86,7 +90,8 @@ namespace ODEliteTracker.ViewModels
             ImportCommand = new ODRelayCommand(_ => ImportFromClipboard(), _ => commanderId != null);
             DuplicateCommand = new ODRelayCommand(_ => Duplicate(), _ => HasShip);
             ShareCommand = new ODRelayCommand(_ => Share(Selected?.GetShareCode()), _ => HasShip);
-            CopyLinkCommand = new ODRelayCommand(_ => Share(Selected?.GetLink()), _ => HasShip);
+            CopyLinkCommand = new ODRelayCommand(_ => CopyLink(), _ => HasShip);
+            CopyLongLinkCommand = new ODRelayCommand(_ => Share(Selected?.GetLink()), _ => HasShip);
             OpenLinkCommand = new ODRelayCommand(_ => OpenLink(), _ => HasShip);
             OpenShipyardCommand = new ODRelayCommand<ShipyardWebSite>(OpenShipyard, _ => HasShip);
             DeleteCommand = new ODRelayCommand(_ => AskDelete(), _ => HasShip);
@@ -100,6 +105,7 @@ namespace ODEliteTracker.ViewModels
         public ICommand DuplicateCommand { get; }
         public ICommand ShareCommand { get; }
         public ICommand CopyLinkCommand { get; }
+        public ICommand CopyLongLinkCommand { get; }
         public ICommand OpenLinkCommand { get; }
         public ICommand OpenShipyardCommand { get; }
         public ICommand DeleteCommand { get; }
@@ -277,6 +283,40 @@ namespace ODEliteTracker.ViewModels
         /// <summary>What is on the share button.</summary>
         public string ShareText { get; private set; } = Loc.Get("Share");
 
+        private bool isMakingLink;
+
+        /// <summary>The short one if it can be made, or else the long one.</summary>
+        private async Task<(string Link, bool IsShort)?> GetLink()
+        {
+            if (isMakingLink || Selected?.GetLink() is not { } link)
+                return null;
+
+            isMakingLink = true;
+            SetShareText(Loc.Get("Making link"));
+
+            try
+            {
+                var shorter = await shortLinks.CreateAsync(ShareLinkKind.Build, link[(link.IndexOf('#') + 1)..]);
+                return (shorter ?? link, shorter != null);
+            }
+            finally
+            {
+                isMakingLink = false;
+                SetShareText(Loc.Get("Share"));
+            }
+        }
+
+        private async void CopyLink()
+        {
+            if (await GetLink() is not var (link, isShort))
+                return;
+
+            Share(link);
+
+            if (!isShort)
+                ShowShareMessage(Loc.Get("The server for short links can't be reached, so the long link was copied instead. It works in the same way."));
+        }
+
         private async void Share(string? text)
         {
             if (text == null)
@@ -294,9 +334,9 @@ namespace ODEliteTracker.ViewModels
         }
 
         /// <summary>Shows the build's web page, as others will see it.</summary>
-        private void OpenLink()
+        private async void OpenLink()
         {
-            if (Selected?.GetLink() is not { } link)
+            if (await GetLink() is not var (link, _))
                 return;
 
             if (link.Length > MaxOpenLink)
@@ -409,7 +449,7 @@ namespace ODEliteTracker.ViewModels
                 Add(ShipDesign.Read(ship));
         }
 
-        private void ImportFromClipboard()
+        private async void ImportFromClipboard()
         {
             string? text = null;
 
@@ -422,7 +462,13 @@ namespace ODEliteTracker.ViewModels
                 //Another program has the clipboard open
             }
 
-            if (Import(text) is { } message)
+            var (full, error) = await shortLinks.ExpandAsync(text);
+
+            //The commander was changed while it was fetched
+            if (commanderId == null)
+                return;
+
+            if ((error ?? Import(full)) is { } message)
                 ODDialogService.ShowWithOwner(Application.Current.MainWindow, Loc.Get("Import"), message);
         }
 

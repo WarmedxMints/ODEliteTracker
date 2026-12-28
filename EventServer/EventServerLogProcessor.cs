@@ -1,9 +1,14 @@
 ﻿using EliteJournalReader;
+using EliteJournalReader.Events;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using ODEliteTracker.Models.Colonisation;
+using ODEliteTracker.Models.Colonisation.Builds;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
+using ODEliteTracker.ViewModels.ModelViews.Colonisation;
 using ODJournalDatabase.JournalManagement;
+using ODMVVM.Helpers;
 using System.IO;
 
 namespace ODEliteTracker.EventServer
@@ -22,6 +27,7 @@ namespace ODEliteTracker.EventServer
 
         private readonly EventServerService service;
         private readonly IManageJournalEvents journalManager;
+        private readonly BuildStatsHelper buildStats;
         private int commanderId;
         private string? commanderName;
         private string? gameVersion;
@@ -38,11 +44,16 @@ namespace ODEliteTracker.EventServer
         private int listsVersion;
         /// <summary>The latest progress of the construction site the commander is docked at. The game writes it again after every delivery and about every 15 seconds, so only the last is sent.</summary>
         private EventServerItem? heldDepot;
+        /// <summary>If the game crashes nothing more is written, so it is sent when the updates stop.</summary>
+        private readonly Timer depotTimer;
+        internal TimeSpan DepotSilence { get; set; } = TimeSpan.FromMinutes(1);
 
-        public EventServerLogProcessor(EventServerService service, IManageJournalEvents journalManager)
+        public EventServerLogProcessor(EventServerService service, IManageJournalEvents journalManager, BuildStatsHelper buildStats)
         {
             this.service = service;
             this.journalManager = journalManager;
+            this.buildStats = buildStats;
+            depotTimer = new Timer(_ => SendHeldDepot());
             journalManager.RegisterLogProcessor(this);
         }
 
@@ -92,7 +103,8 @@ namespace ODEliteTracker.EventServer
 
             // Leaving, or a new session if the game didn't get to say so
             if (evt.EventType is JournalTypeEnum.Undocked or JournalTypeEnum.Shutdown or JournalTypeEnum.Fileheader or JournalTypeEnum.LoadGame
-                or JournalTypeEnum.Location or JournalTypeEnum.Docked or JournalTypeEnum.FSDJump or JournalTypeEnum.CarrierJump)
+                or JournalTypeEnum.Location or JournalTypeEnum.Docked or JournalTypeEnum.FSDJump or JournalTypeEnum.CarrierJump
+                || IsLoggingOut(evt.EventType, raw))
                 SendHeldDepot();
 
             UpdateBefore(evt.EventType, raw);
@@ -107,7 +119,10 @@ namespace ODEliteTracker.EventServer
             {
                 var item = new EventServerItem(commanderName, GameVersion, evt.EventType, CreateEvent(evt, raw));
                 if (evt.EventType == JournalTypeEnum.ColonisationConstructionDepot)
+                {
                     heldDepot = item;
+                    depotTimer.Change(DepotSilence, Timeout.InfiniteTimeSpan);
+                }
                 else
                     service.Add(item);
             }
@@ -116,6 +131,10 @@ namespace ODEliteTracker.EventServer
             if (evt.EventType == JournalTypeEnum.Undocked)
                 SetStation(null);
         }
+
+        /// <summary>There is no event for going back to the main menu, only its music.</summary>
+        private static bool IsLoggingOut(JournalTypeEnum type, JObject raw)
+            => type == JournalTypeEnum.Music && raw.Value<string>("MusicTrack") == "MainMenu";
 
         /// <summary>The last scan of a species can be written after leaving the body, so where it says the commander is could be wrong. EDDN doesn't get it either.</summary>
         private static bool IsLateScan(JournalTypeEnum type, JObject raw)
@@ -149,7 +168,7 @@ namespace ODEliteTracker.EventServer
 
         private void SendHeldDepot()
         {
-            // Can also be from closing the app, on another thread
+            // Can also be from the timer or closing the app, on another thread
             if (Interlocked.Exchange(ref heldDepot, null) is { } item)
                 service.Add(item);
         }
@@ -191,6 +210,17 @@ namespace ODEliteTracker.EventServer
             // Frontier's id for the player's account
             copy.Remove("FID");
 
+            // We put these together under a name of our own. EDDN keeps the game's name, so do the same
+            if (evt.EventType == JournalTypeEnum.FSSSignalsDiscovered && copy.Property("Signals") is { } signals)
+            {
+                copy["event"] = "FSSSignalDiscovered";
+                signals.Replace(new JProperty("signals", signals.Value));
+            }
+
+            // The game doesn't say what is being built, but what it needs does
+            if (evt.EventType == JournalTypeEnum.ColonisationConstructionDepot && GetBuildType(copy) is { } buildType)
+                copy["BuildType"] = buildType;
+
             return new JObject
             {
                 // The same however many times it is sent, so the server can tell if it already has it
@@ -203,6 +233,17 @@ namespace ODEliteTracker.EventServer
                 ["GameMode"] = gameMode,
                 ["Event"] = copy
             }.ToString(Formatting.None);
+        }
+
+        /// <summary>In English whatever the app is in. Null if it isn't one we know.</summary>
+        private string? GetBuildType(JObject depot)
+        {
+            // None would match any of them
+            if (depot["ResourcesRequired"]?.ToObject<List<ColonisationResource>>() is not { Count: > 0 } resources)
+                return null;
+
+            var build = buildStats.GetBuildType([.. resources.Select(x => new ConstructionResource(x))]);
+            return build == ColonisationBuild.Unknown ? null : build.GetEnumDescription();
         }
 
         public override void SaveData()

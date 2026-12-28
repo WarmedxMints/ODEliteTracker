@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 
 namespace ODEliteTracker.Controls.Exploration
 {
@@ -18,6 +19,19 @@ namespace ODEliteTracker.Controls.Exploration
         Region,
         Sector
     }
+
+    public enum RegionMapMarkerKind
+    {
+        Dot,
+        /// <summary>Where the commander is</summary>
+        Ring,
+        /// <summary>A place chosen on the map</summary>
+        Cross
+    }
+
+    /// <param name="X">In light years from Sol, as is Z</param>
+    /// <param name="Name">Given to the command when it is clicked. Null if it can't be</param>
+    public sealed record RegionMapMarker(double X, double Z, RegionMapMarkerKind Kind, string Text, string? Name = null);
 
     public partial class RegionMapDisplay : UserControl
     {
@@ -35,6 +49,122 @@ namespace ODEliteTracker.Controls.Exploration
         {
             get => (List<GalacticRegions>?)GetValue(RegionsProperty);
             set => SetValue(RegionsProperty, value);
+        }
+
+        /// <summary>Drawn over the regions in the theme's colour, where the picture isn't see-through.</summary>
+        public ImageSource? Dots
+        {
+            get => (ImageSource?)GetValue(DotsProperty);
+            set => SetValue(DotsProperty, value);
+        }
+
+        public static readonly DependencyProperty DotsProperty =
+            DependencyProperty.Register(nameof(Dots), typeof(ImageSource), typeof(RegionMapDisplay), new PropertyMetadata(null, OnDotsChanged));
+
+        /// <summary>These stay the same size when zoomed. Later ones are on top.</summary>
+        public IReadOnlyList<RegionMapMarker>? Markers
+        {
+            get => (IReadOnlyList<RegionMapMarker>?)GetValue(MarkersProperty);
+            set => SetValue(MarkersProperty, value);
+        }
+
+        public static readonly DependencyProperty MarkersProperty =
+            DependencyProperty.Register(nameof(Markers), typeof(IReadOnlyList<RegionMapMarker>), typeof(RegionMapDisplay), new PropertyMetadata(null, (d, _) => ((RegionMapDisplay)d).DrawMarkers()));
+
+        /// <summary>Given the marker's name.</summary>
+        public ICommand? MarkerClickedCommand
+        {
+            get => (ICommand?)GetValue(MarkerClickedCommandProperty);
+            set => SetValue(MarkerClickedCommandProperty, value);
+        }
+
+        public static readonly DependencyProperty MarkerClickedCommandProperty =
+            DependencyProperty.Register(nameof(MarkerClickedCommand), typeof(ICommand), typeof(RegionMapDisplay), new PropertyMetadata(null));
+
+        /// <summary>Given the position clicked, level with Sol. Replaces choosing a region.</summary>
+        public ICommand? PlaceClickedCommand
+        {
+            get => (ICommand?)GetValue(PlaceClickedCommandProperty);
+            set => SetValue(PlaceClickedCommandProperty, value);
+        }
+
+        public static readonly DependencyProperty PlaceClickedCommandProperty =
+            DependencyProperty.Register(nameof(PlaceClickedCommand), typeof(ICommand), typeof(RegionMapDisplay), new PropertyMetadata(null));
+
+        private readonly ScaleTransform markerScale = new();
+        /// <summary>Waits to see if it is a double click, which zooms out instead.</summary>
+        private readonly DispatcherTimer placeTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+        private Point clickedPlace;
+
+        private void DrawMarkers()
+        {
+            MarkersLayer.Children.Clear();
+
+            foreach (var marker in Markers ?? [])
+            {
+                var (figure, size, width) = marker.Kind switch
+                {
+                    RegionMapMarkerKind.Ring => (new EllipseGeometry(new Point(), 34, 34) as Geometry, 68, 10),
+                    RegionMapMarkerKind.Cross => (Geometry.Parse("M -30,0 H 30 M 0,-30 V 30"), 60, 10),
+                    _ => (new EllipseGeometry(new Point(), 13, 13), 26, 0),
+                };
+                var holder = new Canvas
+                {
+                    RenderTransform = markerScale,
+                    ToolTip = marker.Text,
+                    Cursor = marker.Name is null ? null : Cursors.Hand,
+                };
+
+                // An edge in the background's colour, to be seen over the finds
+                var edge = new Path { Data = figure, StrokeThickness = width + 10 };
+                edge.SetResourceReference(Shape.StrokeProperty, "NavigationBarBackground");
+                var shape = new Path { Data = figure, StrokeThickness = width };
+                shape.SetResourceReference(Shape.StrokeProperty, "StatusGood");
+                if (marker.Kind == RegionMapMarkerKind.Dot)
+                    shape.SetResourceReference(Shape.FillProperty, "StatusGood");
+                // Easier to point at than the shape
+                holder.Children.Add(new Path { Data = new EllipseGeometry(new Point(), size / 2 + 8, size / 2 + 8), Fill = Brushes.Transparent });
+                holder.Children.Add(edge);
+                holder.Children.Add(shape);
+                Canvas.SetLeft(holder, SolPixelX + (marker.X * PixelsPerLy));
+                Canvas.SetTop(holder, SolPixelY - (marker.Z * PixelsPerLy));
+
+                if (marker.Name is { } name)
+                {
+                    holder.MouseLeftButtonDown += (_, e) =>
+                    {
+                        e.Handled = true;
+                        MarkerClickedCommand?.Execute(name);
+                    };
+                }
+                MarkersLayer.Children.Add(holder);
+            }
+        }
+
+        private void OnPlaceTimer(object? sender, EventArgs e)
+        {
+            placeTimer.Stop();
+            PlaceClickedCommand?.Execute(new Position((clickedPlace.X - SolPixelX) / PixelsPerLy, 0, (SolPixelY - clickedPlace.Y) / PixelsPerLy));
+        }
+
+        /// <summary>Makes the regions darker, for dots to stand out.</summary>
+        public bool AreRegionsDimmed
+        {
+            get => (bool)GetValue(AreRegionsDimmedProperty);
+            set => SetValue(AreRegionsDimmedProperty, value);
+        }
+
+        public static readonly DependencyProperty AreRegionsDimmedProperty =
+            DependencyProperty.Register(nameof(AreRegionsDimmed), typeof(bool), typeof(RegionMapDisplay),
+                new PropertyMetadata(false, (d, e) => ((RegionMapDisplay)d).RegionsLayer.Opacity = (bool)e.NewValue ? 0.45 : 1));
+
+        private static void OnDotsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is not RegionMapDisplay ctrl)
+                return;
+
+            ctrl.DotsLayer.OpacityMask = e.NewValue is ImageSource image ? new ImageBrush(image) : null;
+            ctrl.DotsLayer.Visibility = e.NewValue is null ? Visibility.Collapsed : Visibility.Visible;
         }
 
         public static readonly DependencyProperty BoxelProperty =
@@ -115,7 +245,16 @@ namespace ODEliteTracker.Controls.Exploration
                 nameof(Regions),
                 typeof(List<GalacticRegions>),
                 typeof(RegionMapDisplay),
-                new PropertyMetadata(null, (d, _) => ((RegionMapDisplay)d).UpdateCameraZoom()));
+                new PropertyMetadata(null, OnRegionsChanged));
+
+        private static void OnRegionsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            // Stay where the user zoomed to if it is only the same ones again
+            if (d is RegionMapDisplay { PlaceClickedCommand: not null } && e.OldValue is List<GalacticRegions> old && e.NewValue is List<GalacticRegions> regions && old.SequenceEqual(regions))
+                return;
+
+            ((RegionMapDisplay)d).UpdateCameraZoom();
+        }
 
         public static readonly DependencyProperty ZoomModeProperty =
             DependencyProperty.Register(
@@ -160,6 +299,8 @@ namespace ODEliteTracker.Controls.Exploration
         {
             InitializeComponent();
             InitialiseMouseNavigation();
+            placeTimer.Tick += OnPlaceTimer;
+            Unloaded += (_, _) => placeTimer.Stop();
 
             Loaded += (_, _) =>
             {
@@ -320,7 +461,7 @@ namespace ODEliteTracker.Controls.Exploration
 
         private void OnRegionPathClicked(object sender, MouseButtonEventArgs e)
         {
-            if (!IsInteractive || sender is not Path { Tag: GalacticRegions clickedRegion })
+            if (!IsInteractive || PlaceClickedCommand is not null || sender is not Path { Tag: GalacticRegions clickedRegion })
                 return;
 
             e.Handled = true;
@@ -348,6 +489,7 @@ namespace ODEliteTracker.Controls.Exploration
             ZoomTransform.Changed += (_, _) =>
             {
                 double scale = ZoomTransform.ScaleX;
+                markerScale.ScaleX = markerScale.ScaleY = scale > 0.001 ? 1.0 / scale : 1.0;
                 ReticleScale = scale > 0.001 ? 1.0 / scale : 1.0;
                 ReticleStrokeThickness = 2.0 / Math.Max(scale, 0.1);
             };
@@ -441,6 +583,7 @@ namespace ODEliteTracker.Controls.Exploration
             // Double-click anywhere on the map resets smoothly to full Galaxy view
             if (e.ClickCount == 2)
             {
+                placeTimer.Stop();
                 e.Handled = true;
                 _isDragging = false;
                 _hasDragged = false;
@@ -506,7 +649,14 @@ namespace ODEliteTracker.Controls.Exploration
                 // Suppress region click when finishing a pan drag
                 e.Handled = true;
                 _hasDragged = false;
+                return;
             }
+
+            if (PlaceClickedCommand is null)
+                return;
+            clickedPlace = e.GetPosition(MapCanvas);
+            placeTimer.Stop();
+            placeTimer.Start();
         }
 
         private void UpdateReticleScale()

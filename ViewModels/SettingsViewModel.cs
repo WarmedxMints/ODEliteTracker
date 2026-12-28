@@ -70,7 +70,7 @@ namespace ODEliteTracker.ViewModels
 
             MigrateComannder = new ODRelayCommand(OnMigrate);
             ChangeJourneyDirectoryCommand = new ODRelayCommand(OnChangeJournalDirectory, (_) => SelectedCommander != null && SelectedCommander?.Id != settings.SelectedCommanderID);
-            SaveCommanderChanges = new ODAsyncRelayCommand(OnSaveCommanderChanges, () => SelectedCommander != null);
+            SaveCommanderChanges = new ODAsyncRelayCommand(OnSaveCommanderChanges, () => JournalCommanderViews.Any(x => x.HasUnsavedChanges));
             ReadNewDirectoryCommand = new ODAsyncRelayCommand(OnReadNewDirectory);
             DeleteCommander = new ODAsyncRelayCommand<Window?>(OnDeleteCommander, (_) => SelectedCommander?.Id != settings.SelectedCommanderID);
             ResetDataBaseCommand = new ODAsyncRelayCommand<Window?>(OnResetDataBase);
@@ -490,7 +490,6 @@ namespace ODEliteTracker.ViewModels
             if (string.IsNullOrEmpty(directory) == false && SelectedCommander != null)
             {
                 SelectedCommander.JournalPath = directory;
-                SelectedCommander.LastFile = string.Empty;
                 _ = OnSaveCommanderChanges();
             }
         }
@@ -562,6 +561,8 @@ namespace ODEliteTracker.ViewModels
             if (JournalCommanderViews == null || JournalCommanderViews.Count == 0)
                 return;
 
+            EventServer.SaveCommanders();
+
             var savedCommanders = await databaseProvider.GetAllJournalCommanders();
             foreach (var commander in JournalCommanderViews)
             {
@@ -619,8 +620,14 @@ namespace ODEliteTracker.ViewModels
                 }
             }
 
+            foreach (var commander in JournalCommanderViews)
+                commander.MarkSaved();
+
             await journalManager.UpdateCommanders();
         }
+
+        private void OnCommanderPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+            => ((ODAsyncRelayCommand)SaveCommanderChanges).RaiseCanExecuteChanged();
 
         private async Task OnResetDataBase(Window? window)
         {
@@ -740,6 +747,14 @@ namespace ODEliteTracker.ViewModels
             {
                 JournalCommanderViews.AddItem(commander);
             }
+            EventServer.Commanders = JournalCommanderViews;
+            EventServer.LoadCommanders();
+            foreach (var commander in JournalCommanderViews)
+            {
+                commander.MarkSaved();
+                commander.PropertyChanged += OnCommanderPropertyChanged;
+            }
+            ((ODAsyncRelayCommand)SaveCommanderChanges).RaiseCanExecuteChanged();
 
             SelectedCommander = JournalCommanderViews.FirstOrDefault(x => x.Id == settings.SelectedCommanderID);
             OnPropertyChanged(nameof(SelectedCommander));

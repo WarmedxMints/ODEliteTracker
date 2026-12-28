@@ -17,14 +17,15 @@ using System.Windows.Input;
 namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 {
     /// <summary>Every species and what it needs to grow, taken from the same rules as the predictions</summary>
-    public sealed class ExoCodexVM : ODObservableObject
+    public sealed class ExoCodexVM : ODObservableObject, IDisposable
     {
         private readonly SettingsStore settingsStore;
         private readonly List<ExoCodexSpeciesVM> species = [];
 
-        public ExoCodexVM(ExplorationCodexStore codexStore, SettingsStore settingsStore)
+        public ExoCodexVM(ExplorationCodexStore codexStore, SettingsStore settingsStore, BioFindsVM finds)
         {
             this.settingsStore = settingsStore;
+            Finds = finds;
 
             foreach (var genus in ExoData.AllGenus)
             {
@@ -47,7 +48,10 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             Selected = species.FirstOrDefault();
         }
 
+        public void Dispose() => Finds.Dispose();
+
         public ICollectionView SpeciesView { get; }
+        public BioFindsVM Finds { get; }
         public ICommand ClearSearchCommand { get; }
         public ICommand OpenBioforgeCommand { get; }
         public string OpenBioforgeText { get; } = Loc.Format($"Open on {"Bioforge"}");
@@ -81,6 +85,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                     return;
                 selected = value;
                 Page = new(value, settingsStore.ExplorationViewSettings);
+                Finds.SetSpecies(value.Species);
                 OnPropertyChanged(nameof(Selected));
                 OnPropertyChanged(nameof(Page));
             }

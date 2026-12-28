@@ -2,6 +2,7 @@
 using NLog;
 using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
+using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODExobiology;
 using ODMVVM.Events;
@@ -18,16 +19,23 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         private readonly record struct GenusStats(int DiscoveredSpecies, int AvailableSpecies, int DiscoveredVariants, int TotalVariants);
         private readonly ExplorationCodexStore codexStore;
         private readonly SettingsStore settingsStore;
+        private readonly Func<BioFindsVM> createFinds;
 
         private readonly Dictionary<string, IReadOnlyList<OrganicCheckListItemViewModel>> genusCache = [];
         private readonly Dictionary<string, GenusStats> genusCounts = [];
         private IReadOnlyList<OrganicCheckListItemViewModel> GetGenus(string genusKey) =>
                                                 genusCache.TryGetValue(genusKey, out var list) ? list : [];
 
-        public ExoBioCheckListContainer(ExplorationCodexStore codexStore, SettingsStore settingsStore)
+        public ExoBioCheckListContainer(ExplorationCodexStore codexStore,
+                                        SettingsStore settingsStore,
+                                        BioFindsService findsService,
+                                        SharedDataStore sharedData,
+                                        NotificationService notifications,
+                                        AppLogService appLog)
         {
             this.codexStore = codexStore;
             this.settingsStore = settingsStore;
+            createFinds = () => new(findsService, sharedData, notifications, appLog);
             SelectedRegionText = Loc.Format($"{SelectedRegion.GetText()} Selected");
             SelectedRegionList = [SelectedRegion];
 
@@ -40,7 +48,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             initCts.Dispose();
             codexStore.OnOrganicScanDetailsUpdated.Unsubscribe(CheckListDataStore_OnOrganicScanDetailsUpdated);
             codexStore.OnSpeciesUpdated.Unsubscribe(OnCodexSpeciesUpdated);
-
+            Codex?.Dispose();
         }
 
         public bool SharedIsLive => IsLive;
@@ -277,7 +285,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             SelectedRegionSpeciesCount = speciesText;
             SelectedRegionVariantCount = variantText;
 
-            Codex = new(codexStore, settingsStore);
+            Codex = new(codexStore, settingsStore, createFinds());
             IsLive = true;
 
             OnPropertyChanged(string.Empty);

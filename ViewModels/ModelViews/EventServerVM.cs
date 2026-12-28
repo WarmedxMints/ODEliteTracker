@@ -7,7 +7,9 @@ using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.History;
 using ODMVVM.Commands;
+using ODMVVM.Services.MessageBox;
 using ODMVVM.ViewModels;
+using System.Windows;
 using System.Windows.Input;
 
 namespace ODEliteTracker.ViewModels.ModelViews
@@ -36,19 +38,17 @@ namespace ODEliteTracker.ViewModels.ModelViews
 
         private EventServerSettings Settings => settingsStore.EventServerSettings;
 
-        private JournalCommanderVM? commander;
+        /// <summary>All of them, as each has their own tick.</summary>
+        public IReadOnlyCollection<JournalCommanderVM> Commanders { get; set; } = [];
         /// <summary>The one chosen in the settings, which doesn't have to be the one in use.</summary>
-        public JournalCommanderVM? Commander
-        {
-            get => commander;
-            set
-            {
-                commander = value;
-                OnPropertyChanged(nameof(CanSend));
-                OnPropertyChanged(nameof(IsOn));
-                OnPropertyChanged(nameof(IsOnText));
-            }
-        }
+        public JournalCommanderVM? Commander { get; set; }
+
+        /// <summary>Asks whether to send for the commander with this name.</summary>
+        public Func<string, bool> AskToSend { get; set; } = name => ODDialogService.ShowWithOwner(
+            null,
+            Loc.Get("Event Server"),
+            Loc.Format($"Send events to this server for {name}?\nOther commanders can be turned on in the Send Events column."),
+            MessageBoxButton.YesNo) == MessageBoxResult.Yes;
 
         public HistoryEventFilter Filter { get; }
         public ICommand SaveCommand { get; }
@@ -75,27 +75,34 @@ namespace ODEliteTracker.ViewModels.ModelViews
             }
         }
 
-        public bool CanSend => Settings.Address.Length > 0 && Commander is { IsLegacy: false };
-
-        public bool IsOn
+        /// <summary>Shows what is saved, after the commanders have been read.</summary>
+        public void LoadCommanders()
         {
-            get => Commander is { } cmdr && Settings.Commanders.Contains(cmdr.Name);
-            set
-            {
-                if (Commander?.Name is not { } name)
-                    return;
-
-                if (value)
-                    Settings.Commanders.Add(name);
-                else
-                    Settings.Commanders.Remove(name);
-                service.ApplySettings();
-                OnPropertyChanged(nameof(IsOn));
-                UpdateStatus();
-            }
+            UpdateCanSend();
+            foreach (var cmdr in Commanders)
+                cmdr.LoadSendEvents(cmdr.CanSendEvents && Settings.Commanders.Contains(cmdr.Name));
+            UpdateStatus();
         }
 
-        public string IsOnText => Loc.Format($"Send Events For {Commander?.Name}");
+        public void SaveCommanders()
+        {
+            foreach (var cmdr in Commanders)
+            {
+                if (cmdr.SendEvents && cmdr.CanSendEvents)
+                    Settings.Commanders.Add(cmdr.Name);
+                else
+                    Settings.Commanders.Remove(cmdr.Name);
+            }
+            service.ApplySettings();
+            settingsStore.SaveSettings();
+            UpdateStatus();
+        }
+
+        private void UpdateCanSend()
+        {
+            foreach (var cmdr in Commanders)
+                cmdr.CanSendEvents = Settings.Address.Length > 0 && !cmdr.IsLegacy;
+        }
 
         private string status;
         public string Status
@@ -133,19 +140,36 @@ namespace ODEliteTracker.ViewModels.ModelViews
             Settings.Code = Code = newCode;
             // Another address entered later shouldn't be sent to until they say so
             if (newAddress.Length == 0)
+            {
                 Settings.Commanders.Clear();
+                foreach (var cmdr in Commanders)
+                    cmdr.LoadSendEvents(false);
+            }
             service.ApplySettings();
-            OnPropertyChanged(nameof(CanSend));
-            OnPropertyChanged(nameof(IsOn));
+            UpdateCanSend();
 
             if (newAddress.Length == 0)
             {
                 Status = string.Empty;
+                settingsStore.SaveSettings();
                 return;
             }
 
             Status = Loc.Get("Testing...");
-            Status = await service.TestAsync(Commander?.Name ?? string.Empty, logProcessor.GameVersion);
+            var (isAccepted, result) = await service.TestAsync(Commander?.Name ?? string.Empty, logProcessor.GameVersion);
+            Status = result;
+
+            if (isAccepted && Commander is { CanSendEvents: true } chosen && !Settings.Commanders.Contains(chosen.Name) && AskToSend(chosen.Name))
+            {
+                Settings.Commanders.Add(chosen.Name);
+                chosen.LoadSendEvents(true);
+                service.ApplySettings();
+            }
+            Status = GetWhatIsMissing() is { Length: > 0 } missing ? $"{result}\n{missing}" : result;
+
+            // Otherwise they are only saved when the app is closed, and would be lost if it crashed
+            if (isAccepted)
+                settingsStore.SaveSettings();
         }
 
         private void OnFilterChanged(object? sender, EventArgs e)
@@ -155,7 +179,17 @@ namespace ODEliteTracker.ViewModels.ModelViews
         }
 
         private void UpdateStatus()
-            => Status = IsOn && Settings.Events.Count == 0 ? Loc.Get("Choose the events to send") : string.Empty;
+            => Status = GetWhatIsMissing() is { Length: > 0 } missing ? missing : service.Status;
+
+        /// <summary>What still has to be done before anything is sent, or it looks as if it isn't working.</summary>
+        private string GetWhatIsMissing()
+        {
+            if (Settings.Address.Length == 0)
+                return string.Empty;
+            if (Settings.Events.Count == 0)
+                return Loc.Get("Choose the events to send");
+            return Settings.Commanders.Count == 0 ? Loc.Get("Tick Send Events for a commander, then select Save Changes") : string.Empty;
+        }
 
         // From another thread, which bindings to a single property can handle
         private void OnServiceStateChanged(object? sender, EventArgs e)

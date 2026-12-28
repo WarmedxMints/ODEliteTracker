@@ -1,6 +1,5 @@
 ﻿using ODJournalDatabase.JournalManagement;
 using ODMVVM.ViewModels;
-using System.IO;
 
 namespace ODEliteTracker.ViewModels.ModelViews
 {
@@ -19,17 +18,6 @@ namespace ODEliteTracker.ViewModels.ModelViews
             {
                 journalPath = value;
                 OnPropertyChanged(nameof(JournalPath));
-            }
-        }
-
-        private string lastFile = Path.GetFileName(cmdr.LastFile ?? string.Empty);
-        public string LastFile
-        {
-            get => lastFile;
-            set
-            {
-                lastFile = value;
-                OnPropertyChanged(nameof(LastFile));
             }
         }
 
@@ -188,6 +176,53 @@ namespace ODEliteTracker.ViewModels.ModelViews
             }
         }
         public bool CanUseInara => !IsLegacy;
+
+        // Kept with the event server's settings, not in the database
+        private bool sendEvents;
+        public bool SendEvents
+        {
+            get => sendEvents;
+            set
+            {
+                if (sendEvents == value) return;
+                sendEvents = value;
+                OnPropertyChanged(nameof(SendEvents));
+            }
+        }
+        private bool canSendEvents;
+        public bool CanSendEvents
+        {
+            get => canSendEvents;
+            set
+            {
+                if (canSendEvents == value) return;
+                canSendEvents = value;
+                OnPropertyChanged(nameof(CanSendEvents));
+            }
+        }
+
+        #region Unsaved changes
+        private sealed record Choices(string JournalPath, bool IsHidden, bool UseCAPI, bool UseEDDN, bool UseEDSM, string EdsmName, string EdsmKey,
+            bool UseInara, string InaraName, string InaraKey, bool SendEvents);
+
+        private Choices? saved;
+
+        private Choices GetChoices() => new(JournalPath, IsHidden, UseCAPI, UseEDDN, UseEDSM, EdsmCommanderName?.Trim() ?? string.Empty, EdsmApiKey?.Trim() ?? string.Empty,
+            UseInara, InaraCommanderName?.Trim() ?? string.Empty, InaraApiKey?.Trim() ?? string.Empty, SendEvents);
+
+        /// <summary>Changing something back again leaves nothing to save.</summary>
+        public bool HasUnsavedChanges => saved is not null && saved != GetChoices();
+
+        public void MarkSaved() => saved = GetChoices();
+
+        /// <summary>For when it is already saved, without counting the user's other changes as saved too.</summary>
+        public void LoadSendEvents(bool value)
+        {
+            if (saved is not null)
+                saved = saved with { SendEvents = value };
+            SendEvents = value;
+        }
+        #endregion
 
         /// <summary>
         /// Converts the current ViewModel state back into a <see cref="JournalCommander"/> record for persistence.

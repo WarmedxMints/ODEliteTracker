@@ -259,21 +259,21 @@ namespace ODEliteTracker.EventServer
 
         /// <summary>Sends a message without any events.</summary>
         /// <returns>What to tell the user.</returns>
-        public async Task<string> TestAsync(string commander, string gameVersion)
+        public async Task<(bool IsAccepted, string Text)> TestAsync(string commander, string gameVersion)
         {
             var server = choices;
             if (server.Address is null)
-                return Loc.Get("Enter an address that starts with https://");
+                return (false, Loc.Get("Enter an address that starts with https://"));
 
             try
             {
                 using var response = await PostAsync(server.Address, server.Code, CreateMessage(commander, gameVersion, true, []), CancellationToken.None);
-                return response.IsSuccessStatusCode ? Loc.Get("The server accepted the test message") : GetProblem(response.StatusCode);
+                return response.IsSuccessStatusCode ? (true, Loc.Get("The server accepted the test message")) : (false, GetProblem(response.StatusCode));
             }
             catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
             {
                 appLog.Error(LogCategory, $"Test failed: {ex.Message}");
-                return Loc.Get("The server could not be reached");
+                return (false, Loc.Get("The server could not be reached"));
             }
         }
 

@@ -132,18 +132,6 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Width="280"
-                                                        IsReadOnly="True"
-                                                        Header="{loc:Text 'Last Journal File'}"
-                                                        CellStyle="{DynamicResource CmdrSelectionCellLeft}"
-                                                        HeaderStyle="{DynamicResource DataGridHeaderLeft}">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Text="{Binding LastFile}"
-                                                       TextTrimming="CharacterEllipsis" />
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
                                 <DataGridTemplateColumn Width="90"
                                                         Header="{loc:Text 'Hidden'}"
                                                         IsReadOnly="True"
@@ -226,12 +214,30 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="110"
+                                                        Header="{loc:Text 'Send Events'}"
+                                                        IsReadOnly="True"
+                                                        CellStyle="{DynamicResource CmdrSelectionCellCenter}"
+                                                        HeaderStyle="{DynamicResource DataGridHeaderCenter}">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox VerticalAlignment="Center"
+                                                      HorizontalAlignment="Center"
+                                                      Width="20"
+                                                      IsEnabled="{Binding CanSendEvents, Mode=OneWay}"
+                                                      ToolTip="{loc:Text 'Sends this commander\'s events to the event server. Enter its address in the Event Server card first. Only the events that happen while this is on are sent. Chat, friends, wings and multicrew are never sent'}"
+                                                      ToolTipService.ShowOnDisabled="True"
+                                                      IsHitTestVisible="True"
+                                                      Style="{DynamicResource CheckBoxStyle}"
+                                                      IsChecked="{Binding SendEvents, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
 
                         <Grid Grid.Row="3">
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="50" />
                                 <RowDefinition Height="50" />
                                 <RowDefinition Height="50" />
                                 <RowDefinition Height="50" />
@@ -471,10 +477,6 @@
                                            VerticalAlignment="Center"
                                            TextTrimming="CharacterEllipsis" />
                             </Grid>
-
-                            <controls:EventServerControl Grid.Row="4"
-                                                         Grid.RowSpan="2"
-                                                         DataContext="{Binding EventServer}" />
 
                             <Button Content="{loc:Text 'Delete Commander'}"
                                     HorizontalAlignment="Center"
@@ -719,17 +721,21 @@
             </Grid>
         </Grid>
 
-        <ScrollViewer layout:Stacked.At="1"
+        <ScrollViewer x:Name="CardScroller"
+                      layout:Stacked.At="1"
                       Grid.Row="1"
                       HorizontalScrollBarVisibility="Auto"
                       VerticalScrollBarVisibility="Auto">
-            <Grid layout:Stacked.Rows="Auto,Auto"
+            <!--Fills the space so the last card can use what is left-->
+            <Grid MinWidth="{Binding ViewportWidth, ElementName=CardScroller}"
+                  layout:Stacked.Rows="Auto,Auto,Auto"
                   layout:Stacked.Columns="Auto,Auto">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition MaxWidth="500" />
                 </Grid.ColumnDefinitions>
 
                 <Border layout:Stacked.At="0,0"
@@ -1084,6 +1090,15 @@
                             </ItemsControl>
                         </StackPanel>
                     </Grid>
+                </Border>
+
+                <Border layout:Stacked.At="2,0,2"
+                        Background="{DynamicResource CardBackground}"
+                        Margin="5"
+                        Padding="5"
+                        Grid.Column="4"
+                        CornerRadius="5">
+                    <controls:EventServerControl DataContext="{Binding EventServer}" />
                 </Border>
             </Grid>
         </ScrollViewer>

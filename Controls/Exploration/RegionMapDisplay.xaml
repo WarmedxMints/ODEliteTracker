@@ -1053,6 +1053,18 @@
                     </Viewbox>
                 </Canvas>
 
+                <Rectangle x:Name="DotsLayer"
+                           Width="2048"
+                           Height="2048"
+                           Fill="{DynamicResource Header}"
+                           IsHitTestVisible="False"
+                           Visibility="Collapsed" />
+
+                <Canvas x:Name="MarkersLayer"
+                        Panel.ZIndex="50"
+                        Width="2048"
+                        Height="2048" />
+
                 <Viewbox Stretch="Uniform"
                          Panel.ZIndex="100"
                          IsHitTestVisible="False">

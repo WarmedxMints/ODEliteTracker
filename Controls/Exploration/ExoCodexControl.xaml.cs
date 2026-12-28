@@ -20,6 +20,8 @@ namespace ODEliteTracker.Controls.Exploration
             InitializeComponent();
             Loaded += (_, _) => Watch(DataContext as ExoCodexVM);
             Unloaded += (_, _) => Watch(null);
+            // Being loaded isn't enough, as that includes tabs which haven't been opened
+            IsVisibleChanged += (_, _) => codex?.Finds.SetShown(IsVisible);
             DataContextChanged += (_, e) =>
             {
                 if (IsLoaded)
@@ -30,11 +32,15 @@ namespace ODEliteTracker.Controls.Exploration
         private void Watch(ExoCodexVM? value)
         {
             if (codex is not null)
+            {
                 codex.PropertyChanged -= Codex_PropertyChanged;
+                codex.Finds.SetShown(false);
+            }
             codex = value;
             if (codex is null)
                 return;
             codex.PropertyChanged += Codex_PropertyChanged;
+            codex.Finds.SetShown(IsVisible);
             ShowSelected();
         }
 

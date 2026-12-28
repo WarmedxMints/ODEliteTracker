@@ -1,0 +1,37 @@
+﻿<Button x:Class="ODEliteTracker.Controls.Buttons.DiscordLink"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
+        xmlns:local="clr-namespace:ODEliteTracker.Controls.Buttons"
+        Cursor="Hand"
+        ToolTip="discord.gg/PsJm8YkFsr"
+        Foreground="{DynamicResource Header}"
+        FontSize="{DynamicResource AppFontLarge}">
+    <Button.Template>
+        <ControlTemplate TargetType="{x:Type Button}">
+            <StackPanel Orientation="Horizontal"
+                        Background="Transparent">
+                <Rectangle Width="37"
+                           Height="28"
+                           Fill="{Binding LogoBrush, RelativeSource={RelativeSource AncestorType={x:Type local:DiscordLink}}}"
+                           VerticalAlignment="Center">
+                    <Rectangle.OpacityMask>
+                        <ImageBrush ImageSource="/Assets/Icons/Discord-Symbol-White.png" />
+                    </Rectangle.OpacityMask>
+                </Rectangle>
+                <TextBlock x:Name="Label"
+                           Text="{loc:Text 'Join the Discord'}"
+                           Margin="10 0 0 0"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver"
+                         Value="True">
+                    <Setter TargetName="Label"
+                            Property="TextDecorations"
+                            Value="Underline" />
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+    </Button.Template>
+</Button>

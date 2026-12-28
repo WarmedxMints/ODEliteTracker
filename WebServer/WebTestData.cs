@@ -154,6 +154,38 @@ namespace ODEliteTracker.WebServer
             return new BgsDto(ticks, selected, systems);
         }
 
+        // ---------------------------------------------------------------- commander logs
+        public static SessionDto Session() => new("Started 12/28/2026 6:05 PM, Open, Heavy Lifter (Type-9 Heavy)",
+            [
+                new("Time Played", "2h 41m", ""),
+                new("Credits", "+184,220,410 cr", "68,650,460 cr an hour"),
+                new("Jumps", "23", "612.4 ly"),
+            ],
+            [
+                new("Anaconda", "Anaconda", false, 14, 1, 9_402_118),
+                new("Anaconda", "Elite", true, 9, 0, 7_120_000),
+                new("Anaconda", "Dangerous", true, 5, 1, 2_282_118),
+                new("Python", "Python", false, 3, 0, 1_204_000),
+            ],
+            [new("Cyclops", 2, 16_000_000)],
+            [
+                new(1, "Gold", "Abraham Lincoln", "Sol", 720, 34_201_440, 0, 0, 0),
+                new(2, "Gold", "Irkutsk", "Alioth", 0, 0, 720, 41_902_560, 7_701_120),
+            ],
+            [
+                new("Missions", [new("Accepted", "12"), new("Completed", "9"), new("Reward", "102,400,000 cr")]),
+                new("Travel", [new("Docked", "8"), new("Longest Jump", "31.42 ly")]),
+                new("Exploration", [new("Bodies Scanned", "41")]),
+            ]);
+
+        public static StatisticsDto Statistics() => new(In(-3),
+            [
+                new("Bank Account", [new("Balance", "4,210,884,120 cr"), new("Current Assets", "9,801,221,004 cr"), new("Ships Owned", "18")]),
+                new("Combat", [new("Bounties Claimed", "4,122"), new("Bounty Hunting Profit", "812,004,221 cr")]),
+                new("Exploration", [new("Systems Visited", "11,204"), new("Greatest Distance From Start", "65,279.35 ly")]),
+                new("Trading", [new("Markets Traded With", "211"), new("Market Profits", "2,410,998,120 cr")]),
+            ]);
+
         // ---------------------------------------------------------------- exploration
         public static ExplorationDto Exploration()
         {

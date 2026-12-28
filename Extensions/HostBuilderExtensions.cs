@@ -135,6 +135,7 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton(provider => new CAPIService(provider.GetRequiredService<OAuthService>(), basePath));
             services.AddSingleton<BindingsManagerService>();
             services.AddSingleton<WebSnapshotBuilder>();
+            services.AddSingleton<WebCommanderLogs>();
             services.AddSingleton<WebServerService>();
             services.AddSingleton<BuildLinkService>();
         }

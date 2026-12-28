@@ -150,6 +150,7 @@
             nav .navopts {
                 margin-left: auto;
                 display: flex;
+                flex-wrap: wrap;
                 gap: .75rem;
                 align-items: center
             }
@@ -471,6 +472,57 @@
             color: var(--ex-bio-analysed)
         }
 
+        /* ---------- commander logs ---------- */
+        .tiles {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(11rem,100%),1fr));
+            gap: .75rem;
+            margin: .75rem 0
+        }
+
+            .tiles .card {
+                margin: 0;
+                color: var(--dim);
+                font-size: .85rem;
+                overflow-wrap: anywhere
+            }
+
+            .tiles b {
+                display: block;
+                color: var(--text);
+                font-size: 1.35rem;
+                font-weight: 600
+            }
+
+        /* As many columns as fit. Short lists fill the gaps under each other. */
+        .groups {
+            columns: 19rem;
+            column-gap: .75rem
+        }
+
+            .groups .card {
+                break-inside: avoid
+            }
+
+        .line {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: .15rem 0;
+            color: var(--dim)
+        }
+
+            .line b {
+                color: var(--text);
+                font-weight: 500;
+                text-align: right
+            }
+
+        .child {
+            padding-left: 1.25rem;
+            color: var(--dim)
+        }
+
         h2 {
             font-size: 1.05rem;
             margin: 1.25rem 0 .5rem;
@@ -495,6 +547,8 @@ const tabs = [
           {id:"colonisation",label:"Colonisation",     url:()=>"/api/colonisation",render:renderColonisation},
           {id:"bgs",        label:"BGS",               url:()=>"/api/bgs?tick="+encodeURIComponent(ui.bgsTick||"")+"&all="+(ui.bgsAll?1:0), render:renderBgs},
           {id:"exploration",label:"Exploration",       url:()=>"/api/exploration", render:renderExploration},
+          {id:"session",    label:"Session",           url:()=>"/api/session",    render:renderSession},
+          {id:"statistics", label:"Statistics",        url:()=>"/api/statistics", render:renderStatistics},
 ];
 // Font choices. v is the CSS font-family, which must match an @font-face above (or be a system font).
 // The first entry is the default and must match --font in :root.
@@ -720,6 +774,36 @@ function renderExploration(d){
           out.push(h("h2",null,`Unsold cartographic data (${d.unsold.length})`));
           out.push(...(d.unsold.length? d.unsold.map(s=>sysCard(s,"eu")) : [empty("Nothing unsold")]));
           return out;
+}
+
+/* ---------- Commander logs ---------- */
+const some = n => n? num(n) : "";   // nothing instead of a column of zeros
+function groupCards(gs){
+          return h("div",{class:"groups"},gs.map(g=>h("div",{class:"card"},h("h3",null,g.name),
+            g.lines.map(l=>h("div",{class:"line"},h("span",null,l.name),h("b",null,l.value))))));
+}
+function renderSession(d){
+          if (!d.tiles.length) return [empty("No session to show yet")];
+          const out = [ h("div",{class:"dim"},d.summary),
+            h("div",{class:"tiles"},d.tiles.map(t=>h("div",{class:"card"},t.name,h("b",null,t.value),t.note))) ];
+          if (d.kills.length)
+            out.push(h("div",{class:"card"},h("h3",null,"Kills"),
+              table([{t:"Type"},{t:"NPCs",n:1},{t:"Players",n:1},{t:"Total",n:1},{t:"Reward (cr)",n:1}],
+                d.kills.map(k=>[k.isChild? h("span",{class:"child"},k.name) : k.name,some(k.npcs),some(k.players),num(k.total),some(k.reward)]))));
+          if (d.thargoids.length)
+            out.push(h("div",{class:"card"},h("h3",null,"Thargoid kills"),
+              table([{t:"Type"},{t:"Kills",n:1},{t:"Bonds (cr)",n:1}], d.thargoids.map(k=>[k.name,num(k.kills),num(k.reward)]))));
+          if (d.trades.length)
+            out.push(h("div",{class:"card"},h("h3",null,"Trade"),
+              table([{t:"Commodity"},{t:"Station"},{t:"System"},{t:"Bought (t)",n:1},{t:"Spent (cr)",n:1},{t:"Sold (t)",n:1},{t:"Earned (cr)",n:1},{t:"Profit (cr)",n:1}],
+                d.trades.map(t=>[t.commodity,t.station,t.systemName,some(t.bought),some(t.spent),some(t.sold),some(t.earned),some(t.profit)]))));
+          out.push(groupCards(d.groups));
+          return out;
+}
+function renderStatistics(d){
+          if (!d.groups.length) return [empty("The game has not written any statistics yet")];
+          return [ h("div",{class:"dim",style:"margin-bottom:.75rem"},`From the last login, ${utc(d.time).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})}. The game only updates these when you log in.`),
+            groupCards(d.groups) ];
 }
 
 /* ---------- scroll handling for panes ---------- */

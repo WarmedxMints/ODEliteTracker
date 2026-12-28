@@ -1,4 +1,7 @@
-﻿namespace ODEliteTracker.WebServer
+﻿using ODEliteTracker.Models.CommanderLogs;
+using ODEliteTracker.Models.Exploration.Statistics;
+
+namespace ODEliteTracker.WebServer
 {
     // Plain read-only snapshots. Built on the UI thread, then serialised on the web thread.
 
@@ -33,4 +36,9 @@
     public sealed record BodyDto(string Name, double DistanceLs, long Value, string State, string Kind, int Bio, int Geo, string BioValueRange, string Status, bool WasMapped, bool HighValueExo, List<OrganicDto> Organics);
     public sealed record ExplorationSystemDto(string Name, ulong Address, int UnsoldBodies, long CartoValue, long ExoValue, bool KnownToApi, List<BodyDto> Bodies);
     public sealed record ExplorationDto(long CartoTotal, long CarrierCartoTotal, long ExoTotal, ExplorationSystemDto? Current, List<ExplorationSystemDto> Unsold);
+
+    // ---------- Commander logs ----------
+    public sealed record SessionDto(string Summary, IReadOnlyList<StatisticTile> Tiles, IReadOnlyList<SessionKillRow> Kills, IReadOnlyList<SessionThargoidRow> Thargoids, IReadOnlyList<SessionTradeRow> Trades, IReadOnlyList<LogGroup> Groups);
+    /// <param name="Time">When the game wrote them, or null if it never has.</param>
+    public sealed record StatisticsDto(DateTime? Time, IReadOnlyList<LogGroup> Groups);
 }

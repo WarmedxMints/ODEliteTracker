@@ -4,6 +4,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:buttons="clr-namespace:ODEliteTracker.Controls.Buttons"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
              xmlns:controls="clr-namespace:ODEliteTracker.Controls"
@@ -1198,14 +1199,17 @@
                         </Button>
                     </StackPanel>
                 </DockPanel>
-                <Button Content="{loc:Text 'Web Site and Guides'}"
-                        Grid.Row="2"
-                        Command="{Binding OpenUrlCommand}"
-                        CommandParameter="https://odelitetracker.github.io/"
-                        ToolTip="odelitetracker.github.io"
-                        Style="{DynamicResource EliteStyleButton}"
-                        Height="34"
-                        Margin="15 0 15 5" />
+                <StackPanel Grid.Row="2">
+                    <Button Content="{loc:Text 'Web Site and Guides'}"
+                            Command="{Binding OpenUrlCommand}"
+                            CommandParameter="https://odelitetracker.github.io/"
+                            ToolTip="odelitetracker.github.io"
+                            Style="{DynamicResource EliteStyleButton}"
+                            Height="34"
+                            Margin="15 0 15 5" />
+                    <buttons:DiscordLink HorizontalAlignment="Center"
+                                         Margin="0 5 0 5" />
+                </StackPanel>
             </Grid>
         </Border>
     </Grid>

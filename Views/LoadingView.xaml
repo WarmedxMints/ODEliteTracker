@@ -6,6 +6,7 @@
              xmlns:local="clr-namespace:ODEliteTracker.Views"
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
              xmlns:controls="clr-namespace:ODEliteTracker.Controls"
+             xmlns:buttons="clr-namespace:ODEliteTracker.Controls.Buttons"
              xmlns:progressBar="clr-namespace:ODEliteTracker.Controls.ProgressBars"
              xmlns:sys="clr-namespace:System;assembly=mscorlib"
              xmlns:converters="clr-namespace:ODEliteTracker.WPFConverters"
@@ -41,6 +42,14 @@
                        HorizontalAlignment="Center"
                        VerticalAlignment="Top"
                        Margin="16,12,16,0" />
+        <controls:OverrideIsEnabled HorizontalAlignment="Left"
+                                    VerticalAlignment="Bottom"
+                                    Grid.RowSpan="3">
+            <!--Discord's own blue, which can be seen on light and dark themes-->
+            <buttons:DiscordLink Foreground="{StaticResource ProgressBarForeground}"
+                                 LogoBrush="#5865F2"
+                                 Margin="20" />
+        </controls:OverrideIsEnabled>
         <controls:OverrideIsEnabled  HorizontalAlignment="Right"
                                      VerticalAlignment="Bottom"
                                      Grid.ColumnSpan="4"

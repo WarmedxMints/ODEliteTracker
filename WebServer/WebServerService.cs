@@ -33,6 +33,7 @@ namespace ODEliteTracker.WebServer
         // the per-tab stores are created on demand the first time a browser requests that tab.
         // They are singletons so there is nothing to release when the server is turned off again.
         private WebSnapshotBuilder snapshots = null!;
+        private WebCommanderLogs commanderLogs = null!;
 
 #if DEBUG
         /// <summary>
@@ -270,6 +271,7 @@ namespace ODEliteTracker.WebServer
                 return;
 
             var dispatcher = System.Windows.Application.Current.Dispatcher;
+            commanderLogs = await dispatcher.InvokeAsync(() => services.GetRequiredService<WebCommanderLogs>());
 
             // At launch (UiEnabled is false) the app is already on its own loading screen and the stores are
             // simply added to that load. Using the loading view again here would restore a stale view and leave it stuck.
@@ -368,6 +370,8 @@ namespace ODEliteTracker.WebServer
                 web.MapGet("/api/trade", ctx => ServeJsonAsync(ctx, "trade", WebTestData.Trade));
                 web.MapGet("/api/colonisation", ctx => ServeJsonAsync(ctx, "colonisation", WebTestData.Colonisation));
                 web.MapGet("/api/exploration", ctx => ServeJsonAsync(ctx, "exploration", WebTestData.Exploration));
+                web.MapGet("/api/session", ctx => ServeJsonAsync(ctx, "session", WebTestData.Session));
+                web.MapGet("/api/statistics", ctx => ServeJsonAsync(ctx, "statistics", WebTestData.Statistics));
                 web.MapGet("/api/bgs", ctx =>
                 {
                     string? tick = ctx.Request.Query["tick"];
@@ -382,6 +386,8 @@ namespace ODEliteTracker.WebServer
             web.MapGet("/api/trade", ctx => ServeJsonAsync(ctx, "trade", snapshots.Trade));
             web.MapGet("/api/colonisation", ctx => ServeJsonAsync(ctx, "colonisation", snapshots.Colonisation));
             web.MapGet("/api/exploration", ctx => ServeJsonAsync(ctx, "exploration", snapshots.Exploration));
+            web.MapGet("/api/session", ctx => ServeJsonAsync(ctx, "session", commanderLogs.SessionAsync));
+            web.MapGet("/api/statistics", ctx => ServeJsonAsync(ctx, "statistics", commanderLogs.StatisticsAsync));
             web.MapGet("/api/bgs", ctx =>
             {
                 string? tick = ctx.Request.Query["tick"];
@@ -472,7 +478,10 @@ namespace ODEliteTracker.WebServer
             return ms.ToArray();
         }
 
-        private async Task ServeJsonAsync(HttpContext ctx, string cacheKey, Func<object?> build)
+        private Task ServeJsonAsync(HttpContext ctx, string cacheKey, Func<object?> build) =>
+            ServeJsonAsync(ctx, cacheKey, () => Task.FromResult(build()));
+
+        private async Task ServeJsonAsync(HttpContext ctx, string cacheKey, Func<Task<object?>> build)
         {
             var entry = await GetOrBuildAsync(cacheKey, build);
             if (entry is null)
@@ -498,7 +507,7 @@ namespace ODEliteTracker.WebServer
         /// Snapshots are built on the WPF UI thread, the same thread the view models read the stores on.
         /// Results are cached briefly so several browsers polling together cost one build.
         /// </summary>
-        private async Task<CacheEntry?> GetOrBuildAsync(string key, Func<object?> build)
+        private async Task<CacheEntry?> GetOrBuildAsync(string key, Func<Task<object?>> build)
         {
             lock (cache)
             {
@@ -522,7 +531,7 @@ namespace ODEliteTracker.WebServer
                 object? snapshot;
                 try
                 {
-                    snapshot = await dispatcher.InvokeAsync(build, DispatcherPriority.Background);
+                    snapshot = await await dispatcher.InvokeAsync(build, DispatcherPriority.Background);
                 }
                 catch (Exception ex)
                 {

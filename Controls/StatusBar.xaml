@@ -113,6 +113,9 @@
             <Button.ContextMenu>
                 <ContextMenu HasDropShadow="False"
                              Placement="Top">
+                    <MenuItem Header="{loc:Text 'Open In Ship Editor'}"
+                              Command="{Binding OpenShipEditorCommand}"
+                              Style="{DynamicResource EliteContextMenuItemStyle}" />
                     <MenuItem Header="{loc:Text 'Open On EDSY'}"
                               Command="{Binding OpenShipyardFromEnumCommand}"
                               CommandParameter="{x:Static models:ShipyardWebSite.EDSY}"

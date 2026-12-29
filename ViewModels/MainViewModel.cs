@@ -39,7 +39,8 @@ namespace ODEliteTracker.ViewModels
                                       PopOutService popOutService,
                                       AdditionalWindowService additionalWindowService,
                                       OdExplorerImportService odExplorer,
-                                      JournalRescanService rescanService)
+                                      JournalRescanService rescanService,
+                                      Func<BuildLinkService> getBuildLinks)
         {
             navigationService = oDNavigationService;
             navigationService.ButtonAdded += NavigationService_ButtonAdded;
@@ -56,6 +57,7 @@ namespace ODEliteTracker.ViewModels
             this.additionalWindowService = additionalWindowService;
             this.odExplorer = odExplorer;
             this.rescanService = rescanService;
+            this.getBuildLinks = getBuildLinks;
             this.sharedData.StoreLive += OnStoreLive;
             this.sharedData.CurrentSystemChanged += OnCurrentSystemChanged;
             this.sharedData.CurrentBody_StationChanged += OnCurrentBody_StationChanged;
@@ -72,6 +74,7 @@ namespace ODEliteTracker.ViewModels
             OpenSystemFromEnumCommand = new ODRelayCommand<SystemWebSite>(OpenSystemFromEnum);
             OpenStationFromEnumCommand = new ODRelayCommand<SystemWebSite>(OpenStationFromEnum);
             OpenShipyardFromEnumCommand = new ODRelayCommand<ShipyardWebSite>(OpenShipyardFromEnum);
+            OpenShipEditorCommand = new ODRelayCommand(OnOpenShipEditor);
             CopyToClipboardCommand = new ODRelayCommand<string?>(CopyToClipboard);
         }
 
@@ -79,6 +82,7 @@ namespace ODEliteTracker.ViewModels
         private readonly NavigationService navigationService;
         private readonly OdExplorerImportService odExplorer;
         private readonly JournalRescanService rescanService;
+        private readonly Func<BuildLinkService> getBuildLinks;
         private readonly IManageJournalEvents journalManager;
         private readonly SharedDataStore sharedData;
         private readonly NotificationService notificationService;
@@ -192,6 +196,7 @@ namespace ODEliteTracker.ViewModels
         public ICommand OpenStationFromEnumCommand { get; }
         public ICommand OpenShipyardCommand { get; }
         public ICommand OpenShipyardFromEnumCommand { get; }
+        public ICommand OpenShipEditorCommand { get; }
         public ICommand OpenSystemFromEnumCommand { get; }
         public ICommand CopyToClipboardCommand { get; }
 
@@ -205,6 +210,12 @@ namespace ODEliteTracker.ViewModels
             if (sharedData.CurrentShipInfo == null)
                 return;
             sharedData.CurrentShipInfo.OpenShipyard(site);
+        }
+
+        private void OnOpenShipEditor(object? obj)
+        {
+            if (sharedData.CurrentShipInfo is { } ship)
+                getBuildLinks().OpenShip(ship);
         }
 
         private void OnOpenStationCommand(object? obj)

@@ -92,6 +92,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
 
         internal override bool WarnAboutScoop => apiParameters.UseSupercharge;
         internal override bool WarnAboutAFMU => apiParameters.UseSupercharge;
+        internal override bool UsesShip => true;
 
         internal override void LoadFromSave(SpanshAPISave saveData)
         {

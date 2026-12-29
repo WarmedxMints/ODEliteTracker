@@ -139,6 +139,8 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton<WebCommanderLogs>();
             services.AddSingleton<WebServerService>();
             services.AddSingleton<BuildLinkService>();
+            //It needs the main view model, which needs it for the status bar
+            services.AddSingleton<Func<BuildLinkService>>(provider => provider.GetRequiredService<BuildLinkService>);
             services.AddSingleton(_ => new ShareLinkClient($"ODEliteTracker/{App.AppVersion}"));
             services.AddSingleton<ShortLinkService>();
         }

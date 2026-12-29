@@ -89,6 +89,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
                 OnPropertyChanged(nameof(WarnAboutScoop));
                 OnPropertyChanged(nameof(WarnAboutAFMU));
                 OnPropertyChanged(nameof(WarnAboutDSS));
+                OnPropertyChanged(nameof(RouteShip));
+                OnPropertyChanged(nameof(WarnAboutShip));
             }
         }
 
@@ -125,6 +127,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
                 OnPropertyChanged(nameof(WarnAboutScoop));
                 OnPropertyChanged(nameof(WarnAboutAFMU));
                 OnPropertyChanged(nameof(WarnAboutDSS));
+                OnPropertyChanged(nameof(RouteShip));
+                OnPropertyChanged(nameof(WarnAboutShip));
             }
         }
         private int SelectedShipId
@@ -132,7 +136,13 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh
             get => settingsStore.SpanshRouteSettings.GetSelectedShipID(settingsStore.SelectedCommanderID);
             set => settingsStore.SpanshRouteSettings.SetSelectedShipID(settingsStore.SelectedCommanderID, value);
         }
-        public bool ShowWarning => WarnAboutScoop || WarnAboutAFMU || WarnAboutDSS;
+        public bool ShowWarning => WarnAboutScoop || WarnAboutAFMU || WarnAboutDSS || WarnAboutShip;
+        /// <summary>The ship a route is for, if the route depends on it.</summary>
+        public string RouteShip => SelectedShip is { } ship && CurrentApiArgs.UsesShip
+            ? Loc.Format($"Ship: {(ship.Name == ship.ShipType ? ship.Name : $"{ship.Name} ({ship.ShipType})")}")
+            : string.Empty;
+        /// <summary>The route is for one of their other ships.</summary>
+        public bool WarnAboutShip => CurrentApiArgs.UsesShip && SelectedShip is { } ship && sharedDataStore.CurrentShipInfo is { } current && ship.ShipId != current.ShipId;
         public bool WarnAboutScoop
         {
             get

@@ -1,6 +1,7 @@
 ﻿using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Colonisation.Planner;
 using ODEliteTracker.Models.Engineering;
+using ODEliteTracker.Models.Ship;
 using ODEliteTracker.ViewModels;
 using ODEliteTracker.Views.Dialogs;
 using ODMVVM.Helpers;
@@ -11,7 +12,7 @@ using System.Windows;
 
 namespace ODEliteTracker.Services
 {
-    /// <summary>Adds builds from links on websites to the ship editor, a wishlist or both, and colony plans to the planner. Any website can have one, so it always asks first.</summary>
+    /// <summary>Opens ships in the ship editor. Also adds builds from links on websites to it, a wishlist or both, and colony plans to the planner. Any website can have one, so it always asks first.</summary>
     public sealed class BuildLinkService(MainViewModel main, NavigationService navigation, ISharedInstancePool pool, ShortLinkService shortLinks)
     {
         private static string Title => Loc.Get("Import Build");
@@ -142,18 +143,45 @@ namespace ODEliteTracker.Services
             }
         }
 
+        /// <summary>Opens a copy of one of the commander's ships in the ship editor.</summary>
+        public void OpenShip(ShipInfo ship)
+        {
+            if (main.UiEnabled)
+                OpenEngineering(EngineeringViewModel.ShipEditorTab, x => x.ShipEditor.Open(ship));
+        }
+
         private void AddBuild(string newLink, BuildDestination destination)
+        {
+            var tab = destination.HasFlag(BuildDestination.ShipEditor) ? EngineeringViewModel.ShipEditorTab : EngineeringViewModel.WishlistTab;
+
+            OpenEngineering(tab, engineering =>
+            {
+                var messages = new List<string?>();
+
+                if (destination.HasFlag(BuildDestination.ShipEditor))
+                    messages.Add(engineering.ShipEditor.Import(newLink));
+
+                if (destination.HasFlag(BuildDestination.Wishlist))
+                    messages.Add(engineering.Import(newLink));
+
+                if (string.Join("\n\n", messages.Where(x => x != null).Distinct()) is { Length: > 0 } message)
+                    Show(message);
+            });
+        }
+
+        /// <param name="onOpen">Runs once the commander's ships have loaded.</param>
+        private void OpenEngineering(int tab, Action<EngineeringViewModel> onOpen)
         {
             //The same one that the view uses
             var lease = pool.Acquire<EngineeringViewModel>();
             var engineering = lease.Instance;
 
             navigation.NavigateTo<EngineeringViewModel>();
-            engineering.SelectedTab = destination.HasFlag(BuildDestination.ShipEditor) ? EngineeringViewModel.ShipEditorTab : EngineeringViewModel.WishlistTab;
+            engineering.SelectedTab = tab;
 
             if (engineering.IsLive)
             {
-                Add();
+                Run();
                 return;
             }
 
@@ -166,23 +194,19 @@ namespace ODEliteTracker.Services
 
                 engineering.ModelLive.Unsubscribe(OnLive);
                 //It says that it is live just before loading the commander's ships
-                Application.Current.Dispatcher.BeginInvoke(Add);
+                Application.Current.Dispatcher.BeginInvoke(Run);
             }
 
-            void Add()
+            void Run()
             {
-                var messages = new List<string?>();
-
-                if (destination.HasFlag(BuildDestination.ShipEditor))
-                    messages.Add(engineering.ShipEditor.Import(newLink));
-
-                if (destination.HasFlag(BuildDestination.Wishlist))
-                    messages.Add(engineering.Import(newLink));
-
-                lease.Dispose();
-
-                if (string.Join("\n\n", messages.Where(x => x != null).Distinct()) is { Length: > 0 } message)
-                    Show(message);
+                try
+                {
+                    onOpen(engineering);
+                }
+                finally
+                {
+                    lease.Dispose();
+                }
             }
         }
 

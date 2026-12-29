@@ -57,6 +57,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Spansh.Api
         internal virtual bool WarnAboutScoop => false;
         internal virtual bool WarnAboutAFMU => false;
         internal virtual bool WarnAboutDSS => false;
+        /// <summary>The route is worked out from the build of the selected ship.</summary>
+        internal virtual bool UsesShip => false;
         public virtual string ButtonText => Loc.Get("Apply Ship Stats");
         internal virtual SpanshRouteTypeComboBox RouteTypeBox()
         {

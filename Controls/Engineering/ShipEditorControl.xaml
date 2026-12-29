@@ -605,7 +605,7 @@
                         </Style.Triggers>
                     </Style>
                 </Border.Style>
-                <StackPanel>
+                <StackPanel Grid.IsSharedSizeScope="True">
                     <DockPanel Margin="0,8,0,0">
                         <Button DockPanel.Dock="Right"
                                 Content="{loc:Text 'Import Build'}"
@@ -614,10 +614,16 @@
                                 ToolTip="{loc:Text 'Adds a build you have copied: a share code, or the SLEF export from EDSY or Coriolis'}"
                                 Command="{Binding ImportCommand}"
                                 Style="{DynamicResource EliteStyleButton}" />
-                        <TextBlock Text="{loc:Text 'Start from'}"
-                                   MinWidth="85"
-                                   Margin="3,0,0,0"
-                                   VerticalAlignment="Center" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"
+                                                  MinWidth="88"
+                                                  SharedSizeGroup="ShipLabel" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Text 'Start from'}"
+                                       Margin="3,0,5,0"
+                                       VerticalAlignment="Center" />
+                        </Grid>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition />
@@ -698,10 +704,16 @@
                                 ToolTip="{loc:Text 'Copies it, to try something else'}"
                                 Command="{Binding DuplicateCommand}"
                                 Style="{DynamicResource EliteStyleButton}" />
-                        <TextBlock Text="{loc:Text 'Editing'}"
-                                   Width="85"
-                                   Margin="3,0,0,0"
-                                   VerticalAlignment="Center" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"
+                                                  MinWidth="88"
+                                                  SharedSizeGroup="ShipLabel" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Text 'Editing'}"
+                                       Margin="3,0,5,0"
+                                       VerticalAlignment="Center" />
+                        </Grid>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition />
@@ -745,15 +757,23 @@
             </TextBlock>
 
             <DockPanel Grid.Row="2"
+                       Grid.IsSharedSizeScope="True"
                        Visibility="{Binding HasShip, Converter={StaticResource BoolToVis}}">
                 <DockPanel DockPanel.Dock="Top"
                            x:Name="PipsRow"
                            Margin="3,8,0,0"
                            Visibility="{Binding ShowPips, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="{loc:Text 'Pips'}"
-                               Width="95"
-                               VerticalAlignment="Center"
-                               Foreground="{DynamicResource Header}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"
+                                              MinWidth="95"
+                                              SharedSizeGroup="StatLabel" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{loc:Text 'Pips'}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,0"
+                                   Foreground="{DynamicResource Header}" />
+                    </Grid>
                     <WrapPanel>
                         <ItemsControl ItemsSource="{Binding Pips.Systems}"
                                       ItemTemplate="{StaticResource PipSystem}"
@@ -782,9 +802,16 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <DockPanel>
-                                    <TextBlock Text="{Binding Name}"
-                                               Width="95"
-                                               Foreground="{DynamicResource Header}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"
+                                                              MinWidth="95"
+                                                              SharedSizeGroup="StatLabel" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Name}"
+                                                   Margin="0,0,8,0"
+                                                   Foreground="{DynamicResource Header}" />
+                                    </Grid>
                                     <ItemsControl ItemsSource="{Binding Stats}"
                                                   Focusable="False">
                                         <ItemsControl.ItemsPanel>
@@ -829,7 +856,8 @@
                                   ToolTip="{Binding Tip}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"
-                                                      MinWidth="95" />
+                                                      MinWidth="95"
+                                                      SharedSizeGroup="StatLabel" />
                                     <ColumnDefinition />
                                     <ColumnDefinition Width="Auto"
                                                       MinWidth="130" />
@@ -838,6 +866,7 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="{Binding Name}"
                                            Opacity="0.7"
+                                           Margin="0,0,8,0"
                                            VerticalAlignment="Center" />
                                 <engineeringcontrols:PowerBar Grid.Column="1"
                                                               Height="16"

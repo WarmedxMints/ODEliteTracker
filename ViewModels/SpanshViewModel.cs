@@ -17,10 +17,12 @@ namespace ODEliteTracker.ViewModels
         }
 
         public ICommand OpenPopOut { get; }
+        public ICommand OpenShipEditorCommand { get; }
         public SpanshViewModel(SpanshRouteStore spanshStore,
                                ISharedInstancePool pool,
                                SpanshAPIController apiController,
                                PopOutService popOutService,
+                               BuildLinkService buildLinks,
                                SettingsStore settings)
         {
             this.spanshStore = spanshStore;
@@ -31,6 +33,7 @@ namespace ODEliteTracker.ViewModels
             this.spanshStore.StoreLive += OnCSVStoreLive;
 
             OpenPopOut = new ODRelayCommand<Type>(OnOpenPopOut);
+            OpenShipEditorCommand = new ODRelayCommand(_ => buildLinks.OpenShip(ApiController.SelectedShip!.ShipInfo), _ => ApiController.SelectedShip != null);
 
             if (this.spanshStore.IsLive)
                 OnCSVStoreLive(this.spanshStore, true);

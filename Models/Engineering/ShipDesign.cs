@@ -411,6 +411,17 @@ namespace ODEliteTracker.Models.Engineering
             Modules = [.. Modules.OrderBy(x => order.GetValueOrDefault(x.Slot, int.MaxValue))];
         }
 
+        /// <summary>Whether everything but the name is the same.</summary>
+        public bool IsSameBuild(ShipDesign other)
+        {
+            if (Ship != other.Ship || ShipId != other.ShipId)
+                return false;
+
+            var copy = Copy();
+            copy.Name = other.Name;
+            return JsonConvert.SerializeObject(copy) == JsonConvert.SerializeObject(other.Copy());
+        }
+
         public ShipDesign Copy() => JsonConvert.DeserializeObject<ShipDesign>(JsonConvert.SerializeObject(this))!;
 
         /// <summary>

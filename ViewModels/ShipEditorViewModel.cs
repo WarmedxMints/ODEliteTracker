@@ -24,18 +24,30 @@ namespace ODEliteTracker.ViewModels
     public sealed record ShipStatVM(string Name, string Value, string Change, bool IsBetter, string Tip);
 
     /// <summary>A line of figures in the ship editor.</summary>
-    public sealed record ShipStatGroupVM(string Name, IReadOnlyList<ShipStatVM> Stats)
+    public sealed record ShipStatGroupVM(ShipStatLines Line, IReadOnlyList<ShipStatVM> Stats)
     {
-        public ShipStatLines Line { get; } = Enum.Parse<ShipStatLines>(Name);
+        public string Name { get; } = GetName(Line);
         /// <summary>Moving pips changes some of them.</summary>
         public bool UsesPips => Line is ShipStatLines.Speed or ShipStatLines.Handling or ShipStatLines.Weapons or ShipStatLines.Shields;
+
+        internal static string GetName(ShipStatLines line) => line switch
+        {
+            ShipStatLines.Jump => Loc.Get("Jump"),
+            ShipStatLines.Speed => Loc.Get("Speed"),
+            ShipStatLines.Handling => Loc.Get("Handling"),
+            ShipStatLines.Weapons => Loc.Get("Weapons"),
+            ShipStatLines.Shields => Loc.Get("Shields"),
+            ShipStatLines.Armour => Loc.Get("Armour"),
+            ShipStatLines.Ship => Loc.Get("Ship"),
+            _ => string.Empty,
+        };
     }
 
     /// <summary>A line of figures to show or hide.</summary>
     public sealed class ShipStatLineVM(ShipStatLines line, Func<bool> get, Action<bool> set) : ODObservableObject
     {
         public ShipStatLines Line { get; } = line;
-        public string Name { get; } = line.ToString();
+        public string Name { get; } = ShipStatGroupVM.GetName(line);
 
         public bool IsShown
         {
@@ -449,6 +461,22 @@ namespace ODEliteTracker.ViewModels
                 Add(ShipDesign.Read(ship));
         }
 
+        /// <summary>Shows a copy of one of the commander's ships, which is the last one made if it hasn't been changed.</summary>
+        internal void Open(ShipInfo ship)
+        {
+            var design = ShipDesign.Read(ship);
+
+            if (designs.Ships.FindIndex(x => x.IsSameBuild(design)) is >= 0 and var index)
+            {
+                designs.Selected = index;
+                Save();
+                OnShipSelected();
+                return;
+            }
+
+            Add(design);
+        }
+
         private async void ImportFromClipboard()
         {
             string? text = null;
@@ -585,7 +613,7 @@ namespace ODEliteTracker.ViewModels
 
             allStats = stats == null || before == null || hull == null ? [] :
             [
-                new(Loc.Get("Jump"),
+                new(ShipStatLines.Jump,
                 [
                     Create(Loc.Get("Max jump"), x => x.MaxJump, "0.00", " ly", true, Loc.Get("With no cargo, and only the fuel for one jump. The game lists this one")),
                     Create(Loc.Get("Unladen jump"), x => x.UnladenJump, "0.00", " ly", true, Loc.Get("With no cargo and a full tank")),
@@ -593,7 +621,7 @@ namespace ODEliteTracker.ViewModels
                     Create(Loc.Get("Unladen range"), x => x.UnladenRange, "N0", " ly", true, Loc.Get("How far one tank goes with no cargo")),
                     Create(Loc.Get("Laden range"), x => x.LadenRange, "N0", " ly", true, Loc.Get("How far one tank goes with full cargo")),
                 ]),
-                new(Loc.Get("Speed"),
+                new(ShipStatLines.Speed,
                 [
                     Create(Loc.Get("Speed"), x => x.Speed.Speed, "N0", " m/s", true, Loc.Format($"With {Describe(pips.Engines)} to ENG, a full tank and no cargo. With 4 it is {stats.Speed.TopSpeed:N0} m/s, which is what outfitting shows")),
                     Create(Loc.Get("Boost"), x => x.Speed.Boost, "N0", " m/s", true, Loc.Get("With a full tank and no cargo, the same as outfitting. Pips don't change it")),
@@ -601,7 +629,7 @@ namespace ODEliteTracker.ViewModels
                     Create(Loc.Get("Laden boost"), x => x.Speed.LadenBoost, "N0", " m/s", true, Loc.Get("With a full tank and full cargo")),
                     CreateTime(Loc.Get("Boost every"), x => x.Speed.BoostInterval, "0.0", Loc.Format($"How often it can keep boosting with {Describe(pips.Engines)} to ENG")),
                 ]),
-                new(Loc.Get("Handling"),
+                new(ShipStatLines.Handling,
                 [
                     Create(Loc.Get("Pitch"), x => x.Speed.Pitch, "0.0", "\u00b0/s", true, Loc.Format($"How fast it turns up and down with {Describe(pips.Engines)} to ENG. With 4 it is {stats.Speed.TopPitch:0.0}\u00b0/s, which is what outfitting shows")),
                     Create(Loc.Get("Roll"), x => x.Speed.Roll, "0.0", "\u00b0/s", true, Loc.Get("With a full tank and no cargo. Pips don't change it")),
@@ -615,7 +643,7 @@ namespace ODEliteTracker.ViewModels
                         CreateTime(Loc.Get("Overheats in"), x => x.Heat.Overheats, "0.0", Loc.Format($"How long every weapon can fire before the heat reaches 100%, at full speed with {Describe(pips.Weapons)} to WEP, starting with a full capacitor. Weapons make up to 5 times more heat as it empties. Cooling from Thermal Vent isn't included"), isMoreBetter: true)
                     ],
                 ]),
-                .. stats.Weapons is not { } weapons ? Array.Empty<ShipStatGroupVM>() : [new(Loc.Get("Weapons"),
+                .. stats.Weapons is not { } weapons ? Array.Empty<ShipStatGroupVM>() : [new(ShipStatLines.Weapons,
                 [
                     Create(Loc.Get("Damage"), x => x.Weapons?.Burst ?? 0, "0.0", "/s", true, weapons.Burst - weapons.Listed > 0.05
                                     ? Loc.Format($"With every weapon firing, until they reload. Outfitting shows {weapons.Listed:0.0}, as it leaves out weapons that can be charged. Here they aren't charged first")
@@ -630,7 +658,7 @@ namespace ODEliteTracker.ViewModels
                     CreateTime(Loc.Get("WEP lasts"), x => x.Weapons?.Lasts, "0.0", Loc.Format($"How long every weapon can fire with {Describe(pips.Weapons)} to WEP, starting with a full capacitor"), Loc.Get("Always"), true),
                     Create(Loc.Get("WEP supply"), x => x.Weapons?.Supplied ?? 0, "N0", "%", true, Loc.Format($"How much of the energy they use is supplied with {Describe(pips.Weapons)} to WEP. Once the capacitor is empty, they can only fire this much of the time")),
                 ])],
-                new(Loc.Get("Shields"),
+                new(ShipStatLines.Shields,
                 [
                     Create(Loc.Get("Strength"), x => x.Shields.Strength, "N0", " MJ", true, Loc.Get("Without any pips, the same as outfitting")),
                     Create(Loc.Format($"With pips ({stats.ShieldReduction:0.#}%)"), x => x.Shields.Strength / (1 - x.ShieldReduction / 100), "N0", " MJ", true, pips.Systems == 1
@@ -643,7 +671,7 @@ namespace ODEliteTracker.ViewModels
                     CreateTime(Loc.Get("Recharge"), x => x.ShieldRecharge, null, Loc.Format($"How long they take to go from half to full strength, with {Describe(pips.Systems)} to SYS and a full capacitor")),
                     .. stats.ShieldCells > 0 ? [Create(Loc.Get("Shield cells"), x => x.ShieldCells, "N0", " MJ", true, Loc.Get("How much all of its shield cells add, if every one of them is used"))] : Array.Empty<ShipStatVM>(),
                 ]),
-                new(Loc.Get("Armour"),
+                new(ShipStatLines.Armour,
                 [
                     Create(Loc.Get("Strength"), x => x.Armour.Strength, "N0", string.Empty, true, Loc.Get("From the hull, its armour and any hull reinforcements")),
                     CreateDefence(Loc.Get("Kinetic"), x => x.Armour, x => x.Kinetic, string.Empty),
@@ -654,7 +682,7 @@ namespace ODEliteTracker.ViewModels
                     Create(Loc.Get("Module armour"), x => x.ModuleArmour, "N0", string.Empty, true, Loc.Get("How much damage its module reinforcements can take")),
                     Create(Loc.Get("Module protection"), x => x.ModuleProtection, "N0", "%", true, Loc.Get("How much of the damage to other modules goes to its module reinforcements instead")),
                 ]),
-                new(Loc.Get("Ship"),
+                new(ShipStatLines.Ship,
                 [
                     Create(Loc.Get("Cargo"), x => x.Cargo, "N0", " t", true, Loc.Get("All of its cargo racks")),
                     Create(Loc.Get("Fuel"), x => x.Fuel, "N0", " t", true, Loc.Get("All of its fuel tanks")),

@@ -462,13 +462,19 @@ namespace ODEliteTracker.ViewModels
                 return;
 
             settings.SetOdExplorerImportOffered(true);
+            await RunWhileStopped(() => ImportFromOdExplorer(window, contents));
+        }
+
+        /// <summary>Shows the loading view and stops reading journals while the database is worked on, then loads the commander again.</summary>
+        private async Task RunWhileStopped(Func<Task> work)
+        {
             popOutService.CloseViews(settings.SelectedCommanderID);
             additionalWindowService.CloseWindows();
             UiEnabled = false;
             navigationService.NavigateTo<LoadingViewModel>();
             try
             {
-                await ((JournalManager)journalManager).ImportJournals(() => ImportFromOdExplorer(window, contents)).ConfigureAwait(true);
+                await ((JournalManager)journalManager).RunWhileStopped(work).ConfigureAwait(true);
             }
             finally
             {
@@ -514,8 +520,7 @@ namespace ODEliteTracker.ViewModels
 
         private void AskToDelete(Window? window, string message, long size)
         {
-            var megabytes = size / 1_000_000d;
-            var text = megabytes >= 1000 ? $"{megabytes / 1000:N1} GB" : $"{megabytes:N0} MB";
+            var text = SizeText(size);
 
             if (ODDialogService.ShowWithOwner(window, Loc.Get("Delete OD Explorer's database?"),
                 message + "\n\n" + Loc.Format($"Its database is no longer needed. Do you want to delete it, to free up {text}?\n\nThis can't be undone. Journals that are no longer in your journal folder would then only be kept here, and Reset Database would delete them for good."),
@@ -549,6 +554,53 @@ namespace ODEliteTracker.ViewModels
                 return;
             loading.StatusText = text;
             loading.Percentage = percentage;
+        }
+        #endregion
+
+        #region Compact Database
+        private static string SizeText(long bytes)
+        {
+            var megabytes = bytes / 1_000_000d;
+            return megabytes >= 1000 ? $"{megabytes / 1000:N1} GB" : $"{megabytes:N0} MB";
+        }
+
+        /// <summary>For the button in Settings.</summary>
+        public async Task CompactDatabase(Window? window)
+        {
+            var provider = (ODEliteTrackerDatabaseProvider)databaseProvider;
+            var title = Loc.Get("Compact Database");
+            var estimate = await provider.GetCompactEstimate();
+            var size = SizeText(estimate.Size);
+            var saving = SizeText(estimate.Saving);
+            var needed = SizeText(estimate.Needed);
+
+            if (!estimate.IsWorthDoing)
+            {
+                ODDialogService.ShowWithOwner(window, title, Loc.Format($"The database is {size}. There is nothing worth saving at the moment."));
+                return;
+            }
+
+            if (!estimate.HasRoom)
+            {
+                ODDialogService.ShowWithOwner(window, title, Loc.Format($"The database is {size}, and compacting it could save about {saving}.\n\nIt needs {needed} of free disk space while it works, and there isn't enough."));
+                return;
+            }
+
+            if (ODDialogService.ShowWithOwner(window, title,
+                Loc.Format($"The database is {size}, and compacting it could save about {saving}.\n\nIt can take a few minutes, and needs {needed} of free disk space while it works. You can't use the app until it has finished."),
+                MessageBoxButton.YesNo, Loc.Get("Compact"), Loc.Get("Cancel")) != MessageBoxResult.Yes)
+                return;
+
+            long? result = null;
+            await RunWhileStopped(async () =>
+            {
+                SetLoadingStatus(Loc.Get("Compacting the database..."), 0);
+                result = await provider.CompactAsync();
+            });
+
+            ODDialogService.ShowWithOwner(window, title, result is { } now
+                ? Loc.Format($"The database is now {SizeText(now)}. It was {size}.")
+                : Loc.Get("The database couldn't be compacted, and has been left as it was. The app log has more details."));
         }
         #endregion
 

@@ -75,6 +75,7 @@ namespace ODEliteTracker.ViewModels
             SaveCommanderChanges = new ODAsyncRelayCommand(OnSaveCommanderChanges, () => JournalCommanderViews.Any(x => x.HasUnsavedChanges));
             ReadNewDirectoryCommand = new ODAsyncRelayCommand(OnReadNewDirectory);
             OdExplorerCommand = new ODAsyncRelayCommand<Window?>(OnOdExplorer);
+            CompactDatabaseCommand = new ODAsyncRelayCommand<Window?>(mainViewModel.CompactDatabase);
             DeleteCommander = new ODAsyncRelayCommand<Window?>(OnDeleteCommander, (_) => SelectedCommander?.Id != settings.SelectedCommanderID);
             ResetDataBaseCommand = new ODAsyncRelayCommand<Window?>(OnResetDataBase);
             CAPIButtonCommand = new ODAsyncRelayCommand(OnCAPIButtonPressed, () => CAPISate is not (State.AwaitingCallback or State.Cooldown));
@@ -409,6 +410,7 @@ namespace ODEliteTracker.ViewModels
         public ICommand DeleteCommander { get; }
         public ICommand ReadNewDirectoryCommand { get; }
         public ICommand OdExplorerCommand { get; }
+        public ICommand CompactDatabaseCommand { get; }
         public bool HasOdExplorer => odExplorer.Exists;
         public ICommand ResetDataBaseCommand { get; }
         public ICommand CAPIButtonCommand { get; }

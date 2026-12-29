@@ -1982,57 +1982,7 @@ namespace ODEliteTracker.Database
             await using var context = _contextFactory.CreateDbContext();
             context.Database.SetCommandTimeout(0);
 
-            // Delete noisy events (100% parameterized via EF Core)
-            progress?.Report(new ShutdownProgress(35, "Cleaning up noisy journal events..."));
-            if (IgnoredEventTypes.Count > 0)
-            {
-                await context.JournalEntries
-                    .Where(x => IgnoredEventTypes.Contains(x.EventTypeId))
-                    .ExecuteDeleteAsync(ct);
-            }
-
-            // Deduplicate snapshot events (keeps latest per Commander + EventType)
-            progress?.Report(new ShutdownProgress(42, "Deduplicating journal snapshots..."));
-            if (SnapshotEventTypes.Count > 0)
-            {
-                var snapshotList = SnapshotEventTypes.ToList();
-                var paramNames = string.Join(", ", snapshotList.Select((_, i) => $"@p{i}"));
-                var parameters = snapshotList
-                    .Select((id, i) => new Microsoft.Data.Sqlite.SqliteParameter($"@p{i}", id))
-                    .Cast<object>()
-                    .ToArray();
-
-                string snapshotSql = $"""
-                    DELETE FROM "JournalEntries"
-                    WHERE rowid IN (
-                        SELECT rowid
-                        FROM (
-                            SELECT rowid,
-                                   ROW_NUMBER() OVER (
-                                       PARTITION BY CommanderID, EventTypeId 
-                                       ORDER BY TimeStamp DESC, Filename DESC, Offset DESC
-                                   ) AS rn
-                            FROM "JournalEntries"
-                            WHERE EventTypeId IN ({paramNames})
-                        )
-                        WHERE rn > 1
-                    );
-                    """;
-
-                await context.Database.ExecuteSqlRawAsync(snapshotSql, parameters, ct);
-            }
-
-            // Deduplicate keyed snapshot events (keeps latest per Commander + JSON key)
-            progress?.Report(new ShutdownProgress(48, "Consolidating friends & depot snapshots..."));
-            await DeduplicateByJsonKeyAsync(context, (int)JournalTypeEnum.Friends, "$.Name", ct);
-            await DeduplicateByJsonKeyAsync(context, (int)JournalTypeEnum.ColonisationConstructionDepot, "$.MarketID", ct);
-
-            // Merge any unmerged historical FSSSignalDiscovered rows (exits in < 1 ms once done)
-            await MergeHistoricalFssSignalsAsync(context, progress, ct);
-
-            // Update SQLite query planner index statistics
-            progress?.Report(new ShutdownProgress(65, "Optimising database indexes..."));
-            await context.Database.ExecuteSqlRawAsync("PRAGMA optimize;", ct);
+            await CleanUpAsync(context, progress, ct);
 
             // Check auto_vacuum mode & reclaim freed pages
             var connection = context.Database.GetDbConnection();
@@ -2082,7 +2032,7 @@ namespace ODEliteTracker.Database
                     }
 
                     await using var vacuumCmd = connection.CreateCommand();
-                    vacuumCmd.CommandText = "VACUUM;";
+                    vacuumCmd.CommandText = VacuumSql;
                     vacuumCmd.CommandTimeout = 0;
 
                     using var reg = ct.Register(() =>
@@ -2102,6 +2052,62 @@ namespace ODEliteTracker.Database
             // Checkpoint & truncate the WAL file cleanly
             progress?.Report(new ShutdownProgress(88, "Finalizing database checkpoint...", IsIndeterminate: false));
             await context.Database.ExecuteSqlRawAsync("PRAGMA wal_checkpoint(TRUNCATE);", ct);
+        }
+
+        private async Task CleanUpAsync(ODEliteTrackerDbContext context, IProgress<ShutdownProgress>? progress, CancellationToken ct)
+        {
+            // Delete noisy events (100% parameterized via EF Core)
+            progress?.Report(new ShutdownProgress(35, "Cleaning up noisy journal events..."));
+            if (IgnoredEventTypes.Count > 0)
+            {
+                await context.JournalEntries
+                    .Where(x => IgnoredEventTypes.Contains(x.EventTypeId))
+                    .ExecuteDeleteAsync(ct);
+            }
+
+            // Deduplicate snapshot events (keeps latest per Commander + EventType)
+            progress?.Report(new ShutdownProgress(42, "Deduplicating journal snapshots..."));
+            if (SnapshotEventTypes.Count > 0)
+            {
+                var snapshotList = SnapshotEventTypes.ToList();
+                var paramNames = string.Join(", ", snapshotList.Select((_, i) => $"@p{i}"));
+                var parameters = snapshotList
+                    .Select((id, i) => new Microsoft.Data.Sqlite.SqliteParameter($"@p{i}", id))
+                    .Cast<object>()
+                    .ToArray();
+
+                string snapshotSql = $"""
+                    DELETE FROM "JournalEntries"
+                    WHERE rowid IN (
+                        SELECT rowid
+                        FROM (
+                            SELECT rowid,
+                                   ROW_NUMBER() OVER (
+                                       PARTITION BY CommanderID, EventTypeId 
+                                       ORDER BY TimeStamp DESC, Filename DESC, Offset DESC
+                                   ) AS rn
+                            FROM "JournalEntries"
+                            WHERE EventTypeId IN ({paramNames})
+                        )
+                        WHERE rn > 1
+                    );
+                    """;
+
+                await context.Database.ExecuteSqlRawAsync(snapshotSql, parameters, ct);
+            }
+
+            // Deduplicate keyed snapshot events (keeps latest per Commander + JSON key)
+            progress?.Report(new ShutdownProgress(48, "Consolidating friends & depot snapshots..."));
+            await DeduplicateByJsonKeyAsync(context, (int)JournalTypeEnum.Friends, "$.Name", ct);
+            await DeduplicateByJsonKeyAsync(context, (int)JournalTypeEnum.ColonisationConstructionDepot, "$.MarketID", ct);
+
+            // Merge any unmerged historical FSSSignalDiscovered rows (exits in < 1 ms once done)
+            await MergeHistoricalFssSignalsAsync(context, progress, ct);
+            await ShortenFssSignalsAsync(context, progress, ct);
+
+            // Update SQLite query planner index statistics
+            progress?.Report(new ShutdownProgress(65, "Optimising database indexes..."));
+            await context.Database.ExecuteSqlRawAsync("PRAGMA optimize;", ct);
         }
 
         private static async Task DeduplicateByJsonKeyAsync(ODEliteTrackerDbContext context, int eventTypeId, string jsonPath, CancellationToken ct)
@@ -2226,6 +2232,74 @@ namespace ODEliteTracker.Database
 
                 await tx.CommitAsync(ct);
             }
+        }
+
+        private const string SignalsShortenedSetting = "FssSignalsShortened";
+
+        [GeneratedRegex("""
+            ,"(?:SignalName_Localised|SpawningState|SpawningState_Localised|SignalType|SpawningFaction|SpawningFaction_Localised|TimeRemaining|IsStation|ThreatLevel|USSType|USSType_Localised|SpawningPower|OpposingPower)":(?:null|false|0(?:\.0)?)(?=[,}])
+            """)]
+        private static partial Regex EmptySignalValueRegex();
+
+        /// <summary>
+        /// Takes the empty values out of signals saved by older versions, which more than halves them.
+        /// Only done once. Stopping it part way is fine, as it carries on the next time.
+        /// </summary>
+        private async Task ShortenFssSignalsAsync(ODEliteTrackerDbContext context, IProgress<ShutdownProgress>? progress, CancellationToken ct)
+        {
+            const int batchSize = 1000;
+
+            if (await context.Settings.AsNoTracking().AnyAsync(x => x.Id == SignalsShortenedSetting, ct))
+                return;
+
+            await context.Database.OpenConnectionAsync(ct);
+            var connection = (Microsoft.Data.Sqlite.SqliteConnection)context.Database.GetDbConnection();
+
+            var ids = new List<long>();
+            await using (var find = connection.CreateCommand())
+            {
+                find.CommandText = $"SELECT rowid FROM \"JournalEntries\" WHERE EventTypeId = {(int)JournalTypeEnum.FSSSignalsDiscovered} ORDER BY rowid";
+                await using var reader = await find.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct))
+                    ids.Add(reader.GetInt64(0));
+            }
+
+            for (var start = 0; start < ids.Count; start += batchSize)
+            {
+                ct.ThrowIfCancellationRequested();
+                progress?.Report(new ShutdownProgress(55 + (int)(10L * start / ids.Count), $"Shrinking saved signals, only done once ({100L * start / ids.Count}%)..."));
+
+                await using var tx = (Microsoft.Data.Sqlite.SqliteTransaction)await connection.BeginTransactionAsync(ct);
+                await using var read = connection.CreateCommand();
+                read.Transaction = tx;
+                read.CommandText = "SELECT EventData FROM \"JournalEntries\" WHERE rowid = $id";
+                var readId = read.Parameters.Add("$id", Microsoft.Data.Sqlite.SqliteType.Integer);
+
+                await using var write = connection.CreateCommand();
+                write.Transaction = tx;
+                write.CommandText = "UPDATE \"JournalEntries\" SET EventData = $data WHERE rowid = $id";
+                var writeId = write.Parameters.Add("$id", Microsoft.Data.Sqlite.SqliteType.Integer);
+                var writeData = write.Parameters.Add("$data", Microsoft.Data.Sqlite.SqliteType.Text);
+
+                foreach (var id in ids.Skip(start).Take(batchSize))
+                {
+                    readId.Value = id;
+                    if (await read.ExecuteScalarAsync(ct) is not string data)
+                        continue;
+
+                    var shorter = EmptySignalValueRegex().Replace(data, string.Empty);
+                    if (shorter.Length == data.Length)
+                        continue;
+
+                    writeId.Value = id;
+                    writeData.Value = shorter;
+                    await write.ExecuteNonQueryAsync(ct);
+                }
+
+                await tx.CommitAsync(ct);
+            }
+
+            AddSetting(SettingsDTOHelpers.BoolToSettingsDTO(SignalsShortenedSetting, true));
         }
         #endregion
     }

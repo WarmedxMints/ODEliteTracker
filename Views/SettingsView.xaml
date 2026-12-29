@@ -768,8 +768,8 @@
                                     VerticalAlignment="Center"
                                     Grid.RowSpan="2"
                                     Margin="5,5,5,10"
-                                    Width="130"
-                                    Height="40" />
+                                    Width="145"
+                                    Height="30" />
 
                             <TextBlock Text="{loc:Text 'Log Age'}"
                                        Margin="5,5,5,10"
@@ -795,6 +795,16 @@
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
 
+                            <Button Content="{loc:Text 'Compact Database'}"
+                                    ToolTip="{loc:Text 'See how much smaller the database could be, and compact it'}"
+                                    Style="{DynamicResource EliteStyleButton}"
+                                    Command="{Binding CompactDatabaseCommand}"
+                                    CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Window}}"
+                                    HorizontalAlignment="Center"
+                                    Margin="5"
+                                    Width="145"
+                                    Height="30" />
+
                             <Button Content="{loc:Text 'OD Explorer'}"
                                     ToolTip="{loc:Text 'Import what OD Explorer saved, or delete its old database'}"
                                     Visibility="{Binding HasOdExplorer, Converter={StaticResource BoolToVis}}"
@@ -803,8 +813,8 @@
                                     CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Window}}"
                                     HorizontalAlignment="Center"
                                     Margin="5"
-                                    Width="130"
-                                    Height="40" />
+                                    Width="145"
+                                    Height="30" />
                         </StackPanel>
                     </Grid>
 

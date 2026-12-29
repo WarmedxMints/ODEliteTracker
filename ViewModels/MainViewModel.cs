@@ -38,7 +38,8 @@ namespace ODEliteTracker.ViewModels
                                       TickDataStore tickDataStore,
                                       PopOutService popOutService,
                                       AdditionalWindowService additionalWindowService,
-                                      OdExplorerImportService odExplorer)
+                                      OdExplorerImportService odExplorer,
+                                      JournalRescanService rescanService)
         {
             navigationService = oDNavigationService;
             navigationService.ButtonAdded += NavigationService_ButtonAdded;
@@ -54,6 +55,7 @@ namespace ODEliteTracker.ViewModels
             this.popOutService = popOutService;
             this.additionalWindowService = additionalWindowService;
             this.odExplorer = odExplorer;
+            this.rescanService = rescanService;
             this.sharedData.StoreLive += OnStoreLive;
             this.sharedData.CurrentSystemChanged += OnCurrentSystemChanged;
             this.sharedData.CurrentBody_StationChanged += OnCurrentBody_StationChanged;
@@ -76,6 +78,7 @@ namespace ODEliteTracker.ViewModels
         public override bool IsLive => true;
         private readonly NavigationService navigationService;
         private readonly OdExplorerImportService odExplorer;
+        private readonly JournalRescanService rescanService;
         private readonly IManageJournalEvents journalManager;
         private readonly SharedDataStore sharedData;
         private readonly NotificationService notificationService;
@@ -556,6 +559,32 @@ namespace ODEliteTracker.ViewModels
             loading.Percentage = percentage;
         }
         #endregion
+
+        /// <summary>For the button in Settings.</summary>
+        public async Task RescanLogs(Window? window)
+        {
+            var title = Loc.Get("Rescan All Logs");
+            if (ODDialogService.ShowWithOwner(window, title,
+                Loc.Get("This reads every journal in your journal folder again, adds anything that was missed and removes anything saved twice. Journals that are no longer in the folder are left as they are.\n\nIt can take several minutes, and you can't use the app until it has finished."),
+                MessageBoxButton.YesNo, Loc.Get("Rescan"), Loc.Get("Cancel")) != MessageBoxResult.Yes)
+                return;
+
+            RescanResult? result = null;
+            await RunWhileStopped(async () =>
+            {
+                SetLoadingStatus(Loc.Get("Checking the journals..."), 0);
+                result = await rescanService.Rescan(new Progress<int>(x => SetLoadingStatus(Loc.Get("Checking the journals..."), x)));
+            });
+            if (result is null)
+                return;
+
+            var message = result.Added == 0 && result.Removed == 0
+                ? Loc.Format($"Journals checked: {result.Journals:N0}\n\nNothing was missing or saved twice.")
+                : Loc.Format($"Journals checked: {result.Journals:N0}\nMissing entries added: {result.Added:N0}\nEntries saved twice and removed: {result.Removed:N0}");
+            if (result.Failed > 0)
+                message += "\n\n" + Loc.Format($"Journals that couldn't be read: {result.Failed:N0}. The app log has more details.");
+            ODDialogService.ShowWithOwner(window, title, message);
+        }
 
         #region Compact Database
         private static string SizeText(long bytes)

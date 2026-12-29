@@ -416,6 +416,7 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton<BioFindsService>();
             services.AddSingleton<InfluenceHistoryService>();
             services.AddSingleton<OdExplorerImportService>();
+            services.AddSingleton<JournalRescanService>();
 
             services.AddHttpClient("EventServer", client =>
             {

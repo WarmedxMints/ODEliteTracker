@@ -1,4 +1,5 @@
 ﻿using NLog;
+using ODEliteTracker.Database;
 using ODEliteTracker.Helpers;
 using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.EventArgs;
@@ -6,6 +7,7 @@ using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Spansh;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
+using ODJournalDatabase.Database.Interfaces;
 using ODMVVM.Commands;
 using ODMVVM.SystemMap;
 using ODMVVM.ViewModels;
@@ -31,10 +33,13 @@ namespace ODEliteTracker.ViewModels
         private readonly SharedDataStore sharedData;
         private readonly SpanshClient spanshClient;
         private readonly EdsmSystemSearch edsm;
+        private readonly ODEliteTrackerDatabaseProvider savedScans;
         private readonly DispatcherTimer searchTimer;
         private readonly DispatcherTimer updateTimer;
         /// <summary>So scans coming in don't ask for the same system again. Has what EDSM knows too.</summary>
         private readonly Dictionary<ulong, SpanshSystem?> spanshSystems = [];
+        /// <summary>Older than Log Age, or from other commanders. Only for looking at here, so they never go in the shared data.</summary>
+        private readonly Dictionary<ulong, List<SavedScan>> savedSystems = [];
         /// <summary>Those Spansh couldn't be reached for, so going back to one tries again.</summary>
         private readonly HashSet<ulong> failedSystems = [];
         /// <summary>Only what EDSM has, for when the user would rather see that.</summary>
@@ -48,11 +53,12 @@ namespace ODEliteTracker.ViewModels
         /// <summary>Why EDSM isn't being shown after it was asked for.</summary>
         private string edsmNote = string.Empty;
 
-        protected SystemViewModelBase(SharedDataStore sharedData, SpanshClient spanshClient, EdsmSystemSearch edsm, NotificationService notificationService)
+        protected SystemViewModelBase(SharedDataStore sharedData, SpanshClient spanshClient, EdsmSystemSearch edsm, NotificationService notificationService, IODDatabaseProvider databaseProvider)
         {
             this.sharedData = sharedData;
             this.spanshClient = spanshClient;
             this.edsm = edsm;
+            savedScans = (ODEliteTrackerDatabaseProvider)databaseProvider;
 
             searchTimer = new() { Interval = TimeSpan.FromMilliseconds(350) };
             searchTimer.Tick += OnSearchTimer;
@@ -139,7 +145,7 @@ namespace ODEliteTracker.ViewModels
         }
 
         /// <summary>False when all of it is from the user's own scans, as the websites make no difference then.</summary>
-        public bool CanUseEdsm => UseEdsm || bodies.Exists(x => x.ScanState == ScanState.SpanshDumpApi);
+        public bool CanUseEdsm => UseEdsm || bodies.Exists(x => x.ScanState == ScanState.SpanshDumpApi && !x.IsSavedScan);
 
         private string searchText = string.Empty;
         public string SearchText
@@ -316,6 +322,17 @@ namespace ODEliteTracker.ViewModels
             // Show what there is now, as Spansh can take a moment
             SetSystem(known ?? CreateSystem(address, name, spansh), spansh);
 
+            if (!savedSystems.ContainsKey(address) && !HasAllData())
+            {
+                savedSystems[address] = await GetSavedScansAsync(address);
+
+                if (IsDisposed || id != loadId)
+                    return;
+
+                known = sharedData.Systems.GetValueOrDefault(address);
+                SetSystem(known ?? CreateSystem(address, name, spansh), spansh);
+            }
+
             if ((spansh is null || failedSystems.Contains(address)) && !HasAllData())
             {
                 Status = Loc.Format($"Getting {name} from Spansh");
@@ -350,6 +367,19 @@ namespace ODEliteTracker.ViewModels
             }
 
             UpdateStatus(name);
+        }
+
+        private async Task<List<SavedScan>> GetSavedScansAsync(ulong address)
+        {
+            try
+            {
+                return await savedScans.GetSystemScansAsync(address);
+            }
+            catch (Exception ex)
+            {
+                logger.Warn(ex, "Failed to get the saved scans of a system");
+                return [];
+            }
         }
 
         private void ResetEdsm()
@@ -402,6 +432,8 @@ namespace ODEliteTracker.ViewModels
 
         private StarSystem? CreateSystem(ulong address, string name, SpanshSystem? spansh)
         {
+            if (spansh is null && SystemMapHelper.CreateSavedSystem(address, name, savedSystems.GetValueOrDefault(address)) is { } saved)
+                return saved;
             return spansh is null ? CreateUnknownSystem(address, name) : spansh.HasPosition ? new(spansh) : new(address, name);
         }
 
@@ -433,10 +465,10 @@ namespace ODEliteTracker.ViewModels
         }
 
         /// <summary>Whether every body in the system is known. It can't be told if nobody has sent the discovery scan.</summary>
-        private static bool IsComplete(ulong address, StarSystem? known, SpanshSystem? spansh)
+        private bool IsComplete(ulong address, StarSystem? known, SpanshSystem? spansh)
         {
-            var total = Math.Max(known?.DiscoveredBodyCount ?? 0, spansh?.BodyCount ?? 0);
-            return total > 0 && SystemMapHelper.MergeBodies(known ?? new(address, string.Empty), spansh).Count(x => x.IsStar || x.IsPlanet) >= total;
+            var total = GetBodyCount(address, known, spansh);
+            return total > 0 && SystemMapHelper.MergeBodies(known ?? new(address, string.Empty), spansh, savedSystems.GetValueOrDefault(address)).Count(x => x.IsStar || x.IsPlanet) >= total;
         }
 
         private static SpanshSystem Combine(SpanshSystem? spansh, SpanshSystem extra)
@@ -472,7 +504,7 @@ namespace ODEliteTracker.ViewModels
         {
             var changed = newSystem?.Address != system?.Address;
             system = newSystem;
-            bodies = newSystem is null ? [] : SystemMapHelper.MergeBodies(newSystem, GetShownSystem(newSystem.Address, spansh));
+            bodies = newSystem is null ? [] : SystemMapHelper.MergeBodies(newSystem, GetShownSystem(newSystem.Address, spansh), savedSystems.GetValueOrDefault(newSystem.Address));
 
             if (changed)
             {
@@ -487,12 +519,20 @@ namespace ODEliteTracker.ViewModels
             OnBodiesChanged();
         }
 
-        private bool HasAllData() => HasAllBodies() && SystemMapHelper.HasAllOrbits(bodies);
+        /// <summary>Whether there is nothing the websites could add.</summary>
+        private bool HasAllData() => HasAllBodies() && SystemMapHelper.HasAllOrbits(bodies) && bodies.TrueForAll(x => x.AreSignalsKnown);
 
         /// <summary>The honk gives the number of bodies, leaving out belts and barycentres.</summary>
         private bool HasAllBodies()
         {
-            return system is { DiscoveredBodyCount: > 0 } && bodies.Count(x => x.IsStar || x.IsPlanet) >= system.DiscoveredBodyCount;
+            var total = GetBodyCount(SystemKey, system, null);
+            return total > 0 && bodies.Count(x => x.IsStar || x.IsPlanet) >= total;
+        }
+
+        /// <summary>Zero if nobody has said.</summary>
+        private int GetBodyCount(ulong address, StarSystem? known, SpanshSystem? spansh)
+        {
+            return Math.Max(Math.Max(known?.DiscoveredBodyCount ?? 0, spansh?.BodyCount ?? 0), SystemMapHelper.GetSavedBodyCount(savedSystems.GetValueOrDefault(address)));
         }
 
         private void UpdateStatus(string name)
@@ -500,17 +540,21 @@ namespace ODEliteTracker.ViewModels
             var shown = bodies.Where(x => x.IsStar || x.IsPlanet).ToList();
             var shared = MapBodies.Count(x => x.IsStar || x.IsPlanet) - shown.Count;
             var count = shown.Count + shared;
-            var sources = new (int Count, string Name)[]
-            {
-                (shown.Count(x => x.ScanState == ScanState.SpanshDumpApi && !x.IsFromEdsm), Loc.Get("Spansh")),
+            (int Count, string Name)[] sources =
+            [
+                .. shown.Where(x => x.IsSavedScan)
+                        .GroupBy(x => x.SavedBy)
+                        .OrderByDescending(x => x.Count())
+                        .Select(x => (x.Count(), string.IsNullOrEmpty(x.Key) ? Loc.Get("your saved scans") : Loc.Format($"{x.Key}'s saved scans"))),
+                (shown.Count(x => x.ScanState == ScanState.SpanshDumpApi && !x.IsFromEdsm && !x.IsSavedScan), Loc.Get("Spansh")),
                 (shown.Count(x => x.ScanState == ScanState.SpanshDumpApi && x.IsFromEdsm), Loc.Get("EDSM")),
                 (shared, Loc.Get("the shared plan")),
-            };
+            ];
             var parts = new List<string>();
 
             if (count > 0)
             {
-                var total = Math.Max(system?.DiscoveredBodyCount ?? 0, spanshSystems.GetValueOrDefault(SystemKey)?.BodyCount ?? 0);
+                var total = GetBodyCount(SystemKey, system, spanshSystems.GetValueOrDefault(SystemKey));
                 parts.Add(total > count ? Loc.Format($"{count} of {total} bodies") : Loc.Count(count, $"{count} body", $"{count} bodies"));
                 parts.AddRange(sources.Where(x => x.Count > 0).Select(x => x.Count == count ? Loc.Format($"all from {x.Name}") : Loc.Format($"{x.Count} from {x.Name}")));
             }
@@ -538,6 +582,8 @@ namespace ODEliteTracker.ViewModels
                 if (IsDisposed)
                     return;
 
+                // Another commander or Log Age could be in use now
+                savedSystems.Clear();
                 if (live)
                     ShowCurrentSystem();
                 OnModelLive(live);

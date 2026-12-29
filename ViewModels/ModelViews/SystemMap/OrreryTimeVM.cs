@@ -88,7 +88,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
         }
 
         /// <summary>Stops there, so there is time to look at it.</summary>
-        private void GoTo(DateTime date)
+        public void GoTo(DateTime date)
         {
             Step = 0;
             Time = date;

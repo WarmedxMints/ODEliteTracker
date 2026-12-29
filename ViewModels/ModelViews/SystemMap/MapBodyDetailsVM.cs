@@ -81,6 +81,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
 
         private static string GetSource(SystemBody body)
         {
+            if (body.IsSavedScan)
+            {
+                var date = body.ScanDate.ToLocalTime();
+                return string.IsNullOrEmpty(body.SavedBy) ? Loc.Format($"From your scan on {date:d}") : Loc.Format($"From {body.SavedBy}'s scan on {date:d}");
+            }
             return body.ScanState != ScanState.SpanshDumpApi ? Loc.Get("From your scan") : body.IsFromEdsm ? Loc.Get("From EDSM") : Loc.Get("From Spansh");
         }
 

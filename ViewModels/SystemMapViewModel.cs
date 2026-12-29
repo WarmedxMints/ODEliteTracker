@@ -8,6 +8,7 @@ using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews.SystemMap;
+using ODJournalDatabase.Database.Interfaces;
 using ODMVVM.SystemMap;
 using System.Collections.ObjectModel;
 using System.Windows.Threading;
@@ -21,12 +22,13 @@ namespace ODEliteTracker.ViewModels
         private readonly SettingsStore settingsStore;
         private readonly DispatcherTimer distanceTimer;
         private readonly DispatcherTimer routeTimer;
+        private readonly DispatcherTimer collisionTimer;
 
         private SystemOrbits orbits = SystemOrbits.Empty;
         private bool isCalculating;
 
-        public SystemMapViewModel(SharedDataStore sharedData, SettingsStore settingsStore, SpanshClient spanshClient, EdsmSystemSearch edsm, NotificationService notificationService)
-            : base(sharedData, spanshClient, edsm, notificationService)
+        public SystemMapViewModel(SharedDataStore sharedData, SettingsStore settingsStore, SpanshClient spanshClient, EdsmSystemSearch edsm, NotificationService notificationService, IODDatabaseProvider databaseProvider)
+            : base(sharedData, spanshClient, edsm, notificationService, databaseProvider)
         {
             this.sharedData = sharedData;
             this.settingsStore = settingsStore;
@@ -39,6 +41,9 @@ namespace ODEliteTracker.ViewModels
             routeTimer.Tick += (_, _) => UpdateSummary();
             if (PlanRoute)
                 routeTimer.Start();
+
+            collisionTimer = new() { Interval = TimeSpan.FromSeconds(10) };
+            collisionTimer.Tick += (_, _) => UpdateCollisions();
 
             sharedData.CurrentBody_StationChanged += OnCurrentBodyChanged;
             sharedData.CartoDataSold += OnSummaryChanged;
@@ -167,7 +172,8 @@ namespace ODEliteTracker.ViewModels
 
         public int SelectedTab
         {
-            get => settingsStore.SystemMapSettings.SelectedTab;
+            // The collisions tab is hidden without any
+            get => settingsStore.SystemMapSettings.SelectedTab is var tab && tab == CollisionsTab && !HasCollisions ? 0 : tab;
             set
             {
                 settingsStore.SystemMapSettings.SelectedTab = value;
@@ -237,11 +243,13 @@ namespace ODEliteTracker.ViewModels
         {
             compareBodyId = null;
             SelectedBodyId = null;
+            SetCollisions([]);
         }
 
         protected override void OnBodiesChanged()
         {
             orbits = new(MapBodies);
+            _ = FindCollisionsAsync();
             var lost = MapBodies.Count(x => (x.IsStar || x.IsPlanet) && orbits.Find(x.Id) is null);
             OrreryNote = lost == 0 ? string.Empty : Loc.Count(lost, $"{lost} body is not shown, as its orbit is not fully known", $"{lost} bodies are not shown, as their orbits are not fully known");
             var slots = MapBodies.Sum(x => x.SurfaceSlots);
@@ -290,6 +298,85 @@ namespace ODEliteTracker.ViewModels
             // Another list with the same in it would close a tooltip being read
             if (!items.SequenceEqual(Summary))
                 Summary = items;
+        }
+        #endregion
+
+        #region Collisions
+        private const int CollisionsTab = 2;
+        private const int MostCollisions = 20;
+        private CancellationTokenSource? collisionSearch;
+
+        /// <summary>Bodies that pass through each other in the next year, soonest first.</summary>
+        public IReadOnlyList<MapCollisionVM> Collisions { get; private set; } = [];
+        /// <summary>For the orrery.</summary>
+        public IReadOnlyList<BodyCollision> CollidingBodies { get; private set; } = [];
+        public bool HasCollisions => Collisions.Count > 0;
+
+        private string nextCollision = string.Empty;
+        public string NextCollision { get => nextCollision; private set => SetProperty(ref nextCollision, value); }
+
+        private async Task FindCollisionsAsync()
+        {
+            collisionSearch?.Cancel();
+            var search = collisionSearch = new();
+            var current = orbits;
+
+            try
+            {
+                var found = await Task.Run(() => BodyCollisions.Find(current, DateTime.UtcNow, TimeSpan.FromDays(365), 3, search.Token), search.Token);
+
+                // Another body or system could have come in since
+                if (!search.IsCancellationRequested && !IsDisposed)
+                    SetCollisions(found);
+            }
+            catch (OperationCanceledException) { }
+        }
+
+        private void SetCollisions(IReadOnlyList<BodyCollision> found)
+        {
+            CollidingBodies = found;
+            OnPropertyChanged(nameof(CollidingBodies));
+
+            var next = found.Take(MostCollisions).ToList();
+            // Another list with the same in it would scroll back to the top
+            if (next.Count != Collisions.Count || next.Zip(Collisions).Any(x => !x.Second.IsSame(x.First) || x.Second.CanShow != CanShow(x.First)))
+            {
+                var now = DateTime.UtcNow;
+                Collisions = [.. next.Select(x => new MapCollisionVM(x, SystemName, CanShow(x), now))];
+                OnPropertyChanged(nameof(Collisions));
+                OnPropertyChanged(nameof(HasCollisions));
+                OnPropertyChanged(nameof(SelectedTab));
+            }
+
+            UpdateCollisions();
+        }
+
+        private bool CanShow(BodyCollision collision) => orbits.Find(collision.First.Id) is not null && orbits.Find(collision.Second.Id) is not null;
+
+        private void UpdateCollisions()
+        {
+            collisionTimer.IsEnabled = HasCollisions && !IsDisposed;
+
+            var now = DateTime.UtcNow;
+            foreach (var collision in Collisions)
+                collision.Update(now);
+
+            var next = Collisions.FirstOrDefault(x => !x.IsOver(now));
+            NextCollision = next is null ? string.Empty
+                : next.IsNow ? Loc.Format($"Colliding now: {next.Bodies}")
+                : Loc.Format($"Next collision: {next.Bodies}, {next.Wait}");
+
+            if (Collisions.Any(x => x.IsOver(now)))
+                _ = FindCollisionsAsync();
+        }
+
+        /// <summary>Shows them in the orrery when they are closest together.</summary>
+        public void ShowCollision(MapCollisionVM collision)
+        {
+            ShowOrrery = true;
+            OrreryTime.GoTo(collision.Collision.Closest);
+            SelectedBodyId = collision.Collision.First.Id;
+            CompareBodyId = collision.Collision.Second.Id;
         }
         #endregion
 
@@ -387,6 +474,8 @@ namespace ODEliteTracker.ViewModels
             sharedData.OnBioDataSold -= OnSummaryChanged;
             sharedData.OnBioDataUpdated -= OnBioDataUpdated;
             distanceTimer.Stop();
+            collisionTimer.Stop();
+            collisionSearch?.Cancel();
         }
 
         public override string ToString() => Loc.Get("System Map");

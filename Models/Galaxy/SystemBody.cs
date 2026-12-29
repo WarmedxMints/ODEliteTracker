@@ -29,6 +29,12 @@ namespace ODEliteTracker.Models.Galaxy
 
         /// <summary>Rather than Spansh, when the user hasn't scanned it.</summary>
         public bool IsFromEdsm { get; }
+        /// <summary>From a scan that isn't in use, as it is older than Log Age or another commander's. Treated as a website's would be.</summary>
+        public bool IsSavedScan => SavedBy is not null;
+        /// <summary>The commander a saved scan is from. Empty if they have been removed since, and null if it isn't one.</summary>
+        public string? SavedBy { get; }
+        /// <summary>False if there could be signals on it that nothing in the journals mentions.</summary>
+        public bool AreSignalsKnown { get; private set; } = true;
         public double AbsoluteMagnitude { get; private set; }
         public double Age_MY { get; private set; }
         public AtmosphereDescription Atmosphere { get; private set; }
@@ -96,6 +102,41 @@ namespace ODEliteTracker.Models.Galaxy
             ScanDate = e.Timestamp;
         }
 
+        /// <summary>For showing what an old scan, or another commander's, says about a body, without it counting as this commander's.</summary>
+        public SystemBody(ScanEvent.ScanEventArgs e, StarSystem owner, string commander) : base(owner, e)
+        {
+            UpdateFromScan(e, true);
+            SavedBy = commander;
+            ScanState = ScanState.SpanshDumpApi;
+        }
+
+        /// <summary>For a saved scan, as signals aren't part of one.</summary>
+        /// <param name="found">Oldest first.</param>
+        /// <param name="wasFssScanned">The FSS says what is there, but a body scanned by flying past it has nothing about its signals.</param>
+        internal void SetSavedSignals(IReadOnlyCollection<JournalEventArgs> found, bool wasFssScanned, SpanshBody? website)
+        {
+            AreSignalsKnown = !Landable || wasFssScanned || found.Count > 0;
+            if (website is not null)
+                SetSignals(website);
+
+            foreach (var signals in found)
+            {
+                var counts = signals switch
+                {
+                    FSSBodySignalsEvent.FSSBodySignalsEventArgs fss => fss.Signals.Select(x => (x.Type, x.Count)),
+                    SAASignalsFoundEvent.SAASignalsFoundEventArgs mapped => mapped.Signals.Select(x => (x.Type, x.Count)),
+                    _ => [],
+                };
+                foreach (var (type, count) in counts)
+                {
+                    if (type == "$SAA_SignalType_Biological;")
+                        BioSignalCount = count;
+                    else if (type == "$SAA_SignalType_Geological;")
+                        GeoSignalCount = count;
+                }
+            }
+        }
+
         public SystemBody(LocationEvent.LocationEventArgs args, StarSystem starSystem) : base(starSystem, args)
         {
         }
@@ -157,13 +198,18 @@ namespace ODEliteTracker.Models.Galaxy
             TidalLock = e.RotationalPeriodTidallyLocked ?? false;
             Reserves = Enum.TryParse<ReserveLevel>(e.ReserveLevel, true, out var reserves) ? reserves : ReserveLevel.Unknown;
             Volcanism = SpanshHelpers.SpanshToVolcanism(e.VolcanismType);
-            BioSignalCount = (int)(e.Signals?.Signals?.GetValueOrDefault("$SAA_SignalType_Biological;") ?? 0);
-            GeoSignalCount = (int)(e.Signals?.Signals?.GetValueOrDefault("$SAA_SignalType_Geological;") ?? 0);
+            SetSignals(e);
             //TODO
             //WasFootfalled =;
             //WasMapped =;
             IsFromEdsm = e.IsFromEdsm;
             SetScanState(ScanState.SpanshDumpApi);
+        }
+
+        private void SetSignals(SpanshBody body)
+        {
+            BioSignalCount = (int)(body.Signals?.Signals?.GetValueOrDefault("$SAA_SignalType_Biological;") ?? 0);
+            GeoSignalCount = (int)(body.Signals?.Signals?.GetValueOrDefault("$SAA_SignalType_Geological;") ?? 0);
         }
 
         public SystemBody(SpanshApiBody body, StarSystem starSystem) : base(starSystem, body)

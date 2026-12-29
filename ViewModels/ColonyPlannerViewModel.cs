@@ -74,7 +74,7 @@ namespace ODEliteTracker.ViewModels
                                       IODDatabaseProvider databaseProvider,
                                       BuildStatsHelper buildStats,
                                       ShortLinkService shortLinks)
-            : base(sharedData, spanshClient, edsm, notificationService)
+            : base(sharedData, spanshClient, edsm, notificationService, databaseProvider)
         {
             this.settingsStore = settingsStore;
             this.colonisationStore = colonisationStore;

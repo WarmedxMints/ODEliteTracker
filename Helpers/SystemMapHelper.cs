@@ -15,9 +15,13 @@ namespace ODEliteTracker.Helpers
         private const double SolarMassInEarths = 332_946;
 
         /// <summary>The user's own scans, with anything they haven't scanned filled in from Spansh.</summary>
-        public static List<SystemBody> MergeBodies(StarSystem system, SpanshSystem? spansh)
+        /// <param name="savedScans">Oldest first. These fill in for the commander's own, and come before what the websites have.</param>
+        public static List<SystemBody> MergeBodies(StarSystem system, SpanshSystem? spansh, IReadOnlyList<SavedScan>? savedScans = null)
         {
             var bodies = GetKnownBodies(system).Where(HasDetails).ToDictionary(x => x.BodyId);
+
+            foreach (var body in GetSavedBodies(system, spansh, savedScans ?? []))
+                bodies.TryAdd(body.BodyId, body);
 
             foreach (var body in spansh?.Bodies ?? [])
             {
@@ -26,6 +30,65 @@ namespace ODEliteTracker.Helpers
             }
 
             return [.. bodies.Values.OrderBy(x => x.BodyId)];
+        }
+
+        /// <summary>From before this the FSS didn't say in the journal what signals a body has.</summary>
+        private static readonly DateTime firstBodySignals = new(2022, 10, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        /// <summary>The newest scan of each body, but one with its whole orbit is worth more than one without.</summary>
+        private static List<SystemBody> GetSavedBodies(StarSystem system, SpanshSystem? spansh, IReadOnlyList<SavedScan> saved)
+        {
+            var websites = spansh?.Bodies.DistinctBy(x => x.BodyId).ToDictionary(x => x.BodyId) ?? [];
+            var signals = saved.Select(x => x.Scan)
+                               .Where(x => x is FSSBodySignalsEvent.FSSBodySignalsEventArgs { Signals: not null } or SAASignalsFoundEvent.SAASignalsFoundEventArgs { Signals: not null })
+                               .ToLookup(x => x is FSSBodySignalsEvent.FSSBodySignalsEventArgs fss ? fss.BodyID : ((SAASignalsFoundEvent.SAASignalsFoundEventArgs)x).BodyID);
+            var fssScanned = saved.Select(x => x.Scan)
+                                  .OfType<ScanEvent.ScanEventArgs>()
+                                  .Where(x => x.ScanType == ScanType.Detailed && x.Timestamp >= firstBodySignals)
+                                  .Select(x => x.BodyID)
+                                  .ToHashSet();
+
+            var ret = saved.Select(x => x.Scan switch
+                           {
+                               ScanEvent.ScanEventArgs scan => new SystemBody(scan, system, x.Commander),
+                               ScanBaryCentreEvent.ScanBaryCentreEventArgs barycentre => new SystemBody(barycentre, system),
+                               _ => null,
+                           })
+                           .OfType<SystemBody>()
+                           .Where(x => x.IsBarycentre || x.Radius > 0)
+                           .GroupBy(x => x.BodyId)
+                           .Select(x => x.LastOrDefault(y => y.HasOrbitPosition) ?? x.Last())
+                           .ToList();
+
+            foreach (var body in ret.Where(x => x.IsSavedScan))
+                body.SetSavedSignals([.. signals[body.BodyId]], fssScanned.Contains(body.BodyId), websites.GetValueOrDefault(body.BodyId));
+            return ret;
+        }
+
+        /// <summary>How many bodies there are, leaving out belts and barycentres. Zero if the system was never honked.</summary>
+        public static int GetSavedBodyCount(IReadOnlyList<SavedScan>? saved)
+        {
+            return saved?.Select(x => x.Scan switch
+            {
+                FSSAllBodiesFoundEvent.FSSAllBodiesFoundEventArgs all => all.Count,
+                FSSDiscoveryScanEvent.FSSDiscoveryScanEventArgs honk => honk.BodyCount,
+                _ => 0,
+            }).DefaultIfEmpty(0).Max() ?? 0;
+        }
+
+        /// <summary>Null if nothing was scanned there.</summary>
+        public static StarSystem? CreateSavedSystem(ulong address, string name, IReadOnlyList<SavedScan>? saved)
+        {
+            if (saved?.Any(x => x.Scan is ScanEvent.ScanEventArgs) != true)
+                return null;
+
+            return saved[^1].Scan switch
+            {
+                FSDJumpEvent.FSDJumpEventArgs jump => new(jump),
+                LocationEvent.LocationEventArgs location => new(location),
+                CarrierJumpEvent.CarrierJumpEventArgs carrier => new(carrier),
+                _ => new(address, name),
+            };
         }
 
         /// <summary>Scans are added by the thread reading the journal, which can be in the middle of this.</summary>

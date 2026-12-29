@@ -1,7 +1,9 @@
-﻿using ODEliteTracker.ViewModels.ModelViews.SystemMap;
+﻿using ODEliteTracker.ViewModels;
+using ODEliteTracker.ViewModels.ModelViews.SystemMap;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace ODEliteTracker.Views
 {
@@ -33,6 +35,16 @@ namespace ODEliteTracker.Views
                 Orrery.Follow(body.Id);
             else
                 Map.GoTo(body.Id);
+        }
+
+        private void ShowCollision_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is not SystemMapViewModel viewModel || GetContext(sender) is not MapCollisionVM collision)
+                return;
+
+            viewModel.ShowCollision(collision);
+            // It has no size until it has been shown
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => Orrery.Follow(collision.Collision.First.Id));
         }
 
         /// <summary>Part of a line of text isn't a FrameworkElement.</summary>

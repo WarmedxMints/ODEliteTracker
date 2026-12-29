@@ -397,4 +397,4 @@ FodyWeavers.xsd
 # JetBrains Rider
 *.sln.iml
 /.vs..bak
-/DebugDatabase.db
+/DebugDatabase.db*

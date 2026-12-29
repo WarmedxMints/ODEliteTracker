@@ -848,6 +848,30 @@ namespace ODEliteTracker.Database
             return Task.CompletedTask;
         }
 
+        /// <summary>Steps through the primary key, as DISTINCT reads every row</summary>
+        public const string JournalFilenamesSql = """
+            WITH RECURSIVE names(name) AS (
+                SELECT MIN(Filename) FROM JournalEntries
+                UNION ALL
+                SELECT (SELECT MIN(Filename) FROM JournalEntries WHERE Filename > name) FROM names WHERE name IS NOT NULL
+            )
+            SELECT name AS Value FROM names WHERE name IS NOT NULL
+            """;
+
+        /// <summary>Every journal that anything has been saved from</summary>
+        public async Task<HashSet<string>> GetJournalFilenames()
+        {
+            using var context = _contextFactory.CreateDbContext();
+            return new(await context.Database.SqlQueryRaw<string>(JournalFilenamesSql).ToListAsync(), StringComparer.OrdinalIgnoreCase);
+        }
+
+        /// <summary>When the last thing in a commander's journals happened</summary>
+        public async Task<DateTime?> GetNewestEntryTime(int commanderId)
+        {
+            using var context = _contextFactory.CreateDbContext();
+            return await context.JournalEntries.Where(x => x.CommanderID == commanderId).MaxAsync(x => (DateTime?)x.TimeStamp);
+        }
+
         public HashSet<string> GetAllReadFilenames()
         {
             var fourWeeks = DateTime.UtcNow.AddDays(-28);

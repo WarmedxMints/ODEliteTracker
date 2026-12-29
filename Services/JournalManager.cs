@@ -366,6 +366,17 @@ namespace ODEliteTracker.Services
             await historyLoad;
         }
 
+        /// <summary>Runs something that adds journals to the database while nothing is being read, then loads the selected commander again.</summary>
+        public async Task ImportJournals(Func<Task> import)
+        {
+            IsLive = false;
+            await Task.Run(eventParser.StopWatcher);
+            await import();
+            await UpdateCommanders();
+            await ChangeCommander();
+            await historyLoad;
+        }
+
         public NavigationRoute? ReadNavRouteJson(int commanderId)
         {
             if (managerLive == false)

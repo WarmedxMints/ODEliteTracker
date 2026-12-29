@@ -794,6 +794,17 @@
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
+
+                            <Button Content="{loc:Text 'OD Explorer'}"
+                                    ToolTip="{loc:Text 'Import what OD Explorer saved, or delete its old database'}"
+                                    Visibility="{Binding HasOdExplorer, Converter={StaticResource BoolToVis}}"
+                                    Style="{DynamicResource EliteStyleButton}"
+                                    Command="{Binding OdExplorerCommand}"
+                                    CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Window}}"
+                                    HorizontalAlignment="Center"
+                                    Margin="5"
+                                    Width="130"
+                                    Height="40" />
                         </StackPanel>
                     </Grid>
 

@@ -6,6 +6,7 @@ using ODEliteTracker.Services;
 using ODEliteTracker.Themes;
 using ODEliteTracker.Themes.Overlay;
 using ODEliteTracker.ViewModels;
+using ODJournalDatabase.Database.DTOs;
 using ODJournalDatabase.Database.Interfaces;
 using ODMVVM.Events;
 using ODMVVM.Navigation;
@@ -62,6 +63,24 @@ namespace ODEliteTracker.Stores
         public EngineeringViewSettings EngineeringViewSettings { get; set; } = new();
         public ToolsViewSettings ToolsViewSettings { get; set; } = new();
         public SystemMapSettings SystemMapSettings { get; set; } = new();
+        /// <summary>Whether importing from OD Explorer has been offered at start up. It is only asked once.</summary>
+        public bool OdExplorerImportOffered { get; private set; }
+        /// <summary>Commanders who said to leave Log Age as it is when it hides everything they have</summary>
+        public HashSet<int> LogAgeKeptFor { get; private set; } = [];
+
+        // Saved straight away, or they would be asked again if the app didn't close normally
+        public void SetOdExplorerImportOffered(bool offered)
+        {
+            OdExplorerImportOffered = offered;
+            databaseProvider.AddSetting(SettingsDTOHelpers.BoolToSettingsDTO(nameof(OdExplorerImportOffered), offered));
+        }
+
+        public void SetLogAgeKeptFor(IEnumerable<int> commanders)
+        {
+            LogAgeKeptFor = [.. commanders];
+            databaseProvider.AddSetting(SettingsDTOHelpers.ObjectToJsonStringDto(nameof(LogAgeKeptFor), LogAgeKeptFor));
+        }
+
         public DateTime JournalAgeDateTime
         {
             get

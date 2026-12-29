@@ -55,6 +55,8 @@ namespace ODEliteTracker.Stores
                 SystemMapSettings.UpdateDefaults();
                 Controls.Stacked.Sizes = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO("StackedSizes"), new Dictionary<string, List<System.Windows.GridLength>>());
                 MenuButtons = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(MenuButtons)), new List<Type>());
+                OdExplorerImportOffered = SettingsDTOHelpers.SettingsDtoToBool(settings.GetSettingDTO(nameof(OdExplorerImportOffered)), false);
+                LogAgeKeptFor = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(LogAgeKeptFor)), new HashSet<int>());
                 MinimizeToTray = SettingsDTOHelpers.SettingsDtoToBool(settings.GetSettingDTO(nameof(MinimizeToTray)), false);
                 InaraRateLimitsUtc = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(InaraRateLimitsUtc)), new ConcurrentDictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase));
             }

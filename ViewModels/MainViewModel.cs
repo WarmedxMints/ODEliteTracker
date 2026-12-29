@@ -1,4 +1,6 @@
-﻿using ODEliteTracker.Helpers;
+﻿using EliteJournalReader;
+using ODEliteTracker.Database;
+using ODEliteTracker.Helpers;
 using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.Galaxy;
@@ -35,7 +37,8 @@ namespace ODEliteTracker.ViewModels
                                       SettingsStore settings,
                                       TickDataStore tickDataStore,
                                       PopOutService popOutService,
-                                      AdditionalWindowService additionalWindowService)
+                                      AdditionalWindowService additionalWindowService,
+                                      OdExplorerImportService odExplorer)
         {
             navigationService = oDNavigationService;
             navigationService.ButtonAdded += NavigationService_ButtonAdded;
@@ -50,6 +53,7 @@ namespace ODEliteTracker.ViewModels
             this.tickDataStore = tickDataStore;
             this.popOutService = popOutService;
             this.additionalWindowService = additionalWindowService;
+            this.odExplorer = odExplorer;
             this.sharedData.StoreLive += OnStoreLive;
             this.sharedData.CurrentSystemChanged += OnCurrentSystemChanged;
             this.sharedData.CurrentBody_StationChanged += OnCurrentBody_StationChanged;
@@ -71,6 +75,7 @@ namespace ODEliteTracker.ViewModels
 
         public override bool IsLive => true;
         private readonly NavigationService navigationService;
+        private readonly OdExplorerImportService odExplorer;
         private readonly IManageJournalEvents journalManager;
         private readonly SharedDataStore sharedData;
         private readonly NotificationService notificationService;
@@ -360,6 +365,9 @@ namespace ODEliteTracker.ViewModels
             _ = Task.Run(tickDataStore.CheckForNewTick);
             if (navigationService.CurrentView is LoadingViewModel)
             {
+                //Before the journals are read, as those it brings over can include commanders with none left to read
+                await OfferOdExplorerImport(window);
+
                 var started = await journalManager.Initialise().ConfigureAwait(true);
 
                 if (started == false)
@@ -411,6 +419,161 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
+        #region OD Explorer
+        /// <summary>Asked once, and only when OD Explorer has something that isn't in the journal folder.</summary>
+        private async Task OfferOdExplorerImport(Window? window)
+        {
+            if (settings.OdExplorerImportOffered || !odExplorer.Exists)
+                return;
+
+            SetLoadingStatus(Loc.Get("Checking OD Explorer..."), 0);
+            if (await odExplorer.Check() is not { HasAnythingNew: true } contents)
+                return;
+
+            var answer = AskToImport(window, contents, Loc.Get("You can also do this later in Settings, under Database."));
+            if (answer is not (MessageBoxResult.Yes or MessageBoxResult.No))
+                return;
+
+            settings.SetOdExplorerImportOffered(true);
+            if (answer != MessageBoxResult.Yes)
+                return;
+
+            await ImportFromOdExplorer(window, contents);
+            await SelectImportedCommander();
+        }
+
+        /// <summary>The button in Settings. Imports anything new, then offers to delete the old database.</summary>
+        public async Task OpenOdExplorerImport(Window? window)
+        {
+            var contents = await odExplorer.Check();
+            if (contents is null)
+            {
+                ODDialogService.ShowWithOwner(window, Loc.Get("OD Explorer"), Loc.Get("OD Explorer's database couldn't be read. The app log has more details."));
+                return;
+            }
+
+            if (!contents.HasAnythingNew)
+            {
+                AskToDelete(window, Loc.Get("Everything in OD Explorer's database is already here or in your journal folder."), contents.Size);
+                return;
+            }
+
+            if (AskToImport(window, contents, string.Empty) != MessageBoxResult.Yes)
+                return;
+
+            settings.SetOdExplorerImportOffered(true);
+            popOutService.CloseViews(settings.SelectedCommanderID);
+            additionalWindowService.CloseWindows();
+            UiEnabled = false;
+            navigationService.NavigateTo<LoadingViewModel>();
+            try
+            {
+                await ((JournalManager)journalManager).ImportJournals(() => ImportFromOdExplorer(window, contents)).ConfigureAwait(true);
+            }
+            finally
+            {
+                if (!((JournalManager)journalManager).IsLive)
+                {
+                    navigationService.CanChangeViews = true;
+                    navigationService.NavigateTo<SettingsViewModel>();
+                    UiEnabled = true;
+                }
+            }
+        }
+
+        private static MessageBoxResult AskToImport(Window? window, OdExplorerContents contents, string note)
+        {
+            var lines = new List<string>();
+            if (contents.Files.Count > 0)
+                lines.Add(Loc.Format($"OD Explorer has {contents.Files.Count:N0} journals that aren't in your journal folder, from {contents.Oldest:d MMM yyyy} to {contents.Newest:d MMM yyyy}."));
+            if (contents.IgnoredSystems > 0)
+                lines.Add(Loc.Format($"Ignored systems to bring over: {contents.IgnoredSystems:N0}"));
+            lines.Add(Loc.Get("Do you want to import them?"));
+            if (note.Length > 0)
+                lines.Add(note);
+
+            return ODDialogService.ShowWithOwner(window, Loc.Get("Import from OD Explorer?"), string.Join("\n\n", lines), MessageBoxButton.YesNo);
+        }
+
+        private async Task ImportFromOdExplorer(Window? window, OdExplorerContents contents)
+        {
+            SetLoadingStatus(Loc.Get("Importing from OD Explorer..."), 0);
+            var progress = new Progress<int>(x => SetLoadingStatus(Loc.Get("Importing from OD Explorer..."), x));
+
+            if (!await odExplorer.Import(contents, progress))
+            {
+                ODDialogService.ShowWithOwner(window, Loc.Get("OD Explorer"), Loc.Get("Some of OD Explorer's data couldn't be imported. The app log has more details.\n\nIts database hasn't been changed."));
+                return;
+            }
+
+            var done = Loc.Get("Everything from OD Explorer has been imported.");
+            if (contents.Files.Count > 0 && contents.Oldest < settings.JournalAgeDateTime)
+                done += "\n\n" + Loc.Format($"Log Age in Settings only goes back to {settings.JournalAgeDateTime:d MMM yyyy}. Choose Load All there to see everything.");
+            AskToDelete(window, done, contents.Size);
+        }
+
+        private void AskToDelete(Window? window, string message, long size)
+        {
+            var megabytes = size / 1_000_000d;
+            var text = megabytes >= 1000 ? $"{megabytes / 1000:N1} GB" : $"{megabytes:N0} MB";
+
+            if (ODDialogService.ShowWithOwner(window, Loc.Get("Delete OD Explorer's database?"),
+                message + "\n\n" + Loc.Format($"Its database is no longer needed. Do you want to delete it, to free up {text}?\n\nThis can't be undone. Journals that are no longer in your journal folder would then only be kept here, and Reset Database would delete them for good."),
+                MessageBoxButton.YesNo, Loc.Get("Delete"), Loc.Get("Keep")) != MessageBoxResult.Yes)
+                return;
+
+            if (!odExplorer.Delete())
+                ODDialogService.ShowWithOwner(window, Loc.Get("OD Explorer"), Loc.Get("The database couldn't be deleted. Close OD Explorer, then try again in Settings, under Database."));
+        }
+
+        /// <summary>With no journals in the usual folder there is nothing to say who to load, so use whoever played last.</summary>
+        private async Task SelectImportedCommander()
+        {
+            if (settings.SelectedCommanderID > 0 || new JournalWatcher(JournalPath.GetJournalPath(), true).HasFiles())
+                return;
+
+            var provider = (ODEliteTrackerDatabaseProvider)databaseProvider;
+            var newest = DateTime.MinValue;
+            foreach (var commander in await provider.GetAllJournalCommanders())
+            {
+                if (await provider.GetNewestEntryTime(commander.Id) is not { } time || time <= newest)
+                    continue;
+                newest = time;
+                settings.SelectedCommanderID = commander.Id;
+            }
+        }
+
+        private void SetLoadingStatus(string text, int percentage)
+        {
+            if (navigationService.CurrentView is not LoadingViewModel loading)
+                return;
+            loading.StatusText = text;
+            loading.Percentage = percentage;
+        }
+        #endregion
+
+        /// <summary>Everything a returning player has can be older than Log Age, which looks as if nothing was found.</summary>
+        private async Task CheckLogAge(int commanderId)
+        {
+            if (settings.LogAgeKeptFor.Contains(commanderId)
+                || await ((ODEliteTrackerDatabaseProvider)databaseProvider).GetNewestEntryTime(commanderId) is not { } newest
+                || newest >= settings.JournalAgeDateTime
+                || commanderId != settings.SelectedCommanderID)
+                return;
+
+            var answer = ODDialogService.ShowWithOwner(Application.Current.MainWindow, Loc.Get("Nothing Recent to Show"),
+                Loc.Format($"The newest journal for this commander is from {newest:d MMM yyyy}, but Log Age in Settings only goes back to {settings.JournalAgeDateTime:d MMM yyyy}.\n\nDo you want to load everything?"),
+                MessageBoxButton.YesNo, Loc.Get("Load All"));
+
+            if (answer == MessageBoxResult.No)
+                settings.SetLogAgeKeptFor(settings.LogAgeKeptFor.Append(commanderId));
+            if (answer != MessageBoxResult.Yes)
+                return;
+
+            settings.JournalAge = JournalLogAge.All;
+            await ChangeCommander();
+        }
+
         /// <summary>Says why Settings has opened, and what to do there.</summary>
         private void ShowNoLogsMessage(Window? window, string? path)
         {
@@ -452,6 +615,8 @@ namespace ODEliteTracker.ViewModels
                     {
                         navigationService.NavigateTo(settings.CurrentViewModel);
                     }
+
+                    _ = CheckLogAge(settings.SelectedCommanderID);
                 }, DispatcherPriority.DataBind);
             }
         }

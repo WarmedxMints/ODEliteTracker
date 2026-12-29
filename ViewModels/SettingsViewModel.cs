@@ -48,9 +48,11 @@ namespace ODEliteTracker.ViewModels
                                  EventServerService eventServerService,
                                  EventServerLogProcessor eventServerLogProcessor,
                                  WebServerService webServer,
-                                 NotificationService notificationService)
+                                 NotificationService notificationService,
+                                 OdExplorerImportService odExplorer)
         {
             this.notificationService = notificationService;
+            this.odExplorer = odExplorer;
             this.themeManager = themeManager;
             this.settings = settings;
             this.navigationService = navigationService;
@@ -72,6 +74,7 @@ namespace ODEliteTracker.ViewModels
             ChangeJourneyDirectoryCommand = new ODRelayCommand(OnChangeJournalDirectory, (_) => SelectedCommander != null && SelectedCommander?.Id != settings.SelectedCommanderID);
             SaveCommanderChanges = new ODAsyncRelayCommand(OnSaveCommanderChanges, () => JournalCommanderViews.Any(x => x.HasUnsavedChanges));
             ReadNewDirectoryCommand = new ODAsyncRelayCommand(OnReadNewDirectory);
+            OdExplorerCommand = new ODAsyncRelayCommand<Window?>(OnOdExplorer);
             DeleteCommander = new ODAsyncRelayCommand<Window?>(OnDeleteCommander, (_) => SelectedCommander?.Id != settings.SelectedCommanderID);
             ResetDataBaseCommand = new ODAsyncRelayCommand<Window?>(OnResetDataBase);
             CAPIButtonCommand = new ODAsyncRelayCommand(OnCAPIButtonPressed, () => CAPISate is not (State.AwaitingCallback or State.Cooldown));
@@ -144,6 +147,7 @@ namespace ODEliteTracker.ViewModels
 
         private readonly ThemeManager themeManager;
         private readonly NotificationService notificationService;
+        private readonly OdExplorerImportService odExplorer;
         private readonly SettingsStore settings;
         private readonly NavigationService navigationService;
         private readonly IODDatabaseProvider databaseProvider;
@@ -404,6 +408,8 @@ namespace ODEliteTracker.ViewModels
         public ICommand SaveCommanderChanges { get; }
         public ICommand DeleteCommander { get; }
         public ICommand ReadNewDirectoryCommand { get; }
+        public ICommand OdExplorerCommand { get; }
+        public bool HasOdExplorer => odExplorer.Exists;
         public ICommand ResetDataBaseCommand { get; }
         public ICommand CAPIButtonCommand { get; }
         public ICommand VerifyEdsmCommand { get; }
@@ -546,6 +552,12 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
+        private async Task OnOdExplorer(Window? window)
+        {
+            await mainViewModel.OpenOdExplorerImport(window);
+            OnPropertyChanged(nameof(HasOdExplorer));
+        }
+
         private async Task OnReadNewDirectory()
         {
             var directory = ODDialogService.DirectorySelectDialog();
@@ -641,6 +653,9 @@ namespace ODEliteTracker.ViewModels
             OnPropertyChanged(nameof(JournalCommanderViews));
             OnPropertyChanged(nameof(SelectedCommander));
             settings.SelectedCommanderID = 0;
+            //What was imported goes too, and the commanders are given new IDs
+            settings.SetOdExplorerImportOffered(false);
+            settings.SetLogAgeKeptFor([]);
             navigationService.ShowLoadingScreen();
             if (navigationService.CurrentView is LoadingViewModel viewModel)
             {

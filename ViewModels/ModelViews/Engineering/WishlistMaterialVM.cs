@@ -66,6 +66,6 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
         public bool HasTraders => traders.Count > 0;
         public IReadOnlyList<string> Traders => traders;
         public IReadOnlyList<string> Sources => MaterialSources.GetSources(material.Material.FDEVName);
-        public IReadOnlyList<string> Uses => [.. material.Uses.Select(x => Loc.Format($"{x.Count} for {WishlistItemVM.GetDescription(x.Item)}"))];
+        public IReadOnlyList<string> Uses => [.. material.Uses.Select(x => Loc.Format($"{x.Count} for {WishlistItemVM.GetDescription(x)}"))];
     }
 }

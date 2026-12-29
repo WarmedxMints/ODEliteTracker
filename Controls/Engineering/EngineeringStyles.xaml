@@ -390,4 +390,129 @@
                 Command="{Binding Command}"
                 Style="{StaticResource GradeButton}" />
     </DataTemplate>
+    <!--For a tab with a list on the left and the details of one on the right-->
+    <Style x:Key="DetailHeader"
+           TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground"
+                Value="{DynamicResource Header}" />
+        <Setter Property="FontSize"
+                Value="{DynamicResource AppFontLarge}" />
+        <Setter Property="Margin"
+                Value="0,0,0,6" />
+    </Style>
+    <Style x:Key="Part"
+           TargetType="{x:Type Border}">
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource RowAlternationColour}" />
+        <Setter Property="BorderThickness"
+                Value="0,1,0,0" />
+        <Setter Property="Margin"
+                Value="0,12,0,0" />
+        <Setter Property="Padding"
+                Value="0,10,0,0" />
+    </Style>
+    <Style x:Key="ListItem"
+           TargetType="{x:Type ListBoxItem}">
+        <Setter Property="HorizontalContentAlignment"
+                Value="Stretch" />
+        <Setter Property="Cursor"
+                Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                    <Border x:Name="Box"
+                            Background="Transparent"
+                            BorderBrush="{DynamicResource RowAlternationColour}"
+                            BorderThickness="0,0,0,1">
+                        <DockPanel>
+                            <Border x:Name="Mark"
+                                    DockPanel.Dock="Left"
+                                    Width="4"
+                                    Background="{DynamicResource PrimaryForeground}"
+                                    Visibility="Hidden" />
+                            <ContentPresenter Margin="8,6" />
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter TargetName="Box"
+                                    Property="Background"
+                                    Value="{DynamicResource RowAlternationColour}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected"
+                                 Value="True">
+                            <Setter TargetName="Box"
+                                    Property="Background"
+                                    Value="{DynamicResource RowAlternationColour}" />
+                            <Setter TargetName="Mark"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!--Part of a technology broker's price, or something from a Guardian site-->
+    <DataTemplate x:Key="CostRow"
+                  DataType="{x:Type engineering:BrokerCostVM}">
+        <Border Style="{StaticResource Row}"
+                Background="Transparent">
+            <Border.ToolTip>
+                <ToolTip Visibility="{Binding HasSources, Converter={StaticResource BoolToVis}}"
+                         MaxWidth="430">
+                    <StackPanel Margin="4">
+                        <TextBlock Text="{Binding Name}"
+                                   Foreground="{DynamicResource Header}" />
+                        <TextBlock Text="{loc:Text 'Where to find'}"
+                                   Style="{StaticResource TipHeader}" />
+                        <ItemsControl ItemsSource="{Binding Sources}"
+                                      Style="{StaticResource TipList}" />
+                    </StackPanel>
+                </ToolTip>
+            </Border.ToolTip>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="32" />
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Path Data="{Binding GradeIcon}"
+                      Style="{StaticResource GradeIcon}"
+                      Width="24"
+                      Height="21"
+                      HorizontalAlignment="Left" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding Name}"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2"
+                           Text="{Binding Status}"
+                           Margin="10,0"
+                           VerticalAlignment="Center"
+                           FontSize="{DynamicResource AppFontSmall}" />
+                <TextBlock Grid.Column="3"
+                           MinWidth="70"
+                           TextAlignment="Right"
+                           VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="{x:Type TextBlock}">
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource StatusBad}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsReady}"
+                                             Value="True">
+                                    <Setter Property="Foreground"
+                                            Value="{DynamicResource StatusGood}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                    <Run Text="{Binding Owned, Mode=OneWay}" /><Run Text=" / " /><Run Text="{Binding Needed, Mode=OneWay}" />
+                </TextBlock>
+            </Grid>
+        </Border>
+    </DataTemplate>
 </ResourceDictionary>

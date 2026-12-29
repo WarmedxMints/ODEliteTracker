@@ -4,7 +4,8 @@ using ODMVVM.Helpers.Engineering;
 namespace ODEliteTracker.Models.Engineering
 {
     /// <summary>Why a material is needed, and how many for it.</summary>
-    public sealed record WishlistUse(EngineeringWishlistItem Item, int Count);
+    /// <param name="Item">Null if it is for something from a technology broker.</param>
+    public sealed record WishlistUse(EngineeringWishlistItem? Item, int Count, BrokerItem? Broker = null);
 
     public sealed record WishlistMaterial(ShipMaterial Material, int Needed, int Owned, IReadOnlyList<WishlistUse> Uses,
                                           IReadOnlyList<MaterialTradeStep> Trades, int StillShort)
@@ -12,12 +13,16 @@ namespace ODEliteTracker.Models.Engineering
         public int Short => Math.Max(0, Needed - Owned);
     }
 
+    /// <param name="FDEVName">Without the $ and _name; of some events.</param>
+    public sealed record WishlistCommodity(string FDEVName, int Needed, IReadOnlyList<WishlistUse> Uses);
+
     /// <summary>What a wishlist takes, compared with what the commander has.</summary>
-    public sealed record WishlistRequirements(IReadOnlyList<WishlistMaterial> Materials, int MercCoins)
+    public sealed record WishlistRequirements(IReadOnlyList<WishlistMaterial> Materials, IReadOnlyList<WishlistCommodity> Commodities, int MercCoins)
     {
         /// <param name="progress">What the chosen ship already has, from <see cref="WishlistMatcher"/>.</param>
+        /// <param name="brokers">What is left to get from technology brokers.</param>
         public static WishlistRequirements Create(EngineeringWishlist wishlist, Func<string, int> owned, Func<string, EngineerStanding?> getStanding,
-                                                  IReadOnlyDictionary<EngineeringWishlistItem, IReadOnlyList<ModuleProgress>> progress)
+                                                  IReadOnlyDictionary<EngineeringWishlistItem, IReadOnlyList<ModuleProgress>> progress, IReadOnlyList<BrokerNeed> brokers)
         {
             var uses = new Dictionary<string, List<WishlistUse>>(StringComparer.OrdinalIgnoreCase);
             var mercCoins = 0;
@@ -28,12 +33,13 @@ namespace ODEliteTracker.Models.Engineering
                 mercCoins += cost.MercCoins;
 
                 foreach (var (name, count) in cost.Materials)
-                {
-                    if (!uses.TryGetValue(name, out var known))
-                        uses[name] = known = [];
+                    AddUse(name, new(item, count));
+            }
 
-                    known.Add(new(item, count));
-                }
+            foreach (var (item, left) in brokers.Where(x => x.Left > 0))
+            {
+                foreach (var material in item.Materials)
+                    AddUse(material.FDEVName, new(null, material.Count * left, item));
             }
 
             var needed = uses.ToDictionary(x => x.Key, x => x.Value.Sum(y => y.Count), StringComparer.OrdinalIgnoreCase);
@@ -48,13 +54,27 @@ namespace ODEliteTracker.Models.Engineering
                                   .ThenByDescending(x => x.Material.Grade)
                                   .ThenBy(x => x.Material.EnglishName, StringComparer.CurrentCulture);
 
-            return new([.. materials], mercCoins);
+            var commodities = brokers.Where(x => x.Left > 0)
+                                     .SelectMany(x => x.Item.Commodities, (need, cost) => (cost.FDEVName, Use: new WishlistUse(null, cost.Count * need.Left, need.Item)))
+                                     .GroupBy(x => x.FDEVName, StringComparer.OrdinalIgnoreCase)
+                                     .Select(x => new WishlistCommodity(x.Key, x.Sum(y => y.Use.Count), [.. x.Select(y => y.Use)]));
+
+            return new([.. materials], [.. commodities], mercCoins);
+
+            void AddUse(string name, WishlistUse use)
+            {
+                if (!uses.TryGetValue(name, out var known))
+                    uses[name] = known = [];
+
+                known.Add(use);
+            }
         }
 
         /// <summary>The materials left to use for a whole wishlist.</summary>
         public static IReadOnlyDictionary<string, int> GetNeeded(EngineeringWishlist wishlist, Func<string, EngineerStanding?> getStanding,
-                                                                 IReadOnlyDictionary<EngineeringWishlistItem, IReadOnlyList<ModuleProgress>> progress) =>
+                                                                 IReadOnlyDictionary<EngineeringWishlistItem, IReadOnlyList<ModuleProgress>> progress, IReadOnlyList<BrokerNeed> brokers) =>
             wishlist.Items.SelectMany(x => GetCost(x, progress[x], EngineerChoice.Find(x, getStanding).Rank).Materials)
+                          .Concat(brokers.SelectMany(x => x.Item.Materials, (need, cost) => KeyValuePair.Create(cost.FDEVName, cost.Count * need.Left)))
                           .GroupBy(x => x.Key, StringComparer.OrdinalIgnoreCase)
                           .ToDictionary(x => x.Key, x => x.Sum(y => y.Value), StringComparer.OrdinalIgnoreCase);
 

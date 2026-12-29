@@ -55,7 +55,11 @@ namespace ODEliteTracker.Stores
 
         public override string StoreName => "Engineering";
 
-        public override void RunBeforeParsingHistory(int currentCmdrId) => currentCommanderId = currentCmdrId;
+        public override void RunBeforeParsingHistory(int currentCmdrId)
+        {
+            currentCommanderId = currentCmdrId;
+            LoadBrokers();
+        }
 
         public override DateTime GetJournalAge(DateTime defaultAge)
         {
@@ -74,6 +78,7 @@ namespace ODEliteTracker.Stores
             ranks = null;
             MercCoins = null;
             inOperation = false;
+            ClearBrokers();
         }
 
         public override void Dispose()

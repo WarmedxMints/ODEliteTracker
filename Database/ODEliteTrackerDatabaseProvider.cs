@@ -559,6 +559,18 @@ namespace ODEliteTracker.Database
             }
         }
 
+        /// <summary>Every event of a type, oldest first. For types without many.</summary>
+        public List<string> GetEventData(int cmdrId, JournalTypeEnum type)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            return [.. context.JournalEntries
+                .AsNoTracking()
+                .Where(x => x.CommanderID == cmdrId && x.EventTypeId == (int)type)
+                .OrderBy(x => x.TimeStamp)
+                .Select(x => x.EventData)];
+        }
+
         /// <summary>The newest event of a type, or null if there are none.</summary>
         public JournalEntryDTO? GetLatestEvent(int cmdrId, JournalTypeEnum type)
         {

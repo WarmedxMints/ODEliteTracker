@@ -1,0 +1,195 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.Engineering.GuardianSitesControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
+             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:ODEliteTracker.Controls.Engineering"
+             xmlns:layout="clr-namespace:ODEliteTracker.Controls"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:engineering="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Engineering"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance engineering:GuardianSitesVM}"
+             d:DesignHeight="1080"
+             d:DesignWidth="1920">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ODEliteTracker;component/Controls/Engineering/EngineeringStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <DataTemplate x:Key="SiteRow">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right"
+                                   Text="{Binding Distance}"
+                                   Margin="8,0,0,0"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Name}"
+                                   Foreground="{DynamicResource Header}"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <TextBlock Text="{Binding Layout}"
+                               FontSize="{DynamicResource AppFontSmall}"
+                               Margin="0,2,0,0"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Recommended}"
+                               FontSize="{DynamicResource AppFontSmall}"
+                               Foreground="{DynamicResource StatusGood}"
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Visibility="{Binding IsRecommended, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+            </DataTemplate>
+
+            <!--The heading for a site-->
+            <DataTemplate DataType="{x:Type engineering:GuardianSiteVM}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Name}"
+                               Foreground="{DynamicResource Header}"
+                               FontSize="{DynamicResource AppFontLarge}"
+                               TextWrapping="Wrap" />
+                    <WrapPanel Margin="0,8,0,0">
+                        <Button Margin="0,0,8,0"
+                                FontSize="12"
+                                Focusable="False"
+                                ToolTip="{loc:Text 'Copy the system name'}"
+                                Command="{Binding CopyCommand}"
+                                Style="{StaticResource SmallButton}">
+                            <icons:ODIcon Kind="Copy" />
+                        </Button>
+                        <TextBlock Text="{Binding Layout}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Distance}"
+                                   Margin="16,0,0,0"
+                                   VerticalAlignment="Center" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Recommended}"
+                               Foreground="{DynamicResource StatusGood}"
+                               Margin="0,8,0,0"
+                               TextWrapping="Wrap"
+                               Visibility="{Binding IsRecommended, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+            </DataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid layout:Stacked.Rows="2*,5*">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="480" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Border layout:Stacked.At="0"
+                Style="{StaticResource Card}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top"
+                           Text="{loc:Text 'What are you looking for?'}"
+                           Margin="0,0,0,6" />
+                <ComboBox DockPanel.Dock="Top"
+                          ItemsSource="{Binding Filters}"
+                          DisplayMemberPath="Name"
+                          SelectedItem="{Binding SelectedFilter, Mode=TwoWay}"
+                          Margin="0,0,0,8" />
+                <TextBlock DockPanel.Dock="Bottom"
+                           Text="{loc:Text 'Sites found by Canonn Research and many commanders. Advice and what is marked on the maps from the Anti-Xeno Initiative.'}"
+                           Margin="0,8,0,0"
+                           Opacity="0.7"
+                           FontSize="{DynamicResource AppFontSmall}"
+                           TextWrapping="Wrap" />
+                <ListBox ItemsSource="{Binding Items}"
+                         SelectedItem="{Binding Selected, Mode=TwoWay}"
+                         ItemTemplate="{StaticResource SiteRow}"
+                         ItemContainerStyle="{StaticResource ListItem}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         HorizontalContentAlignment="Stretch"
+                         Background="Transparent"
+                         Foreground="{DynamicResource PrimaryForeground}"
+                         BorderThickness="0" />
+            </DockPanel>
+        </Border>
+        <Border layout:Stacked.At="1"
+                Grid.Column="1"
+                Style="{StaticResource Card}">
+            <Grid Margin="6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"
+                                      MaxWidth="620" />
+                    <ColumnDefinition Width="3*" />
+                </Grid.ColumnDefinitions>
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              Focusable="False">
+                    <StackPanel>
+                        <ContentControl Content="{Binding Selected}"
+                                        Focusable="False" />
+                        <Border Style="{StaticResource Part}">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Text 'What to do'}"
+                                           Style="{StaticResource DetailHeader}" />
+                                <ItemsControl ItemsSource="{Binding Steps}"
+                                              Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,0,0,6">
+                                                <TextBlock DockPanel.Dock="Left"
+                                                           Width="22"
+                                                           Text="{Binding Number}"
+                                                           Foreground="{DynamicResource Header}" />
+                                                <TextBlock Text="{Binding Text}"
+                                                           TextWrapping="Wrap" />
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Content="{loc:Text 'Open the Guide'}"
+                                        Padding="10,3"
+                                        Margin="0,4,0,0"
+                                        HorizontalAlignment="Left"
+                                        ToolTip="{loc:Text 'The Anti-Xeno Initiative guide to Guardian unlocks, with a video. It opens in your browser and is in English'}"
+                                        Command="{Binding GuideCommand}"
+                                        Style="{DynamicResource EliteStyleButton}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Part}"
+                                DataContext="{Binding Beacon}"
+                                Visibility="{Binding Converter={StaticResource NullToVis}, ConverterParameter=Collapsed}">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Text 'Nearest ancient key'}"
+                                           Style="{StaticResource DetailHeader}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Margin="0,0,8,0"
+                                            FontSize="12"
+                                            Focusable="False"
+                                            ToolTip="{loc:Text 'Copy the system name'}"
+                                            Command="{Binding CopyCommand}"
+                                            Style="{StaticResource SmallButton}">
+                                        <icons:ODIcon Kind="Copy" />
+                                    </Button>
+                                    <TextBlock Text="{Binding Name}"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Distance}"
+                                               Margin="16,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Part}"
+                                Visibility="{Binding HasNeeds, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <TextBlock Text="{loc:Text 'Needed for your wishlists'}"
+                                           Style="{StaticResource DetailHeader}" />
+                                <ItemsControl ItemsSource="{Binding Needs}"
+                                              ItemTemplate="{StaticResource CostRow}"
+                                              Focusable="False" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+                <controls:GuardianMapControl Grid.Column="1"
+                                             Margin="20,0,0,0"
+                                             DataContext="{Binding Map}"
+                                             Visibility="{Binding Converter={StaticResource NullToVis}, ConverterParameter=Collapsed}" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

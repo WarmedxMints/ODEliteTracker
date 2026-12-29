@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using ODMVVM.Helpers.Engineering;
 using System.Windows;
 
 namespace ODEliteTracker.Models.Settings
@@ -47,6 +48,25 @@ namespace ODEliteTracker.Models.Settings
         Distance
     }
 
+    /// <summary>What to list on the tech brokers tab.</summary>
+    public enum BrokerFilter
+    {
+        Everything,
+        Unlocks,
+        Purchases
+    }
+
+    /// <summary>What to look for on the Guardian sites tab.</summary>
+    public enum GuardianSiteFilter
+    {
+        ModuleBlueprints,
+        WeaponBlueprints,
+        VesselBlueprints,
+        AncientKeys,
+        Parts,
+        PatternData
+    }
+
     public sealed class EngineerListSettings
     {
         public EngineerSort Sort { get; set; }
@@ -57,11 +77,14 @@ namespace ODEliteTracker.Models.Settings
     public sealed class EngineeringViewSettings
     {
         public GridSize GridSize { get; set; } = GetDefaultGridSize();
-        [JsonProperty("Tab")]
+        [JsonProperty("TabIndex")]
         public int SelectedTab { get; set; }
-        //Where it was saved before the modifications tab was added after the first two. Only ever read
+        //Where it was saved before the tech brokers and Guardian sites tabs were added after the first five. Only ever read
+        [JsonProperty("Tab")]
+        private int TabBeforeBrokers { set => SelectedTab = value > 4 ? value + 2 : value; }
+        //And before the modifications tab was added after the first two
         [JsonProperty("SelectedTab")]
-        private int OldSelectedTab { set => SelectedTab = value > 1 ? value + 1 : value; }
+        private int TabBeforeModifications { set => TabBeforeBrokers = value > 1 ? value + 1 : value; }
         public FootMaterialFilter FootMaterialFilter { get; set; }
         /// <summary>Whether importing a ship or build also lists the modules that have no engineering.</summary>
         public bool ImportUnmodified { get; set; }
@@ -69,6 +92,11 @@ namespace ODEliteTracker.Models.Settings
         public bool? OpenBuildLinks { get; set; }
         public EngineerListSettings EngineerList { get; set; } = new();
         public EngineerListSettings FootEngineerList { get; set; } = new();
+        public BrokerFilter BrokerFilter { get; set; }
+        public bool HideUnlockedBrokerItems { get; set; }
+        public GuardianSiteFilter GuardianSiteFilter { get; set; }
+        /// <summary>Those left off the maps.</summary>
+        public HashSet<GuardianMarker> HiddenGuardianMarkers { get; set; } = [];
         public bool HideDoneModules { get; set; }
         public bool HideReadyMaterials { get; set; }
         public bool HideDoneFootGear { get; set; }

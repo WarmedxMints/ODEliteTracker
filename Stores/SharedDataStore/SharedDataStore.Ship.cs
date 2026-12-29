@@ -58,7 +58,7 @@ namespace ODEliteTracker.Stores
             {
                 CurrentShipInfo.Cargo = [.. cargo.Inventory.Select(x =>
                         {
-                            return new ShipCargo((string.IsNullOrEmpty(x.Name_Localised) ? x.Name : x.Name_Localised).ToTitleCase(), x.Count);
+                            return new ShipCargo((string.IsNullOrEmpty(x.Name_Localised) ? x.Name : x.Name_Localised).ToTitleCase(), x.Count, x.Name);
                         })];
 
                 if (CurrentShipCargo != null)

@@ -21,6 +21,7 @@ namespace ODEliteTracker.Stores
             { JournalTypeEnum.EngineerCraft, true },
             { JournalTypeEnum.EngineerProgress, true },
             { JournalTypeEnum.ModuleBuy, true },
+            { JournalTypeEnum.StoredModules, true },
             { JournalTypeEnum.Statistics, true },
             { JournalTypeEnum.Rank, true },
             { JournalTypeEnum.Promotion, true },
@@ -55,6 +56,7 @@ namespace ODEliteTracker.Stores
                     break;
                 case TechnologyBrokerEvent.TechnologyBrokerEventArgs broker:
                     SpendMaterials(broker.Materials);
+                    NoteDeal(broker);
                     break;
                 case ScientificResearchEvent.ScientificResearchEventArgs research:
                     ChangeMaterials([(research.Name, research.Category, -research.Count)]);
@@ -68,6 +70,10 @@ namespace ODEliteTracker.Stores
                     break;
                 case ModuleBuyEvent.ModuleBuyEventArgs bought:
                     SpendMercCoins(bought.BuyMercCoinsPrice);
+                    NoteBought(bought);
+                    break;
+                case StoredModulesEvent.StoredModulesEventArgs stored:
+                    NoteStored(stored);
                     break;
                 case StatisticsEvent.StatisticsEventArgs statistics:
                     MercCoins = statistics.Bank_Account.MercCoins_Current;

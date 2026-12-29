@@ -28,7 +28,10 @@ namespace ODEliteTracker.Stores
 
             //Blueprints are only missing if a later version of the app saved the list
             foreach (var list in saved.Lists)
+            {
                 list.Items.RemoveAll(x => !string.IsNullOrEmpty(x.Blueprint) && EngineeringRecipes.GetBlueprint(x.Blueprint) == null);
+                list.BrokerItems.RemoveAll(x => TechBrokers.Find(x.Id) == null);
+            }
 
             if (saved.Lists.Count == 0)
                 saved.Lists.Add(new() { Name = "Wishlist" });

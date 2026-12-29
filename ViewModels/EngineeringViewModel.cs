@@ -1,6 +1,7 @@
 ﻿using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Engineering;
 using ODEliteTracker.Models;
+using ODEliteTracker.Models.FleetCarrier;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Models.Ship;
@@ -28,6 +29,7 @@ namespace ODEliteTracker.ViewModels
         private readonly EngineeringDataStore engineeringStore;
         private readonly EngineeringWishlistStore wishlistStore;
         private readonly FootEngineeringDataStore footStore;
+        private readonly FleetCarrierDataStore carrierStore;
         private readonly SharedDataStore sharedData;
         private readonly SettingsStore settingsStore;
         private readonly NotificationService notification;
@@ -41,16 +43,19 @@ namespace ODEliteTracker.ViewModels
         public EngineeringViewModel(EngineeringDataStore engineeringStore,
                                     EngineeringWishlistStore wishlistStore,
                                     FootEngineeringDataStore footStore,
+                                    FleetCarrierDataStore carrierStore,
                                     SharedDataStore sharedData,
                                     SettingsStore settingsStore,
                                     NotificationService notification,
                                     FootEngineeringViewModel foot,
-                                    ShortLinkService shortLinks)
+                                    ShortLinkService shortLinks,
+                                    SpanshClient spansh)
         {
             Foot = foot;
             this.engineeringStore = engineeringStore;
             this.wishlistStore = wishlistStore;
             this.footStore = footStore;
+            this.carrierStore = carrierStore;
             this.sharedData = sharedData;
             this.settingsStore = settingsStore;
             this.notification = notification;
@@ -75,13 +80,20 @@ namespace ODEliteTracker.ViewModels
             Lookup = new(this.engineeringStore.GetMaterialCount, this.footStore.GetLockerCount, () => this.engineeringStore.MercCoins, this.engineeringStore.GetEngineer, AddFromLookup);
             ShipEditor = new(this.wishlistStore, this.sharedData, this.settingsStore, shortLinks, AddFromEditor);
 
+            Brokers = new(() => this.settingsStore.EngineeringViewSettings, this.engineeringStore.MarkUnlocked, AddBroker, ShowSites,
+                          spansh, this.notification.SetClipboard);
+            Sites = new(() => this.settingsStore.EngineeringViewSettings, this.notification.SetClipboard);
+
             this.engineeringStore.StoreLive += OnStoreLive;
             this.engineeringStore.MaterialsUpdated += OnMaterialsUpdated;
             this.engineeringStore.MercCoinsUpdated += OnMaterialsUpdated;
             this.engineeringStore.EngineersUpdated += OnEngineersUpdated;
+            this.engineeringStore.BrokersUpdated += OnMaterialsUpdated;
             this.footStore.LockerUpdated += OnLockerUpdated;
             this.sharedData.CurrentSystemChanged += OnCurrentSystemChanged;
             this.sharedData.ShipChangedEvent += OnShipChanged;
+            this.sharedData.ShipCargoUpdatedEvent += OnShipChanged;
+            this.carrierStore.PersonalCarrierStockUpdated += OnCarrierUpdated;
             this.sharedData.StoreLive += OnSharedDataLive;
 
             if (this.engineeringStore.IsLive)
@@ -100,10 +112,14 @@ namespace ODEliteTracker.ViewModels
         public EngineeringLookupVM Lookup { get; }
         /// <summary>The ship materials tab.</summary>
         public ShipMaterialsVM ShipMaterials { get; }
+        /// <summary>The tech brokers tab.</summary>
+        public TechBrokersVM Brokers { get; }
+        /// <summary>The Guardian sites tab.</summary>
+        public GuardianSitesVM Sites { get; }
         public GridSize GridSize => settingsStore.EngineeringViewSettings.GridSize;
 
         /// <summary>Where they are in the view's tabs.</summary>
-        public const int WishlistTab = 0, ShipEditorTab = 1;
+        public const int WishlistTab = 0, ShipEditorTab = 1, TechBrokersTab = 5, GuardianSitesTab = 6;
 
         #region Links
         /// <summary>Asks once whether to open build links from websites. It can be changed in the settings.</summary>
@@ -157,7 +173,9 @@ namespace ODEliteTracker.ViewModels
                     return;
 
                 SearchResults = [.. EngineeringSearch.Search(searchText).Select(x => new SearchResultVM(x, Add))];
+                BrokerResults = [.. TechBrokers.Search(searchText).Select(x => new BrokerResultVM(x, GetUnlock(x).IsUnlocked, y => AddBroker(y)))];
                 OnPropertyChanged(nameof(SearchResults));
+                OnPropertyChanged(nameof(BrokerResults));
                 OnPropertyChanged(nameof(IsSearching));
                 OnPropertyChanged(nameof(NothingFound));
             }
@@ -165,14 +183,18 @@ namespace ODEliteTracker.ViewModels
 
         public IReadOnlyList<SearchResultVM> SearchResults { get; private set; } = [];
         public bool IsSearching => !string.IsNullOrWhiteSpace(SearchText);
-        public bool NothingFound => IsSearching && SearchResults.Count == 0;
+        /// <summary>From technology brokers.</summary>
+        public IReadOnlyList<BrokerResultVM> BrokerResults { get; private set; } = [];
+        public bool NothingFound => IsSearching && SearchResults.Count == 0 && BrokerResults.Count == 0;
 
         private void AddFirst()
         {
-            if (SearchResults.Count == 0)
+            var first = SearchResults.Count > 0 ? SearchResults[0].AddCommand : BrokerResults.Count > 0 ? BrokerResults[0].AddCommand : null;
+
+            if (first == null)
                 return;
 
-            SearchResults[0].AddCommand.Execute(null);
+            first.Execute(null);
             SearchText = string.Empty;
         }
 
@@ -196,6 +218,74 @@ namespace ODEliteTracker.ViewModels
             SelectedList.Items.Insert(0, item);
             Items.Insert(0, CreateItem(item));
             OnItemsChanged();
+        }
+        #endregion
+
+        #region Technology brokers
+        /// <summary>What the list has from technology brokers.</summary>
+        public ObservableCollection<BrokerWishlistItemVM> BrokerItems { get; } = [];
+        //What the modules on the commander's ships show is unlocked. Those in storage are in the store
+        private HashSet<string> shipUnlocks = [];
+
+        private BrokerUnlock GetUnlock(BrokerItem item)
+        {
+            var unlock = engineeringStore.GetUnlock(item);
+            return unlock.Proof < BrokerProof.Owned && shipUnlocks.Contains(item.Id) ? new(BrokerProof.Owned) : unlock;
+        }
+
+        private CommodityStock GetCommodity(string name)
+        {
+            var carried = sharedData.CurrentShipCargo?.Where(x => x.FDevName.Equals(name, StringComparison.OrdinalIgnoreCase)).Sum(x => x.Count) ?? 0;
+            var stored = carrierStore.PersonalCarrierData?.Stock.Where(x => !x.Stolen && x.FdevName.Equals($"${name}_name;", StringComparison.OrdinalIgnoreCase)).Sum(x => x.StockCount) ?? 0;
+            return new(carried, (int)stored);
+        }
+
+        //An unlock is done once, and a purchase for every one bought since it was added
+        private List<BrokerNeed> GetBrokerNeeds(EngineeringWishlist list) =>
+            [.. list.BrokerItems.Select(x => (Saved: x, Item: TechBrokers.Find(x.Id)!))
+                                .Select(x => new BrokerNeed(x.Item, x.Item.IsPurchase
+                                    ? Math.Max(0, x.Saved.Count - engineeringStore.GetDeals(x.Item).Count(y => y.Time > x.Saved.Added))
+                                    : GetUnlock(x.Item).IsUnlocked ? 0 : 1))];
+
+        /// <returns>The name of the list.</returns>
+        private string AddBroker(BrokerItem item)
+        {
+            if (BrokerItems.FirstOrDefault(x => x.Broker == item) is { } same)
+            {
+                //Nobody needs to unlock the same thing twice
+                if (item.IsPurchase)
+                    same.Count++;
+
+                return SelectedList.Name;
+            }
+
+            var added = new BrokerWishlistItem { Id = item.Id, Added = DateTime.UtcNow };
+            SelectedList.BrokerItems.Insert(0, added);
+            BrokerItems.Insert(0, CreateBrokerItem(added));
+            OnItemsChanged();
+            return SelectedList.Name;
+        }
+
+        private BrokerWishlistItemVM CreateBrokerItem(BrokerWishlistItem item) =>
+            new(item, TechBrokers.Find(item.Id)!, OnItemsChanged, RemoveBrokerItem, ShowBroker);
+
+        private void RemoveBrokerItem(BrokerWishlistItemVM item)
+        {
+            SelectedList.BrokerItems.Remove(item.Item);
+            BrokerItems.Remove(item);
+            OnItemsChanged();
+        }
+
+        private void ShowBroker(BrokerItem item)
+        {
+            Brokers.Select(item);
+            SelectedTab = TechBrokersTab;
+        }
+
+        private void ShowSites(BrokerItem item)
+        {
+            Sites.Show(GuardianSitesVM.GetFilter(item));
+            SelectedTab = GuardianSitesTab;
         }
         #endregion
 
@@ -237,7 +327,7 @@ namespace ODEliteTracker.ViewModels
         }
 
         public ObservableCollection<WishlistItemVM> Items { get; } = [];
-        public bool HasItems => Items.Count > 0;
+        public bool HasItems => Items.Count > 0 || BrokerItems.Count > 0;
 
         public bool HideDone
         {
@@ -258,7 +348,10 @@ namespace ODEliteTracker.ViewModels
             foreach (var item in Items)
                 item.IsShown = !HideDone || !item.IsDone || item.IsUnchanged;
 
-            var hidden = Items.Count(x => !x.IsShown);
+            foreach (var item in BrokerItems)
+                item.IsShown = !HideDone || !item.IsDone;
+
+            var hidden = Items.Count(x => !x.IsShown) + BrokerItems.Count(x => !x.IsShown);
             HiddenItems = hidden == 0 ? null : Loc.Format($"{hidden} hidden");
             OnPropertyChanged(nameof(HiddenItems));
         }
@@ -339,6 +432,11 @@ namespace ODEliteTracker.ViewModels
 
             foreach (var item in SelectedList.Items)
                 Items.Add(CreateItem(item));
+
+            BrokerItems.Clear();
+
+            foreach (var item in SelectedList.BrokerItems)
+                BrokerItems.Add(CreateBrokerItem(item));
 
             OnNamesChanged();
             OnPropertyChanged(nameof(SelectedShip));
@@ -560,6 +658,10 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
+        /// <summary>Only things from technology brokers take these.</summary>
+        public IReadOnlyList<WishlistCommodityVM> Commodities { get; private set; } = [];
+        public bool HasCommodities => Commodities.Count > 0;
+
         public string Summary { get; private set; } = string.Empty;
         /// <summary>Null if the list doesn't need any.</summary>
         public string? MercCoins { get; private set; }
@@ -570,7 +672,9 @@ namespace ODEliteTracker.ViewModels
             UpdateShips();
             var ship = FindShip();
             var progress = WishlistMatcher.Match(SelectedList, ship?.Modules);
-            var requirements = WishlistRequirements.Create(SelectedList, engineeringStore.GetMaterialCount, engineeringStore.GetEngineer, progress);
+            shipUnlocks = [.. sharedData.Ships.SelectMany(x => x.Modules).Select(x => TechBrokers.FindUnlock(x.Item, x.Engineering?.BlueprintName)?.Id).OfType<string>()];
+            var brokers = GetBrokerNeeds(SelectedList);
+            var requirements = WishlistRequirements.Create(SelectedList, engineeringStore.GetMaterialCount, engineeringStore.GetEngineer, progress, brokers);
             var (manufactured, encoded, raw) = sharedData.GetNearestTraders();
             var position = sharedData.CurrentSystem?.Position;
 
@@ -582,6 +686,8 @@ namespace ODEliteTracker.ViewModels
             };
 
             allMaterials = [.. requirements.Materials.Select(x => new WishlistMaterialVM(x, traders.GetValueOrDefault(x.Material.Type, [])))];
+            Commodities = [.. requirements.Commodities.Select(x => new WishlistCommodityVM(x, EliteCommodityHelpers.GetCommodityFromPartial(x.FDEVName, x.FDEVName).EnglishName, GetCommodity(x.FDEVName)))
+                                                      .OrderBy(x => x.IsReady).ThenBy(x => x.Name, StringComparer.CurrentCulture)];
             Summary = GetSummary(allMaterials);
 
             var coins = engineeringStore.MercCoins;
@@ -593,15 +699,24 @@ namespace ODEliteTracker.ViewModels
             foreach (var item in Items)
                 item.UpdateStatus(engineeringStore.GetMaterialCount, engineeringStore.GetEngineer, progress[item.Item], ship != null);
 
+            foreach (var (item, need) in BrokerItems.Zip(brokers))
+                item.UpdateStatus(need.Left, engineeringStore.GetMaterialCount, GetCommodity);
+
             UpdateShown();
             UpdateRoute(progress, ship);
             Lookup.Update();
 
             ShipMaterials.UpdateTraders(raw, manufactured, encoded, position);
-            ShipMaterials.UpdateMaterials(engineeringStore.GetMaterialCount, MaterialNeed.Combine(wishlists.Lists.Select(x =>
-                (x.Name, WishlistRequirements.GetNeeded(x, engineeringStore.GetEngineer, WishlistMatcher.Match(x, FindShip(x)?.Modules))))));
+            var needed = wishlists.Lists.Select(x => (x.Name, Needed: WishlistRequirements.GetNeeded(x, engineeringStore.GetEngineer, WishlistMatcher.Match(x, FindShip(x)?.Modules), GetBrokerNeeds(x)))).ToList();
+            ShipMaterials.UpdateMaterials(engineeringStore.GetMaterialCount, MaterialNeed.Combine(needed));
+
+            Brokers.Update(GetUnlock, engineeringStore.GetDeals, engineeringStore.GetMaterialCount, GetCommodity, position, sharedData.CurrentSystem?.Name);
+            Sites.Update(needed.SelectMany(x => x.Needed).GroupBy(x => x.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(x => x.Key, x => x.Sum(y => y.Value), StringComparer.OrdinalIgnoreCase),
+                         engineeringStore.GetMaterialCount, position);
 
             OnPropertyChanged(nameof(Materials));
+            OnPropertyChanged(nameof(Commodities));
+            OnPropertyChanged(nameof(HasCommodities));
             OnPropertyChanged(nameof(Summary));
             OnPropertyChanged(nameof(MercCoins));
             OnPropertyChanged(nameof(IsShortOfMercCoins));
@@ -705,6 +820,12 @@ namespace ODEliteTracker.ViewModels
 
         private void OnMaterialsUpdated(object? sender, EventArgs e) => RunOnUi(UpdateMaterials);
 
+        private void OnCarrierUpdated(object? sender, FleetCarrier carrier)
+        {
+            if (IsLive)
+                RunOnUi(UpdateMaterials);
+        }
+
         private void OnLockerUpdated(object? sender, EventArgs e) => RunOnUi(Lookup.Update);
 
         private void OnEngineersUpdated(object? sender, EventArgs e) => RunOnUi(() =>
@@ -740,9 +861,12 @@ namespace ODEliteTracker.ViewModels
             engineeringStore.MaterialsUpdated -= OnMaterialsUpdated;
             engineeringStore.MercCoinsUpdated -= OnMaterialsUpdated;
             engineeringStore.EngineersUpdated -= OnEngineersUpdated;
+            engineeringStore.BrokersUpdated -= OnMaterialsUpdated;
             footStore.LockerUpdated -= OnLockerUpdated;
             sharedData.CurrentSystemChanged -= OnCurrentSystemChanged;
             sharedData.ShipChangedEvent -= OnShipChanged;
+            sharedData.ShipCargoUpdatedEvent -= OnShipChanged;
+            carrierStore.PersonalCarrierStockUpdated -= OnCarrierUpdated;
             sharedData.StoreLive -= OnSharedDataLive;
         }
 

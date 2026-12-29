@@ -98,6 +98,7 @@ namespace ODEliteTracker.Services
         private const string RESULTS = "results/"; // job guid after.  Returns the status of the job and the results if completed
         private const string SYSTEMS = "systems";
         private const string STATIONS_NAME = "stations";
+        private const string STATIONS_SEARCH = "stations/search";
         private const string SYSTEM = "system/";
         private const string SYSTEMS_SEARCH = "systems/search";
         private const string SEARCH_SYSTEMS = "search/systems"; // / system name as parameter.  Returns a list of systems containing the string
@@ -213,6 +214,59 @@ namespace ODEliteTracker.Services
             }
 
             return allResults;
+        }
+
+        private static readonly string[] fixedStations =
+        [
+            "Asteroid base", "Coriolis Starport", "Dockable Planet Station", "Dodec Starport", "Mega ship", "Ocellus Starport",
+            "Orbis Starport", "Outpost", "Planetary Outpost", "Planetary Port", "Settlement", "Surface Settlement"
+        ];
+
+        /// <summary>The nearest stations to a position with some of a commodity to sell, without fleet carriers. Null if Spansh couldn't be asked.</summary>
+        /// <param name="commodity">The English name.</param>
+        public Task<IReadOnlyList<SpanshSeller>?> GetSellers(string commodity, Models.Galaxy.Position around, int count, CancellationToken cancellationToken = default) =>
+            FindSellers(new { market = GetInStock(commodity), type = new { value = fixedStations } }, around, count, cancellationToken);
+
+        /// <summary>The nearest fleet carriers to a position seen selling a commodity lately. Null if Spansh couldn't be asked.</summary>
+        /// <param name="commodity">The English name.</param>
+        /// <param name="range">In light years.</param>
+        public Task<IReadOnlyList<SpanshSeller>?> GetCarrierSellers(string commodity, Models.Galaxy.Position around, int range, int days, int count, CancellationToken cancellationToken = default) =>
+            FindSellers(new
+            {
+                market = GetInStock(commodity),
+                type = new { value = new[] { "Drake-Class Carrier" } },
+                market_updated_at = new { value = new[] { GetDay(-days), GetDay(1) }, comparison = "<=>" },
+                distance = new { min = 0, max = range }
+            }, around, count, cancellationToken);
+
+        private static string GetDay(int fromToday) => DateTime.UtcNow.AddDays(fromToday).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+        private static object GetInStock(string commodity) =>
+            new[] { new { name = commodity, supply = new { value = new[] { 1, 1_000_000_000 }, comparison = "<=>" } } };
+
+        private async Task<IReadOnlyList<SpanshSeller>?> FindSellers(object filters, Models.Galaxy.Position around, int count, CancellationToken cancellationToken)
+        {
+            var payload = new
+            {
+                filters,
+                sort = new[] { new { distance = new { direction = "asc" } } },
+                size = count,
+                page = 0,
+                reference_coords = new { x = around.X, y = around.Y, z = around.Z }
+            };
+
+            try
+            {
+                using var content = new StringContent(JsonConvert.SerializeObject(payload), Encoding.UTF8, "application/json");
+                using var response = await spanshClient.PostAsync(STATIONS_SEARCH, content, cancellationToken);
+                response.EnsureSuccessStatusCode();
+
+                return JsonConvert.DeserializeObject<SpanshSellerSearchResponse>(await response.Content.ReadAsStringAsync(cancellationToken))?.Results;
+            }
+            catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException)
+            {
+                return null;
+            }
         }
 
         public async Task<SpanshSystemApiDump?> GetSystemDump(ulong address)

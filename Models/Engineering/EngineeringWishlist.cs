@@ -6,6 +6,8 @@ namespace ODEliteTracker.Models.Engineering
     {
         public string Name { get; set; } = string.Empty;
         public List<EngineeringWishlistItem> Items { get; set; } = [];
+        /// <summary>Unlocks and purchases from technology brokers.</summary>
+        public List<BrokerWishlistItem> BrokerItems { get; set; } = [];
         /// <summary>The ship to take finished engineering off for, or null for none.</summary>
         public int? ShipId { get; set; }
     }

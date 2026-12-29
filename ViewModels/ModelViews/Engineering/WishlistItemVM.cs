@@ -258,6 +258,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Engineering
         }
 
         /// <summary>For the list of what a material is needed for.</summary>
+        public static string GetDescription(WishlistUse use) => use.Broker is { } broker ? broker.Name : GetDescription(use.Item!);
+
         public static string GetDescription(EngineeringWishlistItem item)
         {
             var blueprint = EngineeringRecipes.GetBlueprint(item.Blueprint);

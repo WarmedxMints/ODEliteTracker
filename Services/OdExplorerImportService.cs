@@ -6,7 +6,7 @@ using System.IO;
 
 namespace ODEliteTracker.Services
 {
-    /// <param name="Files">Journals that only OD Explorer has, oldest first</param>
+    /// <param name="Files">Journals that only OD Explorer has, oldest first. Any that are in the journal folder are quicker to read from there.</param>
     /// <param name="IgnoredSystems">How many it has that aren't ignored here</param>
     /// <param name="Size">Of its database, in bytes</param>
     public sealed record OdExplorerContents(IReadOnlyList<string> Files, DateTime Oldest, DateTime Newest, int IgnoredSystems, long Size)
@@ -18,6 +18,8 @@ namespace ODEliteTracker.Services
     public sealed class OdExplorerImportService(IODDatabaseProvider databaseProvider, AppLogService appLog)
     {
         private const string logName = "OD Explorer Import";
+        private const int filesAtOnce = 32;
+        private static readonly int readers = Math.Clamp(Environment.ProcessorCount / 2, 1, 6);
         private readonly ODEliteTrackerDatabaseProvider database = (ODEliteTrackerDatabaseProvider)databaseProvider;
 
         public string DatabasePath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OD Explorer", "ODExplorer.db");
@@ -87,10 +89,15 @@ namespace ODEliteTracker.Services
                     var importer = new JournalImporter(database, name => GetFolder(folders.GetValueOrDefault(name)));
                     var ok = true;
 
-                    for (var i = 0; i < contents.Files.Count; i++)
+                    // Working out what is in them takes most of the time, so that is done for a few at once
+                    var done = 0;
+                    foreach (var files in contents.Files.Chunk(filesAtOnce))
                     {
-                        importer.AddFile(contents.Files[i], GetEvents(connection, contents.Files[i], commanders));
-                        progress.Report((i + 1) * 100 / contents.Files.Count);
+                        var stored = files.Select(x => (Name: x, Events: GetEvents(connection, x, commanders).ToList())).ToList();
+                        foreach (var (name, (entries, commander)) in stored.AsParallel().AsOrdered().WithDegreeOfParallelism(readers).Select(x => (x.Name, importer.Read(x.Name, x.Events))).ToList())
+                            importer.Add(name, entries, commander);
+                        done += files.Length;
+                        progress.Report(done * 100 / contents.Files.Count);
                     }
                     importer.Save();
 

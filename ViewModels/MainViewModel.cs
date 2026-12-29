@@ -437,11 +437,15 @@ namespace ODEliteTracker.ViewModels
             if (answer is not (MessageBoxResult.Yes or MessageBoxResult.No))
                 return;
 
-            settings.SetOdExplorerImportOffered(true);
             if (answer != MessageBoxResult.Yes)
+            {
+                settings.SetOdExplorerImportOffered(true);
                 return;
+            }
 
+            // Asked again for the rest if the app is closed before it has finished
             await ImportFromOdExplorer(window, contents);
+            settings.SetOdExplorerImportOffered(true);
             await SelectImportedCommander();
         }
 

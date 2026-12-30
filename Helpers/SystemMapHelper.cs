@@ -76,6 +76,21 @@ namespace ODEliteTracker.Helpers
             }).DefaultIfEmpty(0).Max() ?? 0;
         }
 
+        /// <summary>
+        /// Body and star counts for a system worked out from its saved scans (every commander, full
+        /// history). Bodies come from the honk and stars from the individual star scans; AllFound is
+        /// true once an FSSAllBodiesFound was saved. Bodies is zero when the system was never honked,
+        /// and Stars is zero when no star there was ever scanned.
+        /// </summary>
+        public static (int Bodies, int Stars, bool AllFound) GetSavedCounts(ulong address, string name, IReadOnlyList<SavedScan>? saved)
+        {
+            var allFound = saved?.Any(x => x.Scan is FSSAllBodiesFoundEvent.FSSAllBodiesFoundEventArgs) == true;
+            var stars = 0;
+            if (CreateSavedSystem(address, name, saved) is { } system)
+                stars = MergeBodies(system, null, saved).Count(x => x.IsStar);
+            return (GetSavedBodyCount(saved), stars, allFound);
+        }
+
         /// <summary>Null if nothing was scanned there.</summary>
         public static StarSystem? CreateSavedSystem(ulong address, string name, IReadOnlyList<SavedScan>? saved)
         {

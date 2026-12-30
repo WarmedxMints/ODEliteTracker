@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Services;
+﻿using ODMVVM.Services.GalaxyApi;
+using ODEliteTracker.Services;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 

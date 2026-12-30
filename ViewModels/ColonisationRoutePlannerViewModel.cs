@@ -7,10 +7,12 @@ using ODEliteTracker.Models.EventArgs;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Models.Settings;
 using ODEliteTracker.Models.Spansh;
+using ODEliteTracker.Database;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews;
 using ODEliteTracker.ViewModels.ModelViews.Colonisation;
+using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Commands;
 using ODMVVM.Events;
@@ -46,6 +48,7 @@ namespace ODEliteTracker.ViewModels
 
         private readonly SpanshClient spanshClient;
         private readonly EdsmSystemSearch edsm;
+        private readonly ODEliteTrackerDatabaseProvider savedScans;
         private readonly JournalManager journalManager;
         private readonly IDisposable autoCopyRegistration;
         private bool isBusy = true;
@@ -59,6 +62,7 @@ namespace ODEliteTracker.ViewModels
                                                  PopOutService popOutService,
                                                  SpanshClient spanshClient,
                                                  EdsmSystemSearch edsm,
+                                                 IODDatabaseProvider databaseProvider,
                                                  IManageJournalEvents journalManager,
                                                  AutoCopyService autoCopy,
                                                  ColonyRouteFinderViewModel routeFinder)
@@ -71,6 +75,7 @@ namespace ODEliteTracker.ViewModels
             this.popOutService = popOutService;
             this.spanshClient = spanshClient;
             this.edsm = edsm;
+            savedScans = (ODEliteTrackerDatabaseProvider)databaseProvider;
             this.journalManager = (JournalManager)journalManager;
             store.StoreLive += Store_StoreLive;
             autoCopyRegistration = autoCopy.Register(AutoCopySource.Colonisation, () => settings.ColonisationSettings.RouteAutoCopyMode, GetNextToCopy, _ => !IsBusy);
@@ -383,6 +388,19 @@ namespace ODEliteTracker.ViewModels
             {
                 if (sharedData.Systems.TryGetValue(system.SystemAddress, out var known))
                     Update(system, known.DiscoveredBodyCount, GetStarCount(known), known.AllBodiesFound, IsColonised(known.ControllingFaction));
+            }
+
+            // Your own past scans of a system (any commander, full history), the same source the map uses.
+            // Fills systems you have honked before without asking Spansh or EDSM.
+            foreach (var system in toCheck.Where(NeedsCounts).ToList())
+            {
+                if (isDisposing)
+                    return updated;
+
+                var saved = await savedScans.GetSystemScansAsync(system.SystemAddress);
+                var (bodies, stars, allFound) = SystemMapHelper.GetSavedCounts(system.SystemAddress, system.SystemName, saved);
+                if (bodies > 0 || stars > 0)
+                    Update(system, bodies, stars, allFound, system.Built);
             }
 
             if (checkOnline)

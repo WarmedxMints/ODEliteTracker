@@ -51,6 +51,7 @@ namespace ODEliteTracker.Stores
                 HistoryViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(HistoryViewSettings)), new HistoryViewSettings());
                 EngineeringViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(EngineeringViewSettings)), new EngineeringViewSettings());
                 ToolsViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(ToolsViewSettings)), new ToolsViewSettings());
+                MiningViewSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(MiningViewSettings)), new MiningViewSettings());
                 SystemMapSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(SystemMapSettings)), new SystemMapSettings());
                 SystemMapSettings.UpdateDefaults();
                 Controls.Stacked.Sizes = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO("StackedSizes"), new Dictionary<string, List<System.Windows.GridLength>>());
@@ -113,6 +114,7 @@ namespace ODEliteTracker.Stores
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(HistoryViewSettings), HistoryViewSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(EngineeringViewSettings), EngineeringViewSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(ToolsViewSettings), ToolsViewSettings),
+                SettingsDTOHelpers.ObjectToJsonStringDto(nameof(MiningViewSettings), MiningViewSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(SystemMapSettings), SystemMapSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto("StackedSizes", Controls.Stacked.Sizes),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(MenuButtons), MenuButtons),

@@ -62,6 +62,7 @@ namespace ODEliteTracker.Stores
         public HistoryViewSettings HistoryViewSettings { get; set; } = new();
         public EngineeringViewSettings EngineeringViewSettings { get; set; } = new();
         public ToolsViewSettings ToolsViewSettings { get; set; } = new();
+        public MiningViewSettings MiningViewSettings { get; set; } = new();
         public SystemMapSettings SystemMapSettings { get; set; } = new();
         /// <summary>Whether importing from OD Explorer has been offered at start up. It is only asked once.</summary>
         public bool OdExplorerImportOffered { get; private set; }

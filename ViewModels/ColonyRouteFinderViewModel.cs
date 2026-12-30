@@ -36,6 +36,7 @@ namespace ODEliteTracker.ViewModels
         private readonly EdsmSystemSearch edsm;
         private readonly SettingsStore settings;
         private readonly ODEliteTrackerDatabaseProvider database;
+        private List<(ulong Address, string Name, ODEliteTracker.Models.Galaxy.Position Position)>? visitedSystems;
         private readonly DispatcherTimer findTimer;
 
         private readonly Dictionary<ulong, RouteBucketSystemVM> bucket = [];
@@ -534,6 +535,10 @@ namespace ODEliteTracker.ViewModels
             try
             {
                 var added = Add(sharedData.Systems.Values.Where(x => HasPosition(x) && IsInCorridor(x.Position)).Select(x => ToSystem(x, RouteBucketSource.Journal)).ToList());
+
+                // Every system you have ever visited, read from the journals once and kept for the session.
+                visitedSystems ??= await database.GetVisitedSystemsAsync();
+                added += Add(visitedSystems.Where(x => IsInCorridor(x.Position)).Select(x => ToSystem(x.Address, x.Name, x.Position, RouteBucketSource.Journal, string.Empty)));
 
                 ColonyRouteStar a = start.Star, b = target.Star;
                 var edsmFailed = false;

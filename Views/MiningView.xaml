@@ -7,6 +7,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ODEliteTracker.Views"
              xmlns:controls="clr-namespace:ODEliteTracker.Controls"
+             xmlns:mining="clr-namespace:ODEliteTracker.Controls.Mining"
              xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
              xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
              d:DataContext="{d:DesignInstance viewmodels:MiningViewModel}"
@@ -14,563 +15,576 @@
              x:Name="Root"
              d:DesignHeight="450"
              d:DesignWidth="800">
-    <Grid layout:Stacked.Rows="4*,*">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition />
-            <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-
-        <Grid layout:Stacked.Rows="3*,2*,Auto"
-              layout:Stacked.At="0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition />
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-
-            <Border layout:Stacked.At="0"
-                    Background="{DynamicResource CardBackground}"
-                    CornerRadius="5"
-                    Grid.Column="0"
-                    Grid.Row="0"
-                    Margin="5"
-                    Padding="5">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition />
-                    </Grid.RowDefinitions>
-
-                    <TextBlock Text="{loc:Text 'Mining'}"
-                               Foreground="{DynamicResource Header}"
-                               FontSize="{DynamicResource AppFontLarge}"
-                               Margin="5" />
-
-                    <Grid Grid.Row="1"
-                          VerticalAlignment="Center"
-                          Margin="0,0,0,2">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="200" />
-                            <ColumnDefinition />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="{Binding SelectedSession.SessionTime}" />
-                        <StackPanel Orientation="Horizontal"
-                                    VerticalAlignment="Center"
-                                    Grid.Column="1">
-                            <TextBlock Text="{loc:Text 'Prospectors Fired'}"
-                                       MinWidth="165"
-                                       Margin="5,0" />
-                            <TextBlock Text="{Binding SelectedSession.ProspectorsFired}"
-                                       Width="30"
-                                       TextAlignment="Right"
-                                       Margin="5,0" />
-                            <TextBlock Text="{loc:Text 'Collectors Deployed'}"
-                                       Margin="5,0" />
-                            <TextBlock Text="{Binding SelectedSession.CollectorsDeployed}"
-                                       Margin="5,0"
-                                       TextAlignment="Center"
-                                       Width="30"
-                                       Grid.Column="1" />
-                            <TextBlock Text="{loc:Text 'Cracked'}"
-                                       Margin="5,0" />
-                            <TextBlock Text="{Binding SelectedSession.AsteroidsCracked}"
-                                       Margin="5,0"
-                                       Width="30"
-                                       TextAlignment="Center"
-                                       Grid.Column="1" />
-                        </StackPanel>
-                    </Grid>
-
-                    <Grid Grid.Row="2"
-                          Margin="0,0,0,2"
-                          VerticalAlignment="Center">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="200" />
-                            <ColumnDefinition />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Orientation="Horizontal"
-                                    VerticalAlignment="Center"
-                                    Grid.Column="1">
-                            <TextBlock Text="{loc:Text 'Asteroids Prospected'}"
-                                       MinWidth="165"
-                                       Margin="5,0" />
-                            <TextBlock Text="{Binding SelectedSession.AsteroidsProspected}"
-                                       Width="30"
-                                       TextAlignment="Right"
-                                       Margin="5,0" />
-                            <TextBlock Text="{Binding SelectedSession.AsteroidMaterialContents}"
-                                       Margin="5,0"
-                                       TextAlignment="Center"
-                                       Grid.Column="1" />
-                        </StackPanel>
-                    </Grid>
-
-                    <DataGrid Grid.Row="3"
-                              ItemsSource="{Binding SelectedSession.SortedItems}"
-                              HeadersVisibility="Column"
-                              HorizontalAlignment="Left"
-                              AlternatingRowBackground="{DynamicResource RowAlternationColour}"
-                              Style="{DynamicResource BaseDataGridStyle}"
-                              RowStyle="{DynamicResource NoSelectRowStyle}">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="{loc:Text 'Name'}"
-                                                Width="200"
-                                                HeaderStyle="{DynamicResource DataGridHeaderLeft}"
-                                                Binding="{Binding Name}" />
-                            <DataGridTextColumn Header="{loc:Text 'Ref'}"
-                                                Width="60"
-                                                HeaderStyle="{DynamicResource DataGridHeaderCenter}"
-                                                ElementStyle="{DynamicResource DataGridElementRightMargin}"
-                                                Binding="{Binding RefinedCount}" />
-                            <DataGridTextColumn Header="{loc:Text 'Coll'}"
-                                                Width="60"
-                                                HeaderStyle="{DynamicResource DataGridHeaderCenter}"
-                                                ElementStyle="{DynamicResource DataGridElementRightMargin}"
-                                                Binding="{Binding CollectedCount}" />
-                            <DataGridTextColumn Header="{loc:Text 'Ratio'}"
-                                                Width="80"
-                                                HeaderStyle="{DynamicResource DataGridHeaderCenter}"
-                                                ElementStyle="{DynamicResource DataGridElementRightMargin}"
-                                                Binding="{Binding Ratio}" />
-                            <DataGridTextColumn Header="{loc:Text 'Min'}"
-                                                Width="80"
-                                                HeaderStyle="{DynamicResource DataGridHeaderCenter}"
-                                                ElementStyle="{DynamicResource DataGridElementRightMargin}"
-                                                Binding="{Binding MinPercentage}" />
-                            <DataGridTextColumn Header="{loc:Text 'Max'}"
-                                                Width="80"
-                                                HeaderStyle="{DynamicResource DataGridHeaderCenter}"
-                                                ElementStyle="{DynamicResource DataGridElementRightMargin}"
-                                                Binding="{Binding MaxPercentage}" />
-                            <DataGridTextColumn Header="{loc:Text 'M Load'}"
-                                                Width="60"
-                                                HeaderStyle="{DynamicResource DataGridHeaderCenter}"
-                                                ElementStyle="{DynamicResource DataGridElementRightMargin}"
-                                                Binding="{Binding MotherLoad}" />
-                            <DataGridTextColumn Header="{loc:Text 'LMH Ct'}"
-                                                Width="100"
-                                                HeaderStyle="{DynamicResource DataGridHeaderCenter}"
-                                                ElementStyle="{DynamicResource DataGridElementCenter}"
-                                                Binding="{Binding AsteroidMaterialContents}" />
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </Grid>
-            </Border>
-
-            <Border layout:Stacked.At="1"
-                    Background="{DynamicResource CardBackground}"
-                    CornerRadius="5"
-                    Grid.Column="1"
-                    Margin="5,5,5,5"
-                    Padding="5">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition />
-                    </Grid.RowDefinitions>
-                    <TextBlock Text="{Binding CurrentShip.Name}"
-                               FontSize="{DynamicResource AppFontLarge}"
-                               Foreground="{DynamicResource Header}" />
-
-                    <TextBlock Text="{Binding CurrentShip.Ident}"
-                               FontSize="{DynamicResource AppFontLarge}"
-                               Grid.Row="1" />
-
-                    <TextBlock Text="{Binding CurrentShip.CargoText}"
-                               FontSize="{DynamicResource AppFontLarge}"
-                               Grid.Row="2" />
-                    <TextBlock Text="{Binding CurrentShip.CargoRemaining}"
-                               HorizontalAlignment="Right"
-                               FontSize="{DynamicResource AppFontLarge}"
-                               Margin="0,0,10,0"
-                               Grid.Row="2" />
-
-                    <DataGrid ItemsSource="{Binding CurrentShip.ShipCargo}"
-                              Grid.Row="3"
-                              Style="{DynamicResource BaseDataGridStyle}"
-                              RowStyle="{DynamicResource ConstructionResourcesStyle}"
-                              CellStyle="{DynamicResource RouteCells}"
-                              Foreground="{DynamicResource PrimaryForeground}"                             
-                              ScrollViewer.HorizontalScrollBarVisibility="Visible"
-                              ScrollViewer.VerticalScrollBarVisibility="Visible"
-                              AlternatingRowBackground="{DynamicResource RowAlternationColour}"
-                              HeadersVisibility="Column"
-                              AutoGenerateColumns="False">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="{loc:Text 'Commodity'}"
-                                                Width="*"
-                                                HeaderStyle="{DynamicResource DataGridHeaderLeft}"
-                                                ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
-                                                Binding="{Binding Name}" />
-                            <DataGridTextColumn Header="{loc:Text 'Count'}"
-                                                MinWidth="100"
-                                                HeaderStyle="{DynamicResource DataGridHeaderRight}"
-                                                ElementStyle="{DynamicResource DataGridElementRightMargin}"
-                                                Binding="{Binding Count}" />
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </Grid>
-            </Border>
-
-            <Grid layout:Stacked.At="2"
-                  Grid.Row="1"
-                  Grid.ColumnSpan="2">
+    <TabControl SelectedIndex="{Binding SelectedTab, Mode=TwoWay}">
+        <TabItem Header="{loc:Text 'Tracker'}"
+                 Style="{DynamicResource HeaderStyleTabItem}">
+            <Grid layout:Stacked.Rows="4*,*">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <Border Background="{DynamicResource CardBackground}"
-                        CornerRadius="5"
-                        Grid.Column="0"
-                        Margin="5"
-                        Padding="5">
-                    <Grid MinWidth="220">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="30" />
-                        </Grid.RowDefinitions>
-
-                        <TextBlock Text="{loc:Text 'Latest Prospector'}"
-                                   Foreground="{DynamicResource Header}"
-                                   FontSize="{DynamicResource AppFontLarge}"
-                                   Margin="5,5,5,10" />
-                        <DataGrid ItemsSource="{Binding ProspectorContainer.LatestProspector.Items}"
-                                  Grid.Row="1"
-                                  HorizontalScrollBarVisibility="Disabled"
-                                  VerticalScrollBarVisibility="Disabled"
-                                  RowStyle="{DynamicResource NoSelectRowStyle}"
-                                  Style="{DynamicResource BaseDataGridStyle}">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Binding="{Binding Name}"
-                                                    Width="150" />
-                                <DataGridTextColumn Binding="{Binding Description}" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-
-                        <TextBlock Text="{Binding ProspectorContainer.LatestProspector.MotherLoadContent}"
-                                   Foreground="DodgerBlue"
-                                   FontWeight="Bold"
-                                   Margin="5"
-                                   Grid.Row="2" />
-                    </Grid>
-                </Border>
-
-                <Border Background="{DynamicResource CardBackground}"
-                        CornerRadius="5"
-                        Grid.Column="1"
-                        Margin="5"
-                        Padding="5">
-                    <Grid MinWidth="220">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition />
-                        </Grid.RowDefinitions>
-
-                        <TextBlock Text="{loc:Text 'Prospector Feed'}"
-                                   Foreground="{DynamicResource Header}"
-                                   FontSize="{DynamicResource AppFontLarge}"
-                                   Margin="5,5,5,10" />
-
-
-                        <ScrollViewer Grid.Row="1"
-                                      VerticalScrollBarVisibility="Hidden"
-                                      HorizontalScrollBarVisibility="Visible">
-                            <ItemsControl ItemsSource="{Binding SelectedSession.Prospectors}"
-                                          IsHitTestVisible="False"
-                                          Background="Transparent"
-                                          BorderThickness="0"
-                                          Foreground="{DynamicResource PrimaryForeground}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <VirtualizingStackPanel IsItemsHost="True"
-                                                                Orientation="Horizontal" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border BorderThickness="1,0,0,0"
-                                                Margin="5"
-                                                Padding="5"
-                                                BorderBrush="{DynamicResource ScrollBarLine}">
-                                            <Grid>
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="30" />
-                                                </Grid.RowDefinitions>
-                                                <DataGrid ItemsSource="{Binding Items}"
-                                                          Grid.Row="0"
-                                                          VerticalAlignment="Top"
-                                                          HorizontalScrollBarVisibility="Disabled"
-                                                          VerticalScrollBarVisibility="Disabled"
-                                                          RowStyle="{DynamicResource NoSelectRowStyle}"
-                                                          Style="{DynamicResource BaseDataGridStyle}">
-                                                    <DataGrid.Columns>
-                                                        <DataGridTextColumn Binding="{Binding Name}"
-                                                                            Width="150" />
-                                                        <DataGridTextColumn Binding="{Binding Description}" />
-                                                    </DataGrid.Columns>
-                                                </DataGrid>
-
-                                                <TextBlock Text="{Binding MotherLoadContent}"
-                                                           Foreground="DodgerBlue"
-                                                           FontWeight="Bold"
-                                                           Margin="3"
-                                                           Grid.Row="1" />
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </Grid>
-                </Border>
-
-                <Border Background="{DynamicResource CardBackground}"
-                        CornerRadius="5"
-                        Grid.Column="2"
-                        HorizontalAlignment="Left"
-                        Margin="5,5,5,5"
-                        Padding="5">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition />
-                        </Grid.RowDefinitions>
-
-                        <TextBlock Text="{loc:Text 'Overlays'}"
-                                   Foreground="{DynamicResource Header}"
-                                   FontSize="{DynamicResource AppFontLarge}"
-                                   Margin="5,5,5,10" />
-
-                        <WrapPanel x:Name="Panels"
-                                   HorizontalAlignment="Left"
-                                   VerticalAlignment="Top"
-                                   Orientation="Horizontal"
-                                   Margin="5"
-                                   Grid.Row="1"
-                                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                   ScrollViewer.VerticalScrollBarVisibility="Disabled">
-
-                            <Button Style="{DynamicResource EliteStyleButton}"
-                                    Height="140"
-                                    Width="140"
-                                    Command="{Binding OpenPopOut}"
-                                    CommandParameter="{x:Type popouts:MiningTablePopOut}"
-                                    Margin="5">
-                                <Grid Height="120"
-                                      Width="120">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-                                    <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                               Height="48"
-                                               Width="48">
-                                        <Rectangle.OpacityMask>
-                                            <VisualBrush Stretch="Uniform">
-                                                <VisualBrush.Visual>
-                                                    <Path Data="{x:Static controls:AppIcons.Mining}"
-                                                          Stretch="Uniform"
-                                                          Fill="White" />
-                                                </VisualBrush.Visual>
-                                            </VisualBrush>
-                                        </Rectangle.OpacityMask>
-                                    </Rectangle>
-                                    <TextBlock Text="{loc:Text 'Mining Table Overlay'}"
-                                               TextWrapping="Wrap"
-                                               Margin="5"
-                                               TextAlignment="Center"
-                                               Grid.Row="1" />
-                                </Grid>
-                            </Button>
-
-                            <Button Style="{DynamicResource EliteStyleButton}"
-                                    Height="140"
-                                    Width="140"
-                                    Command="{Binding OpenPopOut}"
-                                    CommandParameter="{x:Type popouts:ProspectorPopOutViewModel}"
-                                    Margin="5">
-                                <Grid Height="120"
-                                      Width="120">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-                                    <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
-                                               Height="48"
-                                               Width="48">
-                                        <Rectangle.OpacityMask>
-                                            <VisualBrush Stretch="Uniform">
-                                                <VisualBrush.Visual>
-                                                    <Path Data="{x:Static controls:AppIcons.Prospector}"
-                                                          Stretch="Uniform"
-                                                          Fill="White" />
-                                                </VisualBrush.Visual>
-                                            </VisualBrush>
-                                        </Rectangle.OpacityMask>
-                                    </Rectangle>
-                                    <TextBlock Text="{loc:Text 'Prospector Overlay'}"
-                                               TextWrapping="Wrap"
-                                               Margin="5"
-                                               TextAlignment="Center"
-                                               Grid.Row="1" />
-                                </Grid>
-                            </Button>
-                        </WrapPanel>
-                    </Grid>
-                </Border>
-            </Grid>
-        </Grid>
-
-        <Grid layout:Stacked.At="1"
-              Grid.Column="1">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition />
-            </Grid.RowDefinitions>
-
-            <Border Background="{DynamicResource CardBackground}"
-                    CornerRadius="5"
-                    Grid.Column="3"
-                    Grid.Row="0"
-                    Margin="5"
-                    Padding="5">
-                <Grid>
+                <Grid layout:Stacked.Rows="3*,2*,Auto"
+                      layout:Stacked.At="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
                         <RowDefinition />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <TextBlock Text="{loc:Text 'Current Session'}"
-                               Foreground="{DynamicResource Header}"
-                               FontSize="{DynamicResource AppFontLarge}"
-                               Margin="5" />
+                    <Border layout:Stacked.At="0"
+                            Background="{DynamicResource CardBackground}"
+                            CornerRadius="5"
+                            Grid.Column="0"
+                            Grid.Row="0"
+                            Margin="5"
+                            Padding="5">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
 
+                            <TextBlock Text="{loc:Text 'Mining'}"
+                                       Foreground="{DynamicResource Header}"
+                                       FontSize="{DynamicResource AppFontLarge}"
+                                       Margin="5" />
 
-                    <Grid Grid.Row="1"
-                          Visibility="{Binding CurrentContainer.CurrentSession, Converter={StaticResource NullToVis}, ConverterParameter=Hidden}">
+                            <Grid Grid.Row="1"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="200" />
+                                    <ColumnDefinition />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding SelectedSession.SessionTime}" />
+                                <StackPanel Orientation="Horizontal"
+                                            VerticalAlignment="Center"
+                                            Grid.Column="1">
+                                    <TextBlock Text="{loc:Text 'Prospectors Fired'}"
+                                               MinWidth="165"
+                                               Margin="5,0" />
+                                    <TextBlock Text="{Binding SelectedSession.ProspectorsFired}"
+                                               Width="30"
+                                               TextAlignment="Right"
+                                               Margin="5,0" />
+                                    <TextBlock Text="{loc:Text 'Collectors Deployed'}"
+                                               Margin="5,0" />
+                                    <TextBlock Text="{Binding SelectedSession.CollectorsDeployed}"
+                                               Margin="5,0"
+                                               TextAlignment="Center"
+                                               Width="30"
+                                               Grid.Column="1" />
+                                    <TextBlock Text="{loc:Text 'Cracked'}"
+                                               Margin="5,0" />
+                                    <TextBlock Text="{Binding SelectedSession.AsteroidsCracked}"
+                                               Margin="5,0"
+                                               Width="30"
+                                               TextAlignment="Center"
+                                               Grid.Column="1" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Grid.Row="2"
+                                  Margin="0,0,0,2"
+                                  VerticalAlignment="Center">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="200" />
+                                    <ColumnDefinition />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal"
+                                            VerticalAlignment="Center"
+                                            Grid.Column="1">
+                                    <TextBlock Text="{loc:Text 'Asteroids Prospected'}"
+                                               MinWidth="165"
+                                               Margin="5,0" />
+                                    <TextBlock Text="{Binding SelectedSession.AsteroidsProspected}"
+                                               Width="30"
+                                               TextAlignment="Right"
+                                               Margin="5,0" />
+                                    <TextBlock Text="{Binding SelectedSession.AsteroidMaterialContents}"
+                                               Margin="5,0"
+                                               TextAlignment="Center"
+                                               Grid.Column="1" />
+                                </StackPanel>
+                            </Grid>
+
+                            <DataGrid Grid.Row="3"
+                                      ItemsSource="{Binding SelectedSession.SortedItems}"
+                                      HeadersVisibility="Column"
+                                      HorizontalAlignment="Left"
+                                      AlternatingRowBackground="{DynamicResource RowAlternationColour}"
+                                      Style="{DynamicResource BaseDataGridStyle}"
+                                      RowStyle="{DynamicResource NoSelectRowStyle}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{loc:Text 'Name'}"
+                                                        Width="200"
+                                                        HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                                        Binding="{Binding Name}" />
+                                    <DataGridTextColumn Header="{loc:Text 'Ref'}"
+                                                        Width="60"
+                                                        HeaderStyle="{DynamicResource DataGridHeaderCenter}"
+                                                        ElementStyle="{DynamicResource DataGridElementRightMargin}"
+                                                        Binding="{Binding RefinedCount}" />
+                                    <DataGridTextColumn Header="{loc:Text 'Coll'}"
+                                                        Width="60"
+                                                        HeaderStyle="{DynamicResource DataGridHeaderCenter}"
+                                                        ElementStyle="{DynamicResource DataGridElementRightMargin}"
+                                                        Binding="{Binding CollectedCount}" />
+                                    <DataGridTextColumn Header="{loc:Text 'Ratio'}"
+                                                        Width="80"
+                                                        HeaderStyle="{DynamicResource DataGridHeaderCenter}"
+                                                        ElementStyle="{DynamicResource DataGridElementRightMargin}"
+                                                        Binding="{Binding Ratio}" />
+                                    <DataGridTextColumn Header="{loc:Text 'Min'}"
+                                                        Width="80"
+                                                        HeaderStyle="{DynamicResource DataGridHeaderCenter}"
+                                                        ElementStyle="{DynamicResource DataGridElementRightMargin}"
+                                                        Binding="{Binding MinPercentage}" />
+                                    <DataGridTextColumn Header="{loc:Text 'Max'}"
+                                                        Width="80"
+                                                        HeaderStyle="{DynamicResource DataGridHeaderCenter}"
+                                                        ElementStyle="{DynamicResource DataGridElementRightMargin}"
+                                                        Binding="{Binding MaxPercentage}" />
+                                    <DataGridTextColumn Header="{loc:Text 'M Load'}"
+                                                        Width="60"
+                                                        HeaderStyle="{DynamicResource DataGridHeaderCenter}"
+                                                        ElementStyle="{DynamicResource DataGridElementRightMargin}"
+                                                        Binding="{Binding MotherLoad}" />
+                                    <DataGridTextColumn Header="{loc:Text 'LMH Ct'}"
+                                                        Width="100"
+                                                        HeaderStyle="{DynamicResource DataGridHeaderCenter}"
+                                                        ElementStyle="{DynamicResource DataGridElementCenter}"
+                                                        Binding="{Binding AsteroidMaterialContents}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+
+                    <Border layout:Stacked.At="1"
+                            Background="{DynamicResource CardBackground}"
+                            CornerRadius="5"
+                            Grid.Column="1"
+                            Margin="5,5,5,5"
+                            Padding="5">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="{Binding CurrentShip.Name}"
+                                       FontSize="{DynamicResource AppFontLarge}"
+                                       Foreground="{DynamicResource Header}" />
+
+                            <TextBlock Text="{Binding CurrentShip.Ident}"
+                                       FontSize="{DynamicResource AppFontLarge}"
+                                       Grid.Row="1" />
+
+                            <TextBlock Text="{Binding CurrentShip.CargoText}"
+                                       FontSize="{DynamicResource AppFontLarge}"
+                                       Grid.Row="2" />
+                            <TextBlock Text="{Binding CurrentShip.CargoRemaining}"
+                                       HorizontalAlignment="Right"
+                                       FontSize="{DynamicResource AppFontLarge}"
+                                       Margin="0,0,10,0"
+                                       Grid.Row="2" />
+
+                            <DataGrid ItemsSource="{Binding CurrentShip.ShipCargo}"
+                                      Grid.Row="3"
+                                      Style="{DynamicResource BaseDataGridStyle}"
+                                      RowStyle="{DynamicResource ConstructionResourcesStyle}"
+                                      CellStyle="{DynamicResource RouteCells}"
+                                      Foreground="{DynamicResource PrimaryForeground}"                             
+                                      ScrollViewer.HorizontalScrollBarVisibility="Visible"
+                                      ScrollViewer.VerticalScrollBarVisibility="Visible"
+                                      AlternatingRowBackground="{DynamicResource RowAlternationColour}"
+                                      HeadersVisibility="Column"
+                                      AutoGenerateColumns="False">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{loc:Text 'Commodity'}"
+                                                        Width="*"
+                                                        HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                                        ElementStyle="{DynamicResource DataGridElementLeftMarginBody}"
+                                                        Binding="{Binding Name}" />
+                                    <DataGridTextColumn Header="{loc:Text 'Count'}"
+                                                        MinWidth="100"
+                                                        HeaderStyle="{DynamicResource DataGridHeaderRight}"
+                                                        ElementStyle="{DynamicResource DataGridElementRightMargin}"
+                                                        Binding="{Binding Count}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+
+                    <Grid layout:Stacked.At="2"
+                          Grid.Row="1"
+                          Grid.ColumnSpan="2">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="5" />
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-
-                        <Rectangle Visibility="{Binding CurrentContainer.CurrentSession.IsSelected, Converter={StaticResource BoolToVis}, UpdateSourceTrigger=PropertyChanged, Mode=OneWay}"
-                                   Margin="0,2"
-                                   Fill="{DynamicResource EliteBtnFG}" />
-
-                        <Button Tag="1"
-                                Grid.Column="1"
-                                Grid.Row="1"
-                                Margin="5,0"
-                                HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Stretch"
-                                Command="{Binding SelectSession}"
-                                CommandParameter="{Binding CurrentContainer.CurrentSession}"
-                                Style="{DynamicResource EliteStyleButton}">
-                            <Grid>
+                        <Border Background="{DynamicResource CardBackground}"
+                                CornerRadius="5"
+                                Grid.Column="0"
+                                Margin="5"
+                                Padding="5">
+                            <Grid MinWidth="220">
                                 <Grid.RowDefinitions>
-                                    <RowDefinition />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="30" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="{loc:Text 'Latest Prospector'}"
+                                           Foreground="{DynamicResource Header}"
+                                           FontSize="{DynamicResource AppFontLarge}"
+                                           Margin="5,5,5,10" />
+                                <DataGrid ItemsSource="{Binding ProspectorContainer.LatestProspector.Items}"
+                                          Grid.Row="1"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Disabled"
+                                          RowStyle="{DynamicResource NoSelectRowStyle}"
+                                          Style="{DynamicResource BaseDataGridStyle}">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Binding="{Binding Name}"
+                                                            Width="150" />
+                                        <DataGridTextColumn Binding="{Binding Description}" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <TextBlock Text="{Binding ProspectorContainer.LatestProspector.MotherLoadContent}"
+                                           Foreground="DodgerBlue"
+                                           FontWeight="Bold"
+                                           Margin="5"
+                                           Grid.Row="2" />
+                            </Grid>
+                        </Border>
+
+                        <Border Background="{DynamicResource CardBackground}"
+                                CornerRadius="5"
+                                Grid.Column="1"
+                                Margin="5"
+                                Padding="5">
+                            <Grid MinWidth="220">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
                                     <RowDefinition />
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="{Binding CurrentContainer.CurrentSession.Location}"
+
+                                <TextBlock Text="{loc:Text 'Prospector Feed'}"
+                                           Foreground="{DynamicResource Header}"
                                            FontSize="{DynamicResource AppFontLarge}"
-                                           HorizontalAlignment="Left"
-                                           VerticalAlignment="Center"
-                                           TextWrapping="NoWrap"
-                                           FontWeight="SemiBold"
-                                           Margin="5,3" />
+                                           Margin="5,5,5,10" />
 
-                                <TextBlock Text="{Binding CurrentContainer.CurrentSession.InfoText}"
-                                           FontSize="{DynamicResource AppFontRegular}"
-                                           Margin="5,3"
-                                           Grid.Row="1" />
+
+                                <ScrollViewer Grid.Row="1"
+                                              VerticalScrollBarVisibility="Hidden"
+                                              HorizontalScrollBarVisibility="Visible">
+                                    <ItemsControl ItemsSource="{Binding SelectedSession.Prospectors}"
+                                                  IsHitTestVisible="False"
+                                                  Background="Transparent"
+                                                  BorderThickness="0"
+                                                  Foreground="{DynamicResource PrimaryForeground}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <VirtualizingStackPanel IsItemsHost="True"
+                                                                        Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderThickness="1,0,0,0"
+                                                        Margin="5"
+                                                        Padding="5"
+                                                        BorderBrush="{DynamicResource ScrollBarLine}">
+                                                    <Grid>
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="30" />
+                                                        </Grid.RowDefinitions>
+                                                        <DataGrid ItemsSource="{Binding Items}"
+                                                                  Grid.Row="0"
+                                                                  VerticalAlignment="Top"
+                                                                  HorizontalScrollBarVisibility="Disabled"
+                                                                  VerticalScrollBarVisibility="Disabled"
+                                                                  RowStyle="{DynamicResource NoSelectRowStyle}"
+                                                                  Style="{DynamicResource BaseDataGridStyle}">
+                                                            <DataGrid.Columns>
+                                                                <DataGridTextColumn Binding="{Binding Name}"
+                                                                                    Width="150" />
+                                                                <DataGridTextColumn Binding="{Binding Description}" />
+                                                            </DataGrid.Columns>
+                                                        </DataGrid>
+
+                                                        <TextBlock Text="{Binding MotherLoadContent}"
+                                                                   Foreground="DodgerBlue"
+                                                                   FontWeight="Bold"
+                                                                   Margin="3"
+                                                                   Grid.Row="1" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
                             </Grid>
-                        </Button>
-                    </Grid>
-                </Grid>
-            </Border>
+                        </Border>
 
-            <Border Background="{DynamicResource CardBackground}"
-                    CornerRadius="5"
-                    Grid.Column="3"
-                    Grid.Row="2"
-                    Margin="5"
-                    Padding="5">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition />
-                    </Grid.RowDefinitions>
+                        <Border Background="{DynamicResource CardBackground}"
+                                CornerRadius="5"
+                                Grid.Column="2"
+                                HorizontalAlignment="Left"
+                                Margin="5,5,5,5"
+                                Padding="5">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition />
+                                </Grid.RowDefinitions>
 
-                    <TextBlock Text="{loc:Text 'Previous Sessions'}"
-                               Foreground="{DynamicResource Header}"
-                               FontSize="{DynamicResource AppFontLarge}"
-                               Margin="5" />
-                    <ListBox ItemsSource="{Binding PreviousSessions, Mode=OneWay}"
-                             SelectedItem="{Binding SelectedSession, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
-                             ScrollViewer.VerticalScrollBarVisibility="Visible"
-                             ScrollViewer.HorizontalScrollBarVisibility="Visible"
-                             HorizontalAlignment="Stretch"
-                             HorizontalContentAlignment="Stretch"
-                             Background="Transparent"
-                             BorderThickness="0"
-                             Grid.Row="1"
-                             Foreground="{DynamicResource PrimaryForeground}">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="5" />
-                                        <ColumnDefinition />
-                                    </Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Text 'Overlays'}"
+                                           Foreground="{DynamicResource Header}"
+                                           FontSize="{DynamicResource AppFontLarge}"
+                                           Margin="5,5,5,10" />
 
-                                    <Rectangle Visibility="{Binding IsSelected, Converter={StaticResource BoolToVis}}"
-                                               Margin="0,2"
-                                               Fill="{DynamicResource EliteBtnFG}" />
+                                <WrapPanel x:Name="Panels"
+                                           HorizontalAlignment="Left"
+                                           VerticalAlignment="Top"
+                                           Orientation="Horizontal"
+                                           Margin="5"
+                                           Grid.Row="1"
+                                           ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                           ScrollViewer.VerticalScrollBarVisibility="Disabled">
 
-                                    <Button Tag="1"
-                                            Margin="5,0"
-                                            Grid.Column="1"
-                                            HorizontalAlignment="Stretch"
-                                            HorizontalContentAlignment="Stretch"
-                                            Command="{Binding ElementName=Root, Path=DataContext.SelectSession}"
-                                            CommandParameter="{Binding }"
-                                            Style="{DynamicResource EliteStyleButton}">
-                                        <Grid>
+                                    <Button Style="{DynamicResource EliteStyleButton}"
+                                            Height="140"
+                                            Width="140"
+                                            Command="{Binding OpenPopOut}"
+                                            CommandParameter="{x:Type popouts:MiningTablePopOut}"
+                                            Margin="5">
+                                        <Grid Height="120"
+                                              Width="120">
                                             <Grid.RowDefinitions>
                                                 <RowDefinition />
-                                                <RowDefinition />
+                                                <RowDefinition Height="Auto" />
                                             </Grid.RowDefinitions>
-                                            <TextBlock Text="{Binding Location}"
-                                                       FontSize="{DynamicResource AppFontLarge}"
-                                                       HorizontalAlignment="Left"
-                                                       VerticalAlignment="Center"
-                                                       TextWrapping="NoWrap"
-                                                       FontWeight="SemiBold"
-                                                       Margin="5,3" />
-                                            <TextBlock Text="{Binding InfoText}"
-                                                       FontSize="{DynamicResource AppFontRegular}"
-                                                       Margin="5,3"
+                                            <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                                       Height="48"
+                                                       Width="48">
+                                                <Rectangle.OpacityMask>
+                                                    <VisualBrush Stretch="Uniform">
+                                                        <VisualBrush.Visual>
+                                                            <Path Data="{x:Static controls:AppIcons.Mining}"
+                                                                  Stretch="Uniform"
+                                                                  Fill="White" />
+                                                        </VisualBrush.Visual>
+                                                    </VisualBrush>
+                                                </Rectangle.OpacityMask>
+                                            </Rectangle>
+                                            <TextBlock Text="{loc:Text 'Mining Table Overlay'}"
+                                                       TextWrapping="Wrap"
+                                                       Margin="5"
+                                                       TextAlignment="Center"
                                                        Grid.Row="1" />
                                         </Grid>
                                     </Button>
-                                </Grid>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+
+                                    <Button Style="{DynamicResource EliteStyleButton}"
+                                            Height="140"
+                                            Width="140"
+                                            Command="{Binding OpenPopOut}"
+                                            CommandParameter="{x:Type popouts:ProspectorPopOutViewModel}"
+                                            Margin="5">
+                                        <Grid Height="120"
+                                              Width="120">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                                       Height="48"
+                                                       Width="48">
+                                                <Rectangle.OpacityMask>
+                                                    <VisualBrush Stretch="Uniform">
+                                                        <VisualBrush.Visual>
+                                                            <Path Data="{x:Static controls:AppIcons.Prospector}"
+                                                                  Stretch="Uniform"
+                                                                  Fill="White" />
+                                                        </VisualBrush.Visual>
+                                                    </VisualBrush>
+                                                </Rectangle.OpacityMask>
+                                            </Rectangle>
+                                            <TextBlock Text="{loc:Text 'Prospector Overlay'}"
+                                                       TextWrapping="Wrap"
+                                                       Margin="5"
+                                                       TextAlignment="Center"
+                                                       Grid.Row="1" />
+                                        </Grid>
+                                    </Button>
+                                </WrapPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
                 </Grid>
-            </Border>
-        </Grid>
-    </Grid>
+
+                <Grid layout:Stacked.At="1"
+                      Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+
+                    <Border Background="{DynamicResource CardBackground}"
+                            CornerRadius="5"
+                            Grid.Column="3"
+                            Grid.Row="0"
+                            Margin="5"
+                            Padding="5">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="{loc:Text 'Current Session'}"
+                                       Foreground="{DynamicResource Header}"
+                                       FontSize="{DynamicResource AppFontLarge}"
+                                       Margin="5" />
+
+
+                            <Grid Grid.Row="1"
+                                  Visibility="{Binding CurrentContainer.CurrentSession, Converter={StaticResource NullToVis}, ConverterParameter=Hidden}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="5" />
+                                    <ColumnDefinition />
+                                </Grid.ColumnDefinitions>
+
+
+                                <Rectangle Visibility="{Binding CurrentContainer.CurrentSession.IsSelected, Converter={StaticResource BoolToVis}, UpdateSourceTrigger=PropertyChanged, Mode=OneWay}"
+                                           Margin="0,2"
+                                           Fill="{DynamicResource EliteBtnFG}" />
+
+                                <Button Tag="1"
+                                        Grid.Column="1"
+                                        Grid.Row="1"
+                                        Margin="5,0"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Stretch"
+                                        Command="{Binding SelectSession}"
+                                        CommandParameter="{Binding CurrentContainer.CurrentSession}"
+                                        Style="{DynamicResource EliteStyleButton}">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition />
+                                            <RowDefinition />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="{Binding CurrentContainer.CurrentSession.Location}"
+                                                   FontSize="{DynamicResource AppFontLarge}"
+                                                   HorizontalAlignment="Left"
+                                                   VerticalAlignment="Center"
+                                                   TextWrapping="NoWrap"
+                                                   FontWeight="SemiBold"
+                                                   Margin="5,3" />
+
+                                        <TextBlock Text="{Binding CurrentContainer.CurrentSession.InfoText}"
+                                                   FontSize="{DynamicResource AppFontRegular}"
+                                                   Margin="5,3"
+                                                   Grid.Row="1" />
+                                    </Grid>
+                                </Button>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <Border Background="{DynamicResource CardBackground}"
+                            CornerRadius="5"
+                            Grid.Column="3"
+                            Grid.Row="2"
+                            Margin="5"
+                            Padding="5">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="{loc:Text 'Previous Sessions'}"
+                                       Foreground="{DynamicResource Header}"
+                                       FontSize="{DynamicResource AppFontLarge}"
+                                       Margin="5" />
+                            <ListBox ItemsSource="{Binding PreviousSessions, Mode=OneWay}"
+                                     SelectedItem="{Binding SelectedSession, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
+                                     ScrollViewer.VerticalScrollBarVisibility="Visible"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Visible"
+                                     HorizontalAlignment="Stretch"
+                                     HorizontalContentAlignment="Stretch"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     Grid.Row="1"
+                                     Foreground="{DynamicResource PrimaryForeground}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="5" />
+                                                <ColumnDefinition />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Rectangle Visibility="{Binding IsSelected, Converter={StaticResource BoolToVis}}"
+                                                       Margin="0,2"
+                                                       Fill="{DynamicResource EliteBtnFG}" />
+
+                                            <Button Tag="1"
+                                                    Margin="5,0"
+                                                    Grid.Column="1"
+                                                    HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Stretch"
+                                                    Command="{Binding ElementName=Root, Path=DataContext.SelectSession}"
+                                                    CommandParameter="{Binding }"
+                                                    Style="{DynamicResource EliteStyleButton}">
+                                                <Grid>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition />
+                                                        <RowDefinition />
+                                                    </Grid.RowDefinitions>
+                                                    <TextBlock Text="{Binding Location}"
+                                                               FontSize="{DynamicResource AppFontLarge}"
+                                                               HorizontalAlignment="Left"
+                                                               VerticalAlignment="Center"
+                                                               TextWrapping="NoWrap"
+                                                               FontWeight="SemiBold"
+                                                               Margin="5,3" />
+                                                    <TextBlock Text="{Binding InfoText}"
+                                                               FontSize="{DynamicResource AppFontRegular}"
+                                                               Margin="5,3"
+                                                               Grid.Row="1" />
+                                                </Grid>
+                                            </Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </TabItem>
+        <TabItem Header="{loc:Text 'Find Hotspots'}"
+                 Style="{DynamicResource HeaderStyleTabItem}">
+            <mining:HotspotFinderControl DataContext="{Binding Finder}" />
+        </TabItem>
+        <TabItem Header="{loc:Text 'What Can I Mine?'}"
+                 Style="{DynamicResource HeaderStyleTabItem}">
+            <mining:MiningGuideControl DataContext="{Binding Guide}" />
+        </TabItem>
+    </TabControl>
 </UserControl>

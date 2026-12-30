@@ -72,6 +72,8 @@ namespace ODEliteTracker.Stores
         private readonly ConcurrentDictionary<ulong, StarSystem> systems = [];
         private bool odyssey;
         private string? commanderPower;
+        /// <summary>The power that the commander is pledged to. Null if there isn't one.</summary>
+        public string? CommanderPower => commanderPower;
         private readonly BountiesManager bountiesManager;
         private readonly MaterialTraderService materialTraderService;
         //The views read this while the journals add to it. The lists are replaced and never changed

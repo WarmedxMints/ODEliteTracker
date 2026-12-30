@@ -1,4 +1,5 @@
-﻿using ODEliteTracker.Controls.Exploration;
+﻿using ODMVVM.Services.GalaxyApi;
+using ODEliteTracker.Controls.Exploration;
 using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Galaxy;
 using ODEliteTracker.Services;
@@ -25,7 +26,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         private static readonly TimeSpan pause = TimeSpan.FromMilliseconds(250);
         private static readonly TimeSpan retryAfter = TimeSpan.FromMinutes(1);
 
-        private readonly BioFindsService service;
+        private readonly GalaxyApiClient service;
         private readonly SharedDataStore sharedData;
         private readonly AppLogService appLog;
         private CancellationTokenSource? nearestToken;
@@ -34,7 +35,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         private bool isShown;
         private bool hasLoggedProblem;
 
-        public BioFindsVM(BioFindsService service, SharedDataStore sharedData, NotificationService notifications, AppLogService appLog)
+        public BioFindsVM(GalaxyApiClient service, SharedDataStore sharedData, NotificationService notifications, AppLogService appLog)
         {
             this.service = service;
             this.sharedData = sharedData;
@@ -164,7 +165,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 if (Nearest.Count == 0)
                     SetNearest([], Loc.Get("Loading"));
 
-                var reply = await service.GetNearestAsync(wanted.SpeciesCodex, from, SystemsToShow, token);
+                var reply = await service.GetNearestFindsAsync(wanted.SpeciesCodex, from.X, from.Y, from.Z, SystemsToShow, token);
 
                 if (token.IsCancellationRequested)
                     return;
@@ -178,7 +179,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
         private Task LoadMapAsync(SpeciesBase wanted, CancellationToken token) => LoadAsync(async () =>
         {
-            var image = await Task.Run(async () => await service.GetMapAsync(wanted.SpeciesCodex, token) is { Squares.Count: > 0 } map ? BioFindsImage.Create(map) : null, token);
+            var image = await Task.Run(async () => await service.GetFindsMapAsync(wanted.SpeciesCodex, token) is { Squares.Count: > 0 } map ? BioFindsImage.Create(map) : null, token);
 
             if (token.IsCancellationRequested == false)
                 SetMap(image, image is not null);
@@ -218,7 +219,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             // Spaces that don't break, so a line never ends in the middle of a name
             var bodies = system.Finds.Select(x => x.Body?.Replace(' ', '\u00A0')).OfType<string>().Distinct().Order(StringComparer.Ordinal).ToList();
             var colours = system.Finds.Select(x => x.Colour).OfType<string>().Distinct()
-                                      .Select(x => species.Variants.FirstOrDefault(v => BioFindsService.GetColour(species.SpeciesCodex, v.Codex) == x))
+                                      .Select(x => species.Variants.FirstOrDefault(v => GalaxyApiClient.GetColour(species.SpeciesCodex, v.Codex) == x))
                                       .OfType<Variant>()
                                       .Where(x => x.Colour != VariantColours.Unknown)
                                       .Select(x => x.Colour.ToString())

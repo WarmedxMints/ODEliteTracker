@@ -29,6 +29,39 @@ namespace ODEliteTracker.Database
             return ret;
         });
 
+        /// <summary>
+        /// Every system you have jumped to or been in, across all commanders, with its galaxy
+        /// position; one entry per system. Used to seed candidates from your own travels.
+        /// </summary>
+        public Task<List<(ulong Address, string Name, Position Position)>> GetVisitedSystemsAsync() => Task.Run(() =>
+        {
+            using var context = _contextFactory.CreateDbContext();
+            context.Database.OpenConnection();
+            var connection = context.Database.GetDbConnection();
+
+            using var command = connection.CreateCommand();
+            command.CommandText =
+                "SELECT EventData FROM JournalEntries " +
+                $"WHERE EventTypeId IN ({(int)JournalTypeEnum.FSDJump}, {(int)JournalTypeEnum.Location}, {(int)JournalTypeEnum.CarrierJump}) " +
+                $"GROUP BY {ScanSystemSql}";
+
+            var ret = new Dictionary<ulong, (ulong, string, Position)>();
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                StarSystem? system = JournalWatcher.GetEventData(reader.GetString(0)) switch
+                {
+                    FSDJumpEvent.FSDJumpEventArgs jump => new(jump),
+                    LocationEvent.LocationEventArgs location => new(location),
+                    CarrierJumpEvent.CarrierJumpEventArgs carrier => new(carrier),
+                    _ => null,
+                };
+                if (system is { Address: > 0, Position: not null } && !string.IsNullOrEmpty(system.Name))
+                    ret[system.Address] = (system.Address, system.Name, system.Position);
+            }
+            return ret.Values.ToList();
+        });
+
         /// <summary>Scans don't say where a system is, but the jump before them does.</summary>
         private static SavedScan? GetArrival(DbConnection connection, ulong address, int commander, string time)
         {

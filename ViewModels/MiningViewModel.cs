@@ -6,6 +6,8 @@ using ODEliteTracker.ViewModels.ModelViews;
 using ODEliteTracker.ViewModels.ModelViews.Mining;
 using ODMVVM.Commands;
 using ODMVVM.Extensions;
+using ODMVVM.Helpers.Mining;
+using ODMVVM.Services.GalaxyApi;
 using ODMVVM.SharedInstance;
 using ODMVVM.ViewModels;
 using System.Collections.ObjectModel;
@@ -20,12 +22,15 @@ namespace ODEliteTracker.ViewModels
             return Loc.Get("Mining Tracker");
         }
 
-        public MiningViewModel(MiningDataStore miningData, SharedDataStore sharedData, PopOutService popOutService, SettingsStore settings, ISharedInstancePool pool)
+        public MiningViewModel(MiningDataStore miningData, SharedDataStore sharedData, PopOutService popOutService, SettingsStore settings, ISharedInstancePool pool,
+                               GalaxyApiClient galaxyApi, SpanshClient spansh, NotificationService notifications, AppLogService appLog)
         {
             this.miningData = miningData;
             this.sharedData = sharedData;
             this.popOutService = popOutService;
             this.settings = settings;
+            Finder = new(galaxyApi, spansh, sharedData, () => this.settings.MiningViewSettings, notifications.SetClipboard, appLog);
+            Guide = new(FindHotspots);
             //Leased before subscribing to the store so the containers are up to date when we are told it is live
             sessionLease = pool.Acquire<MiningCurrentSessionContainer>();
             prospectorLease = pool.Acquire<MiningProspectorContainer>();
@@ -59,9 +64,12 @@ namespace ODEliteTracker.ViewModels
             CurrentContainer.SessionUpdated -= OnCurrentSessionUpdated;
             sharedData.ShipChangedEvent -= OnShipChanged;
             sharedData.ShipCargoUpdatedEvent -= OnCargoUpdated;
+            Finder.Dispose();
             sessionLease.Dispose();
             prospectorLease.Dispose();
         }
+
+        private const int FinderTab = 1;
 
         private readonly MiningDataStore miningData;
         private readonly SharedDataStore sharedData;
@@ -74,6 +82,25 @@ namespace ODEliteTracker.ViewModels
 
         public MiningCurrentSessionContainer CurrentContainer => sessionLease.Instance;
         public MiningProspectorContainer ProspectorContainer => prospectorLease.Instance;
+
+        public HotspotFinderVM Finder { get; }
+        public MiningGuideVM Guide { get; }
+
+        public int SelectedTab
+        {
+            get => settings.MiningViewSettings.SelectedTab;
+            set
+            {
+                settings.MiningViewSettings.SelectedTab = value;
+                OnPropertyChanged(nameof(SelectedTab));
+            }
+        }
+
+        private void FindHotspots(MiningMineral mineral)
+        {
+            Finder.Show(mineral);
+            SelectedTab = FinderTab;
+        }
 
         private MiningSessionVM? selectedSession;
         public MiningSessionVM? SelectedSession

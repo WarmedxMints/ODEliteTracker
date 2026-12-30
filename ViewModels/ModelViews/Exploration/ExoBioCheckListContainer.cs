@@ -1,4 +1,5 @@
-﻿using EliteJournalReader;
+﻿using ODMVVM.Services.GalaxyApi;
+using EliteJournalReader;
 using NLog;
 using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
@@ -28,7 +29,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
         public ExoBioCheckListContainer(ExplorationCodexStore codexStore,
                                         SettingsStore settingsStore,
-                                        BioFindsService findsService,
+                                        GalaxyApiClient findsService,
                                         SharedDataStore sharedData,
                                         NotificationService notifications,
                                         AppLogService appLog)

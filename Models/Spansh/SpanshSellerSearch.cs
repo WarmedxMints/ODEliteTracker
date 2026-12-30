@@ -15,9 +15,24 @@ namespace ODEliteTracker.Models.Spansh
                                        [property: JsonProperty("has_large_pad")] bool HasLargePad,
                                        [property: JsonProperty("carrier_docking_access")] string? DockingAccess,
                                        [property: JsonProperty("market_updated_at")] DateTime? MarketUpdated,
-                                       [property: JsonProperty("market")] List<SpanshMarketItem>? Market);
+                                       [property: JsonProperty("type")] string? Type,
+                                       [property: JsonProperty("market")] List<SpanshMarketItem>? Market)
+    {
+        public const string CarrierType = "Drake-Class Carrier";
+
+        [JsonIgnore]
+        public bool IsCarrier => Type == CarrierType;
+    }
+
+    /// <summary>What a station has to be like to sell something to it.</summary>
+    /// <param name="Commodity">The English name.</param>
+    /// <param name="Carriers">Only fleet carriers, otherwise only stations.</param>
+    /// <param name="Days">How old the prices can be.</param>
+    public sealed record BuyerSearch(string Commodity, int MinDemand, bool LargePad, bool Carriers, int Days);
 
     public sealed record SpanshMarketItem([property: JsonProperty("commodity")] string Commodity,
                                           [property: JsonProperty("supply")] long Supply,
-                                          [property: JsonProperty("buy_price")] long BuyPrice);
+                                          [property: JsonProperty("buy_price")] long BuyPrice,
+                                          [property: JsonProperty("demand")] long Demand,
+                                          [property: JsonProperty("sell_price")] long SellPrice);
 }

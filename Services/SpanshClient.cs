@@ -234,27 +234,75 @@ namespace ODEliteTracker.Services
             FindSellers(new
             {
                 market = GetInStock(commodity),
-                type = new { value = new[] { "Drake-Class Carrier" } },
+                type = new { value = new[] { SpanshSeller.CarrierType } },
                 market_updated_at = new { value = new[] { GetDay(-days), GetDay(1) }, comparison = "<=>" },
                 distance = new { min = 0, max = range }
             }, around, count, cancellationToken);
+
+        /// <summary>The stations in some systems that pay the most for a commodity. Null if Spansh couldn't be asked.</summary>
+        public Task<IReadOnlyList<SpanshSeller>?> GetBuyers(BuyerSearch search, IReadOnlyCollection<string> systems, int count, CancellationToken cancellationToken = default)
+        {
+            var filters = GetFilters(search);
+            filters["system_name"] = new { value = systems };
+
+            return SearchStations(new { filters, sort = GetPriceSort(search), size = count, page = 0 }, cancellationToken);
+        }
+
+        /// <summary>The stations around a position that pay the most for a commodity. Null if Spansh couldn't be asked.</summary>
+        /// <param name="range">In light years.</param>
+        public Task<IReadOnlyList<SpanshSeller>?> GetBestBuyers(BuyerSearch search, Models.Galaxy.Position around, double range, int count, CancellationToken cancellationToken = default)
+        {
+            var filters = GetFilters(search);
+            filters["distance"] = new { min = 0, max = range };
+
+            return SearchStations(new
+            {
+                filters,
+                sort = GetPriceSort(search),
+                size = count,
+                page = 0,
+                reference_coords = new { x = around.X, y = around.Y, z = around.Z }
+            }, cancellationToken);
+        }
+
+        /// <summary>The nearest stations to a position that buy a commodity. Null if Spansh couldn't be asked.</summary>
+        public Task<IReadOnlyList<SpanshSeller>?> GetNearestBuyers(BuyerSearch search, Models.Galaxy.Position around, int count, CancellationToken cancellationToken = default) =>
+            FindSellers(GetFilters(search), around, count, cancellationToken);
+
+        private static Dictionary<string, object> GetFilters(BuyerSearch search)
+        {
+            var filters = new Dictionary<string, object>
+            {
+                ["market"] = new[] { new { name = search.Commodity, demand = new { value = new[] { Math.Max(1, search.MinDemand), 1_000_000_000 }, comparison = "<=>" } } },
+                ["type"] = new { value = search.Carriers ? [SpanshSeller.CarrierType] : fixedStations },
+                ["market_updated_at"] = new { value = new[] { GetDay(-search.Days), GetDay(1) }, comparison = "<=>" }
+            };
+
+            if (search.LargePad)
+                filters["has_large_pad"] = new { value = true };
+            return filters;
+        }
+
+        private static object GetPriceSort(BuyerSearch search) =>
+            new[] { new { market_sell_price = new[] { new { name = search.Commodity, direction = "desc" } } } };
 
         private static string GetDay(int fromToday) => DateTime.UtcNow.AddDays(fromToday).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
         private static object GetInStock(string commodity) =>
             new[] { new { name = commodity, supply = new { value = new[] { 1, 1_000_000_000 }, comparison = "<=>" } } };
 
-        private async Task<IReadOnlyList<SpanshSeller>?> FindSellers(object filters, Models.Galaxy.Position around, int count, CancellationToken cancellationToken)
-        {
-            var payload = new
+        private Task<IReadOnlyList<SpanshSeller>?> FindSellers(object filters, Models.Galaxy.Position around, int count, CancellationToken cancellationToken) =>
+            SearchStations(new
             {
                 filters,
                 sort = new[] { new { distance = new { direction = "asc" } } },
                 size = count,
                 page = 0,
                 reference_coords = new { x = around.X, y = around.Y, z = around.Z }
-            };
+            }, cancellationToken);
 
+        private async Task<IReadOnlyList<SpanshSeller>?> SearchStations(object payload, CancellationToken cancellationToken)
+        {
             try
             {
                 using var content = new StringContent(JsonConvert.SerializeObject(payload), Encoding.UTF8, "application/json");

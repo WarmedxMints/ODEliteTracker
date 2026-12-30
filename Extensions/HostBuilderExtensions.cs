@@ -28,6 +28,7 @@ using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.SharedInstance;
 using ODMVVM.Services;
+using ODMVVM.Services.GalaxyApi;
 using Polly;
 using System.Net;
 using System.Net.Http;
@@ -399,23 +400,7 @@ namespace ODEliteTracker.Extensions
                 return new InaraApiService(factory.CreateClient("Inara"), appLog, settings);
             });
 
-            services.AddHttpClient(BioFindsService.ClientName, client =>
-            {
-                client.BaseAddress = new Uri("https://api.warmedxmints.co.uk/");
-                client.Timeout = TimeSpan.FromSeconds(10);
-                client.DefaultRequestHeaders.UserAgent.ParseAdd($"{appName}/{App.AppVersion}");
-                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            })
-            // The maps are several times bigger without it
-            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
-            {
-                AutomaticDecompression = DecompressionMethods.GZip,
-                UseCookies = false,
-                PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-                ConnectTimeout = TimeSpan.FromSeconds(10),
-            });
-
-            services.AddSingleton<BioFindsService>();
+            services.AddSingleton(_ => new GalaxyApiClient($"{appName}/{App.AppVersion}"));
             services.AddSingleton<InfluenceHistoryService>();
             services.AddSingleton<OdExplorerImportService>();
             services.AddSingleton<JournalRescanService>();

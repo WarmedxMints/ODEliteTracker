@@ -1,0 +1,415 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.Mining.HotspotFinderControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
+             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
+             xmlns:guide="clr-namespace:ODMVVM.Helpers.Mining;assembly=ODMVVM"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:layout="clr-namespace:ODEliteTracker.Controls"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mining="clr-namespace:ODEliteTracker.ViewModels.ModelViews.Mining"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance mining:HotspotFinderVM}"
+             d:DesignHeight="1080"
+             d:DesignWidth="1920"
+             x:Name="Root">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/ODEliteTracker;component/Controls/Engineering/EngineeringStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid layout:Stacked.Rows="Auto,*">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="385" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Border layout:Stacked.At="0"
+                Style="{StaticResource Card}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Focusable="False">
+                    <WrapPanel>
+                        <StackPanel Width="315"
+                                    Margin="5,0,10,12">
+                            <TextBlock Text="{loc:Text 'What do you want to mine?'}"
+                                       Style="{StaticResource DetailHeader}" />
+                            <StackPanel Margin="0,0,0,8">
+                                <TextBlock Text="{loc:Text 'Mineral'}"
+                                           Margin="0,0,0,3" />
+                                <ComboBox ItemsSource="{Binding Minerals}"
+                                          DisplayMemberPath="Name"
+                                          SelectedItem="{Binding SelectedMineral, Mode=TwoWay}" />
+                            </StackPanel>
+                            <TextBlock Text="{loc:Text 'How are you mining it?'}"
+                                       Margin="0,0,0,3" />
+                            <StackPanel Orientation="Horizontal"
+                                        Margin="0,0,0,5">
+                                <RadioButton Content="{loc:Text 'Lasers'}"
+                                             GroupName="MiningMethod"
+                                             Margin="0,0,20,0"
+                                             Style="{DynamicResource EliteStyleRadioButton}"
+                                             Command="{Binding MethodCommand}"
+                                             CommandParameter="{x:Static guide:MiningMethods.Laser}"
+                                             IsEnabled="{Binding CanLaser}"
+                                             IsChecked="{Binding IsLaser, Mode=OneWay}" />
+                                <RadioButton Content="{loc:Text 'Cores'}"
+                                             GroupName="MiningMethod"
+                                             Margin="0,0,20,0"
+                                             Style="{DynamicResource EliteStyleRadioButton}"
+                                             Command="{Binding MethodCommand}"
+                                             CommandParameter="{x:Static guide:MiningMethods.Core}"
+                                             IsEnabled="{Binding CanCore}"
+                                             IsChecked="{Binding IsCore, Mode=OneWay}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding MethodHint}"
+                                       FontSize="{DynamicResource AppFontSmall}"
+                                       Opacity="0.8"
+                                       Margin="0,0,0,8"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Text="{loc:Text 'Type of ring'}"
+                                       Margin="0,0,0,3" />
+                            <ItemsControl ItemsSource="{Binding Rings}"
+                                          Focusable="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <ToggleButton Content="{Binding Name}"
+                                                      IsChecked="{Binding IsOn, Mode=TwoWay}"
+                                                      Style="{StaticResource FilterButton}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{Binding RingHint}"
+                                       Visibility="{Binding HasRingHint, Converter={StaticResource BoolToVis}}"
+                                       FontSize="{DynamicResource AppFontSmall}"
+                                       Opacity="0.8"
+                                       Margin="0,0,0,8"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Width="315"
+                                    Margin="5,0,10,12">
+                            <TextBlock Text="{loc:Text 'Which rings?'}"
+                                       Style="{StaticResource DetailHeader}" />
+                            <StackPanel Margin="0,0,0,8">
+                                <TextBlock Text="{loc:Text 'Reserves left'}"
+                                           Margin="0,0,0,3" />
+                                <ComboBox ItemsSource="{Binding Reserves}"
+                                          DisplayMemberPath="Name"
+                                          SelectedItem="{Binding Reserve, Mode=TwoWay}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,8">
+                                <TextBlock Text="{loc:Text 'Hotspots in the ring'}"
+                                           Margin="0,0,0,3" />
+                                <ComboBox ItemsSource="{Binding HotspotCounts}"
+                                          DisplayMemberPath="Name"
+                                          SelectedItem="{Binding HotspotCount, Mode=TwoWay}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,8">
+                                <TextBlock Text="{loc:Text 'Distance from the star'}"
+                                           Margin="0,0,0,3" />
+                                <ComboBox ItemsSource="{Binding Arrivals}"
+                                          DisplayMemberPath="Name"
+                                          SelectedItem="{Binding Arrival, Mode=TwoWay}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Width="315"
+                                    Margin="5,0,10,12">
+                            <TextBlock Text="{loc:Text 'Mining for Powerplay?'}"
+                                       Style="{StaticResource DetailHeader}" />
+                            <StackPanel Margin="0,0,0,8">
+                                <TextBlock Text="{loc:Text 'Goal'}"
+                                           Margin="0,0,0,3" />
+                                <ComboBox ItemsSource="{Binding Goals}"
+                                          DisplayMemberPath="Name"
+                                          SelectedItem="{Binding Goal, Mode=TwoWay}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding GoalHint}"
+                                       FontSize="{DynamicResource AppFontSmall}"
+                                       Opacity="0.8"
+                                       Margin="0,0,0,8"
+                                       TextWrapping="Wrap"
+                                       Visibility="{Binding HasGoal, Converter={StaticResource BoolToVis}}" />
+                            <StackPanel Visibility="{Binding HasGoal, Converter={StaticResource BoolToVis}}">
+                                <StackPanel Margin="0,0,0,8">
+                                    <TextBlock Text="{loc:Text 'Your power'}"
+                                               Margin="0,0,0,3" />
+                                    <ComboBox ItemsSource="{Binding Powers}"
+                                              SelectedItem="{Binding Power, Mode=TwoWay}" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,8"
+                                            Visibility="{Binding IsUndermining, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{loc:Text 'Power to undermine'}"
+                                               Margin="0,0,0,3" />
+                                    <ComboBox ItemsSource="{Binding Targets}"
+                                              DisplayMemberPath="Name"
+                                              SelectedItem="{Binding Target, Mode=TwoWay}" />
+                                </StackPanel>
+                                <CheckBox Content="{loc:Text 'Hide rings with nowhere to sell'}"
+                                          IsChecked="{Binding HideUnsellable, Mode=TwoWay}"
+                                          Margin="0,0,0,8"
+                                          HorizontalAlignment="Left"
+                                          Style="{DynamicResource CheckBoxStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Width="315"
+                                    Margin="5,0,10,12">
+                            <TextBlock Text="{loc:Text 'Where will you sell it?'}"
+                                       Style="{StaticResource DetailHeader}" />
+                            <StackPanel Margin="0,0,0,8"
+                                        Visibility="{Binding HasNoGoal, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{loc:Text 'How far from the ring'}"
+                                           Margin="0,0,0,3" />
+                                <ComboBox ItemsSource="{Binding SellRanges}"
+                                          DisplayMemberPath="Name"
+                                          SelectedItem="{Binding SellRange, Mode=TwoWay}" />
+                                <TextBlock Text="{loc:Text 'It shows the best price that close. If there are none, it shows the nearest place that buys it.'}"
+                                           FontSize="{DynamicResource AppFontSmall}"
+                                           Opacity="0.8"
+                                           Margin="0,4,0,0"
+                                           TextWrapping="Wrap"
+                                           Visibility="{Binding IsSellingAround, Converter={StaticResource BoolToVis}}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,8">
+                                <TextBlock Text="{loc:Text 'Station wants at least (tons)'}"
+                                           Margin="0,0,0,3" />
+                                <ComboBox ItemsSource="{Binding Demands}"
+                                          DisplayMemberPath="Name"
+                                          SelectedItem="{Binding Demand, Mode=TwoWay}" />
+                            </StackPanel>
+                            <CheckBox Content="{loc:Text 'Include fleet carriers'}"
+                                      IsChecked="{Binding IncludeCarriers, Mode=TwoWay}"
+                                      Margin="0,0,0,8"
+                                      HorizontalAlignment="Left"
+                                      ToolTip="{loc:Text 'Selling to a fleet carrier is only for the credits.'}"
+                                      Visibility="{Binding HasNoGoal, Converter={StaticResource BoolToVis}}"
+                                      Style="{DynamicResource CheckBoxStyle}" />
+                            <CheckBox Content="{loc:Text 'Large pads only'}"
+                                      IsChecked="{Binding LargePadOnly, Mode=TwoWay}"
+                                      Margin="0,0,0,8"
+                                      HorizontalAlignment="Left"
+                                      Style="{DynamicResource CheckBoxStyle}" />
+                        </StackPanel>
+                    </WrapPanel>
+            </ScrollViewer>
+        </Border>
+        <Border layout:Stacked.At="1"
+                Grid.Column="1"
+                Style="{StaticResource Card}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top"
+                           Margin="4,0,4,8">
+                    <ComboBox DockPanel.Dock="Right"
+                              Width="200"
+                              ItemsSource="{Binding Sorts}"
+                              DisplayMemberPath="Name"
+                              SelectedItem="{Binding Sort, Mode=TwoWay}" />
+                    <TextBlock DockPanel.Dock="Right"
+                               Text="{loc:Text 'Sort by'}"
+                               Margin="16,0,8,0"
+                               VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Message}"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap" />
+                </DockPanel>
+                <TextBlock DockPanel.Dock="Bottom"
+                           Text="{loc:Text 'Rings are ones that players have probed. Prices are from Spansh, seen in the last 30 days, or 7 days for fleet carriers. Those can move, so check first. Resource sites are somewhere in the system, not always in that ring.'}"
+                           Margin="4,8,4,0"
+                           Opacity="0.7"
+                           FontSize="{DynamicResource AppFontSmall}"
+                           TextWrapping="Wrap" />
+                <DataGrid ItemsSource="{Binding Rows}"
+                          Style="{DynamicResource BaseDataGridStyle}"
+                          RowStyle="{DynamicResource NoSelectRowStyle}"
+                          CellStyle="{DynamicResource NoSelectCellNoMargin}"
+                          HeadersVisibility="Column"
+                          AlternationCount="2"
+                          Focusable="False"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="{loc:Text 'System'}"
+                                                HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                                Width="2.5*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Left"
+                                                Margin="0"
+                                                FontSize="12"
+                                                Focusable="False"
+                                                ToolTip="{loc:Text 'Copy the system name'}"
+                                                Command="{Binding ElementName=Root, Path=DataContext.CopyCommand}"
+                                                CommandParameter="{Binding System}"
+                                                Style="{StaticResource SmallButton}">
+                                            <icons:ODIcon Kind="Copy" />
+                                        </Button>
+                                        <StackPanel Margin="4,5"
+                                                    VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding System}"
+                                                       Foreground="{DynamicResource Header}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding System}" />
+                                            <TextBlock Text="{Binding Distance}"
+                                                       FontSize="{DynamicResource AppFontSmall}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{loc:Text 'Ring'}"
+                                                HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                                Width="1.75*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="4,5"
+                                                VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Ring}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding Ring}" />
+                                        <TextBlock Text="{Binding TypeAndArrival}"
+                                                   FontSize="{DynamicResource AppFontSmall}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{loc:Text 'Reserves'}"
+                                                HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                                Width="1.25*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Reserve}"
+                                               ToolTip="{Binding Reserve}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="4,5"
+                                               HorizontalAlignment="Left"
+                                               VerticalAlignment="Center"
+                                               TextWrapping="NoWrap" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{loc:Text 'Hotspots'}"
+                                                HeaderStyle="{DynamicResource DataGridHeaderCenter}"
+                                                Width="1*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Hotspots}"
+                                               Margin="4,5"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               TextWrapping="NoWrap" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{loc:Text 'Other hotspots'}"
+                                                HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                                Width="1.7*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Others}"
+                                               FontSize="{DynamicResource AppFontSmall}"
+                                               Margin="4,5"
+                                               HorizontalAlignment="Left"
+                                               VerticalAlignment="Center"
+                                               TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn x:Name="PowerColumn"
+                                                Header="{loc:Text 'Controlled by'}"
+                                                HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                                Width="1.6*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="4,5"
+                                                VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Power}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding Power}" />
+                                        <TextBlock Text="{Binding PowerState}"
+                                                   FontSize="{DynamicResource AppFontSmall}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn x:Name="SitesColumn"
+                                                Header="{loc:Text 'Res Sites'}"
+                                                HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                                Width="1.35*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Sites}"
+                                               FontSize="{DynamicResource AppFontSmall}"
+                                               Margin="4,5"
+                                               HorizontalAlignment="Left"
+                                               VerticalAlignment="Center"
+                                               TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{loc:Text 'Best place to sell it'}"
+                                                HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                                Width="3.2*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Left"
+                                                Margin="0"
+                                                FontSize="12"
+                                                Focusable="False"
+                                                ToolTip="{loc:Text 'Copy the name of the system to sell in'}"
+                                                Command="{Binding ElementName=Root, Path=DataContext.CopyCommand}"
+                                                CommandParameter="{Binding SellSystem}"
+                                                Visibility="{Binding IsSoldElsewhere, Converter={StaticResource BoolToVis}}"
+                                                Style="{StaticResource SmallButton}">
+                                            <icons:ODIcon Kind="Copy" />
+                                        </Button>
+                                        <StackPanel Margin="4,5"
+                                                    VerticalAlignment="Center">
+                                            <TextBlock TextWrapping="Wrap"
+                                                       ToolTip="{Binding Station}">
+                                                <Run Text="{Binding Price, Mode=OneWay}"
+                                                     Foreground="{DynamicResource StatusGood}" />
+                                                <Run Text="{Binding Station, Mode=OneWay}" />
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding SellSystem}"
+                                                       FontSize="{DynamicResource AppFontSmall}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding SellSystem}"
+                                                       Visibility="{Binding IsSoldElsewhere, Converter={StaticResource BoolToVis}}" />
+                                            <TextBlock Text="{Binding StationDetail}"
+                                                       FontSize="{DynamicResource AppFontSmall}"
+                                                       TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{loc:Text 'Distance'}"
+                                                HeaderStyle="{DynamicResource DataGridHeaderLeft}"
+                                                Width="1.1*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding SellDistance}"
+                                               ToolTip="{loc:Text 'From the ring to where you sell it'}"
+                                               Margin="4,5"
+                                               HorizontalAlignment="Left"
+                                               VerticalAlignment="Center"
+                                               TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

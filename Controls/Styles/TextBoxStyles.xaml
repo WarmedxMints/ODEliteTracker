@@ -372,18 +372,19 @@
                 <ControlTemplate TargetType="{x:Type textbox:TextBlockWithLabel}">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="{Binding RelativeSource={RelativeSource AncestorType=textbox:TextBlockWithLabel}, Path=LabelWidth}" />
-                            <ColumnDefinition Width="{Binding RelativeSource={RelativeSource AncestorType=textbox:TextBlockWithLabel}, Path=TextWidth}" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition />
                         </Grid.ColumnDefinitions>
 
                         <TextBlock Text="{TemplateBinding Label}"
-                                   VerticalAlignment="Center"
-                                   HorizontalAlignment="{TemplateBinding LabelHorizontalAlignment}" />
-                        
+                                   MaxWidth="170"
+                                   TextWrapping="Wrap" />
+
                         <TextBlock Text="{TemplateBinding Text}"
                                    Grid.Column="1"
-                                   VerticalAlignment="Center"
-                                   HorizontalAlignment="{TemplateBinding TextHorizontalAlignment}" />
+                                   Margin="10,0,0,0"
+                                   TextAlignment="Right"
+                                   TextWrapping="Wrap" />
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

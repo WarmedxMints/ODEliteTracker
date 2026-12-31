@@ -2,9 +2,9 @@
 using HelixToolkit.Wpf.SharpDX;
 using HelixToolkit.Wpf.SharpDX.Controls;
 using NLog;
+using ODEliteTracker.Helpers;
 using SharpDX.Direct3D11;
 using System.Reflection;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -22,7 +22,7 @@ namespace ODEliteTracker.Controls.Exploration.Boxel
         private static readonly Logger logger = LogManager.GetCurrentClassLogger();
 
         /// <summary>Copy the picture rather than share it.</summary>
-        public static bool CopyFrames { get; set; } = IsWine();
+        public static bool CopyFrames { get; set; } = WineSupport.IsWine;
 
         private Image? canvas;
         private WriteableBitmap? bitmap;
@@ -132,11 +132,6 @@ namespace ODEliteTracker.Controls.Exploration.Boxel
         {
             staging?.Dispose();
             staging = null;
-        }
-
-        private static bool IsWine()
-        {
-            return NativeLibrary.TryLoad("ntdll.dll", out var ntdll) && NativeLibrary.TryGetExport(ntdll, "wine_get_version", out _);
         }
     }
 }

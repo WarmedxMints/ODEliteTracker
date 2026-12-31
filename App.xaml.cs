@@ -87,6 +87,7 @@ namespace ODEliteTracker
             }
 
             waitingLink ??= link;
+            Helpers.WineSupport.Initialise();
 
             //Started by a browser, which can be in any folder
             if (link != null)

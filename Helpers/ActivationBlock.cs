@@ -19,6 +19,10 @@ namespace ODEliteTracker.Helpers
         public ActivationBlock()
         {
             proc = OnHook;
+            //Wine never lets a window have the keyboard again once it has been refused here
+            if (WineSupport.IsWine)
+                return;
+
             //If this fails the window takes focus, and nothing else is affected
             hook = SetWindowsHookEx(ComputerBasedTraining, proc, 0, GetCurrentThreadId());
         }

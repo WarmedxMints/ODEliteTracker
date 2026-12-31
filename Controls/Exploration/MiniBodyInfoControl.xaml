@@ -75,72 +75,74 @@
                             <Setter Property="ContentTemplate">
                                 <Setter.Value>
                                     <DataTemplate>
-                                        <WrapPanel VerticalAlignment="Top"
-                                                   HorizontalAlignment="Left"
-                                                   MaxWidth="620"
-                                                   d:DataContext="{d:DesignInstance galaxy:SystemBodyVM}"
-                                                   DataContext="{Binding RelativeSource={RelativeSource AncestorType=ContentControl}, Path=DataContext}">
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                                      DataContext="{Binding RelativeSource={RelativeSource AncestorType=ContentControl}, Path=DataContext}">
+                                            <WrapPanel VerticalAlignment="Top"
+                                                       HorizontalAlignment="Left"
+                                                       MaxWidth="620"
+                                                       d:DataContext="{d:DesignInstance galaxy:SystemBodyVM}">
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Earth Masses'}"
-                                                                        Margin="0 0 10 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding EarthMasses}" />
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Earth Masses'}"
+                                                                            Margin="0 0 10 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding EarthMasses}" />
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Radius'}"
-                                                                        Margin="0 0 0 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding Radius}" />
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Radius'}"
+                                                                            Margin="0 0 0 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding Radius}" />
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Surface Gravity'}"
-                                                                        Margin="0 0 10 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding Gravity, StringFormat={}{0} G}" />
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Surface Gravity'}"
+                                                                            Margin="0 0 10 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding Gravity, StringFormat={}{0} G}" />
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Rotation Period'}"
-                                                                        Margin="0 0 0 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding RotationPeriod}" />
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Rotation Period'}"
+                                                                            Margin="0 0 0 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding RotationPeriod}" />
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Tidally Locked'}"
-                                                                        Margin="0 0 10 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding TidalLock}" />
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Tidally Locked'}"
+                                                                            Margin="0 0 10 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding TidalLock}" />
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Terraformable'}"
-                                                                        Margin="0 0 0 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding TerraformStatus}" />
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Terraformable'}"
+                                                                            Margin="0 0 0 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding TerraformStatus}" />
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Atmosphere Type'}"
-                                                                        Margin="0 0 10 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding AtmosphereType}" />
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Atmosphere Type'}"
+                                                                            Margin="0 0 10 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding AtmosphereType}" />
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Surface Pressure'}"
-                                                                        Margin="0 0 0 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding SurfacePressure}" />
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Surface Pressure'}"
+                                                                            Margin="0 0 0 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding SurfacePressure}" />
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Surface Temp'}"
-                                                                        Margin="0 0 10 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding SurfaceTemp}" />
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Surface Temp'}"
+                                                                            Margin="0 0 10 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding SurfaceTemp}" />
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Orbital Period'}"
-                                                                        Margin="0 0 0 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding OrbitalPeriod}" />
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Orbital Period'}"
+                                                                            Margin="0 0 0 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding OrbitalPeriod}" />
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Axial Tilt'}"
-                                                                        Margin="0 0 10 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding AxialTilt}" />
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Axial Tilt'}"
+                                                                            Margin="0 0 10 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding AxialTilt}" />
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Landable'}"
-                                                                        Margin="0 0 0 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding Landable}" />
-                                        </WrapPanel>
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Landable'}"
+                                                                            Margin="0 0 0 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding Landable}" />
+                                            </WrapPanel>
+                                        </ScrollViewer>
                                     </DataTemplate>
                                 </Setter.Value>
                             </Setter>
@@ -150,52 +152,54 @@
                             <Setter Property="ContentTemplate">
                                 <Setter.Value>
                                     <DataTemplate>
-                                        <WrapPanel VerticalAlignment="Top"
-                                                   HorizontalAlignment="Left"
-                                                   MaxWidth="620"
-                                                   d:DataContext="{d:DesignInstance galaxy:SystemBodyVM}"
-                                                   DataContext="{Binding RelativeSource={RelativeSource AncestorType=ContentControl}, Path=DataContext}">
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                                      DataContext="{Binding RelativeSource={RelativeSource AncestorType=ContentControl}, Path=DataContext}">
+                                            <WrapPanel VerticalAlignment="Top"
+                                                       HorizontalAlignment="Left"
+                                                       MaxWidth="620"
+                                                       d:DataContext="{d:DesignInstance galaxy:SystemBodyVM}">
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Solar Masses'}"
-                                                                        Margin="0 0 10 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding SolarMasses}" />
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Solar Masses'}"
+                                                                            Margin="0 0 10 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding SolarMasses}" />
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Radius'}"
-                                                                        Margin="0 0 0 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding Radius}" />
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Radius'}"
+                                                                            Margin="0 0 0 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding Radius}" />
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Rotation Period'}"
-                                                                        Margin="0 0 10 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding RotationPeriod}" />
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Rotation Period'}"
+                                                                            Margin="0 0 10 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding RotationPeriod}" />
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Absolute Magnitude'}"
-                                                                        Margin="0 0 0 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding AbsoluteMagnitude}" />
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Absolute Magnitude'}"
+                                                                            Margin="0 0 0 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding AbsoluteMagnitude}" />
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Surface Temp'}"
-                                                                        Margin="0 0 10 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding SurfaceTemp}" />
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Surface Temp'}"
+                                                                            Margin="0 0 10 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding SurfaceTemp}" />
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Orbital Period'}"
-                                                                        Margin="0 0 0 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding OrbitalPeriod}" />
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Orbital Period'}"
+                                                                            Margin="0 0 0 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding OrbitalPeriod}" />
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Age MY'}"
-                                                                        Margin="0 0 10 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding Age_MY}" />
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Age MY'}"
+                                                                            Margin="0 0 10 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding Age_MY}" />
 
-                                            <textbox:TextBlockWithLabel Label="{loc:Text 'Luminosity'}"
-                                                                        Margin="0 0 0 2"
-                                                                        TextWidth="120"
-                                                                        Text="{Binding StarLuminosity}" />
-                                        </WrapPanel>
+                                                <textbox:TextBlockWithLabel Label="{loc:Text 'Luminosity'}"
+                                                                            Margin="0 0 0 2"
+                                                                            TextWidth="120"
+                                                                            Text="{Binding StarLuminosity}" />
+                                            </WrapPanel>
+                                        </ScrollViewer>
                                     </DataTemplate>
                                 </Setter.Value>
                             </Setter>

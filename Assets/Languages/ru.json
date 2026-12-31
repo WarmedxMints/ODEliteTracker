@@ -4063,6 +4063,10 @@
     "It shows the best price that close. If there are none, it shows the nearest place that buys it.": "Показывает лучшую цену на таком расстоянии. Если её нет, показывает ближайшее место, где это покупают.",
     "From the ring to where you sell it": "От кольца до места продажи",
     "Shortest trip": "Кратчайший путь",
-    "Res Sites": "Места добычи"
+    "Res Sites": "Места добычи",
+    "Total with the first logged bonus : {0:N0}": "Всего с бонусом за первую запись: {0:N0}",
+    "+ ({0:N0} bonus)": "+ ({0:N0} бонус)",
+    "Leaves out the first logged bonus until a sample shows that you will get it": "Не учитывает бонус за первую запись, пока образец не покажет, что вы его получите",
+    "Show Base Values For Predictions": "Показывать базовую ценность для прогнозов"
   }
 }

@@ -28,6 +28,8 @@ namespace ODEliteTracker.Models.Settings
         public int ExoValuableBodyValue { get; set; } = 20_000_000;
         public int MinBioValue { get; set; } = 0;
         public bool FilterUnconfirmed { get; set; } = true;
+        /// <summary>Leaves the first logged bonus out of the values until a sample shows whether it will be paid</summary>
+        public bool ShowBaseValues { get; set; }
         public DateTime IgnoredExoDate { get; set; } = DateTime.MinValue;
         public CodexEntryHistory CodexEntryHistory { get; set; } = CodexEntryHistory.Regional;
     }

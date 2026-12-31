@@ -55,6 +55,13 @@ namespace ODEliteTracker.Stores
         public StatusBarSettings StatusBarSettings { get; set; } = new();
         public ExplorationViewSettings ExplorationViewSettings { get; set; } = new();
         public ExoViewSettings ExoViewSettings { get; set; } = new();
+        /// <summary>The system map can be open in another window</summary>
+        public event EventHandler? ShowBaseExoValuesChanged;
+        public void SetShowBaseExoValues(bool value)
+        {
+            ExoViewSettings.ShowBaseValues = value;
+            ShowBaseExoValuesChanged?.Invoke(this, EventArgs.Empty);
+        }
         public BoxelMapSettings BoxelMapSettings { get; set; } = new();
         public ScreenshotSettings ScreenshotSettings { get; set; } = new();
         public WebServerSettings WebServerSettings { get; set; } = new();

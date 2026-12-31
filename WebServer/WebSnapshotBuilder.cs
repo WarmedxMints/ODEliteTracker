@@ -1,6 +1,7 @@
 ﻿using EliteJournalReader;
 using Microsoft.Extensions.DependencyInjection;
 using ODEliteTracker.Database.DTOs;
+using ODEliteTracker.Extensions;
 using ODEliteTracker.Helpers;
 using ODEliteTracker.Models;
 using ODEliteTracker.Models.BGS;
@@ -408,9 +409,18 @@ namespace ODEliteTracker.WebServer
                     : $"{o.Info.ColonyRange:N0} m";
 
             return new OrganicDto(o.GenusEnglish, o.SpeciesEnglish, variant, confirmed is not null, range,
-                o.ScanStage.ToString(), o.DataState.ToString(), o.TotalValue,
+                o.ScanStage.ToString(), o.DataState.ToString(),
+                OrganicValue(o, body),
                 // Same rules as OrganicScanItemViewModel.UnConfirmed and IsLessLikely, which are both greyed
                 o.IsLessLikely || o.ScanStage == OrganicScanStage.Prediction && body.ScanState == ScanState.Dss);
+        }
+
+        // Same rule as OrganicScanItemViewModel.HasFirstBonus. One that isn't sampled has no scan time, so TotalValue would use the old bonus
+        private long OrganicValue(OrganicScanItem o, SystemBody body)
+        {
+            if (o.ScanStage > OrganicScanStage.Codex)
+                return o.TotalValue;
+            return body.WasFootfalled || settings.ExoViewSettings.ShowBaseValues ? o.Value : o.Value * 5L;
         }
 
         // Same rules as SystemBodyVM.Value / Valuable / Status / WasMapped / IsHighValueExo.
@@ -446,14 +456,13 @@ namespace ODEliteTracker.WebServer
         private static readonly CultureInfo webCulture = CultureInfo.GetCultureInfo("en-GB");
 
         // Same figures as SystemBodyVM.OrganicValues
-        private static string BioValueRange(SystemBody b)
+        private string BioValueRange(SystemBody b)
         {
             if (b.OrganicScanItems is null || b.OrganicScanItems.Count == 0)
                 return string.Empty;
-            var max = b.WasFootfalled ? b.MaxExoValue : b.MaxExoValue * 5;
-            if (b.MinExoValue == b.MaxExoValue)
+            var (min, max) = b.GetExoValueRange(settings.ExoViewSettings.ShowBaseValues, b.WasFootfalled);
+            if (min == max)
                 return EliteHelpers.FormatNumber(max, webCulture);
-            var min = b.WasFootfalled ? b.MinExoValue : b.MinExoValue * 5;
             return $"{EliteHelpers.FormatNumber(min, webCulture)} - {EliteHelpers.FormatNumber(max, webCulture)}";
         }
 

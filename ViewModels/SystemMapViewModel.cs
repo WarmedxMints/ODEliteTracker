@@ -48,6 +48,7 @@ namespace ODEliteTracker.ViewModels
             sharedData.CurrentBody_StationChanged += OnCurrentBodyChanged;
             sharedData.CartoDataSold += OnSummaryChanged;
             sharedData.OnBioDataSold += OnSummaryChanged;
+            settingsStore.ShowBaseExoValuesChanged += OnSummaryChanged;
             sharedData.OnBioDataUpdated += OnBioDataUpdated;
             Start();
         }
@@ -276,7 +277,7 @@ namespace ODEliteTracker.ViewModels
                 return;
 
             var isCurrent = SystemKey == sharedData.CurrentSystem?.Address;
-            var found = MapSystemSummary.GetWorthwhile(Bodies, settingsStore.ExplorationViewSettings);
+            var found = MapSystemSummary.GetWorthwhile(Bodies, settingsStore.ExplorationViewSettings, settingsStore.ExoViewSettings.ShowBaseValues);
             var items = MapSystemSummary.Create(CurrentSystem, Bodies, found, isCurrent, settingsStore.ExplorationViewSettings);
 
             var visited = isCurrent ? sharedData.GetVisitedBodies(SystemKey) : [];
@@ -472,6 +473,7 @@ namespace ODEliteTracker.ViewModels
             sharedData.CurrentBody_StationChanged -= OnCurrentBodyChanged;
             sharedData.CartoDataSold -= OnSummaryChanged;
             sharedData.OnBioDataSold -= OnSummaryChanged;
+            settingsStore.ShowBaseExoValuesChanged -= OnSummaryChanged;
             sharedData.OnBioDataUpdated -= OnBioDataUpdated;
             distanceTimer.Stop();
             collisionTimer.Stop();

@@ -504,6 +504,18 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
+        public bool ShowBaseExoValues
+        {
+            get => settings.ExoViewSettings.ShowBaseValues;
+            set
+            {
+                settings.SetShowBaseExoValues(value);
+                OnPropertyChanged(nameof(ShowBaseExoValues));
+                //A pop out can be showing them while the options are open
+                explorationViewContainer.CurrentSystem?.RefreshBios();
+            }
+        }
+
         public int ExoValuableBodyValue
         {
             get => settings.ExoViewSettings.ExoValuableBodyValue;

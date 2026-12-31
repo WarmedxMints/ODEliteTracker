@@ -163,7 +163,11 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         public ulong CartoValue => baseCartoValue + (currentSystem?.CommanderCartoValue ?? 0);
         public ulong CarrierCartoValue => (ulong)(CartoValue * MathsHelpers.CarrierRate);
         private long baseExoValue;
+        private long baseExoBonus;
         public long ExoValue => baseExoValue + (currentSystem?.UnsoldExoValue ?? 0);
+        public long ExoBonus => baseExoBonus + (currentSystem?.UnsoldExoBonus ?? 0);
+        public long ExoValueWithoutBonus => ExoValue - ExoBonus;
+        public bool HasExoBonus => ExoBonus > 0;
         #endregion
 
         #region Commands
@@ -353,7 +357,16 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         internal void SetExoBaseValue()
         {
             baseExoValue = sharedData.GetEstimatedBaseExoValue();
+            baseExoBonus = sharedData.GetEstimatedBaseExoBonus();
+            OnExoValueChanged();
+        }
+
+        private void OnExoValueChanged()
+        {
             OnPropertyChanged(nameof(ExoValue));
+            OnPropertyChanged(nameof(ExoBonus));
+            OnPropertyChanged(nameof(ExoValueWithoutBonus));
+            OnPropertyChanged(nameof(HasExoBonus));
         }
 
         private void OnCartoSold(object? sender, EventArgs e)
@@ -544,7 +557,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
             body.UpdateOrganicInfo(e);
             if (e.ScanStage == EliteJournalReader.OrganicScanStage.Analyse)
-                OnPropertyChanged(nameof(ExoValue));
+                OnExoValueChanged();
         }
 
         private void OnBioSold(object? sender, EventArgs e)

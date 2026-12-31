@@ -45,6 +45,8 @@ namespace ODEliteTracker.Models.Exploration
         public long TotalValue => Info is null ? 0 : (long)Info.Value + Bonus;
         public SnapshotList<OrganicScanDetails> ScanLocations { get; } = [];
         public ScanNotificationState NotificationState { get; set; }
+        /// <summary>Sampled, and nobody had logged it before. Until it is sampled that isn't known</summary>
+        public bool IsFirstLogged => ScanStage > OrganicScanStage.Codex && !WasLogged;
         /// <summary>None of its colours go with the star lighting the body, only with another star it orbits. Hardly any of these are really there</summary>
         public bool IsUnlikely => Variants.Count > 0 && Variants.Exists(x => x.Confirmed || x.Chance != VariantChance.Unlikely) == false;
         /// <summary>Not worth showing until the genus is known to be on the body</summary>

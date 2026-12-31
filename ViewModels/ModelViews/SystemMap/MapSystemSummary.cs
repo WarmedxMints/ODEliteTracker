@@ -1,4 +1,5 @@
 ﻿using EliteJournalReader;
+using ODEliteTracker.Extensions;
 using ODEliteTracker.Helpers;
 using ODEliteTracker.Localisation;
 using ODEliteTracker.Models;
@@ -58,7 +59,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
         private static bool IsScanned(SystemBody body) => body.ScanState >= ScanState.Fss;
 
         /// <summary>The bodies worth going to, nearest first.</summary>
-        public static IReadOnlyList<MapWorthwhileBody> GetWorthwhile(IReadOnlyList<SystemBody> bodies, ExplorationViewSettings settings)
+        public static IReadOnlyList<MapWorthwhileBody> GetWorthwhile(IReadOnlyList<SystemBody> bodies, ExplorationViewSettings settings, bool baseExoValues)
         {
             var ret = new List<MapWorthwhileBody>();
             foreach (var body in bodies.Where(x => x.IsPlanet))
@@ -72,22 +73,21 @@ namespace ODEliteTracker.ViewModels.ModelViews.SystemMap
                 if (isWorthMapping || hasBiology)
                 {
                     ret.Add(new(body.BodyId, GetName(body), MapBodyDetailsVM.GetType(body), body.DistanceFromArrivalLs, value,
-                                isWorthMapping ? Loc.Format($"{value:N0} cr") : null, hasBiology ? GetBiology(body) : null));
+                                isWorthMapping ? Loc.Format($"{value:N0} cr") : null, hasBiology ? GetBiology(body, baseExoValues) : null));
                 }
             }
             return [.. ret.OrderBy(x => x.Distance).ThenBy(x => x.Id)];
         }
 
-        private static string GetBiology(SystemBody body)
+        private static string GetBiology(SystemBody body, bool baseValues)
         {
             var sampled = Loc.Format($"{body.ScannedExoCount} of {body.BioSignalCount} sampled");
             if (body.MaxExoValue <= 0)
                 return sampled;
 
-            // The first to walk on it is paid five times as much
-            var bonus = body.WasFootfalled ? 1 : 5;
-            var most = EliteHelpers.FormatNumber(body.MaxExoValue * bonus);
-            return body.MinExoValue == body.MaxExoValue ? $"{sampled}, {most}" : $"{sampled}, {EliteHelpers.FormatNumber(body.MinExoValue * bonus)} - {most}";
+            var (min, max) = body.GetExoValueRange(baseValues, body.WasFootfalled);
+            var most = EliteHelpers.FormatNumber(max);
+            return min == max ? $"{sampled}, {most}" : $"{sampled}, {EliteHelpers.FormatNumber(min)} - {most}";
         }
 
         private static void AddMapping(List<MapSummaryItem> items, List<SystemBody> bodies, IReadOnlyList<MapWorthwhileBody> worthwhile, ExplorationViewSettings settings)

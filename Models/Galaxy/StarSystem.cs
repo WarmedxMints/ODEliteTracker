@@ -453,6 +453,11 @@ namespace ODEliteTracker.Models.Galaxy
             return Bodies.Values.Sum(x => x.GetCommanderExoValue(dateTime));
         }
 
+        internal long GetCommanderExoBonus(DateTime dateTime)
+        {
+            return Bodies.Values.Sum(x => x.GetCommanderExoBonus(dateTime));
+        }
+
         internal bool HasUnsold => Bodies.Values.Any(x => !x.NonBody && x.BodyDataState == DataState.Unsold);
         internal bool HasLost => Bodies.Values.Any(x => !x.NonBody && x.BodyDataState == DataState.Lost);
         internal bool HasSold => Bodies.Values.Any(x => !x.NonBody && x.BodyDataState >= DataState.SoldFSS);

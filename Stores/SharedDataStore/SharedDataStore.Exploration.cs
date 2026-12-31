@@ -79,6 +79,12 @@ namespace ODEliteTracker.Stores
             return systems.Values.Where(x => x.Address != CurrentSystem?.Address)
                                  .Sum(x => x.GetCommanderExoValue(settings.ExoViewSettings.IgnoredExoDate));
         }
+
+        internal long GetEstimatedBaseExoBonus()
+        {
+            return systems.Values.Where(x => x.Address != CurrentSystem?.Address)
+                                 .Sum(x => x.GetCommanderExoBonus(settings.ExoViewSettings.IgnoredExoDate));
+        }
         public List<StarSystem> GetSystemsWithExoData()
         {
             return [.. systems.Values.Where(x => x.HasScannedExo)];

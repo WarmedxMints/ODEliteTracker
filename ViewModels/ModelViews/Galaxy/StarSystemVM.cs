@@ -271,6 +271,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
         public bool UpdatedFromAPI { get; internal set; }
         public ulong CommanderCartoValue => StarSystem.GetCommanderCartoValue(settings.ExplorationViewSettings.IgnoredCartoDate);
         public long UnsoldExoValue => StarSystem.GetCommanderExoValue(settings.ExoViewSettings.IgnoredExoDate);
+        public long UnsoldExoBonus => StarSystem.GetCommanderExoBonus(settings.ExoViewSettings.IgnoredExoDate);
 
         public bool HasUnsoldExo => StarSystem.HasUnsoldExo(settings.ExoViewSettings.IgnoredExoDate);
 

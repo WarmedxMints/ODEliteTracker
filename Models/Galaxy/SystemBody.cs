@@ -475,11 +475,19 @@ namespace ODEliteTracker.Models.Galaxy
 
         internal long GetCommanderExoValue(DateTime dateTime)
         {
-            return OrganicScanItems?.Where(x => x.ScanTime >= dateTime
-                                        && x.DataState == DataState.Unsold
-                                        && x.ScanStage == OrganicScanStage.Analyse)
-                                    .Sum(x => x.TotalValue) ?? 0;
+            return GetUnsoldExo(dateTime)?.Sum(x => x.TotalValue) ?? 0;
         }
+
+        /// <summary>The part of <see cref="GetCommanderExoValue"/> that is the first logged bonus</summary>
+        internal long GetCommanderExoBonus(DateTime dateTime)
+        {
+            return GetUnsoldExo(dateTime)?.Sum(x => (long)x.Bonus) ?? 0;
+        }
+
+        private IEnumerable<OrganicScanItem>? GetUnsoldExo(DateTime dateTime)
+            => OrganicScanItems?.Where(x => x.ScanTime >= dateTime
+                                        && x.DataState == DataState.Unsold
+                                        && x.ScanStage == OrganicScanStage.Analyse);
 
         internal void UpdateSignals(FSSBodySignalsEvent.FSSBodySignalsEventArgs e)
         {

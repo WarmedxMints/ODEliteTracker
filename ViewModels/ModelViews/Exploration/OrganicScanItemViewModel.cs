@@ -99,9 +99,17 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
                 if (Info is null)
                     return string.Empty;
 
-                var hasBonus = owner.WasFootfalled ? ScanStageEnum > OrganicScanStage.Codex && !item.WasLogged : true;
-                long value = hasBonus ? Value * 5 : Value;
-                return EliteHelpers.FormatNumber(value);
+                return EliteHelpers.FormatNumber(HasFirstBonus ? Value * 5 : Value);
+            }
+        }
+        /// <summary>Only a sample says if it was logged before. Until then the bonus is a guess, which the user can turn off</summary>
+        public bool HasFirstBonus
+        {
+            get
+            {
+                if (owner.WasFootfalled || store.ExoViewSettings.ShowBaseValues)
+                    return item.IsFirstLogged;
+                return true;
             }
         }
         public long Value => Info?.Value ?? 0;
@@ -202,6 +210,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
 
         internal void Refresh()
         {
+            OnPropertyChanged(nameof(ValueString));
             OnPropertyChanged(nameof(UnConfirmed));
             OnPropertyChanged(nameof(IsLessLikely));
             OnPropertyChanged(nameof(LessLikelyText));

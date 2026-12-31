@@ -537,11 +537,18 @@
                                            Margin="6,0,0,0" />
                             </StackPanel>
 
-                            <TextBlock layout:Stacked.At="0,2"
-                                       Text="{Binding ExoValue, Converter={loc:Format 'Estimated Exo Value : {0:N0}'}}"
+                            <!--The bonus goes on a second line in a tall window-->
+                            <WrapPanel layout:Stacked.At="0,2"
                                        HorizontalAlignment="Left"
                                        VerticalAlignment="Center"
-                                       Grid.Column="2" />
+                                       Background="Transparent"
+                                       ToolTip="{Binding ExoValue, Converter={loc:Format 'Total with the first logged bonus : {0:N0}'}}"
+                                       Grid.Column="2">
+                                <TextBlock Text="{Binding ExoValueWithoutBonus, Converter={loc:Format 'Estimated Exo Value : {0:N0}'}}"
+                                           Margin="0,0,6,0" />
+                                <TextBlock Text="{Binding ExoBonus, Converter={loc:Format '+ ({0:N0} bonus)'}}"
+                                           Visibility="{Binding HasExoBonus, Converter={StaticResource BoolToVis}}" />
+                            </WrapPanel>
                         </Grid>
 
                     </Border>
@@ -2227,20 +2234,37 @@
                                 <Grid Grid.Row="1"
                                       Margin="5">
                                     <Grid.RowDefinitions>
-                                        <RowDefinition Height="35" />
+                                        <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
 
-                                    <CheckBox Style="{DynamicResource CheckBoxStyle}"
-                                              IsThreeState="False"
-                                              HorizontalAlignment="Left"
-                                              VerticalAlignment="Center"
-                                              Margin="{StaticResource NotificationsMargin}"
-                                              IsChecked="{Binding FilterUnconfirmedExo, Mode=TwoWay}"
-                                              Content="{loc:Text 'Hide Unconfirmed Predictions'}" />
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="35" />
+                                            <RowDefinition Height="35" />
+                                        </Grid.RowDefinitions>
+
+                                        <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                                  IsThreeState="False"
+                                                  HorizontalAlignment="Left"
+                                                  VerticalAlignment="Center"
+                                                  Margin="{StaticResource NotificationsMargin}"
+                                                  IsChecked="{Binding FilterUnconfirmedExo, Mode=TwoWay}"
+                                                  Content="{loc:Text 'Hide Unconfirmed Predictions'}" />
+
+                                        <CheckBox Style="{DynamicResource CheckBoxStyle}"
+                                                  Grid.Row="1"
+                                                  IsThreeState="False"
+                                                  HorizontalAlignment="Left"
+                                                  VerticalAlignment="Center"
+                                                  Margin="{StaticResource NotificationsMargin}"
+                                                  IsChecked="{Binding ShowBaseExoValues, Mode=TwoWay}"
+                                                  ToolTip="{loc:Text 'Leaves out the first logged bonus until a sample shows that you will get it'}"
+                                                  Content="{loc:Text 'Show Base Values For Predictions'}" />
+                                    </Grid>
 
                                     <TextBlock Text="{loc:Text 'Bodies with a base value greater than this will be highlighted'}"
                                                TextWrapping="Wrap"

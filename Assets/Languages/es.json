@@ -4063,6 +4063,10 @@
     "It shows the best price that close. If there are none, it shows the nearest place that buys it.": "Muestra el mejor precio a esa distancia. Si no hay ninguno, muestra el lugar más cercano que lo compra.",
     "From the ring to where you sell it": "Del anillo al lugar de venta",
     "Shortest trip": "Viaje más corto",
-    "Res Sites": "Zonas de extracción"
+    "Res Sites": "Zonas de extracción",
+    "Total with the first logged bonus : {0:N0}": "Total con la bonificación de primer registro: {0:N0}",
+    "+ ({0:N0} bonus)": "+ ({0:N0} de bonificación)",
+    "Leaves out the first logged bonus until a sample shows that you will get it": "Omite la bonificación de primer registro hasta que una muestra confirme que la recibirás",
+    "Show Base Values For Predictions": "Mostrar valores base en las predicciones"
   }
 }

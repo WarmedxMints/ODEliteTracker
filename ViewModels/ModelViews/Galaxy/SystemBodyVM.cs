@@ -303,13 +303,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
             {
                 if (OrganicScanItems == null || OrganicScanItems.Count == 0)
                     return string.Empty;
-                var maxVale = WasFootfalled ? body.MaxExoValue : body.MaxExoValue * 5;
-                if (body.MinExoValue == body.MaxExoValue)
-                {
-                    return $"{EliteHelpers.FormatNumber(maxVale)}";
-                }
-                var minxVale = WasFootfalled ? body.MinExoValue : body.MinExoValue * 5;
-                return $"{EliteHelpers.FormatNumber(minxVale)} - {EliteHelpers.FormatNumber(maxVale)}";
+                var (min, max) = body.GetExoValueRange(settings.ExoViewSettings.ShowBaseValues, WasFootfalled);
+                return min == max ? EliteHelpers.FormatNumber(max) : $"{EliteHelpers.FormatNumber(min)} - {EliteHelpers.FormatNumber(max)}";
             }
         }
         public PlanetImage PlanetImage
@@ -501,6 +496,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Galaxy
 
             OnPropertyChanged(nameof(IsHighValueExo));
             OnPropertyChanged(nameof(HasUnfilteredBios));
+            OnPropertyChanged(nameof(OrganicValues));
 
             foreach (var bio in OrganicScanItems)
             {

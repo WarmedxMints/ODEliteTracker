@@ -483,6 +483,20 @@ namespace ODEliteTracker.Extensions
         }
         #endregion
 
+        /// <summary>What the biology on a body could sell for</summary>
+        /// <param name="baseValues">Only counts the first logged bonus for what has been sampled, see <see cref="Models.Settings.ExoViewSettings.ShowBaseValues"/></param>
+        public static (long Min, long Max) GetExoValueRange(this SystemBody body, bool baseValues, bool wasFootfalled)
+        {
+            if (baseValues)
+            {
+                var bonus = body.OrganicScanItems?.Where(x => x.IsFirstLogged).Sum(x => x.Value * 4L) ?? 0;
+                return (body.MinExoValue + bonus, body.MaxExoValue + bonus);
+            }
+            // The first to walk on it is paid five times as much
+            var times = wasFootfalled ? 1 : 5;
+            return (body.MinExoValue * times, body.MaxExoValue * times);
+        }
+
         public static void UpdateBioMinMaxValue(this SystemBody body)
         {
             if (body.OrganicScanItems == null || body.OrganicScanItems.Count == 0 || body.BioSignalCount <= 0)

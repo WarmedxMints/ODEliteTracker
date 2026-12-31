@@ -143,4 +143,7 @@
     <DataTemplate DataType="{x:Type popoutsVMs:RhinoRadarPopOutViewModel}">
         <popouts:RhinoRadarPopOutView />
     </DataTemplate>
+    <DataTemplate DataType="{x:Type popoutsVMs:LandingPadPopOutViewModel}">
+        <popouts:LandingPadPopOutView />
+    </DataTemplate>
 </ResourceDictionary>

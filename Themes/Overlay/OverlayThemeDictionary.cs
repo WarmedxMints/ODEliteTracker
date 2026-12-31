@@ -50,6 +50,8 @@ namespace ODEliteTracker.Themes.Overlay
                 return brush;
             }
 
+            var isLight = 0.299 * card.R + 0.587 * card.G + 0.114 * card.B > 128;
+
             return new()
             {
                 // The pop-outs make their own brushes from this one, to fade them
@@ -59,6 +61,9 @@ namespace ODEliteTracker.Themes.Overlay
                 { "Overlay_TitleBarBrush", Brush(titleBar) },
                 { "Overlay_ForegroundBrush", Brush(foreground) },
                 { "Overlay_HeaderBrush", Brush(header) },
+                // The lights either side of a station's entrance
+                { "Overlay_GreenLightBrush", Brush(isLight ? Color.FromRgb(0x1B, 0x7F, 0x2A) : Color.FromRgb(0x3F, 0xC4, 0x50)) },
+                { "Overlay_RedLightBrush", Brush(isLight ? Color.FromRgb(0xB7, 0x1C, 0x1C) : Color.FromRgb(0xF0, 0x4A, 0x3C)) },
             };
         }
     }

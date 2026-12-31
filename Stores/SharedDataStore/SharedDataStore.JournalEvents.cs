@@ -25,6 +25,7 @@ using ODEliteTracker.ViewModels.ModelViews.Galaxy;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
 using ODMVVM.Events;
+using ODMVVM.Docking;
 using ODMVVM.Helpers;
 using System.Collections.Concurrent;
 using System.Diagnostics;
@@ -43,6 +44,7 @@ namespace ODEliteTracker.Stores
 
         private void HandleLoadGame(LoadGameEvent.LoadGameEventArgs loadGame)
         {
+            SetAssignedPad(null);
             CurrentBody = null;
             LastLoginTime = loadGame.Timestamp;
             if (IsLive)
@@ -69,6 +71,7 @@ namespace ODEliteTracker.Stores
 
         private void HandleDied(DiedEvent.DiedEventArgs died)
         {
+            SetAssignedPad(null);
             if (!inMainGame)
                 return;
             CurrentBioItem = null;
@@ -96,6 +99,7 @@ namespace ODEliteTracker.Stores
         #region Navigation and location
         private void HandleFSDJump(FSDJumpEvent.FSDJumpEventArgs fsdJump)
         {
+            SetAssignedPad(null);
             if (fsdJump.SystemAddress != CurrentSystem?.Address)
                 stationTypes.Clear();
             if (!fsdJump.Multicrew)
@@ -323,6 +327,7 @@ namespace ODEliteTracker.Stores
 
         private void HandleSupercruiseEntry(SupercruiseEntryEvent.SupercruiseEntryEventArgs supercruiseEntry)
         {
+            SetAssignedPad(null);
             if (IsLive)
                 notificationService.ForgetShownShips();
             onFoot = false;
@@ -385,6 +390,8 @@ namespace ODEliteTracker.Stores
         #region Stations and markets
         private void HandleDocked(DockedEvent.DockedEventArgs docked)
         {
+            SetAssignedPad(null);
+
             if (!docked.HasStationDetails())
                 return;
 
@@ -451,7 +458,41 @@ namespace ODEliteTracker.Stores
             if (!IsLive)
                 return;
 
+            SetAssignedPad(null);
             notificationService.ShowDockingNotification(Loc.Get("Docking Denied"), dockingDenied.Reason);
+        }
+
+        private void HandleDockingRequested(DockingRequestedEvent.DockingRequestedEventArgs dockingRequested)
+        {
+            lastDockingRequest = dockingRequested;
+        }
+
+        private void HandleDockingGranted(DockingGrantedEvent.DockingGrantedEventArgs dockingGranted)
+        {
+            if (!IsLive)
+                return;
+
+            //Only the request says how many pads there are
+            PadCounts? counts = lastDockingRequest is { LandingPads: var pads } request && request.MarketID == dockingGranted.MarketID && pads.Small + pads.Medium + pads.Large > 0
+                ? new(pads.Small, pads.Medium, pads.Large)
+                : null;
+            var layout = StationPads.GetLayout(dockingGranted.StationType, dockingGranted.StationName, counts, stationTypes.GetValueOrDefault(dockingGranted.StationName ?? string.Empty));
+
+            var stationName = dockingGranted.StationName_Localised ?? dockingGranted.StationName ?? string.Empty;
+            stationName = stationName.Replace("$EXT_PANEL_ColonisationShip;", "Colonisation Ship -");
+            if (dockingGranted.StationType == "FleetCarrier" && carrierNames.TryGetValue(stationName, out var name))
+                stationName = name;
+
+            SetAssignedPad(new(stationName, dockingGranted.LandingPad, layout, StationPads.GetSize(layout, dockingGranted.LandingPad, counts)));
+        }
+
+        private void SetAssignedPad(AssignedPad? pad)
+        {
+            if (AssignedPad == pad)
+                return;
+
+            AssignedPad = pad;
+            AssignedPadChanged?.Invoke(this, pad);
         }
 
         private void HandleUndocked()

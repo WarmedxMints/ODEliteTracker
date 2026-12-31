@@ -21,6 +21,23 @@
             <SolidColorBrush Color="{DynamicResource Overlay_CardBackGrounColour}"
                              Opacity="{Binding Opacity, Mode=OneWay}" />
         </Border.Background>
+        <!--  Nothing is left on the screen while there is nothing to show, unless the mouse is over it  -->
+        <Border.Style>
+            <Style TargetType="{x:Type Border}">
+                <Style.Triggers>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding Rigs.IsShown}"
+                                       Value="False" />
+                            <Condition Binding="{Binding IsMouseOver}"
+                                       Value="False" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Visibility"
+                                Value="Hidden" />
+                    </MultiDataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition />

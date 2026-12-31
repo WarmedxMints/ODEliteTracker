@@ -80,6 +80,7 @@ namespace ODEliteTracker.Extensions
             services.AddTransient<GameRoutePopOutVM>();
             services.AddTransient<BioRadarPopOutViewModel>();
             services.AddTransient<RhinoRadarPopOutViewModel>();
+            services.AddTransient<LandingPadPopOutViewModel>();
         }
 
         public static void AddViewModels(this IServiceCollection services)

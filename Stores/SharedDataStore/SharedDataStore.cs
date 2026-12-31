@@ -80,6 +80,7 @@ namespace ODEliteTracker.Stores
         //The views read this while the journals add to it. The lists are replaced and never changed
         private readonly ConcurrentDictionary<ODMVVM.Helpers.Commodity, IReadOnlyList<CommodityPurchase>> marketPurchases = [];
         private Station? currentStation;
+        private DockingRequestedEvent.DockingRequestedEventArgs? lastDockingRequest;
         private readonly Dictionary<ColonisationBuild, int> colonisationWishList = [];
         private int currentCommanderId = -1;
         private readonly Dictionary<string, string> stationTypes = new(StringComparer.InvariantCultureIgnoreCase);
@@ -113,7 +114,11 @@ namespace ODEliteTracker.Stores
                 { JournalTypeEnum.CommitCrime, false },
                 { JournalTypeEnum.Died, true },
                 { JournalTypeEnum.Docked, true},
+                { JournalTypeEnum.DockingCancelled, false },
                 { JournalTypeEnum.DockingDenied, false },
+                { JournalTypeEnum.DockingGranted, false },
+                { JournalTypeEnum.DockingRequested, false },
+                { JournalTypeEnum.DockingTimeout, false },
                 { JournalTypeEnum.DockSRV, true },
                 { JournalTypeEnum.Disembark, true },
                 { JournalTypeEnum.Embark, true },
@@ -159,6 +164,8 @@ namespace ODEliteTracker.Stores
                 { JournalTypeEnum.ShipTargeted, false },
                 { JournalTypeEnum.SupercruiseEntry, true},
                 { JournalTypeEnum.SellShipOnRebuy, true},
+                { JournalTypeEnum.Shutdown, false },
+                { JournalTypeEnum.StartJump, false },
                 { JournalTypeEnum.ShipyardSell, true},
                 { JournalTypeEnum.Synthesis, true},
                 { JournalTypeEnum.Touchdown, true},
@@ -185,6 +192,8 @@ namespace ODEliteTracker.Stores
         public List<StarSystem> CurrentRoute => currentRoute;
         public IEnumerable<ShipInfo> Ships => commandersShips.Values;
         public Station? CurrentStation => currentStation;
+        /// <summary>Where we have been told to dock. Null once docked, or when the permission has gone.</summary>
+        public AssignedPad? AssignedPad { get; private set; }
         public OrganicScanItem? CurrentBioItem { get; private set; }
         private RadarVehiclePin? _parkedShipPin;
         public RadarVehiclePin? ParkedShipPin
@@ -235,6 +244,7 @@ namespace ODEliteTracker.Stores
         public ODEventHandler<BodyUpdatedEventArgs> BodyUpdated = new();
         public ODEventHandler<BodyAddedEventArgs> BodyAdded = new();
         public ODEventHandler<Station?> Docked = new();
+        public ODEventHandler<AssignedPad?> AssignedPadChanged = new();
         public ODEventHandler<List<StarSystem>> CurrentRouteChanged = new();
         public ODEventHandler<SystemDestination> DestinationUpdated = new();
         public ODEventHandler CartoDataSold = new();
@@ -260,6 +270,8 @@ namespace ODEliteTracker.Stores
             CurrentShipInfo = null;
             commanderPower = null;
             CurrentBody_Station = null;
+            lastDockingRequest = null;
+            SetAssignedPad(null);
             ClearVisitedBodies(0);
             ClearAllVehiclePins();
             latitude = 0;
@@ -318,6 +330,12 @@ namespace ODEliteTracker.Stores
                 case DisembarkEvent.DisembarkEventArgs disembark: HandleDisembark(disembark); break;
                 case EmbarkEvent.EmbarkEventArgs embark: HandleEmbark(embark); break;
                 case DockedEvent.DockedEventArgs docked: HandleDocked(docked); break;
+                case DockingCancelledEvent.DockingCancelledEventArgs:
+                case DockingTimeoutEvent.DockingTimeoutEventArgs:
+                case StartJumpEvent.StartJumpEventArgs:
+                case ShutdownEvent.ShutdownEventArgs: SetAssignedPad(null); break;
+                case DockingRequestedEvent.DockingRequestedEventArgs dockingRequested: HandleDockingRequested(dockingRequested); break;
+                case DockingGrantedEvent.DockingGrantedEventArgs dockingGranted: HandleDockingGranted(dockingGranted); break;
                 case DockingDeniedEvent.DockingDeniedEventArgs dockingDenied: HandleDockingDenied(dockingDenied); break;
                 case DockSRVEvent.DockSRVEventArgs dockSRV: HandleDockSRV(dockSRV); break;
                 case EngineerCraftEvent.EngineerCraftEventArgs craft: HandleEngineerCraft(craft); break;

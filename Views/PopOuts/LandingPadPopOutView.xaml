@@ -1,0 +1,151 @@
+﻿<UserControl x:Class="ODEliteTracker.Views.PopOuts.LandingPadPopOutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:docking="clr-namespace:ODMVVM.Docking;assembly=ODMVVM"
+             xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance popouts:LandingPadPopOutViewModel}"
+             Foreground="{DynamicResource Overlay_ForegroundBrush}"
+             d:DesignHeight="380"
+             d:DesignWidth="300">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <Style x:Key="PadText"
+               TargetType="{x:Type TextBlock}"
+               BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="Foreground"
+                    Value="{DynamicResource Overlay_ForegroundBrush}" />
+            <Setter Property="TextAlignment"
+                    Value="Center" />
+            <Setter Property="HorizontalAlignment"
+                    Value="Center" />
+        </Style>
+    </UserControl.Resources>
+    <Border CornerRadius="5"
+            Padding="5">
+        <Border.Background>
+            <SolidColorBrush Color="{DynamicResource Overlay_CardBackGrounColour}"
+                             Opacity="{Binding Opacity, Mode=OneWay}" />
+        </Border.Background>
+        <!--  Nothing is left on the screen while there is nothing to show, unless the mouse is over it  -->
+        <Border.Style>
+            <Style TargetType="{x:Type Border}">
+                <Style.Triggers>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding HasPad}"
+                                       Value="False" />
+                            <Condition Binding="{Binding IsMouseOver}"
+                                       Value="False" />
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Visibility"
+                                Value="Hidden" />
+                    </MultiDataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.RowSpan="3"
+                       Text="{loc:Text 'Shown when you are given a landing pad'}"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center"
+                       Margin="10">
+                <TextBlock.Style>
+                    <Style TargetType="{x:Type TextBlock}"
+                           BasedOn="{StaticResource PadText}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasPad}"
+                                         Value="True">
+                                <Setter Property="Visibility"
+                                        Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <TextBlock Text="{Binding StationName}"
+                       ToolTip="{Binding StationName}"
+                       Style="{StaticResource PadText}"
+                       Visibility="{Binding HasPad, Converter={StaticResource BoolToVis}}"
+                       TextTrimming="CharacterEllipsis"
+                       Margin="4,2" />
+
+            <docking:PadPlanControl Grid.Row="1"
+                                    Plan="{Binding Plan}"
+                                    Pad="{Binding PadNumber}"
+                                    IsUpsideDown="{Binding GreenOnLeft}"
+                                    Visibility="{Binding HasPlan, Converter={StaticResource BoolToVis}}"
+                                    PadBrush="{DynamicResource Overlay_ForegroundBrush}"
+                                    GreenLightBrush="{DynamicResource Overlay_GreenLightBrush}"
+                                    RedLightBrush="{DynamicResource Overlay_RedLightBrush}"
+                                    FontFamily="{DynamicResource AppFont}" />
+
+            <Viewbox Grid.Row="1"
+                     MaxHeight="150"
+                     Margin="10"
+                     Visibility="{Binding HasNumberOnly, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding PadNumber}"
+                           Style="{StaticResource PadText}"
+                           FontWeight="Bold" />
+            </Viewbox>
+
+            <TextBlock Grid.Row="2"
+                       Text="{Binding PadSizeText}"
+                       FontSize="{DynamicResource AppFontLarge}"
+                       Margin="4,2">
+                <TextBlock.Style>
+                    <Style TargetType="{x:Type TextBlock}"
+                           BasedOn="{StaticResource PadText}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding PadSizeText}"
+                                         Value="">
+                                <Setter Property="Visibility"
+                                        Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <TextBlock Grid.Row="3"
+                       Text="{Binding DeckText}"
+                       FontSize="{DynamicResource AppFontLarge}"
+                       Margin="4,2">
+                <TextBlock.Style>
+                    <Style TargetType="{x:Type TextBlock}"
+                           BasedOn="{StaticResource PadText}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding DeckText}"
+                                         Value="">
+                                <Setter Property="Visibility"
+                                        Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <CheckBox Grid.Row="4"
+                      Content="{loc:Text 'Green On The Left'}"
+                      ToolTip="{loc:Text 'Turns the pads over, for flying in with the green lights on your left'}"
+                      Style="{DynamicResource EliteStyleCheckBox}"
+                      IsChecked="{Binding GreenOnLeft, Mode=TwoWay}"
+                      Visibility="{Binding TitleBarVisibility}"
+                      HorizontalAlignment="Center"
+                      FontSize="{DynamicResource AppFontSmall}"
+                      Margin="6" />
+        </Grid>
+    </Border>
+</UserControl>

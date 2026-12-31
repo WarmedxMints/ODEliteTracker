@@ -621,6 +621,39 @@
                                        Grid.Row="1" />
                         </Grid>
                     </Button>
+
+                    <Button Style="{DynamicResource EliteStyleButton}"
+                            Command="{Binding OpenPopOut}"
+                            CommandParameter="{x:Type popouts:LandingPadPopOutViewModel}"
+                            Margin="5"
+                            Height="{StaticResource BtnSize}"
+                            Width="{StaticResource BtnSize}">
+                        <Grid Height="{StaticResource BtnGridSize}"
+                              Width="{StaticResource BtnGridSize}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Rectangle Fill="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                       Height="48"
+                                       Width="48">
+                                <Rectangle.OpacityMask>
+                                    <VisualBrush Stretch="Uniform">
+                                        <VisualBrush.Visual>
+                                            <Path Data="{x:Static controls:AppIcons.LandingPad}"
+                                                  Stretch="Uniform"
+                                                  Fill="White" />
+                                        </VisualBrush.Visual>
+                                    </VisualBrush>
+                                </Rectangle.OpacityMask>
+                            </Rectangle>
+                            <TextBlock Text="{loc:Text 'Landing Pad&#10;Overlay'}"
+                                       TextWrapping="Wrap"
+                                       Margin="5"
+                                       TextAlignment="Center"
+                                       Grid.Row="1" />
+                        </Grid>
+                    </Button>
                     
                     <Button Style="{DynamicResource EliteStyleButton}"
                             Command="{Binding OpenPopOut}"

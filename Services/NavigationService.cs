@@ -21,6 +21,8 @@ namespace ODEliteTracker.Services
     {
         private readonly LoadingViewModel loadingViewModel;
         private ODViewModel? cachedView;
+        //Set while the loading view is only up for another window that is opening
+        private bool loadingForWindow;
         public override ObservableCollection<ODNavigationButton> MenuButtons { get; } = [];
 
         public override ObservableCollection<UtilNavigationButton> UtilButtons { get; } =
@@ -68,6 +70,11 @@ namespace ODEliteTracker.Services
 
             if (e)
             {
+                //Already loading a view of its own, or for another window. There is no view to go back to
+                if (_currentView == loadingViewModel)
+                    return;
+
+                loadingForWindow = true;
                 cachedView = _currentView;
 
                 _currentView = loadingViewModel;
@@ -76,6 +83,11 @@ namespace ODEliteTracker.Services
                 return;
             }
 
+            //The main window has moved on, or shows its next view itself once that has loaded
+            if (!loadingForWindow || _currentView != loadingViewModel || _nextCurrentView != null)
+                return;
+
+            loadingForWindow = false;
             _currentView = cachedView;
             InvokeCurrentViewLive(this, true);
             OnPropertyChanged(nameof(CurrentView));
@@ -116,6 +128,7 @@ namespace ODEliteTracker.Services
 
         internal void SwitchToLoadingAndReleaseInstance()
         {
+            loadingForWindow = false;
             _currentView?.ModelLive.Unsubscribe(OnCurrentViewLive);
             _currentLease?.Dispose();
             _currentView = loadingViewModel;
@@ -126,6 +139,7 @@ namespace ODEliteTracker.Services
 
         private void Loading(bool v)
         {
+            loadingForWindow = false;
             if (v)
             {
                 if (CurrentView != null && CurrentView != loadingViewModel)

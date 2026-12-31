@@ -53,6 +53,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition />
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
@@ -211,7 +212,7 @@
                             Grid.Column="1"
                             Margin="30,5"
                             Orientation="Horizontal">
-                    <RadioButton Content="{loc:Text 'Primary Monitor'}"
+                    <RadioButton Content="{loc:Text 'Monitor'}"
                                  VerticalAlignment="Center"
                                  Style="{DynamicResource EliteStyleRadioButton}"
                                  GroupName="NotificationPlacement"
@@ -228,40 +229,56 @@
                                  GroupName="NotificationPlacement" />
                 </StackPanel>
 
-                <TextBlock Text="{loc:Text 'Duration (Seconds)'}"
+                <TextBlock Text="{loc:Text 'Monitor'}"
                            VerticalAlignment="Center"
                            Margin="0,10"
                            Grid.Row="4" />
 
+                <ComboBox ItemsSource="{Binding NotificationSettings.Monitors}"
+                          SelectedItem="{Binding NotificationSettings.Monitor}"
+                          IsEnabled="{Binding NotificationSettings.Placement, Converter={StaticResource NotificationPosToBool}, ConverterParameter={x:Static settings:NotificationPlacement.Monitor}}"
+                          ToolTip="{loc:Text 'The primary monitor is used while the one you choose isn\'t connected'}"
+                          ToolTipService.ShowOnDisabled="True"
+                          Margin="25,5"
+                          Width="400"
+                          HorizontalAlignment="Left"
+                          Grid.Row="4"
+                          Grid.Column="1" />
+
+                <TextBlock Text="{loc:Text 'Duration (Seconds)'}"
+                           VerticalAlignment="Center"
+                           Margin="0,10"
+                           Grid.Row="5" />
+
                 <slider:SliderWithValue Minimum="1"
                                         Maximum="60"
                                         Margin="10"
-                                        Grid.Row="4"
+                                        Grid.Row="5"
                                         Grid.Column="1"
                                         Value="{Binding NotificationSettings.DisplayTime}" />
 
                 <TextBlock Text="{loc:Text 'Max Notifications'}"
                            Margin="0,10"
                            VerticalAlignment="Center"
-                           Grid.Row="5" />
+                           Grid.Row="6" />
 
                 <slider:SliderWithValue Minimum="1"
                                         Maximum="30"
                                         Margin="10"
-                                        Grid.Row="5"
+                                        Grid.Row="6"
                                         Grid.Column="1"
                                         Value="{Binding NotificationSettings.MaxNotificationCount}" />
 
                 <TextBlock Text="{loc:Text 'X Offset (Pixels)'}"
                            Margin="0,10"
                            VerticalAlignment="Center"
-                           Grid.Row="6" />
+                           Grid.Row="7" />
 
                 <controls:NumberInputTextBox Value="{Binding NotificationSettings.XOffset, Mode=TwoWay}"
                                              Style="{DynamicResource EliteTextBox}"
                                              AllowDecimals="False"
                                              Margin="25,10"
-                                             Grid.Row="6"
+                                             Grid.Row="7"
                                              Width="70"
                                              TextAlignment="Right"
                                              HorizontalAlignment="Left"
@@ -270,20 +287,20 @@
                 <!--<slider:SliderWithValue Minimum="0"
                                         Maximum="500"
                                         Margin="10"
-                                        Grid.Row="6"
+                                        Grid.Row="7"
                                         Grid.Column="1"
                                         Value="{Binding NotificationSettings.XOffset}" />-->
 
                 <TextBlock Text="{loc:Text 'Y Offset (Pixels)'}"
                            Margin="0,10"
                            VerticalAlignment="Center"
-                           Grid.Row="7" />
+                           Grid.Row="8" />
 
                 <controls:NumberInputTextBox Value="{Binding NotificationSettings.YOffset, Mode=TwoWay}"
                                              Style="{DynamicResource EliteTextBox}"
                                              AllowDecimals="False"
                                              Margin="25,10"
-                                             Grid.Row="7"
+                                             Grid.Row="8"
                                              Width="70"
                                              TextAlignment="Right"
                                              HorizontalAlignment="Left"

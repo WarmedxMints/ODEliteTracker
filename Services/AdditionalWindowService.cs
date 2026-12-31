@@ -1,4 +1,5 @@
 ﻿using ODEliteTracker.Models.CustomClasses;
+using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels;
 using ODEliteTracker.Views;
 using ODMVVM.Commands;
@@ -12,10 +13,13 @@ namespace ODEliteTracker.Services
     {
         private readonly ISharedInstancePool _pool;
         private readonly Func<AdditionalWindowViewModel> getWindowViewModel;
+        private readonly SettingsStore settings;
+        private bool closingAll;
 
-        public AdditionalWindowService(ISharedInstancePool pool, Func<AdditionalWindowViewModel> getWindowViewModel)
+        public AdditionalWindowService(ISharedInstancePool pool, Func<AdditionalWindowViewModel> getWindowViewModel, SettingsStore settings)
         {
             _pool = pool;
+            this.settings = settings;
             this.getWindowViewModel = getWindowViewModel;
             OpenAdditionalWindowCommand = new ODRelayCommand<Type>(OpenWindow, CanOpenWindow);
         }
@@ -47,13 +51,20 @@ namespace ODEliteTracker.Services
             window.Show();
         }
 
-        public void OpenWindow(Type viewModel)
+        public void OpenWindow(Type viewModel) => OpenWindow(viewModel, false);
+
+        private void OpenWindow(Type viewModel, bool reopening)
         {
             var lease = _pool.Acquire(viewModel);
 
             var model = getWindowViewModel.Invoke();
             model.Disposing.Subscribe(OnModelClose);
-            model.SetModel(lease);
+
+            //The main window is loading its own view at the same time, so its loading screen is left alone
+            if (reopening)
+                model.LoadModel(lease);
+            else
+                model.SetModel(lease);
 
             var window = new AdditionalWindow
             {
@@ -62,11 +73,29 @@ namespace ODEliteTracker.Services
 
             OpenWindows.AddItem(model);
 
+            var open = settings.GetOpenAdditionalWindows(settings.SelectedCommanderID);
+            if (viewModel.FullName is { } name && !open.Contains(name))
+                open.Add(name);
+
             window.Closing += (s, e) =>
             {
                 model.Dispose();
             };
             window.Show();
+        }
+
+        /// <summary>Opens the windows that the commander had open.</summary>
+        public void OpenSavedWindows(int commanderID)
+        {
+            if (commanderID == 0)
+                return;
+
+            foreach (var name in settings.GetOpenAdditionalWindows(commanderID).ToList())
+            {
+                //A view that is no longer in the app has no type
+                if (typeof(AdditionalWindowService).Assembly.GetType(name) is { } type && CanOpenWindow(type))
+                    OpenWindow(type, true);
+            }
         }
 
         /// <summary>Lets go of the views in the open windows. The settings stay, as this is done from there.</summary>
@@ -95,13 +124,25 @@ namespace ODEliteTracker.Services
         {
             e.Disposing.Unsubscribe(OnModelClose);
             OpenWindows.RemoveItem(e);
+
+            //Only when the user closes it, so the rest open again next time
+            if (!closingAll && e.ViewModel?.GetType().FullName is { } name)
+                settings.GetOpenAdditionalWindows(settings.SelectedCommanderID).Remove(name);
         }
 
         internal void CloseWindows()
         {
-            for (int i = OpenWindows.Count - 1; i >= 0; i--)
+            closingAll = true;
+            try
             {
-                OpenWindows[i]?.CloseWindow.Invoke(this, EventArgs.Empty);
+                for (int i = OpenWindows.Count - 1; i >= 0; i--)
+                {
+                    OpenWindows[i]?.CloseWindow.Invoke(this, EventArgs.Empty);
+                }
+            }
+            finally
+            {
+                closingAll = false;
             }
         }
     }

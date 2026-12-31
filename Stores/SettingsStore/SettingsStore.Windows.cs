@@ -74,6 +74,21 @@ namespace ODEliteTracker.Stores
             PopOutParams.TryAdd(commanderId, popOutParams);
         }
 
+        public List<string> GetOpenAdditionalWindows(int commanderId)
+        {
+            if (!OpenAdditionalWindows.TryGetValue(commanderId, out var open))
+                OpenAdditionalWindows[commanderId] = open = [];
+            return open;
+        }
+
+        /// <summary>For a commander who starts with everything closed. Pop outs left as open would get a new place the next time.</summary>
+        public void ForgetOpenWindows(int commanderId)
+        {
+            foreach (var popOut in GetCommanderPopOutParams(commanderId))
+                popOut.Active = false;
+            GetOpenAdditionalWindows(commanderId).Clear();
+        }
+
         internal ODWindowPosition GetAdditionWindowPostion(string? v)
         {
             if (string.IsNullOrEmpty(v))

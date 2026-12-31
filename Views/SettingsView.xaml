@@ -234,6 +234,23 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="130"
+                                                        Header="{loc:Text 'Reopen Windows'}"
+                                                        IsReadOnly="True"
+                                                        CellStyle="{DynamicResource CmdrSelectionCellCenter}"
+                                                        HeaderStyle="{DynamicResource DataGridHeaderCenter}">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox VerticalAlignment="Center"
+                                                      HorizontalAlignment="Center"
+                                                      Width="20"
+                                                      ToolTip="{loc:Text 'Opens the overlays and windows this commander had open last time, when the app starts or you switch to them'}"
+                                                      IsHitTestVisible="True"
+                                                      Style="{DynamicResource CheckBoxStyle}"
+                                                      IsChecked="{Binding ReopenWindows, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
 

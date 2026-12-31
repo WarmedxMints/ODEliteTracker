@@ -105,6 +105,10 @@ namespace ODEliteTracker.Stores
         public OverlaySettings OverlaySettings { get; internal set; } = new();
         public Dictionary<int, List<PopOutParams>> PopOutParams { get; set; } = [];
         public Dictionary<string, ODWindowPosition> AdditionalWindowPositions { get; set; } = [];
+        /// <summary>The views each commander has open in additional windows, by type name without the app's version.</summary>
+        public Dictionary<int, List<string>> OpenAdditionalWindows { get; private set; } = [];
+        /// <summary>Commanders who start with their overlays and additional windows closed</summary>
+        public HashSet<int> StartWithWindowsClosed { get; private set; } = [];
         public SpanshRouteSettings SpanshRouteSettings { get; set; } = new();
         public AutoCopySettings AutoCopySettings { get; set; } = new();
         public FleetCarrierSettings FleetCarrierSettings { get; set; } = new();

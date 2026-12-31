@@ -72,14 +72,10 @@ namespace ODEliteTracker.Services
             if (commanderID == 0)
                 return;
 
-            var views = setting.GetCommanderPopOutParams(commanderID).Where(x => x.Active);
-
-            if (views == null || !views.Any())
-                return;
-
-            foreach (var view in views)
+            foreach (var view in setting.GetCommanderPopOutParams(commanderID).Where(x => x.Active).ToList())
             {
-                if (view.Type == null)
+                //Some reloads leave them open
+                if (view.Type == null || activeViews.Any(x => x.GetType() == view.Type && x.Count == view.Count))
                     continue;
 
                 OpenPopOut(view.Type, commanderID, view.Count);

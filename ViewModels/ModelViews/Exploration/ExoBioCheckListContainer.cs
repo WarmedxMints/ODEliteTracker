@@ -189,7 +189,22 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
         {
             try
             {
-                await InitializeFromCodexStoreAsync(initCts.Token);
+                while (true)
+                {
+                    //Its lists are cleared and filled again while the journals load
+                    while (!codexStore.IsLive)
+                        await Task.Delay(100, initCts.Token);
+
+                    try
+                    {
+                        await InitializeFromCodexStoreAsync(initCts.Token);
+                        return;
+                    }
+                    catch (InvalidOperationException) when (!codexStore.IsLive)
+                    {
+                        //The journals started loading again part way through
+                    }
+                }
             }
             catch (OperationCanceledException)
             {

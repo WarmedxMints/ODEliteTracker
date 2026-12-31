@@ -632,7 +632,7 @@ namespace ODEliteTracker.Controls.Exploration.Boxel
             };
             _rootGrid = root;
 
-            _viewport = new Viewport3DX
+            _viewport = new BoxelViewport
             {
                 EffectsManager = SharedEffectsManager.Value,
                 // The DirectX surface is opaque, so the colour that used to come from the Grid behind a

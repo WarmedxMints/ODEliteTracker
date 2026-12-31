@@ -201,14 +201,27 @@ namespace ODEliteTracker.ViewModels.ModelViews
             }
         }
 
+        // Kept with the settings, not in the database
+        private bool reopenWindows = true;
+        public bool ReopenWindows
+        {
+            get => reopenWindows;
+            set
+            {
+                if (reopenWindows == value) return;
+                reopenWindows = value;
+                OnPropertyChanged(nameof(ReopenWindows));
+            }
+        }
+
         #region Unsaved changes
         private sealed record Choices(string JournalPath, bool IsHidden, bool UseCAPI, bool UseEDDN, bool UseEDSM, string EdsmName, string EdsmKey,
-            bool UseInara, string InaraName, string InaraKey, bool SendEvents);
+            bool UseInara, string InaraName, string InaraKey, bool SendEvents, bool ReopenWindows);
 
         private Choices? saved;
 
         private Choices GetChoices() => new(JournalPath, IsHidden, UseCAPI, UseEDDN, UseEDSM, EdsmCommanderName?.Trim() ?? string.Empty, EdsmApiKey?.Trim() ?? string.Empty,
-            UseInara, InaraCommanderName?.Trim() ?? string.Empty, InaraApiKey?.Trim() ?? string.Empty, SendEvents);
+            UseInara, InaraCommanderName?.Trim() ?? string.Empty, InaraApiKey?.Trim() ?? string.Empty, SendEvents, ReopenWindows);
 
         /// <summary>Changing something back again leaves nothing to save.</summary>
         public bool HasUnsavedChanges => saved is not null && saved != GetChoices();

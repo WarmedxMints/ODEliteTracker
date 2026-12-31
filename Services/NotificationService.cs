@@ -50,9 +50,11 @@ namespace ODEliteTracker.Services
             shipsShown.Clear();
             dockingNotification = null;
 
-            IPositionProvider provider = settings.Placement == NotificationPlacement.Monitor ?
-                new PrimaryScreenPositionProvider(settings.DisplayRegion, settings.XOffset, settings.YOffset) :
-                new WindowPositionProvider(window, settings.DisplayRegion, settings.XOffset, settings.YOffset);
+            IPositionProvider provider = settings.Placement != NotificationPlacement.Monitor
+                ? new WindowPositionProvider(window, settings.DisplayRegion, settings.XOffset, settings.YOffset)
+                : settings.MonitorId.Length > 0
+                    ? new MonitorPositionProvider(settings.MonitorId, settings.DisplayRegion, settings.XOffset, settings.YOffset)
+                    : new PrimaryScreenPositionProvider(settings.DisplayRegion, settings.XOffset, settings.YOffset);
 
             notifier = new Notifier(cfg =>
             {

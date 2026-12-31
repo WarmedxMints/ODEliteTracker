@@ -37,6 +37,8 @@ namespace ODEliteTracker.Stores
                 MissionBoostSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(MissionBoostSettings)), MissionBoostSettings.GetDefault());
                 PopOutParams = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(PopOutParams)), new Dictionary<int, List<PopOutParams>>());
                 AdditionalWindowPositions = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(AdditionalWindowPositions)), new Dictionary<string, ODWindowPosition>());
+                OpenAdditionalWindows = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(OpenAdditionalWindows)), new Dictionary<int, List<string>>());
+                StartWithWindowsClosed = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(StartWithWindowsClosed)), new HashSet<int>());
                 OverlaySettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(OverlaySettings)), OverlaySettings);
                 SpanshRouteSettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(SpanshRouteSettings)), SpanshRouteSettings);
                 AutoCopySettings = SettingsDTOHelpers.SettingDtoToObject(settings.GetSettingDTO(nameof(AutoCopySettings)), new AutoCopySettings());
@@ -100,6 +102,8 @@ namespace ODEliteTracker.Stores
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(MissionBoostSettings), MissionBoostSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(PopOutParams), PopOutParams),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(AdditionalWindowPositions), AdditionalWindowPositions),
+                SettingsDTOHelpers.ObjectToJsonStringDto(nameof(OpenAdditionalWindows), OpenAdditionalWindows),
+                SettingsDTOHelpers.ObjectToJsonStringDto(nameof(StartWithWindowsClosed), StartWithWindowsClosed),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(OverlaySettings), OverlaySettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(SpanshRouteSettings), SpanshRouteSettings),
                 SettingsDTOHelpers.ObjectToJsonStringDto(nameof(AutoCopySettings), AutoCopySettings),

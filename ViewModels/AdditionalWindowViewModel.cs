@@ -78,6 +78,10 @@ namespace ODEliteTracker.ViewModels
         {
             this.lease = lease;
             model = (ISharedInstance)lease.Instance;
+
+            if (WindowPosition.IsZero)
+                ResetWindowPos();
+
             SetTitle();
             model.SharedInstanceLive.Subscribe(OnReloadedModelLive);
 
@@ -115,6 +119,11 @@ namespace ODEliteTracker.ViewModels
                 OnPropertyChanged(nameof(Model));
                 return;
             }
+
+            //Another window has finished. This one is told when its own view is ready
+            if (model?.SharedIsLive != true)
+                return;
+
             Model = model;
             OnPropertyChanged(nameof(Model));
         }

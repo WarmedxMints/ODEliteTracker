@@ -62,6 +62,26 @@ namespace ODEliteTracker.ViewModels.ModelViews.Notifications
             }
         }
 
+        // Looked up again each time the page is opened, as this is kept and monitors can be plugged in later
+        public List<MonitorChoice> Monitors => MonitorChoice.GetAll(monitorId, monitorName);
+
+        private string monitorId = settings.MonitorId;
+        private string monitorName = settings.MonitorName;
+        public MonitorChoice Monitor
+        {
+            get => Monitors.First(x => x.Id == monitorId);
+            set
+            {
+                if (value is null)
+                    return;
+                monitorId = value.Id;
+                monitorName = value.Name;
+                OnPropertyChanged(nameof(Monitor));
+                OnPropertyChanged(nameof(Modified));
+                OnPropertyChanged(nameof(Default));
+            }
+        }
+
         private NotificationOptions options = settings.Options;
         public NotificationOptions Options
         {
@@ -161,6 +181,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Notifications
                 XOffset = xOffset,
                 YOffset = yOffset,
                 Placement = placement,
+                MonitorId = monitorId,
+                MonitorName = monitorName,
                 NotificationsEnabled = notificationsEnabled,
                 Options = options
             };
@@ -176,6 +198,8 @@ namespace ODEliteTracker.ViewModels.ModelViews.Notifications
             settings.XOffset = xOffset;
             settings.YOffset = yOffset;
             settings.Placement = placement;
+            settings.MonitorId = monitorId;
+            settings.MonitorName = monitorName;
             settings.NotificationsEnabled = notificationsEnabled;
             settings.CurrentTheme = currentTheme;
             OnPropertyChanged(nameof(Modified));
@@ -193,6 +217,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Notifications
             XOffset = defaults.XOffset;
             YOffset = defaults.YOffset;
             Placement = defaults.Placement;
+            Monitor = Monitors.First(x => x.Id == defaults.MonitorId);
             NotificationsEnabled = defaults.NotificationsEnabled;
             CurrentTheme = defaults.CurrentTheme;
             Options = defaults.Options;
@@ -210,6 +235,7 @@ namespace ODEliteTracker.ViewModels.ModelViews.Notifications
                     || XOffset != settings.XOffset
                     || YOffset != settings.YOffset
                     || Placement != settings.Placement
+                    || monitorId != settings.MonitorId
                     || NotificationsEnabled != settings.NotificationsEnabled
                     || CurrentTheme != settings.CurrentTheme;
         }

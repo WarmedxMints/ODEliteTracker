@@ -577,6 +577,15 @@ namespace ODEliteTracker.ViewModels
             if (JournalCommanderViews == null || JournalCommanderViews.Count == 0)
                 return;
 
+            foreach (var commander in JournalCommanderViews)
+            {
+                if (commander.ReopenWindows)
+                    settings.StartWithWindowsClosed.Remove(commander.Id);
+                else
+                    settings.StartWithWindowsClosed.Add(commander.Id);
+            }
+
+            //This also saves the settings
             EventServer.SaveCommanders();
 
             var savedCommanders = await databaseProvider.GetAllJournalCommanders();
@@ -660,6 +669,7 @@ namespace ODEliteTracker.ViewModels
             //What was imported goes too, and the commanders are given new IDs
             settings.SetOdExplorerImportOffered(false);
             settings.SetLogAgeKeptFor([]);
+            settings.StartWithWindowsClosed.Clear();
             navigationService.ShowLoadingScreen();
             if (navigationService.CurrentView is LoadingViewModel viewModel)
             {
@@ -770,6 +780,7 @@ namespace ODEliteTracker.ViewModels
             EventServer.LoadCommanders();
             foreach (var commander in JournalCommanderViews)
             {
+                commander.ReopenWindows = !settings.StartWithWindowsClosed.Contains(commander.Id);
                 commander.MarkSaved();
                 commander.PropertyChanged += OnCommanderPropertyChanged;
             }

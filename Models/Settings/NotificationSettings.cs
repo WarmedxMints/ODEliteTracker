@@ -41,6 +41,9 @@ namespace ODEliteTracker.Models.Settings
         public Corner DisplayRegion { get; set; } = Corner.BottomRight;
         public NotificationSize Size { get; set; } = NotificationSize.Medium;
         public NotificationPlacement Placement { get; set; } = NotificationPlacement.Monitor;
+        /// <summary>For NotificationPlacement.Monitor. Empty for whichever is the primary.</summary>
+        public string MonitorId { get; set; } = string.Empty;
+        public string MonitorName { get; set; } = string.Empty;
         public NotificationOptions Options { get; set; } = NotificationOptions.All;
         public int MaxNotificationCount { get; set; }
         public int XOffset { get; set; }
@@ -72,6 +75,9 @@ namespace ODEliteTracker.Models.Settings
                 DisplayTime = this.DisplayTime,
                 DisplayRegion = this.DisplayRegion,
                 Size = this.Size,
+                Placement = this.Placement,
+                MonitorId = this.MonitorId,
+                MonitorName = this.MonitorName,
                 MaxNotificationCount = this.MaxNotificationCount,
                 XOffset = this.XOffset,
                 YOffset = this.YOffset,
@@ -94,6 +100,7 @@ namespace ODEliteTracker.Models.Settings
                 && XOffset == setting.XOffset
                 && YOffset == setting.YOffset
                 && Placement == setting.Placement
+                && MonitorId == setting.MonitorId
                 && NotificationsEnabled == setting.NotificationsEnabled
                 && CurrentTheme == setting.CurrentTheme;
         }

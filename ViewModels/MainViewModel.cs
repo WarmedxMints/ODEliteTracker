@@ -705,7 +705,7 @@ namespace ODEliteTracker.ViewModels
                     OnPropertyChanged(nameof(CurrentRegion));
                     OnPropertyChanged(nameof(CurrentShipName));
 
-                    popOutService.OpenSavedViews(settings.SelectedCommanderID);
+                    OpenSavedWindows(settings.SelectedCommanderID);
 
                     if (navigationService.CurrentView is LoadingViewModel)
                     {
@@ -717,6 +717,19 @@ namespace ODEliteTracker.ViewModels
             }
         }
 
+
+        private int windowsOpenedFor;
+
+        private void OpenSavedWindows(int commanderId)
+        {
+            //Loading the same commander again, such as with the refresh button, puts back what was open
+            if (settings.StartWithWindowsClosed.Contains(commanderId) && windowsOpenedFor != commanderId)
+                settings.ForgetOpenWindows(commanderId);
+
+            windowsOpenedFor = commanderId;
+            popOutService.OpenSavedViews(commanderId);
+            additionalWindowService.OpenSavedWindows(commanderId);
+        }
 
         private void OnCommandersUpdated(object? sender, EventArgs e)
         {

@@ -34,6 +34,7 @@
                             PlayerLongitude="{Binding PlayerLongitude}"
                             PlanetRadius="{Binding PlanetRadius}"
                             UseImperialUnits="{Binding UseImperialUnits}"
+                            ShowDegrees="{Binding ShowDegrees, Mode=OneWay}"
                             ClonalRangeMeters="{Binding ClonalRangeMeters}"
                             AutoZoom="{Binding AutoZoom, Mode=TwoWay}"
                             RadarRangeMeters="{Binding RadarRangeMeters, Mode=TwoWay}"
@@ -61,7 +62,12 @@
                               IsChecked="{Binding HideCompleted, Mode=TwoWay}"
                               VerticalAlignment="Center"
                               Margin="0,2,10,0" />
-
+                    <CheckBox Content="{loc:Text 'Show Degrees'}"
+                              Style="{DynamicResource EliteStyleCheckBox}"
+                              IsChecked="{Binding ShowDegrees, Mode=TwoWay}"
+                              ToolTip="{loc:Text 'Shows 0, 90, 180 and 270 around the radars, like the compass in the game, and not N, E, S and W'}"
+                              FontSize="{DynamicResource AppFontSmall}"
+                              Margin="0,2,10,0" />
                 </StackPanel>
                 <StackPanel HorizontalAlignment="Stretch"
                             Grid.Column="1">

@@ -1,4 +1,4 @@
-using EliteJournalReader;
+﻿using EliteJournalReader;
 using EliteJournalReader.Events;
 using ODEliteTracker.Database;
 using ODEliteTracker.Extensions;
@@ -223,7 +223,8 @@ namespace ODEliteTracker.Stores
         {
             if (route == null)
             {
-                currentRoute.Clear();
+                // A new list, as the views could still be reading the last one
+                currentRoute = [];
                 CurrentRouteChanged?.Invoke(this, currentRoute);
                 return;
             }

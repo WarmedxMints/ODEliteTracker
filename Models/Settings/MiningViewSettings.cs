@@ -24,9 +24,34 @@ namespace ODEliteTracker.Models.Settings
         Trip
     }
 
+    /// <summary>The rigs that are out, so they are still marked if the app is restarted.</summary>
+    /// <param name="Rhinos">The ID of each Rhino that is out, whose rigs are 1 to 6, 7 to 12 and so on. Null if it is gone.</param>
+    /// <param name="Driven">The one being driven, or last driven.</param>
+    /// <param name="Locations">The mining location each Rhino is at.</param>
+    /// <param name="RigLocations">The mining location each rig is at, by its number.</param>
+    /// <param name="Commander">The ID of whose they are. Null if saved before it was kept.</param>
+    public sealed record RigsLeftOut(string Body, int Location, DateTime Time, List<Rig> Rigs, List<long?>? Rhinos = null, long? Driven = null, Dictionary<long, int>? Locations = null, Dictionary<int, int>? RigLocations = null, int? Commander = null);
+
+    /// <summary>The number of a mining location. The game only gives it while it is targeted from the ship, or when landing there.</summary>
+    public sealed record MiningLocationSeen(string Body, int Number, DateTime Time);
+
+    /// <summary>Where the ship dropped the Rhino, or where the commander said to.</summary>
+    /// <param name="IsByHand">So dropping another nearby doesn't move it.</param>
+    public sealed record RhinoLanding(string Body, double Latitude, double Longitude, bool IsByHand, DateTime Time, int Commander);
+
     public sealed class MiningViewSettings
     {
+        public RhinoLanding? Landing { get; set; }
+        public MiningLocationSeen? LastLocation { get; set; }
+        public RigsLeftOut? RigsOut { get; set; }
         public int SelectedTab { get; set; }
+        /// <summary>How to use the Rhino radar, which is open until the commander folds it.</summary>
+        public bool HideRigHelp { get; set; }
+        /// <summary>For when the Rhino gets too far from a rig. The card for it is one of the <see cref="NotificationOptions"/>.</summary>
+        public bool PlayFarRigSound { get; set; }
+        /// <summary>Null for the system's beep.</summary>
+        public string? FarRigSound { get; set; }
+        public float FarRigVolume { get; set; } = 1f;
         /// <summary>The symbol of what to find hotspots of.</summary>
         public string Mineral { get; set; } = "platinum";
         public MiningMethods Method { get; set; } = MiningMethods.Laser;

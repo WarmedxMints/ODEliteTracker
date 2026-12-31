@@ -1,4 +1,4 @@
-using EliteJournalReader;
+﻿using EliteJournalReader;
 using EliteJournalReader.Events;
 using ODEliteTracker.Database;
 using ODEliteTracker.Extensions;
@@ -215,8 +215,9 @@ namespace ODEliteTracker.Stores
                     // Relogged inside the Nomad or an SRV; clear its parked pin since you're driving it now
                     if (_nomadId > 0)
                         ParkedNomadPin = null;
-                    else
-                        ParkedSrvPin = null;
+                    // This doesn't say which one
+                    else if (_parkedSrvPins.Count > 0)
+                        UnparkSrv(_parkedSrvPins.MinBy(x => Math.Pow(x.Value.Latitude - latitude, 2) + Math.Pow((x.Value.Longitude - longitude) * Math.Cos(double.DegreesToRadians(latitude)), 2)).Key);
                 }
             }
             location.StationName = CheckForCarrierNames(location.StationType, location.StationName, location.MarketID);
@@ -375,6 +376,9 @@ namespace ODEliteTracker.Stores
             CurrentBody = null;
             CurrentBioItem = null;
             UpdateCurrentBody_Station(null);
+
+            if (IsLive)
+                BodyLeft.Invoke(this, leaveBody.BodyID);
         }
         #endregion
 
@@ -570,7 +574,7 @@ namespace ODEliteTracker.Stores
                     if (IsNomadEvent(disembark.ID))
                         ParkedNomadPin = new RadarVehiclePin(latitude, longitude, Loc.Get("NOMAD"));
                     else
-                        ParkedSrvPin = new RadarVehiclePin(latitude, longitude, Loc.Get("SRV"));
+                        ParkSrv(disembark.ID);
                 }
                 return;
             }
@@ -587,7 +591,7 @@ namespace ODEliteTracker.Stores
                 if (IsNomadEvent(embark.ID))
                     ParkedNomadPin = null;
                 else
-                    ParkedSrvPin = null;
+                    UnparkSrv(embark.ID);
             }
             else
             {
@@ -611,11 +615,25 @@ namespace ODEliteTracker.Stores
                 _nomadId = 0;
                 return;
             }
-            ParkedSrvPin = null;
+            UnparkSrv(dockSRV.ID);
+        }
+
+        private void HandleSRVDestroyed(SRVDestroyedEvent.SRVDestroyedEventArgs destroyed)
+        {
+            if (IsNomadEvent(destroyed.ID))
+            {
+                ParkedNomadPin = null;
+                _nomadId = 0;
+                return;
+            }
+            UnparkSrv(destroyed.ID);
         }
 
         private void HandleLaunchSRV(LaunchSRVEvent.LaunchSRVEventArgs launchSrv)
         {
+            // It was put away since, if it was parked before
+            UnparkSrv(launchSrv.ID);
+            srvTypes[launchSrv.ID] = launchSrv.SRVType ?? string.Empty;
             onFoot = true;
             if (ParkedShipPin == null && HasValidCoords(latitude, longitude))
             {

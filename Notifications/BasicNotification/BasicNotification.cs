@@ -68,6 +68,9 @@ namespace ODEliteTracker.Notifications
                 case NotificationOptions.WebServer:
                     Icon = NotificationIcons.WebServer;
                     break;
+                case NotificationOptions.FarRig:
+                    Icon = NotificationIcons.Rig;
+                    break;
             }
 
             var thinBorder = 2;

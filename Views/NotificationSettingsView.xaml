@@ -1,4 +1,4 @@
-<UserControl x:Class="ODEliteTracker.Views.NotificationSettingsView"
+﻿<UserControl x:Class="ODEliteTracker.Views.NotificationSettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:layout="clr-namespace:ODEliteTracker.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -476,6 +476,7 @@
                                     <RowDefinition />
                                     <RowDefinition />
                                     <RowDefinition />
+                                    <RowDefinition />
                                 </Grid.RowDefinitions>
 
                                 <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
@@ -649,6 +650,22 @@
                                            VerticalAlignment="Center"
                                            TextWrapping="Wrap"                                      
                                            Grid.Row="9"
+                                           Grid.Column="1" />
+
+                                <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
+                                          Content="{loc:Text 'Too Far From A Rig'}"
+                                          Grid.Row="10"
+                                          Margin="10"
+                                          VerticalAlignment="Center"
+                                          VerticalContentAlignment="Center"
+                                          Command="{Binding SetOptions}"
+                                          CommandParameter="{x:Static settings:NotificationOptions.FarRig}"
+                                          IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.FarRig}, Mode=OneWay}" />
+                                <TextBlock Text="{loc:Text 'Notification when the Rhino is so far from one of its rigs that it could be lost'}"
+                                           Margin="10"
+                                           VerticalAlignment="Center"
+                                           TextWrapping="Wrap"                                      
+                                           Grid.Row="10"
                                            Grid.Column="1" />
                             </Grid>
                         </ScrollViewer>

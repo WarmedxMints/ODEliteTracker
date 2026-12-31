@@ -25,6 +25,9 @@ using System.Windows.Input;
 
 namespace ODEliteTracker.ViewModels.PopOuts
 {
+    /// <summary>Somewhere to go that isn't a bookmark, such as a saved rig map.</summary>
+    public sealed record CompassPlace(ulong SystemAddress, string BodyName, double Latitude, double Longitude);
+
     public class CompassPopOutViewModel : PopOutViewModel, IWatchStatus
     {
         public CompassPopOutViewModel(IManageJournalEvents journalManager, SharedDataStore sharedData, BookmarkDataStore bookmarkData, ISharedInstancePool pool, SettingsStore settings)
@@ -39,6 +42,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
             this.sharedData.StoreLive += OnStoreLive;
             this.sharedData.CurrentSystemChanged += OnCurrentSystemChanged;
+            this.sharedData.BodyLeft += OnBodyLeft;
 
             if (this.sharedData.IsLive)
             {
@@ -52,8 +56,16 @@ namespace ODEliteTracker.ViewModels.PopOuts
             {
                 BookmarkData_StoreLive(null, true);
             }
+            CompassSettings.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(CompassSettingsViewModel.ShowAngleWithArrow))
+                    UpdateTarget();
+            };
             ClearTargetCommand = new ODRelayCommand(OnClearTarget, (_) => CurrentTarget != null);
             OpenBookmarksCommand = new ODRelayCommand<Window>(OnOpenBookmarks);
+
+            if (this.sharedData.IsLive && this.sharedData.LastSurfaceStatus is { } status)
+                JournalManager_OnStatusFileUpdate(this, status);
         }
 
         protected override void Dispose()
@@ -63,6 +75,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
             this.sharedData.StoreLive -= OnStoreLive;
             this.sharedData.CurrentSystemChanged -= OnCurrentSystemChanged;
+            this.sharedData.BodyLeft -= OnBodyLeft;
 
             this.bookmarkData.StoreLive -= BookmarkData_StoreLive;
             this.bookmarkData.BookmarksUpdated -= BookmarkData_BookmarksUpdated;
@@ -73,6 +86,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
         private readonly BookmarkDataStore bookmarkData;
         private readonly ISharedInstancePool pool;
         private readonly SettingsStore settings;
+        private const double LowAltitude = 1000;
 
         public override string Name => Loc.Get("Compass");
         public override bool IsLive => sharedData.IsLive;
@@ -134,6 +148,14 @@ namespace ODEliteTracker.ViewModels.PopOuts
                 targetText = value;
                 OnPropertyChanged(nameof(TargetText));
             }
+        }
+
+        private string wrongBody = string.Empty;
+        /// <summary>Which planet the target is on, when we are at another. Empty if not.</summary>
+        public string WrongBody
+        {
+            get => wrongBody;
+            private set => SetProperty(ref wrongBody, value);
         }
 
         private bool validLat;
@@ -245,6 +267,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
                     TargetLat = selectedBookmark.LatString;
                 }
                 OnPropertyChanged(nameof(SelectedBookmark));
+                UpdateTarget();
             }
         }
 
@@ -252,8 +275,26 @@ namespace ODEliteTracker.ViewModels.PopOuts
         public ICommand ClearTargetCommand { get; }
         public ICommand OpenBookmarksCommand { get; }
 
+        // What the target was set to from elsewhere in the app
+        private CompassPlace? place;
+        private bool IsPlace => place != null && IsTarget(ToText(place.Latitude), ToText(place.Longitude));
+
+        public void SetTarget(CompassPlace to)
+        {
+            SelectedBookmark = null;
+            TargetLat = ToText(to.Latitude);
+            TargetLon = ToText(to.Longitude);
+            place = to;
+            UpdateTarget();
+        }
+
+        private static string ToText(double degrees) => degrees.ToString("0.######", CultureInfo.InvariantCulture);
+
+        private bool IsTarget(string latitude, string longitude) => latitude == TargetLat && longitude == TargetLon;
+
         private void OnClearTarget(object? obj)
         {
+            place = null;
             // So the same one can be picked again
             SelectedBookmark = null;
             CurrentTarget.Reset();
@@ -270,6 +311,11 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
             PauseWindowListener = true;
             var manager = pool.Acquire<BookmarkManagerViewModel>();
+            // Something on its way to another system isn't for here
+            if (ValidLat && ValidLon && (!IsPlace || place?.SystemAddress == sharedData.CurrentSystem.Address))
+                manager.Instance.StartAt(IsPlace ? place?.BodyName : SelectedBookmark?.BodyName ?? lastPosition?.BodyName, CurrentTarget.Latitude, CurrentTarget.Longitude);
+            else if (lastPosition is { } position)
+                manager.Instance.StartAt(position.BodyName, position.Latitude, position.Longitude);
             EliteTrackerDialogService.ShowBookmarkManager(
                 owner, manager.Instance);
             manager.Dispose();
@@ -305,7 +351,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             if (e)
             {
                 OnModelLive();
-                CompassSettings.SetCompassVis(false, false, false);
+                CompassSettings.SetCompassVis(false, false, false, false);
                 OnCurrentSystemChanged(null, sharedData.CurrentSystem);
             }
         }
@@ -318,9 +364,42 @@ namespace ODEliteTracker.ViewModels.PopOuts
                 return;
             }
 
+            // Such as a jump from close to a body, when the game doesn't say we left it
+            if (isNearBody && CurrentSystem != null && CurrentSystem.Address != e.Address)
+                ClearTargetFrom(null);
+
+            var isAnother = CurrentSystem?.Address != e.Address;
             CurrentSystem = new StarSystemVM(e, settings);
-            BookmarkData_BookmarksUpdated(null, EventArgs.Empty);
+            FillBookmarks(isAnother);
         }
+
+        private bool isNearBody;
+        private string? nearBody;
+        // The status can still have a position for a moment after leaving
+        private bool isLeaving;
+
+        private void OnBodyLeft(object? sender, long bodyId)
+        {
+            ClearTargetFrom(bodyId);
+            isLeaving = true;
+        }
+
+        /// <summary>Clears the target if it was on a body that we left, or on any if there is no ID.</summary>
+        private void ClearTargetFrom(long? bodyId)
+        {
+            isNearBody = false;
+            if (!CompassSettings.ClearTargetWhenLeavingBody)
+                return;
+
+            // It could be where we are going next
+            if (IsPlace && !string.Equals(place?.BodyName, nearBody, StringComparison.OrdinalIgnoreCase))
+                return;
+            if (bodyId != null && SelectedBookmark is { } bookmark && bookmark.BodyId != bodyId && IsTarget(bookmark.LatString, bookmark.LonString))
+                return;
+
+            OnClearTarget(null);
+        }
+
         private void BookmarkData_StoreLive(object? sender, bool e)
         {
             if (e)
@@ -329,8 +408,12 @@ namespace ODEliteTracker.ViewModels.PopOuts
             }
         }
 
-        private void BookmarkData_BookmarksUpdated(object? sender, EventArgs e)
+        private void BookmarkData_BookmarksUpdated(object? sender, EventArgs e) => FillBookmarks(false);
+
+        private void FillBookmarks(bool isAnotherSystem)
         {
+            // Emptying the list also empties this
+            var selected = SelectedBookmark;
             CurrentSystemBookmarks.ClearCollection();
             var systemBookmark = bookmarkData.Bookmarks.FirstOrDefault(x => x.Address == CurrentSystem?.Address);
 
@@ -341,9 +424,19 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
             CurrentSystemBookmarks.AddRange(bookmarks);
 
-            if (SelectedBookmark != null)
+            // Unless the target was changed since. Saving gives them all new IDs
+            if (!isAnotherSystem && selected != null && IsTarget(selected.LatString, selected.LonString)
+                && (CurrentSystemBookmarks.FirstOrDefault(x => x.Id == selected.Id)
+                    ?? CurrentSystemBookmarks.FirstOrDefault(x => x.BodyId == selected.BodyId && x.BookmarkName == selected.BookmarkName)) is { } same)
             {
-                SelectedBookmark = CurrentSystemBookmarks.FirstOrDefault(x => x.Id == SelectedBookmark.Id);
+                SelectedBookmark = same;
+                return;
+            }
+
+            // Such as one that was typed in, and may have just been saved
+            if (ValidLat && ValidLon && (!isAnotherSystem || IsPlace))
+            {
+                SelectedBookmark = CurrentSystemBookmarks.FirstOrDefault(x => IsTarget(x.LatString, x.LonString));
                 return;
             }
 
@@ -358,7 +451,14 @@ namespace ODEliteTracker.ViewModels.PopOuts
             var onFoot = e.Flags2.HasFlag(MoreStatusFlags.OnFootOnPlanet);
             var inSrv = e.Flags.HasFlag(StatusFlags.InSRV);
 
-            CompassSettings.SetCompassVis(hasLatLong, onFoot, inSrv);
+            var inShip = e.Flags.HasFlag(StatusFlags.InMainShip) || e.Flags.HasFlag(StatusFlags.InFighter);
+
+            CompassSettings.SetCompassVis(hasLatLong, onFoot, inSrv, inShip);
+
+            if (!hasLatLong)
+                isLeaving = false;
+            else if (!isLeaving)
+                isNearBody = true;
 
             if (hasLatLong == false)
             {
@@ -369,6 +469,8 @@ namespace ODEliteTracker.ViewModels.PopOuts
             }
 
             lastPosition = e;
+            if (!isLeaving)
+                nearBody = e.BodyName;
             Heading = e.Heading;
             UpdateTarget();
         }
@@ -376,6 +478,20 @@ namespace ODEliteTracker.ViewModels.PopOuts
         // Also when the target is changed, as the game writes nothing while we are still
         private void UpdateTarget()
         {
+            CompassSettings.SetHasTarget(ValidLat && ValidLon);
+
+            // Not known for one that was typed in
+            var targetBody = IsPlace ? place?.BodyName : SelectedBookmark is { } bookmark && IsTarget(bookmark.LatString, bookmark.LonString) ? bookmark.BodyName : null;
+            var isWrong = lastPosition != null && ValidLat && ValidLon && !string.IsNullOrEmpty(targetBody) && !string.IsNullOrEmpty(lastPosition.BodyName)
+                && !string.Equals(targetBody, lastPosition.BodyName, StringComparison.OrdinalIgnoreCase);
+            WrongBody = isWrong ? Loc.Format($"Wrong planet. The target is on {targetBody}") : string.Empty;
+            if (isWrong)
+            {
+                TargetHeading = null;
+                TargetText = string.Empty;
+                return;
+            }
+
             if (lastPosition is not { } position || currentTarget == null || !ValidLat || !ValidLon)
             {
                 TargetHeading = null;
@@ -383,7 +499,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
                 return;
             }
 
-            var distance = position.Altitude < 1000 ? CompassMath.CalculateDistance(position.Latitude,
+            var distance = position.Altitude < LowAltitude ? CompassMath.CalculateDistance(position.Latitude,
                                                                                     position.Longitude,
                                                                                     currentTarget.Latitude,
                                                                                     currentTarget.Longitude,
@@ -399,6 +515,15 @@ namespace ODEliteTracker.ViewModels.PopOuts
             var heading = CompassMath.CalculateHeading(position.Latitude, position.Longitude, currentTarget.Latitude, currentTarget.Longitude);
             TargetHeading = heading;
             TargetText = $"{Math.Round(heading) % 360:N0}° {distance.FormatMeters()}";
+
+            // Hills matter too much lower down, and there is no need for it in an SRV
+            var isFlying = position.Flags.HasFlag(StatusFlags.InMainShip) || position.Flags.HasFlag(StatusFlags.InFighter);
+            if (isFlying && position.Altitude >= LowAltitude
+                && CompassMath.CalculateDescentAngle(position.Latitude, position.Longitude, position.Altitude,
+                                                     currentTarget.Latitude, currentTarget.Longitude, position.PlanetRadius) is { } descent)
+            {
+                TargetText += $" {(CompassSettings.ShowAngleWithArrow ? '↓' : '-')}{descent:N0}°";
+            }
         }
     }
 }

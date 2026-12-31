@@ -1,0 +1,537 @@
+﻿<UserControl x:Class="ODEliteTracker.Controls.Mining.RhinoRadarControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:layout="clr-namespace:ODEliteTracker.Controls"
+             xmlns:controls="clr-namespace:ODEliteTracker.Controls"
+             xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:bio="clr-namespace:ODEliteTracker.Controls.Exploration"
+             xmlns:buttons="clr-namespace:ODEliteTracker.Controls.Buttons"
+             xmlns:mining="clr-namespace:ODEliteTracker.Controls.Mining"
+             xmlns:icons="clr-namespace:ODMVVM.Controls;assembly=ODMVVM"
+             xmlns:popouts="clr-namespace:ODEliteTracker.ViewModels.PopOuts"
+             xmlns:viewmodels="clr-namespace:ODEliteTracker.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewmodels:MiningViewModel}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+    <Grid layout:Stacked.Rows="*,Auto">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition Width="820" />
+        </Grid.ColumnDefinitions>
+
+        <Border layout:Stacked.At="0"
+                Background="{DynamicResource CardBackground}"
+                CornerRadius="5"
+                Margin="5"
+                Padding="10">
+            <Grid>
+                <TextBlock Text="{loc:Text 'Shown when you are close enough to a planet for the game to give your position'}"
+                           FontSize="{DynamicResource AppFontLarge}"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="{x:Type TextBlock}"
+                               BasedOn="{StaticResource {x:Type TextBlock}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Rigs.IsShown}"
+                                             Value="True">
+                                    <Setter Property="Visibility"
+                                            Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <bio:ODBioRadar ForegroundBrush="{DynamicResource PrimaryForeground}"
+                                Visibility="{Binding Rigs.IsShown, Converter={StaticResource BoolToVis}}"
+                                FontFamily="{DynamicResource AppFont}"
+                                Heading="{Binding Rigs.Heading, Mode=OneWay}"
+                                PlayerLatitude="{Binding Rigs.Latitude, Mode=OneWay}"
+                                PlayerLongitude="{Binding Rigs.Longitude, Mode=OneWay}"
+                                PlanetRadius="{Binding Rigs.PlanetRadius, Mode=OneWay}"
+                                UseImperialUnits="{Binding Rigs.UseImperialUnits, Mode=OneWay}"
+                                ShowDegrees="{Binding Rigs.ShowDegrees, Mode=OneWay}"
+                                Rigs="{Binding Rigs.Rigs, Mode=OneWay}"
+                                FirstRig="{Binding Rigs.FirstRig, Mode=OneWay}"
+                                CanDeployRig="{Binding Rigs.IsInRhino, Mode=OneWay}"
+                                Warning="{Binding Rigs.Notice, Mode=OneWay}"
+                                DropHeight="{Binding Rigs.DropHeight, Mode=OneWay}"
+                                CanDrop="{Binding Rigs.CanDrop, Mode=OneWay}"
+                                VehiclePins="{Binding Rigs.Vehicles, Mode=OneWay}"
+                                Spots="{Binding Rigs.Spots, Mode=OneWay}" />
+                <CheckBox Content="{loc:Text 'Show Degrees'}"
+                          Style="{DynamicResource EliteStyleCheckBox}"
+                          IsChecked="{Binding Rigs.ShowDegrees, Mode=TwoWay}"
+                          ToolTip="{loc:Text 'Shows 0, 90, 180 and 270 around the radars, like the compass in the game, and not N, E, S and W'}"
+                          HorizontalAlignment="Left"
+                          VerticalAlignment="Bottom"
+                          Margin="5" />
+            </Grid>
+        </Border>
+
+        <ScrollViewer x:Name="Viewer"
+                      SizeChanged="OnSizeChanged"
+                      layout:Stacked.At="1"
+                      Grid.Column="1"
+                      VerticalScrollBarVisibility="Auto">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <StackPanel x:Name="Left"
+                            SizeChanged="OnSizeChanged"
+                            VerticalAlignment="Top">
+                    <Border Background="{DynamicResource CardBackground}"
+                            CornerRadius="5"
+                            Margin="5"
+                            Padding="10">
+                        <StackPanel>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right"
+                                        Command="{Binding OpenPopOut}"
+                                        CommandParameter="{x:Type popouts:RhinoRadarPopOutViewModel}"
+                                        Style="{DynamicResource EliteStyleImageButton}"
+                                        Width="35"
+                                        Margin="5"
+                                        Padding="5"
+                                        VerticalAlignment="Top"
+                                        ToolTip="{loc:Text 'Open Overlay'}">
+                                    <Path Data="{x:Static controls:AppIcons.PopOut}"
+                                          Stretch="Uniform"
+                                          Fill="White" />
+                                </Button>
+                                <Button DockPanel.Dock="Right"
+                                        Content="{loc:Text 'Clear All'}"
+                                        Style="{DynamicResource EliteStyleButton}"
+                                        Command="{Binding Rigs.ClearRigs}"
+                                        IsEnabled="{Binding Rigs.HasRigs}"
+                                        VerticalAlignment="Center"
+                                        Padding="15,5"
+                                        Margin="5" />
+                                <Button DockPanel.Dock="Right"
+                                        Command="{Binding Rigs.UndoRigs}"
+                                        IsEnabled="{Binding Rigs.CanUndo}"
+                                        Style="{DynamicResource EliteStyleImageButton}"
+                                        Width="35"
+                                        Margin="5"
+                                        Padding="5"
+                                        VerticalAlignment="Center"
+                                        ToolTip="{loc:Text 'Put back what was last removed'}">
+                                    <Path Data="{x:Static controls:AppIcons.Undo}"
+                                          Stretch="Uniform"
+                                          Fill="White" />
+                                </Button>
+                                <TextBlock Text="{loc:Text 'Rigs'}"
+                                           Foreground="{DynamicResource Header}"
+                                           FontSize="{DynamicResource AppFontLarge}"
+                                           Margin="5" />
+                            </DockPanel>
+                            <mining:RigButtonsControl DataContext="{Binding Rigs}"
+                                                      Foreground="{DynamicResource PrimaryForeground}"
+                                                      Margin="0,5" />
+                            <CheckBox Content="{loc:Text 'Clear a rig when I pick up its ore'}"
+                                      Style="{DynamicResource EliteStyleCheckBox}"
+                                      IsChecked="{Binding Rigs.ClearOnOre}"
+                                      ToolTip="{loc:Text 'Only for when you always collect your rigs. The game does not say if one was collected or just emptied.'}"
+                                      Margin="5" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource CardBackground}"
+                            CornerRadius="5"
+                            Margin="5"
+                            Padding="10">
+                        <StackPanel>
+                            <TextBlock Text="{loc:Text 'Controls'}"
+                                       Foreground="{DynamicResource Header}"
+                                       FontSize="{DynamicResource AppFontLarge}"
+                                       Margin="5" />
+                            <TextBlock Text="{loc:Text 'Pick a key or a controller button for each, or hold one and press another to use both. They work while you are driving the Rhino. The game gets them too, so pick ones it does not use.'}"
+                                       TextWrapping="Wrap"
+                                       Margin="5,4" />
+                            <ItemsControl ItemsSource="{Binding Rigs.Slots}"
+                                          Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="5,2">
+                                            <TextBlock Text="{Binding Number, Mode=OneTime}"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0,0,6,0" />
+                                            <buttons:ControlInputButton Style="{DynamicResource EliteStyleButton}"
+                                                                        Input="{Binding Input}"
+                                                                        Padding="4,2" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <DockPanel Margin="5,2">
+                                <TextBlock Text="{loc:Text 'Next free rig'}"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,10,0" />
+                                <buttons:ControlInputButton Style="{DynamicResource EliteStyleButton}"
+                                                            Input="{Binding Rigs.NextSlot.Input}"
+                                                            Padding="4,2" />
+                            </DockPanel>
+                            <DockPanel Margin="5,2">
+                                <TextBlock Text="{loc:Text 'Undo'}"
+                                           ToolTip="{loc:Text 'Put back what was last removed'}"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,10,0" />
+                                <buttons:ControlInputButton Style="{DynamicResource EliteStyleButton}"
+                                                            Input="{Binding Rigs.UndoSlot.Input}"
+                                                            Padding="4,2" />
+                            </DockPanel>
+                            <TextBlock Text="{loc:Text 'Button icons by Nicolae (Xelu) Berbece and Paul Paun.'}"
+                                       TextWrapping="Wrap"
+                                       Opacity="0.7"
+                                       FontSize="{DynamicResource AppFontSmall}"
+                                       Margin="5,4,5,2" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource CardBackground}"
+                            CornerRadius="5"
+                            Margin="5"
+                            Padding="10">
+                        <StackPanel>
+                            <CheckBox Content="{loc:Text 'Mark rigs automatically'}"
+                                      Style="{DynamicResource EliteStyleCheckBox}"
+                                      IsChecked="{Binding Rigs.AutoMark}"
+                                      ToolTip="{loc:Text 'Marks the next free rig when you fire with the handbrake on. It cannot tell if the game refused, or when a rig is collected, so press the number to put it right.'}"
+                                      Margin="5" />
+                            <Grid IsEnabled="{Binding Rigs.AutoMark}"
+                                  Margin="5,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Text 'Fire Group'}"
+                                           VerticalAlignment="Center" />
+                                <ComboBox Grid.Column="1"
+                                          ItemsSource="{Binding Rigs.FireGroups}"
+                                          SelectedIndex="{Binding Rigs.FireGroup}"
+                                          VerticalAlignment="Center"
+                                          Width="60"
+                                          Margin="8,0,12,0" />
+                                <TextBlock Grid.Column="2"
+                                           Text="{loc:Text 'Fire Button'}"
+                                           VerticalAlignment="Center" />
+                                <buttons:ControlInputButton Grid.Column="3"
+                                                            Style="{DynamicResource EliteStyleButton}"
+                                                            Input="{Binding Rigs.FireSlot.Input}"
+                                                            AllowMouse="True"
+                                                            Padding="4,6"
+                                                            Margin="8,0,0,0" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource CardBackground}"
+                            CornerRadius="5"
+                            Margin="5"
+                            Padding="10"
+                            DataContext="{Binding FarRigAlert}">
+                        <StackPanel>
+                            <TextBlock Text="{loc:Text 'When I get too far from a rig'}"
+                                       ToolTip="{loc:Text 'The game warns at about 4 km, and rigs can be lost at about 5 km'}"
+                                       Foreground="{DynamicResource Header}"
+                                       TextWrapping="Wrap"
+                                       Margin="5,2" />
+                            <WrapPanel>
+                                <CheckBox Content="{loc:Text 'Show a card'}"
+                                          Style="{DynamicResource EliteStyleCheckBox}"
+                                          IsChecked="{Binding ShowCard}"
+                                          Margin="5,4,20,4" />
+                                <CheckBox Content="{loc:Text 'Play a sound'}"
+                                          Style="{DynamicResource EliteStyleCheckBox}"
+                                          IsChecked="{Binding PlaySound}"
+                                          Margin="5,4" />
+                            </WrapPanel>
+                            <Grid Visibility="{Binding PlaySound, Converter={StaticResource BoolToVis}}"
+                                  Margin="5,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="100" />
+                                </Grid.ColumnDefinitions>
+                                <Button Command="{Binding SelectCommand}"
+                                        Style="{DynamicResource EliteStyleButton}"
+                                        ToolTip="{loc:Text 'Select Audio File'}"
+                                        Height="30"
+                                        Padding="6,0">
+                                    <TextBlock Text="{Binding File}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </Button>
+                                <Button Grid.Column="1"
+                                        Command="{Binding ClearCommand}"
+                                        IsEnabled="{Binding HasFile}"
+                                        Style="{DynamicResource EliteStyleButton}"
+                                        ToolTip="{loc:Text 'Clear Audio File'}"
+                                        Height="30"
+                                        Width="30"
+                                        Margin="6,0,0,0">
+                                    <icons:ODIcon Kind="Clear" />
+                                </Button>
+                                <Button Grid.Column="2"
+                                        Command="{Binding PlayCommand}"
+                                        IsEnabled="{Binding CanPlay}"
+                                        Style="{DynamicResource EliteStyleButton}"
+                                        ToolTip="{loc:Text 'Try the sound'}"
+                                        Height="30"
+                                        Width="30"
+                                        Margin="6,0">
+                                    <icons:ODIcon Kind="Play" />
+                                </Button>
+                                <Slider Grid.Column="3"
+                                        Minimum="0"
+                                        Maximum="1"
+                                        SmallChange="0.1"
+                                        LargeChange="0.1"
+                                        TickFrequency="0.1"
+                                        Style="{DynamicResource VolumeSlider}"
+                                        ToolTip="{loc:Text 'Volume'}"
+                                        IsEnabled="{Binding CanPlay}"
+                                        VerticalAlignment="Center"
+                                        Value="{Binding Volume}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <Grid x:Name="Right"
+                      Grid.Column="1"
+                      VerticalAlignment="Top">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <Border Background="{DynamicResource CardBackground}"
+                            CornerRadius="5"
+                            Margin="5"
+                            Padding="10">
+                        <StackPanel>
+                            <ToggleButton IsChecked="{Binding RigMaps.ShowHelp}"
+                                          Cursor="Hand"
+                                          Content="{loc:Text 'How It Works'}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                        <DockPanel Background="Transparent">
+                                            <Path x:Name="Arrow"
+                                                  DockPanel.Dock="Right"
+                                                  Data="M0,0 L6,6 L12,0"
+                                                  Stroke="{DynamicResource Header}"
+                                                  StrokeThickness="2"
+                                                  VerticalAlignment="Center"
+                                                  RenderTransformOrigin="0.5,0.5"
+                                                  Margin="5,0,8,0" />
+                                            <TextBlock Text="{TemplateBinding Content}"
+                                                       Foreground="{DynamicResource Header}"
+                                                       FontSize="{DynamicResource AppFontLarge}"
+                                                       Margin="5" />
+                                        </DockPanel>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked"
+                                                     Value="True">
+                                                <Setter TargetName="Arrow"
+                                                        Property="RenderTransform">
+                                                    <Setter.Value>
+                                                        <ScaleTransform ScaleY="-1" />
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <StackPanel Visibility="{Binding RigMaps.ShowHelp, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{loc:Text '1. Stop where you want the rig, and put the handbrake on.'}"
+                                           TextWrapping="Wrap"
+                                           Margin="5,4" />
+                                <TextBlock Text="{loc:Text '2. Deploy the rig.'}"
+                                           TextWrapping="Wrap"
+                                           Margin="5,4" />
+                                <TextBlock Text="{loc:Text '3. Press its number. This can be a little later, as the tracker remembers where you put the handbrake on.'}"
+                                           TextWrapping="Wrap"
+                                           Margin="5,4" />
+                                <TextBlock Text="{loc:Text '4. Press the number again once the rig is collected. If you only empty it, leave it marked, as it carries on mining.'}"
+                                           TextWrapping="Wrap"
+                                           Margin="5,4" />
+                                <TextBlock Text="{loc:Text 'With more than one Rhino out, each has six rigs of its own, and the buttons are for the one you are in. Those of the others are blue.'}"
+                                           TextWrapping="Wrap"
+                                           Margin="5,4" />
+                                <TextBlock Text="{loc:Text 'The small ring behind you is where the next rig will land. Keep it out of the circles, which turn red when it would be too close. The distance is from there to the nearest rig.'}"
+                                           TextWrapping="Wrap"
+                                           Margin="5,12,5,4" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1"
+                            VerticalAlignment="Top"
+                            Background="{DynamicResource CardBackground}"
+                            CornerRadius="5"
+                            Margin="5"
+                            Padding="10">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top">
+                                <TextBlock Text="{loc:Text 'Saved Maps'}"
+                                           Foreground="{DynamicResource Header}"
+                                           FontSize="{DynamicResource AppFontLarge}"
+                                           Margin="5" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*" />
+                                        <ColumnDefinition Width="3*" />
+                                        <ColumnDefinition Width="3*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="5,3">
+                                        <TextBlock Text="{loc:Text 'Location'}" />
+                                        <TextBox Text="{Binding RigMaps.Location, UpdateSourceTrigger=PropertyChanged}"
+                                                 Style="{DynamicResource EliteTextBox}"
+                                                 MaxLength="60" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="5,3">
+                                        <TextBlock Text="{loc:Text 'Ore'}" />
+                                        <TextBox Text="{Binding RigMaps.Ore, UpdateSourceTrigger=PropertyChanged}"
+                                                 Style="{DynamicResource EliteTextBox}"
+                                                 MaxLength="60" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Margin="5,3">
+                                        <TextBlock Text="{loc:Text 'Name'}" />
+                                        <TextBox Text="{Binding RigMaps.Name, UpdateSourceTrigger=PropertyChanged}"
+                                                 Style="{DynamicResource EliteTextBox}"
+                                                 MaxLength="60" />
+                                    </StackPanel>
+                                </Grid>
+                                <DockPanel Margin="5,3"
+                                           Background="Transparent"
+                                           ToolTip="{loc:Text 'Where to bring the ship to. It is filled in with where you drop the Rhino, and is saved with the rigs.'}">
+                                    <Button DockPanel.Dock="Right"
+                                            Style="{DynamicResource EliteStyleButton}"
+                                            Command="{Binding RigMaps.ClearLandingCommand}"
+                                            ToolTip="{loc:Text 'Clear'}"
+                                            Height="30"
+                                            Width="30"
+                                            Margin="6,0,0,0">
+                                        <icons:ODIcon Kind="Clear" />
+                                    </Button>
+                                    <Button DockPanel.Dock="Right"
+                                            Content="{loc:Text 'Set Here'}"
+                                            Style="{DynamicResource EliteStyleButton}"
+                                            Command="{Binding RigMaps.SetLandingCommand}"
+                                            Padding="10,3"
+                                            Margin="8,0,0,0" />
+                                    <TextBlock Text="{loc:Text 'Landing site'}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,8,0" />
+                                    <TextBlock Text="{Binding RigMaps.Landing, Mode=OneWay}"
+                                               TextTrimming="CharacterEllipsis"
+                                               TextAlignment="Right"
+                                               VerticalAlignment="Center" />
+                                </DockPanel>
+                                <Button Content="{loc:Text 'Save These Rigs'}"
+                                        Style="{DynamicResource EliteStyleButton}"
+                                        Command="{Binding RigMaps.SaveCommand}"
+                                        HorizontalAlignment="Left"
+                                        Padding="15,5"
+                                        Margin="5" />
+                                <DockPanel Margin="5,3">
+                                    <Button DockPanel.Dock="Right"
+                                            Content="{loc:Text 'Import'}"
+                                            Style="{DynamicResource EliteStyleButton}"
+                                            Command="{Binding RigMaps.ImportCommand}"
+                                            Padding="10,3"
+                                            Margin="8,0,0,0" />
+                                    <TextBlock Text="{loc:Text 'Paste a code'}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,8,0" />
+                                    <TextBox Text="{Binding RigMaps.Code, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{DynamicResource EliteTextBox}"
+                                             MaxLength="8000" />
+                                </DockPanel>
+                                <TextBlock Text="{Binding RigMaps.Message}"
+                                           TextWrapping="Wrap"
+                                           Margin="5,3" />
+                            </StackPanel>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding RigMaps.Maps}"
+                                              Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="5,6">
+                                                <TextBlock Text="{Binding Title, Mode=OneTime}"
+                                                           Foreground="{DynamicResource Header}"
+                                                           TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Name, Mode=OneTime}"
+                                                           TextWrapping="Wrap">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="{x:Type TextBlock}"
+                                                               BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Name.Length, Mode=OneTime}"
+                                                                             Value="0">
+                                                                    <Setter Property="Visibility"
+                                                                            Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Details, Mode=OneTime}"
+                                                           TextWrapping="Wrap" />
+                                                <WrapPanel>
+                                                    <CheckBox Content="{loc:Text 'Show on Radar'}"
+                                                              Style="{DynamicResource EliteStyleCheckBox}"
+                                                              IsChecked="{Binding IsShown, Mode=OneWay}"
+                                                              Command="{Binding DataContext.RigMaps.ShowCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                              CommandParameter="{Binding}"
+                                                              VerticalAlignment="Center"
+                                                              Margin="0,4,10,0" />
+                                                    <Button Content="{loc:Text 'Open in Compass'}"
+                                                            Style="{DynamicResource EliteStyleButton}"
+                                                            Command="{Binding DataContext.RigMaps.CompassCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            ToolTip="{loc:Text 'Points the compass overlay at the landing site, or at the middle of the rigs if there is none'}"
+                                                            Padding="8,3"
+                                                            Margin="0,4,6,0" />
+                                                    <Button Content="{loc:Text 'Copy Code'}"
+                                                            Style="{DynamicResource EliteStyleButton}"
+                                                            Command="{Binding DataContext.RigMaps.CopyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Padding="8,3"
+                                                            Margin="0,4,6,0" />
+                                                    <Button Content="{loc:Text 'Copy System'}"
+                                                            Style="{DynamicResource EliteStyleButton}"
+                                                            Command="{Binding DataContext.RigMaps.CopySystemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Padding="8,3"
+                                                            Margin="0,4,6,0" />
+                                                    <Button Content="{loc:Text 'Delete'}"
+                                                            Style="{DynamicResource EliteStyleButton}"
+                                                            Command="{Binding DataContext.RigMaps.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Padding="8,3"
+                                                            Margin="0,4,6,0" />
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+
+                </Grid>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

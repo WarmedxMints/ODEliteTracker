@@ -14,6 +14,15 @@ namespace ODEliteTracker.Helpers
         /// <summary>Whether a key is held, whichever program has the keyboard.</summary>
         public static bool IsHeld(Key key) => (GetAsyncKeyState(KeyInterop.VirtualKeyFromKey(key)) & 0x8000) != 0;
 
+        public static bool IsHeld(MouseButton button) => (GetAsyncKeyState(button switch
+        {
+            MouseButton.Left => 1,
+            MouseButton.Right => 2,
+            MouseButton.Middle => 4,
+            MouseButton.XButton1 => 5,
+            _ => 6,
+        }) & 0x8000) != 0;
+
         /// <summary>What is written on the key. Windows has the same name for the left and right of some.</summary>
         public static string GetName(Key key) => key switch
         {

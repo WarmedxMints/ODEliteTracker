@@ -1,4 +1,4 @@
-using EliteJournalReader;
+﻿using EliteJournalReader;
 using EliteJournalReader.Events;
 using ODEliteTracker.Database;
 using ODEliteTracker.Extensions;
@@ -31,7 +31,8 @@ using Station = ODEliteTracker.Models.Galaxy.Station;
 
 namespace ODEliteTracker.Stores
 {
-    public sealed record RadarVehiclePin(double Latitude, double Longitude, string Label);
+    /// <param name="IsLandingSite">For a place to land at, and not something that is there.</param>
+    public sealed record RadarVehiclePin(double Latitude, double Longitude, string Label, bool IsLandingSite = false);
 
     public sealed partial class SharedDataStore : LogProcessorBase, IWatchStatus
     {
@@ -128,6 +129,7 @@ namespace ODEliteTracker.Stores
                 { JournalTypeEnum.JoinACrew, true },
                 { JournalTypeEnum.QuitACrew, true },
                 { JournalTypeEnum.LaunchSRV, true },
+                { JournalTypeEnum.SRVDestroyed, true },
                 { JournalTypeEnum.LaunchVessel, true },
                 { JournalTypeEnum.LeaveBody, true},
                 { JournalTypeEnum.Loadout, true },
@@ -197,18 +199,11 @@ namespace ODEliteTracker.Stores
             }
         }
 
-        private RadarVehiclePin? _parkedSrvPin;
-        public RadarVehiclePin? ParkedSrvPin
-        {
-            get => _parkedSrvPin;
-            private set
-            {
-                if (_parkedSrvPin == value) return;
-                _parkedSrvPin = value;
-                if (IsLive)
-                    RadarVehiclePinUpdated.Invoke(this, value);
-            }
-        }
+        /// <summary>There can be more than one out, each with its own ID. Replaced when changed, as views read it on another thread.</summary>
+        private IReadOnlyDictionary<long, RadarVehiclePin> _parkedSrvPins = new Dictionary<long, RadarVehiclePin>();
+        public IEnumerable<RadarVehiclePin> ParkedSrvPins => _parkedSrvPins.Values;
+        /// <summary>What each SRV is, as only launching and docking say so.</summary>
+        private readonly Dictionary<long, string> srvTypes = [];
 
         private RadarVehiclePin? _parkedNomadPin;
         public RadarVehiclePin? ParkedNomadPin
@@ -246,6 +241,10 @@ namespace ODEliteTracker.Stores
         public ODEventHandler<OrganicScanItem> OnBioDataUpdated = new();
         public ODEventHandler OnBioDataSold = new();
         public ODEventHandler<StatusFileEvent> SurfaceStatusUpdated = new();
+        /// <summary>The last one of that, for what is opened later. Null if there hasn't been one for this commander.</summary>
+        public StatusFileEvent? LastSurfaceStatus => journalManager is JournalManager { LastStatus: { } last } && last.CommanderId == settings.SelectedCommanderID ? last : null;
+        /// <summary>The ID of a body we flew away from. The game doesn't always say so before a jump.</summary>
+        public ODEventHandler<long> BodyLeft = new();
         public ODEventHandler<RadarVehiclePin?> RadarVehiclePinUpdated = new();
         public ODEventHandler<StarSystem> FSDTarget = new();
         #endregion
@@ -331,6 +330,7 @@ namespace ODEliteTracker.Stores
                 case FSSSignalsDiscoveredEvent.FSSSignalsDiscoveredEventArgs fssSignals: HandleFSSSignalsDiscovered(fssSignals); break;
                 case JetConeBoostEvent.JetConeBoostEventArgs jetConeBoost: HandleJetConeBoost(jetConeBoost); break;
                 case LaunchSRVEvent.LaunchSRVEventArgs launchSrv: HandleLaunchSRV(launchSrv); break;
+                case SRVDestroyedEvent.SRVDestroyedEventArgs srvDestroyed: HandleSRVDestroyed(srvDestroyed); break;
                 case LaunchVesselEvent.LaunchVesselEventArgs launchVessel: HandleLaunchVessel(launchVessel); break;
                 case LeaveBodyEvent.LeaveBodyEventArgs leaveBody: HandleLeaveBody(leaveBody); break;
                 case LoadoutEvent.LoadoutEventArgs loadout: HandleLoadout(loadout); break;
@@ -437,7 +437,7 @@ namespace ODEliteTracker.Stores
                 //NavRoute isn't replayed from the journal on startup, so read the saved route when the app goes live
                 CheckRoute();
                 if (ParkedShipPin != null) RadarVehiclePinUpdated.Invoke(this, ParkedShipPin);
-                if (ParkedSrvPin != null) RadarVehiclePinUpdated.Invoke(this, ParkedSrvPin);
+                foreach (var pin in ParkedSrvPins) RadarVehiclePinUpdated.Invoke(this, pin);
                 if (ParkedNomadPin != null) RadarVehiclePinUpdated.Invoke(this, ParkedNomadPin);
             }
         }

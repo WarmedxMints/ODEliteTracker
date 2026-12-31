@@ -1,4 +1,6 @@
-﻿using ODEliteTracker.Database.DTOs;
+﻿using EliteJournalReader;
+using EliteJournalReader.Events;
+using ODEliteTracker.Database.DTOs;
 using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Bookmarks;
 using ODEliteTracker.Models.EventArgs;
@@ -55,6 +57,7 @@ namespace ODEliteTracker.ViewModels
             DeleteBookmarkCommand = new ODRelayCommand<BookmarkVM>(OnDeleteBookmark, (bookmark) => bookmark != null && bookmark.CloneOf != null);
             SelectBookmarkCommand = new ODRelayCommand<BookmarkVM>(OnSetSelectedBookmark);
             DeleteSystemBookmarkCommand = new ODRelayCommand<SystemBookmarkVM>(DeleteSystemBookmark);
+            UseCurrentPositionCommand = new ODRelayCommand(_ => UseCurrentPosition(), _ => IsInSelectedSystem && Position != null);
 
             if (this.bookmarkData.IsLive)
                 BookmarkData_StoreLive(null, true);
@@ -168,7 +171,16 @@ namespace ODEliteTracker.ViewModels
             set
             {
                 selectedBody = value;
+                // What was typed for one that isn't added yet is kept
+                var typed = selectedBookmark is { CloneOf: null } ? selectedBookmark : null;
                 selectedBookmark = selectedBody == null ? null : new BookmarkVM(selectedBody);
+                if (selectedBookmark != null && typed != null && SelectedSystem?.Bookmarks.Contains(typed) != true)
+                {
+                    selectedBookmark.BookmarkName = typed.BookmarkName;
+                    selectedBookmark.Description = typed.Description;
+                    selectedBookmark.LatString = typed.LatString;
+                    selectedBookmark.LonString = typed.LonString;
+                }
                 OnPropertyChanged(nameof(SelectedBody));
                 OnPropertyChanged(nameof(SelectedBookmark));
             }
@@ -198,9 +210,81 @@ namespace ODEliteTracker.ViewModels
         public ODRelayCommand<BookmarkVM> DeleteBookmarkCommand { get; }
         public ICommand SelectBookmarkCommand { get; }
         public ICommand DeleteSystemBookmarkCommand { get; }
+        public ICommand UseCurrentPositionCommand { get; }
         #endregion
 
         #region Command Methods
+        // For the current system, until it has a bookmark to put it in
+        private (string? Body, double Latitude, double Longitude)? place;
+
+        private bool IsInSelectedSystem => SelectedSystem != null && SelectedSystem.Address == dataStore.CurrentSystem?.Address;
+        private StatusFileEvent? Position => dataStore.LastSurfaceStatus is { } status && status.Flags.HasFlag(StatusFlags.HasLatLong) ? status : null;
+
+        /// <summary>Shows the bookmark for a place in the current system, or starts a new one for it.</summary>
+        public void StartAt(string? bodyName, double latitude, double longitude)
+        {
+            place = (bodyName, latitude, longitude);
+            if (Bookmarks.FirstOrDefault(x => x.Address == dataStore.CurrentSystem?.Address) is not { } system)
+                return;
+
+            SelectedSystem = system;
+            if (system.Bookmarks.FirstOrDefault(x => IsBody(x.BodyName, bodyName) && Math.Abs(x.Latitude - latitude) < SamePlace && Math.Abs(x.Longitude - longitude) < SamePlace) is { } known)
+            {
+                place = null;
+                OnSetSelectedBookmark(known);
+                return;
+            }
+            StartNew();
+        }
+
+        /// <summary>In degrees, less than the last place the game gives.</summary>
+        private const double SamePlace = 0.000001;
+
+        private static bool IsBody(string? name, string? other) => string.IsNullOrEmpty(other) || string.Equals(name, other, StringComparison.OrdinalIgnoreCase);
+
+        private void StartNew()
+        {
+            if (place is not { } at || SelectedSystem is not { } system)
+                return;
+
+            place = null;
+            var isKnown = !string.IsNullOrEmpty(at.Body);
+            var body = isKnown ? system.Bodies.FirstOrDefault(x => IsBody(x.Name, at.Body)) : selectedBody ?? system.Bodies.FirstOrDefault();
+            if (body == null && isKnown && dataStore.CurrentSystem?.Bodies.Values.FirstOrDefault(x => IsBody(x.BodyName, at.Body)) is { } found)
+            {
+                body = new(found.BodyId, found.BodyName, found.BodyNameLocal);
+                system.Bodies.AddItem(body);
+            }
+            if (body == null)
+                return;
+
+            SelectedBody = body;
+            FillIn(at.Latitude, at.Longitude);
+        }
+
+        private void FillIn(double latitude, double longitude)
+        {
+            if (selectedBookmark == null)
+                return;
+            selectedBookmark.LatString = latitude.ToString("0.######", CultureInfo.InvariantCulture);
+            selectedBookmark.LonString = longitude.ToString("0.######", CultureInfo.InvariantCulture);
+        }
+
+        private void UseCurrentPosition()
+        {
+            if (Position is not { } position || !IsInSelectedSystem)
+                return;
+
+            // One that is being changed stays that one, if it is on this body
+            if (selectedBookmark != null && IsBody(selectedBookmark.BodyName, position.BodyName))
+            {
+                FillIn(position.Latitude, position.Longitude);
+                return;
+            }
+            place = (position.BodyName, position.Latitude, position.Longitude);
+            StartNew();
+        }
+
         private void SelectSystem(SystemBookmarkVM vM)
         {
             SelectedSystem = vM;
@@ -317,6 +401,7 @@ namespace ODEliteTracker.ViewModels
             Bookmarks.AddItem(newBookmark);
             SelectedSystem = newBookmark;
             SelectedBody = newBookmark.Bodies.FirstOrDefault();
+            StartNew();
             DataChanged = true;
         }
         private void OnAddBookmark(BookmarkVM vM)

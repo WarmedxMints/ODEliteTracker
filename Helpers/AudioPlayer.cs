@@ -1,6 +1,7 @@
 ﻿using NAudio.Wave;
 using System.IO;
 using System.Media;
+using System.Threading;
 
 namespace ODEliteTracker.Helpers
 {
@@ -21,7 +22,7 @@ namespace ODEliteTracker.Helpers
                         outputDevice.Volume = volume;
                         outputDevice.Play();
                         while (outputDevice.PlaybackState == PlaybackState.Playing)
-                        { }
+                            Thread.Sleep(50);
                         return;
                     }
                     catch

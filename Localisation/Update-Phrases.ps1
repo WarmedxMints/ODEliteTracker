@@ -128,7 +128,8 @@ foreach ($file in @(Get-Sources $app '*.xaml') + @(Get-Sources $mvvm '*.xaml')) 
     }
 }
 
-$sorted = [string[]]$phrases.Keys
+# Not .Keys, which gives the phrase "Keys" if there is one
+$sorted = [string[]]$phrases.get_Keys()
 [Array]::Sort($sorted, [StringComparer]::OrdinalIgnoreCase)
 
 function ConvertTo-Quoted([string]$text) {
@@ -146,7 +147,7 @@ $reader.MaxJsonLength = [int]::MaxValue
 foreach ($file in Get-ChildItem (Join-Path $app 'Assets\Languages') -Filter '*.json' -ErrorAction SilentlyContinue) {
     $texts = $reader.DeserializeObject([IO.File]::ReadAllText($file.FullName))['texts']
     $missing = @($sorted | Where-Object { -not $texts.ContainsKey($_) -or -not $texts[$_] })
-    $unused = @($texts.Keys | Where-Object { -not $phrases.ContainsKey($_) })
+    $unused = @($texts.get_Keys() | Where-Object { -not $phrases.ContainsKey($_) })
     "$($file.Name): $($missing.Count) missing, $($unused.Count) no longer used"
     $missing | Select-Object -First 20 | ForEach-Object { "  missing: $_" }
 }

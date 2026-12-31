@@ -1,9 +1,12 @@
-﻿using ODEliteTracker.Localisation;
+﻿using ODEliteTracker.Database;
+using ODEliteTracker.Localisation;
 using ODEliteTracker.Models.Ship;
 using ODEliteTracker.Services;
 using ODEliteTracker.Stores;
 using ODEliteTracker.ViewModels.ModelViews;
 using ODEliteTracker.ViewModels.ModelViews.Mining;
+using ODEliteTracker.ViewModels.PopOuts;
+using ODJournalDatabase.Database.Interfaces;
 using ODMVVM.Commands;
 using ODMVVM.Extensions;
 using ODMVVM.Helpers.Mining;
@@ -23,7 +26,8 @@ namespace ODEliteTracker.ViewModels
         }
 
         public MiningViewModel(MiningDataStore miningData, SharedDataStore sharedData, PopOutService popOutService, SettingsStore settings, ISharedInstancePool pool,
-                               GalaxyApiClient galaxyApi, SpanshClient spansh, NotificationService notifications, AppLogService appLog)
+                               GalaxyApiClient galaxyApi, SpanshClient spansh, NotificationService notifications, AppLogService appLog, RigStore rigs,
+                               IODDatabaseProvider database)
         {
             this.miningData = miningData;
             this.sharedData = sharedData;
@@ -31,6 +35,9 @@ namespace ODEliteTracker.ViewModels
             this.settings = settings;
             Finder = new(galaxyApi, spansh, sharedData, () => this.settings.MiningViewSettings, notifications.SetClipboard, appLog);
             Guide = new(FindHotspots);
+            Rigs = rigs;
+            FarRigAlert = new(settings);
+            RigMaps = new((ODEliteTrackerDatabaseProvider)database, rigs, sharedData, notifications, settings.MiningViewSettings, OpenInCompass);
             //Leased before subscribing to the store so the containers are up to date when we are told it is live
             sessionLease = pool.Acquire<MiningCurrentSessionContainer>();
             prospectorLease = pool.Acquire<MiningProspectorContainer>();
@@ -65,6 +72,7 @@ namespace ODEliteTracker.ViewModels
             sharedData.ShipChangedEvent -= OnShipChanged;
             sharedData.ShipCargoUpdatedEvent -= OnCargoUpdated;
             Finder.Dispose();
+            RigMaps.Dispose();
             sessionLease.Dispose();
             prospectorLease.Dispose();
         }
@@ -85,6 +93,9 @@ namespace ODEliteTracker.ViewModels
 
         public HotspotFinderVM Finder { get; }
         public MiningGuideVM Guide { get; }
+        public RigStore Rigs { get; }
+        public FarRigAlertVM FarRigAlert { get; }
+        public RigMapsVM RigMaps { get; }
 
         public int SelectedTab
         {
@@ -148,6 +159,15 @@ namespace ODEliteTracker.ViewModels
         private void OnSelectSession(MiningSessionVM vM)
         {
             SelectedSession = vM;
+        }
+        private void OpenInCompass(RigMap map)
+        {
+            if (!popOutService.ActiveViews.OfType<CompassPopOutViewModel>().Any())
+                popOutService.OpenPopOut<CompassPopOutViewModel>(settings.SelectedCommanderID);
+
+            var (latitude, longitude) = map.GetDestination();
+            foreach (var compass in popOutService.ActiveViews.OfType<CompassPopOutViewModel>())
+                compass.SetTarget(new(map.SystemAddress, map.BodyName, latitude, longitude));
         }
         private void OnOpenPopOut(Type type)
         {

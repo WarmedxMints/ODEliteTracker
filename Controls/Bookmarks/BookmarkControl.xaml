@@ -321,6 +321,7 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -370,7 +371,7 @@
                                Grid.Row="1"
                                Grid.Column="3"
                                Margin="5" />
-                    <controls:NumberInputBox Width="150"
+                    <controls:NumberInputBox Width="120"
                                              Foreground="{DynamicResource PrimaryForeground}"
                                              Grid.Column="3"
                                              Grid.Row="2"
@@ -385,7 +386,7 @@
                                Grid.Row="1"
                                Grid.Column="4"
                                Margin="5" />
-                    <controls:NumberInputBox Width="150"
+                    <controls:NumberInputBox Width="120"
                                              Grid.Column="4"
                                              Grid.Row="2"
                                              Margin="5,0"
@@ -396,8 +397,22 @@
                                              VerticalContentAlignment="Center"
                                              TextBlock.TextAlignment="Right" />
 
-                    <Button Style="{DynamicResource EliteStyleButton}"
+                    <Button Style="{DynamicResource EliteStyleImageButton}"
                             Grid.Column="5"
+                            Grid.Row="2"
+                            Margin="2"
+                            Command="{Binding UseCurrentPositionCommand}"
+                            ToolTip="{loc:Text 'Use My Current Position'}"
+                            ToolTipService.ShowOnDisabled="True">
+                        <Path Data="{x:Static layout:AppIcons.Position}"
+                              Stretch="Uniform"
+                              Height="16"
+                              Margin="2,0"
+                              Fill="White" />
+                    </Button>
+
+                    <Button Style="{DynamicResource EliteStyleButton}"
+                            Grid.Column="6"
                             Grid.Row="2"
                             Margin="2"
                             Command="{Binding AddBookmarkCommand}"
@@ -406,7 +421,7 @@
                     </Button>
 
                     <Button Style="{DynamicResource EliteStyleButton}"
-                            Grid.Column="6"
+                            Grid.Column="7"
                             Grid.Row="2"
                             Margin="2"
                             Command="{Binding UpdateBookmarkCommand}"
@@ -415,7 +430,7 @@
                     </Button>
                     
                     <Button Style="{DynamicResource EliteStyleButton}"
-                            Grid.Column="7"
+                            Grid.Column="8"
                             Grid.Row="2"
                             Margin="2"
                             Command="{Binding DeleteBookmarkCommand}"

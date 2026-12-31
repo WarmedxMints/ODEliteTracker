@@ -1203,6 +1203,31 @@ namespace ODEliteTracker.Database
             context.SaveChanges();
         }
 
+        public List<RigMapDTO> GetRigMaps()
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            return [.. context.RigMaps.AsNoTracking()];
+        }
+
+        /// <returns>The ID it was given.</returns>
+        public int AddRigMap(string text)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            var map = new RigMapDTO { Text = text };
+            context.RigMaps.Add(map);
+            context.SaveChanges();
+            return map.Id;
+        }
+
+        public void DeleteRigMap(int id)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            context.RigMaps.Where(x => x.Id == id).ExecuteDelete();
+        }
+
         /// <summary>The systems the commander has a plan for.</summary>
         public Dictionary<ulong, string> GetColonyPlanSystems(int commanderId)
         {

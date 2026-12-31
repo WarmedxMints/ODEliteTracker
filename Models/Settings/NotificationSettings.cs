@@ -30,7 +30,9 @@ namespace ODEliteTracker.Models.Settings
         Crime = 1 << 7,
         SpanshRefuel = 1 << 8,
         WebServer = 1 << 9,
-        All = System | Station | ShipScanned | CopyToClipboard | FleetCarrierReady | SqaudCarrierReady | Docking | Crime | SpanshRefuel | WebServer
+        /// <summary>Too far from a rig, which could be lost.</summary>
+        FarRig = 1 << 10,
+        All = System | Station | ShipScanned | CopyToClipboard | FleetCarrierReady | SqaudCarrierReady | Docking | Crime | SpanshRefuel | WebServer | FarRig
     }
 
     public sealed class NotificationSettings

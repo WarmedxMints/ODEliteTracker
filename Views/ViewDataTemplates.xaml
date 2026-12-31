@@ -140,4 +140,7 @@
     <DataTemplate DataType="{x:Type popoutsVMs:BioRadarPopOutViewModel}">
         <popouts:BioRadarPopOutView />
     </DataTemplate>
+    <DataTemplate DataType="{x:Type popoutsVMs:RhinoRadarPopOutViewModel}">
+        <popouts:RhinoRadarPopOutView />
+    </DataTemplate>
 </ResourceDictionary>

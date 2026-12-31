@@ -1,4 +1,4 @@
-using EliteJournalReader;
+﻿using EliteJournalReader;
 using EliteJournalReader.Events;
 using ODEliteTracker.Database;
 using ODEliteTracker.Extensions;
@@ -22,6 +22,7 @@ using ODEliteTracker.ViewModels.ModelViews.Exploration;
 using ODEliteTracker.ViewModels.ModelViews.Galaxy;
 using ODJournalDatabase.Database.Interfaces;
 using ODJournalDatabase.JournalManagement;
+using ODEliteTracker.Localisation;
 using ODMVVM.Events;
 using ODMVVM.Helpers;
 using System.Collections.Concurrent;
@@ -36,10 +37,35 @@ namespace ODEliteTracker.Stores
         private void ClearAllVehiclePins()
         {
             ParkedShipPin = null;
-            ParkedSrvPin = null;
+            SetSrvPins(new Dictionary<long, RadarVehiclePin>());
             ParkedNomadPin = null;
             _nomadId = 0;
         }
+
+        private void SetSrvPins(IReadOnlyDictionary<long, RadarVehiclePin> pins)
+        {
+            if (pins.Count == 0 && _parkedSrvPins.Count == 0)
+                return;
+            _parkedSrvPins = pins;
+            if (IsLive)
+                RadarVehiclePinUpdated.Invoke(this, null);
+        }
+
+        private void ParkSrv(long id)
+        {
+            var isRhino = string.Equals(srvTypes.GetValueOrDefault(id), "mev_rhino", StringComparison.OrdinalIgnoreCase);
+            SetSrvPins(new Dictionary<long, RadarVehiclePin>(_parkedSrvPins)
+            {
+                [id] = new(latitude, longitude, isRhino ? Loc.Get("RHINO") : Loc.Get("SRV"))
+            });
+        }
+
+        private void UnparkSrv(long id)
+        {
+            if (_parkedSrvPins.ContainsKey(id))
+                SetSrvPins(_parkedSrvPins.Where(x => x.Key != id).ToDictionary());
+        }
+
         private static bool HasValidCoords(double lat, double lon) =>
              Math.Abs(lat) > 0.001 || Math.Abs(lon) > 0.001;
 

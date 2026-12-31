@@ -21,6 +21,7 @@ namespace ODEliteTracker.Services
             typeof(EventServerLogProcessor),
             typeof(ScreenshotLogProcessor),
             typeof(SharedDataStore),
+            typeof(RigStore),
             typeof(HistoryStore),
         ];
 

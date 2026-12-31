@@ -22,6 +22,7 @@ namespace ODEliteTracker.Database
         public DbSet<ColonyPlanDTO> ColonyPlans => Set<ColonyPlanDTO>();
         public DbSet<RouteBucketSystemDTO> RouteBucketSystems => Set<RouteBucketSystemDTO>();
         public DbSet<MarkedOrganicDTO> MarkedOrganics => Set<MarkedOrganicDTO>();
+        public DbSet<RigMapDTO> RigMaps => Set<RigMapDTO>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder

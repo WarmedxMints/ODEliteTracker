@@ -672,6 +672,7 @@ namespace ODEliteTracker.Services
             NotificationOptions.FleetCarrierReady or NotificationOptions.SqaudCarrierReady => Loc.Get("Carrier"),
             NotificationOptions.SpanshRefuel => "Spansh",
             NotificationOptions.WebServer => Loc.Get("Web Server"),
+            NotificationOptions.FarRig => Loc.Get("Mining"),
             _ => type.ToString()
         };
 

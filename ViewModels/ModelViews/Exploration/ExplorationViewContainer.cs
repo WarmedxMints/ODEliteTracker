@@ -404,35 +404,45 @@ namespace ODEliteTracker.ViewModels.ModelViews.Exploration
             });
         }
 
+        // Counts the routes that have been sent, so that only the newest is shown
+        private int routeVersion;
+
         private void CurrentRouteChanged(object? sender, List<StarSystem> systems)
         {
-            Task.Factory.StartNew(() =>
+            var version = Interlocked.Increment(ref routeVersion);
+            StarSystem[] route = systems is null ? [] : [.. systems];
+
+            Task.Run(async () =>
             {
-                Route.ClearCollection();
-                if (systems is null || systems.Count == 0)
+                var systemsToAdd = route.Select(x => new StarSystemVM(x, settings, false)).ToList();
+
+                // Several can come at once, so the list is changed in one go and a route that is no longer the newest is left out.
+                // Otherwise the systems of two routes end up in it
+                var isShown = await Application.Current.Dispatcher.InvokeAsync(() =>
                 {
+                    if (version != routeVersion)
+                        return false;
+
+                    //Where the commander is now and any passed on the way
+                    var current = systemsToAdd.FindIndex(x => x.Address == sharedData.CurrentSystem?.Address);
+                    systemsToAdd.RemoveRange(0, current + 1);
+
+                    Route.ClearCollection();
+                    Route.AddRange(systemsToAdd);
+                    CalcRouteDistances();
                     UpdateRouteRows();
-                    return;
-                }
-
-                var inRoute = systems.FirstOrDefault(x => x.Address == sharedData.CurrentSystem?.Address);
-                if (inRoute != null)
-                {
-                    var index = systems.IndexOf(inRoute) + 1;
-                    systems = systems.GetRange(index, systems.Count - index);
-                }
-                var systemsToAdd = systems.Select(x => new StarSystemVM(x, settings, false)).ToList();
-                Route.AddRange(systemsToAdd);
-                UpdateRouteRows();
-
-                Task.Run(async () =>
-                {
-                    foreach (var system in systemsToAdd)
-                    {
-                        await CheckSystemWithAPI(system, true).ConfigureAwait(false);
-                    }
+                    return true;
                 });
-                CalcRouteDistances();
+
+                if (!isShown)
+                    return;
+
+                foreach (var system in systemsToAdd)
+                {
+                    if (version != routeVersion)
+                        return;
+                    await CheckSystemWithAPI(system, true).ConfigureAwait(false);
+                }
             });
         }
 

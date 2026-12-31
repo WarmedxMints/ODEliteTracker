@@ -96,6 +96,8 @@ namespace ODEliteTracker.Services
         public ODEventHandler CommandersUpdated = new();
 
         public ODEventHandler<StatusFileEvent> OnStatusFileUpdate = new();
+        /// <summary>For what is opened later, as the next may not be until the commander moves.</summary>
+        public StatusFileEvent? LastStatus { get; private set; }
 
         public ODEventHandler<bool> CAPILive = new();
 
@@ -167,6 +169,7 @@ namespace ODEliteTracker.Services
 
         private void EventParser_StatusUpdated(object? sender, StatusFileEvent e)
         {
+            LastStatus = e;
             OnStatusFileUpdate.Invoke(this, e);
         }
 
@@ -226,6 +229,19 @@ namespace ODEliteTracker.Services
                         appLog.Error(appLogName, $"Failed to set {parser.StoreName} live", ex);
                     }
                 }
+
+                // The watcher's first one came before the stores were live, so they ignored it
+                _ = Task.Run(() =>
+                {
+                    try
+                    {
+                        eventParser.SendCurrentStatus();
+                    }
+                    catch (Exception ex)
+                    {
+                        appLog.Error(appLogName, "Failed to send the current status", ex);
+                    }
+                });
             }
             finally
             {

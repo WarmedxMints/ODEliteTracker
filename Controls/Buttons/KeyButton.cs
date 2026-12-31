@@ -79,7 +79,7 @@ namespace ODEliteTracker.Controls.Buttons
 
         private void UpdateText() => Content = isListening ? Loc.Get("Press a key") : KeyHelper.GetName(SelectedKey);
 
-        private static Key GetKey(KeyEventArgs e) => e.Key switch
+        internal static Key GetKey(KeyEventArgs e) => e.Key switch
         {
             Key.System => e.SystemKey,
             Key.ImeProcessed => e.ImeProcessedKey,

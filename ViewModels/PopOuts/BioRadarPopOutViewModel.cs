@@ -32,10 +32,13 @@ namespace ODEliteTracker.ViewModels.PopOuts
             //Exploration.CurrentSystemChanged.Subscribe(OnCurrentSystemChanged);
             _sharedDataStore.RadarVehiclePinUpdated.Subscribe(OnRadarVehilceUpdated);
             settings.ExplorationViewSettings.DistanceUnitChanged.Subscribe(OnDistanceUnitChanged);
+            settings.ExplorationViewSettings.RadarDegreesChanged.Subscribe(OnDegreesChanged);
             if (_sharedDataStore.IsLive)
             {
                 _isLive = true;
                 OnModelLive();
+                if (_sharedDataStore.LastSurfaceStatus is { } status)
+                    OnSurfaceStatusUpdated(this, status);
                 RebuildBlips();
                 RefreshVehiclePins();
             }
@@ -48,6 +51,12 @@ namespace ODEliteTracker.ViewModels.PopOuts
         public override string Name => Loc.Get("Bio Radar");
         public override bool IsLive => _isLive;
         public override ImageSource TitleBarIcon { get; } = AppIcons.ToImage(AppIcons.Radar);
+        /// <summary>For every radar.</summary>
+        public bool ShowDegrees
+        {
+            get => settings.ExplorationViewSettings.RadarDegrees;
+            set => settings.ExplorationViewSettings.RadarDegrees = value;
+        }
         public bool UseImperialUnits => settings.ExplorationViewSettings.DistanceUnit == Distance.Miles;
         private double _heading;
         public double Heading
@@ -140,7 +149,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
 
             var list = new List<RadarVehiclePin>(2);
             if (_sharedDataStore.ParkedShipPin is { } ship) list.Add(ship);
-            if (_sharedDataStore.ParkedSrvPin is { } srv) list.Add(srv);
+            list.AddRange(_sharedDataStore.ParkedSrvPins);
             if (_sharedDataStore.ParkedNomadPin is { } nomad) list.Add(nomad);
             VehiclePins = list;
         }
@@ -233,6 +242,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
                 OnPropertyChanged(nameof(RadarVisibilty));
             }
         }
+        private void OnDegreesChanged(object? sender, bool e) => OnPropertyChanged(nameof(ShowDegrees));
         private void OnDistanceUnitChanged(object? sender, Distance e) => OnPropertyChanged(nameof(UseImperialUnits));
 
         private void OnStoreLive(object? sender, bool e)
@@ -437,6 +447,7 @@ namespace ODEliteTracker.ViewModels.PopOuts
             _sharedDataStore.RadarVehiclePinUpdated.Unsubscribe(OnRadarVehilceUpdated);
             //Exploration.CurrentSystemChanged -= OnCurrentSystemChanged;
             settings.ExplorationViewSettings.DistanceUnitChanged.Unsubscribe(OnDistanceUnitChanged);
+            settings.ExplorationViewSettings.RadarDegreesChanged.Unsubscribe(OnDegreesChanged);
             //_explorationLease.Dispose();
             base.Dispose();
         }

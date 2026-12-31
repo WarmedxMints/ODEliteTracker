@@ -25,6 +25,8 @@ A free app for Elite Dangerous that keeps track of what you are doing in-game.
 
 It comes in six languages, and you can [help to translate it](https://odelitetracker.github.io/guide/translating/).
 
+The keyboard, mouse and controller button icons are by Nicolae (Xelu) Berbece of [Those Awesome Guys](https://thoseawesomeguys.com/prompts/), updated by Paul Paun. They are free for anyone to use (CC0).
+
 OD Elite Tracker is not affiliated with [Frontier Developments](https://www.frontier.co.uk/), the developers of [Elite Dangerous](https://www.elitedangerous.com/).
 
 There are two downloads for each release:

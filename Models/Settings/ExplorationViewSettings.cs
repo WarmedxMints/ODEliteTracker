@@ -148,6 +148,22 @@ namespace ODEliteTracker.Models.Settings
                 DistanceUnitChanged.Invoke(this, value);
             }
         }
+        [JsonIgnore]
+        public ODEventHandler<bool> RadarDegreesChanged = new();
+
+        private bool radarDegrees;
+        /// <summary>For the bio and Rhino radars to have 0, 90, 180 and 270 around them, like the game's compass, and not N, E, S and W.</summary>
+        public bool RadarDegrees
+        {
+            get => radarDegrees;
+            set
+            {
+                if (radarDegrees == value)
+                    return;
+                radarDegrees = value;
+                RadarDegreesChanged.Invoke(this, value);
+            }
+        }
         private ulong worthMapppingValue = 500_000;
         public ulong WorthMappingValue
         {

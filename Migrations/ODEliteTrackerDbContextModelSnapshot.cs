@@ -316,6 +316,21 @@ namespace ODEliteTracker.Migrations
                     b.ToTable("MarkedOrganics");
                 });
 
+            modelBuilder.Entity("ODEliteTracker.Database.DTOs.RigMapDTO", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RigMaps");
+                });
+
             modelBuilder.Entity("ODEliteTracker.Database.DTOs.RouteBucketSystemDTO", b =>
                 {
                     b.Property<int>("CommanderID")

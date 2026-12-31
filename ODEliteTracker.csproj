@@ -87,6 +87,7 @@
 		<None Remove="Assets\Fonts\Sintony-Regular.ttf" />
 		<None Remove="Assets\Icons\bookmark.png" />
 		<None Remove="Assets\Icons\Clipboard.png" />
+		<None Remove="Assets\Icons\Controls\*.png" />
 		<None Remove="Assets\Icons\Discord-Symbol-White.png" />
 		<None Remove="Assets\Icons\edassets_larger.png" />
 		<None Remove="Assets\Icons\edsmlogo.png" />
@@ -155,6 +156,7 @@
 		<PackageReference Include="FlexLabs.EntityFrameworkCore.Upsert" Version="10.1.0" />
 		<PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
 		<PackageReference Include="HelixToolkit.Wpf.SharpDX" Version="3.1.2" />
+		<PackageReference Include="Vortice.DirectInput" Version="3.9.0" />
 		<PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.11.1" />
 		<PackageReference Include="NAudio" Version="3.3.0" />
 		<PackageReference Include="NLog" Version="6.2.2" />
@@ -205,6 +207,7 @@
 		</Resource>
 		<Resource Include="Assets\Icons\bookmark.png" />
 		<Resource Include="Assets\Icons\Clipboard.png" />
+		<Resource Include="Assets\Icons\Controls\*.png" />
 		<Resource Include="Assets\Icons\Discord-Symbol-White.png" />
 		<Resource Include="Assets\Icons\edassets_larger.png" />
 		<Resource Include="Assets\Icons\edsmlogo.png" />

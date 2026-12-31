@@ -1,0 +1,83 @@
+﻿<ItemsControl x:Class="ODEliteTracker.Controls.Mining.RigButtonsControl"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
+              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+              xmlns:stores="clr-namespace:ODEliteTracker.Stores"
+              mc:Ignorable="d"
+              x:Name="Root"
+              d:DataContext="{d:DesignInstance stores:RigStore}"
+              Focusable="False"
+              HorizontalAlignment="Center"
+              ItemsSource="{Binding Slots}">
+    <!--Laid out as the game shows them-->
+    <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+            <UniformGrid Columns="3" />
+        </ItemsPanelTemplate>
+    </ItemsControl.ItemsPanel>
+    <ItemsControl.ItemTemplate>
+        <DataTemplate DataType="{x:Type stores:RigSlot}">
+            <Button Command="{Binding DataContext.ToggleRig, ElementName=Root}"
+                    CommandParameter="{Binding}"
+                    Foreground="{Binding Foreground, ElementName=Root}"
+                    ToolTip="{loc:Text 'Press when you deploy this rig, and again when you pick it up'}"
+                    Focusable="False"
+                    Cursor="Hand"
+                    Width="44"
+                    Height="44"
+                    Margin="4,3">
+                <Button.Template>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Grid Background="Transparent">
+                            <Ellipse x:Name="Fill"
+                                     Fill="{TemplateBinding Foreground}"
+                                     Opacity="0" />
+                            <Ellipse x:Name="Ring"
+                                     Stroke="{TemplateBinding Foreground}"
+                                     StrokeThickness="2"
+                                     Opacity="0.5" />
+                            <TextBlock x:Name="Number"
+                                       Text="{Binding RigNumber}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="{DynamicResource AppFontLarge}"
+                                       Opacity="0.6"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsOut}"
+                                         Value="True">
+                                <Setter TargetName="Fill"
+                                        Property="Opacity"
+                                        Value="0.35" />
+                                <Setter TargetName="Ring"
+                                        Property="Opacity"
+                                        Value="1" />
+                                <Setter TargetName="Ring"
+                                        Property="StrokeThickness"
+                                        Value="3" />
+                                <Setter TargetName="Number"
+                                        Property="Opacity"
+                                        Value="1" />
+                                <Setter TargetName="Number"
+                                        Property="FontWeight"
+                                        Value="Bold" />
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+                                <Setter TargetName="Ring"
+                                        Property="Opacity"
+                                        Value="1" />
+                                <Setter TargetName="Number"
+                                        Property="Opacity"
+                                        Value="1" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </DataTemplate>
+    </ItemsControl.ItemTemplate>
+</ItemsControl>

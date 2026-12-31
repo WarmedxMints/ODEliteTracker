@@ -586,5 +586,9 @@
                  Style="{DynamicResource HeaderStyleTabItem}">
             <mining:MiningGuideControl DataContext="{Binding Guide}" />
         </TabItem>
+        <TabItem Header="{loc:Text 'Rhino Radar'}"
+                 Style="{DynamicResource HeaderStyleTabItem}">
+            <mining:RhinoRadarControl />
+        </TabItem>
     </TabControl>
 </UserControl>

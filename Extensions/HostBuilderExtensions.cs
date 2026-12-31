@@ -79,6 +79,7 @@ namespace ODEliteTracker.Extensions
             services.AddTransient<ExoBiologyPopOutVM>();
             services.AddTransient<GameRoutePopOutVM>();
             services.AddTransient<BioRadarPopOutViewModel>();
+            services.AddTransient<RhinoRadarPopOutViewModel>();
         }
 
         public static void AddViewModels(this IServiceCollection services)
@@ -174,6 +175,7 @@ namespace ODEliteTracker.Extensions
             services.AddSingleton<InaraLogProcessor>();
             services.AddSingleton<EventServerLogProcessor>();
             services.AddSingleton<ScreenshotLogProcessor>();
+            services.AddSingleton<RigStore>();
             services.AddSingleton<HistoryStore>();
             services.AddSingleton<EngineeringDataStore>();
             services.AddSingleton<EngineeringWishlistStore>();

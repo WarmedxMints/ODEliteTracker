@@ -8,7 +8,7 @@
 		<UseWPF>true</UseWPF>
 		<ApplicationIcon>Assets\OD.ico</ApplicationIcon>
 		<Configurations>Debug;Release;Install</Configurations>
-		<AssemblyVersion>2.2.0</AssemblyVersion>
+		<AssemblyVersion>2.3.0</AssemblyVersion>
 		<!-- Shown in the file's properties. Only AssemblyVersion needs changing for a release -->
 		<Version>$(AssemblyVersion)</Version>
 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>

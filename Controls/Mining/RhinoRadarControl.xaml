@@ -29,6 +29,10 @@
                 Margin="5"
                 Padding="10">
             <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
                 <TextBlock Text="{loc:Text 'Shown when you are close enough to a planet for the game to give your position'}"
                            FontSize="{DynamicResource AppFontLarge}"
                            TextWrapping="Wrap"
@@ -69,9 +73,15 @@
                           Style="{DynamicResource EliteStyleCheckBox}"
                           IsChecked="{Binding Rigs.ShowDegrees, Mode=TwoWay}"
                           ToolTip="{loc:Text 'Shows 0, 90, 180 and 270 around the radars, like the compass in the game, and not N, E, S and W'}"
+                          Grid.RowSpan="2"
                           HorizontalAlignment="Left"
                           VerticalAlignment="Bottom"
                           Margin="5" />
+                <mining:RhinoSuppliesControl Grid.Row="1"
+                                             DataContext="{Binding Rigs}"
+                                             Foreground="{DynamicResource PrimaryForeground}"
+                                             HorizontalAlignment="Right"
+                                             Margin="5" />
             </Grid>
         </Border>
 
@@ -241,8 +251,8 @@
                             Padding="10"
                             DataContext="{Binding FarRigAlert}">
                         <StackPanel>
-                            <TextBlock Text="{loc:Text 'When I get too far from a rig'}"
-                                       ToolTip="{loc:Text 'The game warns at about 4 km, and rigs can be lost at about 5 km'}"
+                            <TextBlock Text="{loc:Text 'When I get too far from a rig or low on fuel'}"
+                                       ToolTip="{loc:Text 'The game warns at about 4 km, and rigs can be lost at about 5 km. For fuel it is at 25% and 10%'}"
                                        Foreground="{DynamicResource Header}"
                                        TextWrapping="Wrap"
                                        Margin="5,2" />
@@ -368,7 +378,7 @@
                                 <TextBlock Text="{loc:Text 'With more than one Rhino out, each has six rigs of its own, and the buttons are for the one you are in. Those of the others are blue.'}"
                                            TextWrapping="Wrap"
                                            Margin="5,4" />
-                                <TextBlock Text="{loc:Text 'The small ring behind you is where the next rig will land. Keep it out of the circles, which turn red when it would be too close. The distance is from there to the nearest rig.'}"
+                                <TextBlock Text="{loc:Text 'The small ring behind you is where the next rig will land. Keep it out of the circles, which turn amber at the limit, where it may still work, and red when it would be too close. The distance is from there to the nearest rig.'}"
                                            TextWrapping="Wrap"
                                            Margin="5,12,5,4" />
                             </StackPanel>

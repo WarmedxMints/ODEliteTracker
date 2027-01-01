@@ -1,0 +1,76 @@
+﻿<ItemsControl x:Class="ODEliteTracker.Controls.Mining.RhinoSuppliesControl"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:loc="clr-namespace:ODEliteTracker.Localisation"
+              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+              xmlns:stores="clr-namespace:ODEliteTracker.Stores"
+              mc:Ignorable="d"
+              d:DataContext="{d:DesignInstance stores:RigStore}"
+              Focusable="False"
+              ItemsSource="{Binding Supplies}">
+    <ItemsControl.ItemTemplate>
+        <DataTemplate DataType="{x:Type stores:RhinoSuppliesVM}">
+            <WrapPanel x:Name="Row">
+                <TextBlock x:Name="Named"
+                           Text="{Binding Name, Mode=OneTime}"
+                           Margin="8,2" />
+                <TextBlock Text="{Binding Cargo, Mode=OneTime}"
+                           Margin="8,2">
+                    <TextBlock.Style>
+                        <Style TargetType="{x:Type TextBlock}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CargoLevel, Mode=OneTime}"
+                                             Value="Low">
+                                    <Setter Property="Foreground"
+                                            Value="{DynamicResource StatusWarning}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding CargoLevel, Mode=OneTime}"
+                                             Value="VeryLow">
+                                    <Setter Property="Foreground"
+                                            Value="{DynamicResource StatusBad}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock Text="{Binding Fuel, Mode=OneTime}"
+                           Margin="8,2">
+                    <TextBlock.Style>
+                        <Style TargetType="{x:Type TextBlock}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding FuelLevel, Mode=OneTime}"
+                                             Value="Low">
+                                    <Setter Property="Foreground"
+                                            Value="{DynamicResource StatusWarning}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding FuelLevel, Mode=OneTime}"
+                                             Value="VeryLow">
+                                    <Setter Property="Foreground"
+                                            Value="{DynamicResource StatusBad}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </WrapPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding HasName, Mode=OneTime}"
+                             Value="False">
+                    <Setter TargetName="Named"
+                            Property="Visibility"
+                            Value="Collapsed" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsDriven, Mode=OneTime}"
+                             Value="False">
+                    <Setter TargetName="Row"
+                            Property="Opacity"
+                            Value="0.6" />
+                    <Setter TargetName="Row"
+                            Property="ToolTip"
+                            Value="{loc:Text 'As it was when you left it'}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </ItemsControl.ItemTemplate>
+</ItemsControl>

@@ -51,6 +51,7 @@ namespace ODEliteTracker.Controls.Exploration
             RadarBgBrush.Freeze();
             TooCloseBrush.Freeze();
             ReadyBrush.Freeze();
+            AtLimitBrush.Freeze();
             OtherBioBrush.Freeze();
             ClonalRingPen.Freeze();
             TooltipBgBrush.Freeze();
@@ -316,6 +317,7 @@ namespace ODEliteTracker.Controls.Exploration
         private static readonly Brush TooCloseBrush = new SolidColorBrush(Color.FromRgb(255, 0, 50));    // Red (too close)
         private static readonly Brush CompletedBrush = new SolidColorBrush(Color.FromRgb(0, 191, 255));    // Blue (completed)
         private static readonly Brush ReadyBrush = new SolidColorBrush(Color.FromRgb(50, 205, 50));       // Green (far enough)
+        private static readonly Brush AtLimitBrush = new SolidColorBrush(Color.FromRgb(255, 215, 0));      // Amber (may be far enough). Yellower than the orange of the OD theme
         private static readonly Brush OtherBioBrush = new SolidColorBrush(Color.FromRgb(186, 85, 211));   // Purple (different bio)
         private static readonly Brush ActiveBioCodexScanBrush = new SolidColorBrush(Color.FromRgb(255, 255, 255));   // White (codex scan for active bio)
         private static readonly Pen ClonalRingPen = new(new SolidColorBrush(Color.FromArgb(130, 0, 191, 255)), 1.2)
@@ -837,7 +839,8 @@ namespace ODEliteTracker.Controls.Exploration
             var scale = maxR / _currentRangeMeters;
             var nearest = double.MaxValue;
             var (landingLatitude, landingLongitude) = CanDeployRig ? RigField.GetLanding(PlayerLatitude, PlayerLongitude, Heading, PlanetRadius) : (PlayerLatitude, PlayerLongitude);
-            bool IsTooClose(double distance) => CanDeployRig && distance < RigField.Range;
+            T Pick<T>(double distance, T tooClose, T atLimit, T ready)
+                => !CanDeployRig || distance >= RigField.Range ? ready : distance >= RigField.Limit ? atLimit : tooClose;
 
             dc.PushClip(new EllipseGeometry(center, maxR, maxR));
             var points = new List<(Rig Rig, Point At, bool IsClamped, double Distance)>();
@@ -853,7 +856,7 @@ namespace ODEliteTracker.Controls.Exploration
                 points.Add((rig, at, shown > _currentRangeMeters, distance));
 
                 if (shown <= _currentRangeMeters)
-                    dc.DrawEllipse(null, IsTooClose(distance) ? TooClosePen : IsOwn(rig) ? ReadyPen : OthersPen, at, RigField.Range * scale, RigField.Range * scale);
+                    dc.DrawEllipse(null, Pick(distance, TooClosePen, AtLimitPen, IsOwn(rig) ? ReadyPen : OthersPen), at, RigField.Range * scale, RigField.Range * scale);
             }
             dc.Pop();
 
@@ -867,13 +870,13 @@ namespace ODEliteTracker.Controls.Exploration
                 }
 
                 var size = isClamped ? 8 : 10;
-                dc.DrawEllipse(GetRadarBgBrush(), !IsOwn(rig) ? OthersRigPen : IsTooClose(distance) ? TooCloseRigPen : ReadyRigPen, at, size, size);
+                dc.DrawEllipse(GetRadarBgBrush(), !IsOwn(rig) ? OthersRigPen : Pick(distance, TooCloseRigPen, AtLimitRigPen, ReadyRigPen), at, size, size);
                 var number = GetText(rig.Number.ToString(), isClamped ? 10 : 13);
                 dc.DrawText(number, new Point(at.X - number.Width / 2, at.Y - number.Height / 2));
             }
 
             if (CanDeployRig)
-                dc.DrawEllipse(null, rigs.Count == 0 ? GetRingPen() : IsTooClose(nearest) ? TooCloseRigPen : ReadyRigPen,
+                dc.DrawEllipse(null, rigs.Count == 0 ? GetRingPen() : Pick(nearest, TooCloseRigPen, AtLimitRigPen, ReadyRigPen),
                                new Point(center.X, center.Y + Math.Max(RigField.Behind * scale, 12)), 4, 4);
 
             if (rigs.Count == 0)
@@ -881,7 +884,7 @@ namespace ODEliteTracker.Controls.Exploration
 
             var text = new FormattedText(FormatDistance(nearest, UseImperialUnits), CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
                                          new Typeface(FontFamily, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), 20,
-                                         IsTooClose(nearest) ? TooCloseBrush : ReadyBrush, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+                                         Pick(nearest, TooCloseBrush, AtLimitBrush, ReadyBrush), VisualTreeHelper.GetDpi(this).PixelsPerDip);
             dc.DrawText(text, GetCorner(text, center, maxR, -1, -1));
         }
 
@@ -897,10 +900,12 @@ namespace ODEliteTracker.Controls.Exploration
         }
 
         private static readonly Pen TooClosePen = MakePen(TooCloseBrush, 1.5, DashStyles.Dash);
+        private static readonly Pen AtLimitPen = MakePen(AtLimitBrush, 1.5, DashStyles.Dash);
         private static readonly Pen ReadyPen = MakePen(ReadyBrush, 1.5, DashStyles.Dash);
         private static readonly Pen OthersPen = MakePen(CompletedBrush, 1.5, DashStyles.Dash);
         private static readonly Pen OthersRigPen = MakePen(CompletedBrush, 2, DashStyles.Solid);
         private static readonly Pen TooCloseRigPen = MakePen(TooCloseBrush, 2, DashStyles.Solid);
+        private static readonly Pen AtLimitRigPen = MakePen(AtLimitBrush, 2, DashStyles.Solid);
         private static readonly Pen ReadyRigPen = MakePen(ReadyBrush, 2, DashStyles.Solid);
 
         private static Pen MakePen(Brush brush, double width, DashStyle dashes)

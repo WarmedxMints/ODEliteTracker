@@ -670,7 +670,7 @@
                                            Grid.Column="1" />
 
                                 <CheckBox Style="{DynamicResource EliteStyleCheckBox}"
-                                          Content="{loc:Text 'Too Far From A Rig'}"
+                                          Content="{loc:Text 'Rhino Warnings'}"
                                           Grid.Row="10"
                                           Margin="10"
                                           VerticalAlignment="Center"
@@ -678,7 +678,7 @@
                                           Command="{Binding SetOptions}"
                                           CommandParameter="{x:Static settings:NotificationOptions.FarRig}"
                                           IsChecked="{Binding NotificationSettings.Options, Converter={StaticResource EnumFlagConverter}, ConverterParameter={x:Static settings:NotificationOptions.FarRig}, Mode=OneWay}" />
-                                <TextBlock Text="{loc:Text 'Notification when the Rhino is so far from one of its rigs that it could be lost'}"
+                                <TextBlock Text="{loc:Text 'Notification when the Rhino is so far from one of its rigs that it could be lost, or is low on fuel'}"
                                            Margin="10"
                                            VerticalAlignment="Center"
                                            TextWrapping="Wrap"                                      

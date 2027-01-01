@@ -19,6 +19,12 @@ using System.Windows.Threading;
 
 namespace ODEliteTracker.Stores
 {
+    /// <summary>A Rhino that is out. The name is empty if it is the only one, and being driven.</summary>
+    public sealed record RhinoSuppliesVM(string Name, string Cargo, SupplyLevel CargoLevel, string Fuel, SupplyLevel FuelLevel, bool IsDriven)
+    {
+        public bool HasName => Name.Length > 0;
+    }
+
     /// <summary>One of the six rigs of the Rhino being driven, and the key or button for it.</summary>
     public sealed class RigSlot(int number, SettingsStore settings) : ODObservableObject
     {
@@ -307,6 +313,14 @@ namespace ODEliteTracker.Stores
             SetLanding(at.Latitude, at.Longitude, false);
         }
 
+        /// <summary>Where the Rhino was dropped is of no use after leaving the planet. One set by hand is kept, to come back to.</summary>
+        /// <param name="left">One from after this is from a later visit.</param>
+        private void LeaveLanding(DateTime left)
+        {
+            if (settings.MiningViewSettings.Landing is { IsByHand: false } dropped && dropped.Commander == settings.SelectedCommanderID && dropped.Time < left)
+                ClearLanding();
+        }
+
         private void NotifyLanding()
         {
             Notify(nameof(Landing));
@@ -332,6 +346,7 @@ namespace ODEliteTracker.Stores
 
         /// <summary>What the radar warns of: that, or a map that is for another planet, as none of it shows here.</summary>
         public string Notice => Warning.Length > 0 ? Warning
+            : GetDriven() is { FuelPercent: <= RhinoSupplies.VeryLowFuel } low ? Loc.Format($"Rhino fuel is down to {low.FuelPercent}%")
             : shownMap != null && MapHere == null && !string.IsNullOrEmpty(body) ? Loc.Format($"Wrong planet. The map is for {shownMap.BodyName}") : string.Empty;
 
         /// <summary>How high the ship is, for dropping the Rhino. Empty if not in it and low down.</summary>
@@ -377,6 +392,116 @@ namespace ODEliteTracker.Stores
             Notify(nameof(DropHeight));
             if (text.Length > 0)
                 dropTimer.Dispatcher.BeginInvoke(dropTimer.Start);
+        }
+
+        // Guarded by fieldLock, by the game's ID for each Rhino. The game only gives those of the one being driven, but a parked one uses no fuel: it had the same after five and a half minutes, when it would have used 0.02 with someone in it
+        private readonly Dictionary<long, RhinoSupplies> supplies = [];
+        /// <summary>The fuel each last warned at, in percent.</summary>
+        private readonly Dictionary<long, int> fuelWarnedAt = [];
+        /// <summary>What the one last driven had before getting in, as it can be another that was got into, which the journal can say after the status does.</summary>
+        private (long Id, RhinoSupplies? Had)? gotInto;
+        /// <summary>For the one being driven.</summary>
+        private (long Id, FuelMeter Meter)? fuelMeter;
+
+        /// <summary>One for each Rhino that is out, in the order they came out.</summary>
+        public IReadOnlyList<RhinoSuppliesVM> Supplies { get; private set; } = [];
+
+        private RhinoSupplies? GetDriven()
+        {
+            lock (fieldLock)
+                return inRhino && field.CurrentRhino is { } id && supplies.TryGetValue(id, out var has) ? has : null;
+        }
+
+        private void UpdateSupplies(StatusFileEvent e)
+        {
+            if (!inRhino)
+            {
+                gotInto = null;
+                fuelMeter = null;
+            }
+            else if (e.Fuel != null)
+            {
+                lock (fieldLock)
+                {
+                    if (field.CurrentRhino is not { } id)
+                        return;
+                    gotInto ??= (id, supplies.TryGetValue(id, out var had) ? had : null);
+                    var fuel = e.Fuel.FuelReservoir;
+                    if (fuelMeter is not { } known || known.Id != id)
+                        fuelMeter = known = (id, new(supplies.TryGetValue(id, out var left) && fuel <= left.Fuel ? left.FuelUse : null));
+                    known.Meter.Add(e.Timestamp, fuel);
+                    supplies[id] = new(e.Cargo, fuel, known.Meter.Use);
+                }
+            }
+            ShowSupplies();
+        }
+
+        /// <summary>For when the one being driven turns out to be another, so what was put down for the last one wasn't its own.</summary>
+        private void PutBackSupplies()
+        {
+            lock (fieldLock)
+            {
+                if (gotInto is not { } last || field.CurrentRhino == last.Id)
+                    return;
+                gotInto = null;
+                if (last.Had is { } had)
+                    supplies[last.Id] = had;
+                else
+                    supplies.Remove(last.Id);
+            }
+        }
+
+        private static string GetFuel(RhinoSupplies has)
+        {
+            var fuel = Loc.Format($"Fuel {has.FuelPercent}%");
+            if (has.TimeLeft is not { } left)
+                return fuel;
+            var hours = (int)left.TotalHours;
+            return $"{fuel} ({(hours > 0 ? Loc.Format($"{hours} h {left.Minutes} min") : Loc.Format($"{left.Minutes} min"))})";
+        }
+
+        private void ShowSupplies()
+        {
+            var rows = new List<RhinoSuppliesVM>();
+            string? alert = null;
+            lock (fieldLock)
+            {
+                foreach (var gone in supplies.Keys.Where(x => !field.Rhinos.Contains(x)).ToList())
+                {
+                    supplies.Remove(gone);
+                    fuelWarnedAt.Remove(gone);
+                }
+                for (var i = 0; i < field.Rhinos.Count; i++)
+                {
+                    if (field.Rhinos[i] is not { } id || !supplies.TryGetValue(id, out var has))
+                        continue;
+                    var isDriven = inRhino && field.CurrentRhino == id;
+                    // Just the one being driven needs no name
+                    var name = isDriven && supplies.Count == 1 ? string.Empty : Loc.Format($"Rhino {i + 1}");
+                    rows.Add(new(name, Loc.Format($"Cargo {has.Cargo} / {RhinoSupplies.Hold}"), has.CargoLevel, GetFuel(has), has.FuelLevel, isDriven));
+                    if (isDriven && IsFuelAlertDue(id, has.FuelPercent))
+                        alert = Loc.Format($"Rhino fuel is down to {has.FuelPercent}%");
+                }
+            }
+            if (alert != null)
+                Alert(alert, Loc.Get("If it runs out, you lose the Rhino, its rigs and its cargo"));
+            if (rows.SequenceEqual(Supplies))
+                return;
+            Supplies = rows;
+            Notify(nameof(Supplies));
+            Notify(nameof(Notice));
+        }
+
+        /// <summary>Once at each limit. Only within the lock.</summary>
+        private bool IsFuelAlertDue(long id, int percent)
+        {
+            if (percent > RhinoSupplies.Refuelled)
+                fuelWarnedAt.Remove(id);
+            var limit = percent <= RhinoSupplies.VeryLowFuel ? RhinoSupplies.VeryLowFuel : RhinoSupplies.LowFuel;
+            if (percent > limit || (fuelWarnedAt.TryGetValue(id, out var before) && before <= limit))
+                return false;
+            fuelWarnedAt[id] = limit;
+            return true;
         }
 
         private bool isWarned;
@@ -449,6 +574,8 @@ namespace ODEliteTracker.Stores
                 case LeaveBodyEvent.LeaveBodyEventArgs:
                     past.Clear();
                     vehicle = null;
+                    // Left while the app was closed
+                    LeaveLanding(entry.EventData.Timestamp);
                     break;
                 case LaunchSRVEvent.LaunchSRVEventArgs { PlayerControlled: true } launched:
                     vehicles[launched.ID] = vehicle = launched.SRVType;
@@ -538,6 +665,7 @@ namespace ODEliteTracker.Stores
                 case DiedEvent.DiedEventArgs:
                 case LeaveBodyEvent.LeaveBodyEventArgs:
                     Reset();
+                    LeaveLanding(DateTime.MaxValue);
                     break;
             }
         }
@@ -628,6 +756,7 @@ namespace ODEliteTracker.Stores
             }
             UpdateWarning();
             UpdateDrop();
+            UpdateSupplies(e);
 
             if (hasPosition != IsShown)
             {
@@ -823,6 +952,8 @@ namespace ODEliteTracker.Stores
         private void ChangeRhino(Func<RigField, bool> change)
         {
             Change(change);
+            PutBackSupplies();
+            ShowSupplies();
 
             bool isKnown;
             (int, string) site = default;
@@ -839,6 +970,7 @@ namespace ODEliteTracker.Stores
             {
                 PutRhino(status);
                 UpdateWarning();
+                UpdateSupplies(status);
             }
         }
 
@@ -955,6 +1087,7 @@ namespace ODEliteTracker.Stores
             Notify(nameof(CanUndo));
             // It can be parked, with no status until it moves
             UpdateWarning();
+            ShowSupplies();
         }
 
         private void OnVehicles(object? sender, RadarVehiclePin? e) => Notify(nameof(Vehicles));

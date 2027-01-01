@@ -44,6 +44,7 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <TextBlock Text="{loc:Text 'Shown when you are close enough to a planet for the game to give your position'}"
@@ -89,13 +90,18 @@
                             VehiclePins="{Binding Rigs.Vehicles, Mode=OneWay}"
                             Spots="{Binding Rigs.Spots, Mode=OneWay}" />
 
-            <mining:RigButtonsControl Grid.Row="1"
+            <mining:RhinoSuppliesControl Grid.Row="1"
+                                         DataContext="{Binding Rigs}"
+                                         Foreground="{DynamicResource Overlay_ForegroundBrush}"
+                                         HorizontalAlignment="Center" />
+
+            <mining:RigButtonsControl Grid.Row="2"
                                       DataContext="{Binding Rigs}"
                                       Visibility="{Binding DataContext.ShowButtons, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}"
                                       Foreground="{DynamicResource Overlay_ForegroundBrush}"
                                       Margin="0,4" />
 
-            <TextBlock Grid.Row="2"
+            <TextBlock Grid.Row="3"
                        Text="{loc:Text 'Stop, handbrake on, deploy, then press the rig number'}"
                        FontSize="{DynamicResource AppFontSmall}"
                        TextWrapping="Wrap"
@@ -117,7 +123,7 @@
                 </TextBlock.Style>
             </TextBlock>
 
-            <Grid Grid.Row="3"
+            <Grid Grid.Row="4"
                   Visibility="{Binding TitleBarVisibility}"
                   Margin="6">
                 <Grid.ColumnDefinitions>
